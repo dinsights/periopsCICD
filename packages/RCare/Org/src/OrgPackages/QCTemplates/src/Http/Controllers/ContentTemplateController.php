@@ -168,8 +168,8 @@ class ContentTemplateController extends Controller
         $module = Module::all();
         $components = ModuleComponents::all();
         $stage = Stage::all();
-        $devices = Devices::all();
-        return view('QCTemplates::ContentTemplates.update-content-template', compact('data','type','module','components','stage','devices'));
+        //$devices = Devices::all();
+        return view('QCTemplates::ContentTemplates.update-content-template', compact('data','type','module','components','stage'));
     }
 
     public function DeleteTemplate($id=0)
@@ -197,7 +197,7 @@ class ContentTemplateController extends Controller
         $components = ModuleComponents::where("id",$data->component_id)->get(['components']);
         $stage = Stage::where("id",$data->stage_id)->get(['description']);
         $stageCode = StageCode::where("id",$data->stage_code)->get(['description']);
-        $devices = Devices::where("id",$data->device_id)->get(['device_name']);
-        return view('QCTemplates::ContentTemplates.view-content-template', compact('data','type','module','components', 'stage', 'stageCode','devices'));
+        //$devices = Devices::where("id",$data->device_id)->get(['device_name']);
+        return view('QCTemplates::ContentTemplates.view-content-template', compact('data','type','module','components', 'stage', 'stageCode'));
     }
 }

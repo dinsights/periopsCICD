@@ -374,6 +374,7 @@ class QuestionnaireTemplateController extends Controller
         'question' => json_encode($questionDetails),
         'status'   => 1,
         'sequence' => sanitizeVariable($request->sequence),
+        'surgery' => sanitizeVariable($request->surgery),
         //'display_months' => json_encode($months),
        // 'tags' => sanitizeVariable($request->tags)
         );
@@ -465,6 +466,7 @@ class QuestionnaireTemplateController extends Controller
         'question' => json_encode($questionDetails),
         'status'   => 1,
         'sequence' => sanitizeVariable($request->sequence),
+        'surgery' => sanitizeVariable($request->surgery),
         //'display_months' => json_encode($months),
         //'tags' => sanitizeVariable($request->tags)
         );

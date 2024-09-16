@@ -11,7 +11,7 @@ use Session;
 class ConfigurationController extends Controller{
 
      public function index()
-    { dd('dasssssssss');
+    { 
         return view('Configuration::configuration-list'); 
     }
 

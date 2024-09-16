@@ -8,45 +8,88 @@
     // })
     // ->orderBy('sequence','asc')->get();
 
-    $menu = mainMenus();
+   // $menu = mainMenus();
     
 ?>
-<?php $submenu = subMenus(); ?>
-<div class="side-content-wrap">
-    <div class="sidebar-left open rtl-ps-none" data-perfect-scrollbar data-suppress-scroll-x="true">
-        <ul class="navigation-left">
-             @foreach( $menu as $mvalues)
-              <li class="nav-item {{ request()->is($mvalues['menu_url']) ? 'active' : '' }}  <?php if(request()->is('addorgs') && $mvalues['menu_url'] =='rcareorgs'){ echo "active"; } ?>" data-item="{{ $mvalues['menu'] }}">
-                <a class="nav-item-hold <?php if(strpos(request()->is($mvalues['menu_url']),'#') !== false){ echo 'addmenus'; } ?>" href="<?php echo url('').'/'; ?>{{$mvalues['menu_url']}}">
-                    <i class="nav-icon {{$mvalues['icon']}}"></i>
-                  <span class="nav-text">{{$mvalues['menu']}}</span>
-                </a>
-                <div class="triangle"></div>
-             </li>
-             @endforeach
-        </ul>
-    </div>
-<?php  $menu = mainMenus();  ?>
-    <div class="sidebar-left-secondary rtl-ps-none" data-perfect-scrollbar data-suppress-scroll-x="true">
-        <!-- Submenu Dashboards -->
-        @foreach($menu as $mvalue)
-        <ul class="childNav" data-parent="{{ $mvalue['menu'] }}">
-            @foreach($submenu as $smvalue)
-            <?php if($mvalue['id'] == $smvalue['parent']){ ?>
-                <li class="nav-item ">
-                    <a class="{{ Route::currentRouteName()==$smvalue['menu_url'] ? 'open' : '' }} <?php if($smvalue['menu_url']=='menu#ajaxModel1'){echo 'addmenus';} else if($smvalue['menu_url']=='users#ajaxModel1'){echo 'addusers';} else if($smvalue['menu_url']=='roles#ajaxModel1'){echo 'addroles';} ?>"
-                        href="<?php echo url('').'/'; ?>{{ $smvalue['menu_url'] }}">
-                        <i class="nav-icon i-Clock-3"></i>
-                        <span class="item-name">{{ $smvalue['menu'] }}</span>
-                    </a>
-                </li>
-            <?php  } ?>
-            @endforeach
-        </ul>
-         @endforeach
 
-    </div>
+<?php
+if (Session::get('user_type') == 1) {
+    $menu = mainMenus();
+    $submenu = subMenus();
+    $subsubmenu = "";
+} else {
+    $menu = orgmainMenus();
+    $submenu = orgsubMenus();
+    $subsubmenu = orgsubsubMenus();
+}
+?>
 
-    <div class="sidebar-overlay"></div>
-</div>
 <!--=============== Left side End ================-->
+
+<div class="sidebar-panel">
+    <div class="gull-brand pe-3 text-center mt-4 mb-2 d-flex justify-content-center align-items-center">
+    <img class="ps-3" src="{{asset('assets/images/logo.png')}}" alt="">
+        <!-- <span class=" item-name text-20 text-primary font-weight-700">GULL</span> -->
+        <div class="sidebar-compact-switch ms-auto"><span></span></div>
+
+    </div>
+    <!-- user -->
+    <div class="scroll-nav ps" data-perfect-scrollbar="" data-suppress-scroll-x="true">
+        <div class="side-nav">
+            <div class="main-menu">
+
+                <ul class="metismenu" id="menu">
+                 <!-- <p class="main-menu-title text-muted ms-3 font-weight-700 text-13 mt-4 mb-2">UI Elements</p> -->
+                @foreach($menu as $mvalues)
+                <?php if (($mvalues['menu_url'] == '#') && ($mvalues['parent'] == '0')) { 
+                    $cls = "has-arrow";
+                }else{
+                    $cls = "";
+                }?> 
+                    <li class="Ul_li--hover">
+                        <a class="{{ $cls }}" href="{{ url('').'/'.$mvalues['menu_url'] }}" aria-expanded="false">
+                            <i class="{{$mvalues['icon']}} text-20 me-2 text-muted"></i>
+                            <span class="item-name  text-muted"> {{$mvalues['menu']}} </span>
+                        </a>
+                        <ul class="mm-collapse">
+                        @foreach($submenu as $smvalue)
+                        <?php if ($mvalues['id'] == $smvalue['parent']) {
+                                        if ($smvalue['menu_url'] == '#') {
+                                            $class_name = 'has-arrow';
+                                            $link = '#';
+                                        } else {
+                                            $class_name = '';
+                                            $link = url('') . '/' . $smvalue['menu_url'];
+                                        } ?>
+                            <li class="item-name">
+                                <a class="{{ $class_name }}" href="{{ $link }}">
+                                    <i class="nav-icon {{$smvalue['icon']}}" style="color:rgba(17, 24, 39, .75)"></i>
+                                    <span class="item-name text-muted">{{$smvalue['menu']}}</span>
+                                </a>
+                                <?php if ((in_array($smvalue['id'], array_column($subsubmenu, 'parent')))) { ?>
+                                    <ul class="mm-collapse mm-show" style="">
+                                    <?php foreach ($subsubmenu as $ssmenu) {
+                                            if (($mvalues['id'] == $smvalue['parent']) && ($smvalue['id'] == $ssmenu['parent'])) { ?>
+                                            <li class="item-name">
+                                                <a class="" href="{{ url('').'/'.$ssmenu['menu_url']}}">
+                                                    <i class="nav-icon {{$ssmenu['icon']}}" style="color:rgba(17, 24, 39, .75)"></i>
+                                                    <span class="item-name text-muted">{{$ssmenu['menu']}}</span>
+                                                </a>
+                                            </li>
+                                    <?php }
+                                        } ?>
+                                    </ul>
+                                <?php } ?>
+                            </li>
+                            <?php  } ?>
+                        @endforeach
+                        </ul>
+                    </li>
+                @endforeach
+                </ul>
+            </div>
+        </div>
+    <div class="ps__rail-x" style="left: 0px; bottom: 0px;"><div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div></div><div class="ps__rail-y" style="top: 0px; right: 0px;"><div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 0px;"></div></div><div class="ps__rail-x" style="left: 0px; bottom: 0px;"><div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div></div><div class="ps__rail-y" style="top: 0px; right: 0px;"><div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 0px;"></div></div><div class="ps__rail-x" style="left: 0px; bottom: 0px;"><div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div></div><div class="ps__rail-y" style="top: 0px; right: 0px;"><div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 0px;"></div></div></div>
+
+    <!-- side-nav-close -->
+</div>

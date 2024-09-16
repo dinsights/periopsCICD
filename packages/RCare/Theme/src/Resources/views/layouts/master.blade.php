@@ -54,14 +54,15 @@
                     </div>
                 </div>
             <!-- Pre Loader end  -->
-            <div class="app-admin-wrap layout-horizontal-bar clearfix">
-            @include('Theme::layouts_2.header-menu')
+            <div class="app-admin-wrap layout-sidebar-vertical sidebar-full">
+            @include('Theme::layouts_2.sidebar')
             <!-- ============ end of header menu ============= -->
             
             <!-- ============ end of left sidebar ============= -->
             <!-- ============ Body content start ============= -->
-            <div class="main-content-wrap  d-flex flex-column">
-                <div class="main-content">
+             <div class="main-content-wrap  mobile-menu-content bg-off-white m-0 d-flex flex-column  flex-grow-1">
+            @include('Theme::layouts_2.header-menu')
+                <div class="main-content .pt-4" style="padding-top: 1.5rem !important;">
                     @yield('main-content')
                 </div>
                 @include('Theme::layouts_2.footer')
@@ -189,6 +190,17 @@
                 $('#logout_modal').modal('hide'); 
             }); 
 
+            $(".menu-toggle").click(function() {
+            if($(".app-admin-wrap.sidebar-full .sidebar-panel").hasClass("hidemenu")){
+                $(".app-admin-wrap.sidebar-full .sidebar-panel").removeClass("hidemenu"); 
+                $(".app-admin-wrap.sidebar-full .main-content-wrap").removeClass("hidemenu-wrap"); 
+            }else{
+                $(".app-admin-wrap.sidebar-full .sidebar-panel").addClass("hidemenu"); 
+                $(".app-admin-wrap.sidebar-full .main-content-wrap").addClass("hidemenu-wrap"); 
+            }
+            
+        });
+        
         </script>  
         @yield('page-js')
             <!-- form WIZARD -->
@@ -197,7 +209,7 @@
             <script src="{{asset('assets/js/customizer.script.js')}}"></script>
             <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
             <script type="text/javascript">
-                util.totalTimeSpentByCM();
+                // util.totalTimeSpentByCM();
             </script>
         @yield('bottom-js')
     </body>

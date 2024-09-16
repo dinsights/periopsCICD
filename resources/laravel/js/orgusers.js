@@ -222,12 +222,12 @@ var onUpdateUser = function (formObj, fields, response) {
         $(window).scrollTop(scrollPos);
         setTimeout(function () { $("#success").hide(); }, 5000);
     } else {
-        if (response.data.errors.emp_id) {
-            $("#edit-emp-id").addClass("is-invalid");
-            $("#edit-emp-id").next(".invalid-feedback").html(response.data.errors.emp_id);
+        if (response.data.errors.gender) {
+            $("#edit-gender").addClass("is-invalid");
+            $("#edit-gender").next(".invalid-feedback").html(response.data.errors.gender);
         } else {
-            $("#edit-emp-id").removeClass("is-invalid");
-            $("#edit-emp-id").next(".invalid-feedback").html('');
+            $("#edit-gender").removeClass("is-invalid");
+            $("#edit-gender").next(".invalid-feedback").html('');
         }
         if (response.data.errors.f_name) {
             $("#edit-f-name").addClass("is-invalid");
@@ -243,12 +243,12 @@ var onUpdateUser = function (formObj, fields, response) {
             $("#edit-l-name").removeClass("is-invalid");
             $("#edit-l-name").next(".invalid-feedback").html('');
         }
-        if (response.data.errors.extension) {
-            $("#edit-exten").addClass("is-invalid");
-            $("#edit-exten").next(".invalid-feedback").html(response.data.errors.extension);
+        if (response.data.errors.address) {
+            $("#edit-address").addClass("is-invalid");
+            $("#edit-address").next(".invalid-feedback").html(response.data.errors.address);
         } else {
-            $("#edit-exten").removeClass("is-invalid");
-            $("#edit-exten").next(".invalid-feedback").html('');
+            $("#edit-address").removeClass("is-invalid");
+            $("#edit-address").next(".invalid-feedback").html('');
         }
         if (response.data.errors.email) {
             $("#edit-email").addClass("is-invalid");
@@ -271,12 +271,12 @@ var onUpdateUser = function (formObj, fields, response) {
             $("#edit-emp-status").removeClass("is-invalid");
             $("#edit-emp-status").next(".invalid-feedback").html('');
         }
-        if (response.data.errors.report_to) {
-            $("#edit-reports").addClass("is-invalid");
-            $("#edit-reports").next(".invalid-feedback").html(response.data.errors.report_to);
+        if (response.data.errors.city) {
+            $("#edit-city").addClass("is-invalid");
+            $("#edit-city").next(".invalid-feedback").html(response.data.errors.city);
         } else {
-            $("#edit-reports").removeClass("is-invalid");
-            $("#edit-reports").next(".invalid-feedback").html('');
+            $("#edit-city").removeClass("is-invalid");
+            $("#edit-city").next(".invalid-feedback").html('');
         }
     }
 
@@ -297,7 +297,6 @@ var init = function () {
     });
 
     $('#edit-name-btn').on('click', function () {
-
         form.ajaxSubmit("user_details", onUpdateUser, function () { });
     });
 
@@ -346,6 +345,7 @@ var init = function () {
     });
 
     $('body').on('click', '.edit', function () {
+        debugger;
         $(".is-invalid").removeClass("is-invalid");
         $('.invalid-feedback').html("");
         $('form[name="user_form"]')[0].reset();
@@ -353,7 +353,7 @@ var init = function () {
         var id = $(this).data('id');
         $("[name='id']").val(id); // form cleared, so sets id again :)
         populateForm(id);
-        renderPracticeTable(id);
+        // renderPracticeTable(id);
         $('#edit_user_modal').modal('show');
     });
 

@@ -61,7 +61,7 @@
                                      </div>  
                                   <!--   <div class="invalid-feedback"></div> -->
                                 </div>
-                               <div class="row">  
+                               <div class="row" style="display:none">  
                                 <div class="col-md-6 mb-3">
                                     <label for="loginuser" class="">Module <span class="error">*</span></label>
                                     @selectMasterModule("module",["id"=>"module", "disabled"=>"disabled"])  
@@ -72,7 +72,7 @@
                                     @select("Sub Module", "sub_module", [], ["id" => "sub_module",])
                                      </div> 
                                     </div>
-                               <div class="row"> 
+                               <div class="row" style="display:none"> 
                                 <div class="col-md-6 mb-3">
                                     <label>Stage</label>                                 
                                     @select("Stage", "stages", [], ["id" => "stages"])

@@ -11,6 +11,8 @@ use RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory;
 use RCare\Ccm\Models\CallWrap;
 use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
+use RCare\Org\OrgPackages\Providers\src\Models\Providers;
+use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
 use RCare\Patients\Models\Patients;
 use RCare\Patients\Models\PatientSurgery;
 use RCare\Patients\Http\Requests\PatientAddRequest;
@@ -21,7 +23,18 @@ use DataTables;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use File, DB;
+use URL;
+use Mail;
+use App\Mail\MailPHP;
+
 use Illuminate\Support\Facades\Cache;
+
+use Twilio\Rest\Client;
+use Twilio\Jwt\ClientToken;
+use Twilio\Exceptions\TwilioException;
+use Twilio\TwiML\MessagingResponse;
+
+
 use Inertia\Inertia;
 
 class PatientController extends Controller
@@ -47,12 +60,155 @@ class PatientController extends Controller
         ]);
     }
 
+    public function fetching(Request $request){
+        $patient_id   = sanitizeVariable($request->route('id'));
+        $patient = Patients::with('practices')->where('pid',$patient_id)->get();
+        // dd($patient[0]->practices['name']);
+        return view('Patients::patient.patient-details', compact('patient'));
+    }
+  
+    public function getTemplateQuestion($patientId ,$moduleId, $componentId, $stageID, $stepId){
+        $question = QuestionnaireTemplate::where('module_id',$moduleId)->where('component_id',$componentId)->where('status',1)->orderBy('sequence','asc')->get();
+        $genQuestion = QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)->where('module_id', $moduleId)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $stepId)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();  
+        $data['question'] = $question;
+        $data['genQuestion'] = $genQuestion;
+        return response()->json($data);
+    }
+
+
+    // public function sendTreeQuestions(Request $request){
+    //     $patientId  = sanitizeVariable($request->route('id')); 
+    //     // dd($patientId);
+    //     $patient_details = Patients::where('pid',$patientId)->get(); 
+    //     $mob = $patient_details[0]->mob;
+    //     $country_code = $patient_details[0]->country_code;
+    //     if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
+    //         return array(['sucsses'=>"n",'msg'=>"Please ask administrator to add the contact number with country code for Question Link."]);
+    //     }else{
+    //         // $receiverNumber =$country_code.$mob;
+    //         $receiverNumber = '+918149320164'; // Correct E.164 format
+    //         $text_message = "Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
+    //         $sms = Configurations::where('config_type','sms')->orderBy('created_at', 'desc')->first();
+    //         // dd($sms->configurations); 
+    //         if(isset($sms->configurations)){
+    //             $sms_detail = json_decode($sms->configurations);
+    //             $account_sid = 'ACe170983ee6606430b241a4b93b32dedd';//$sms_detail->username; 
+    //             $auth_token = '1fb4dac41880b6c667a5c9fb8cb5f0e4';//$sms_detail->password;  
+    //             $twilio_number = 18442891685;//$sms_detail->phone;
+    //                 $sid    = "ACe170983ee6606430b241a4b93b32dedd";
+    //                 $token  = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
+    //                 $twilio = new Client($sid, $token);
+    //                 $message = $twilio->messages
+    //                 ->create("+12059019147", // to
+    //                     array(
+    //                     "from" => "+18442891685", 
+    //                     "body" => "Hello from Twilio"
+    //                     )
+    //                 ); 
+
+    //             print($message->sid);
+
+    //             // try{
+    //             //     $client = new Client($account_sid, $auth_token);
+    //             //     // dd($client);
+    //             //     $message = $client->messages->create($receiverNumber, [ 
+    //             //     'from' => $twilio_number, 
+    //             //     'body' => 'hi!']); //text_message 
+    //             //     // $message_id = $message->sid;
+    //             //     // $message1 = $client->messages($message_id)->fetch(); 
+    //             //     // $msg_status = strtolower($message1->status);
+    //             //     // $type = 'Questions';
+    //             //     // $content = strip_tags($text_message); 
+    //             //     // $sent_type = 'sms'; 
+    //             //     // $sent_to = $receiverNumber;
+    //             //     // // $this->setTextingLog($id,$type,$sent_type,$content,$sent_to,$message_id,$msg_status);
+    //             //     $response['success']='y'; 
+    //             //     $response['message']="Questions has been sent to your contact number.";
+    //             //     $response['message_id'] = $message_id;
+    //             //     return array(['mob'=>$receiverNumber.'/','userid_otp'=>$patientId,'sucsses'=>$response['success'],
+    //             //     'msg'=>$response['message'],'message_id'=>$response['message_id']]);
+    //             // } catch (TwilioException $e) {
+    //             //     // dd($e);  
+    //             //     // dd($e->getCode() . ' : ' .$e->getMessage());
+    //             //     $response['message'] = "We are currently not able to deliver the text, kindly use email for send questions.";
+    //             //     return array(['mob'=>$receiverNumber.'/','userid_otp'=>$patientId,'sucsses'=>"n",'msg'=>$response['message']]);
+    //             // }
+    //         }  
+    //     }
+    // }
+
+        
+    public function sendTreeQuestions(Request $request){
+        $base_url = strtolower(URL::to('/').'/login');
+        $patientId  = sanitizeVariable($request->route('id')); 
+        $patient_details = Patients::where('pid',$patientId)->get(); 
+            $email = $patient_details[0]->email;
+            $firstName = $patient_details[0]->f_name;
+            $moduleId = 8;
+            $componentId = 0;
+            $patient_id =0;
+            $step_id=0;
+        
+         $data = array(
+            'email'=>$email, 
+            'name'=>$firstName, 
+            'url'=> $base_url.'/patients/withoutLoginQuestionnaire/'.$patientId,
+            'link'=> $base_url
+        );
+        // dd($data);
+        // try{
+            $data['message'] = 'Hi '. $data["name"];
+            
+            $mailData = [
+                'title' => 'PeriOps Questionnaire',
+                'body' => $data['message'],
+                'message' => 'Multifactor authentication login code is '.$data["url"].' from RCARE.',
+                'button_text' => '',
+                'button_url' => '',
+                'link' => 'Team Renova'
+            ];
+    
+            Mail::to($data['email'])->send(new MailPHP($mailData));
+
+            // $type = 'MFA';
+            // $email_msg  = '<h5>Hi  ' . $data["name"].', </h5> 
+            // <p>Multifactor authentication forget password code is '.$data["url"].' from RCARE "</p> 
+            // <a>Team Renova</a>';
+            // $content = strip_tags($email_msg);
+            // $sent_type = 'email'; 
+            // $sent_to = $email;
+            // $message_id ='';
+            // $msg_status='';
+            // $response['success']='y';
+            // $response['url']='';
+            // $response['message']='OTP has been sent on your email, Please check your email';
+            // $response['message_id'] = ''; 
+        
+        // }catch(\Exception $e){
+        //     // dd($e); 
+        //     $response['message_id'] = ''; 
+        //     $response['success']='n';
+        //     $response['url']='';//password_reset
+        //     $response['message']='We are currently not able to deliver the email, kindly use only text for authentication method';
+        // }
+        // Users::where('id',$id)->update(['otp_date'=>Carbon::now()]); 
+        return array(['mob'=>'/'.$email,'userid_otp'=>$patientId,'sucsses'=>$response['success'],
+        'msg'=>$response['message'],'message_id'=>$response['message_id']
+        ]);
+    
+    }
     public function getquestion($id){
 
     }
    
     public function index() {
         return view('Patients::patient.patient-list'); 
+    }
+
+    public function withoutLoginQuestionnaire(Request $request) {
+        $patient_id   = sanitizeVariable($request->route('id'));
+        $patient = Patients::with('practices')->where('pid',$patient_id)->get();
+        return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient')); 
     }
 
     public function fetchPatientDetails(Request $request)
@@ -236,11 +392,47 @@ class PatientController extends Controller
         ];
     }
     public function fetchPatients(Request $request)
-    {
-            $data = Patients::get();
+    {   
+        $patient = sanitizeVariable($request->route('patient_id'));
+        $practice = sanitizeVariable($request->route('practice_id'));
+        $provider = sanitizeVariable($request->route('provider_id'));
+        $surgerydate = sanitizeVariable($request->route('surgerydate'));
+        $que_status = sanitizeVariable($request->route('que_status'));
+        $role = session()->get('role'); 
+        $logged_in_id = session()->get('userid');
+        $questionnairestatus = sanitizeVariable($request->route('questionnairestatus'));
+        if($role!=2){
+             $qry = "select distinct p.pid,p.fname,p.lname,p.mname,p.email,p.mob,p.dob,
+            p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date from patients.patient_new as p 
+            left join (SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
+                FROM patients.patient_surgery ps
+                WHERE ps.id = (
+                    SELECT MAX(ps2.id)
+                    FROM patients.patient_surgery ps2
+                    WHERE ps2.patient_id = ps.patient_id
+                )) as ps1 on ps1.patient_id=p.pid
+            left join ren_core.surgery as s on s.id = ps1.surgery_id
+            group by p.pid,p.fname,p.lname,p.mname,p.email,p.mob,p.dob,p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date";
+           
+        }else{
+            $qry = "select distinct p.pid,p.fname,p.lname,p.mname,p.email,p.mob,p.dob,
+            p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date from patients.patient_new as p 
+            left join (SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
+                FROM patients.patient_surgery ps
+                WHERE ps.id = (
+                    SELECT MAX(ps2.id)
+                    FROM patients.patient_surgery ps2
+                    WHERE ps2.patient_id = ps.patient_id
+                )) as ps1 on ps1.patient_id=p.pid
+            left join ren_core.surgery as s on s.id = ps1.surgery_id
+            where p.provider_id = '".$logged_in_id."'
+            group by p.pid,p.fname,p.lname,p.mname,p.email,p.mob,p.dob,p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date";
+        }
+            // dd($data);
+            $data = DB::select($qry);
             return Datatables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function ($row) {
+                ->addColumn('action', function ($row) { 
                     $btn = '<a href="patientdetails/'.$row->pid.' "title="Start" ><i class="text-20 i-Next1" style="color: #2cb8ea;"></i></a>';
                     $btn = $btn. '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'" data-original-title="Edit" class="edit" 
                     title="info"><i class=" editform i-eyes"></i></a>';   
@@ -248,20 +440,20 @@ class PatientController extends Controller
                 })
                 ->addColumn('add', function ($row) {
                     $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'" 
-                    data-original-title="Edit" class="editPatient" id = "editPatient" title="Edit"> <i class=" editform add i-Add"></i></a>';  
+                    data-original-title="Edit" class="surgeryPatient" id = "surgeryPatient" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
                     return $btn;
                 })
-                ->rawColumns(['action', 'add']) 
+                ->addColumn('questions', function ($row) {
+                    $btn = '<a href="javascript:void(0)" onClick="sentQuestions('.$row->pid.')" data-toggle="tooltip"  data-id="'.$row->pid.'" 
+                    data-original-title="Sent Questions" class="btn btn-success btn-sm" id = "sentQuestions" title="Sent Questions">Send</a>';  
+                    return $btn;
+                })
+                
+                ->rawColumns(['action', 'add','questions']) 
                 ->make(true); 
     } 
     
-    public function fetching(Request $request){
-        $patient_id   = sanitizeVariable($request->route('id'));
-        $patient = Patients::with('practices')->where('pid',$patient_id)->get();
-        // dd($patient[0]->practices['name']);
-        return view('Patients::patient.patient-details', compact('patient'));
-    }
-  
+   
  
 
     public function savePatientSurgeryData(Request $request){
@@ -272,7 +464,6 @@ class PatientController extends Controller
         $dt_img    = $surgery_date[0];
         DB::beginTransaction();
         try {
-            // dd($surgery);
             foreach ($surgery as $key => $values) {
                 if ($surgery_date[$key] != '') {
                     $t = $surgery_date[$key] . ' 00:00:00';
@@ -298,6 +489,31 @@ class PatientController extends Controller
             return $ex;
         }
     }
+
+    public function getPatientSurgeryData(Request $request){
+
+        $patientId = sanitizeVariable($request->route('id'));
+        // dd($patientId);
+        $configTZ     = config('app.timezone');
+        $userTZ       = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
+
+        $data  =  DB::table('patients.patient_surgery as ps')
+                ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
+                ->where('ps.patient_id', $patientId)//1440077723
+                ->where('ps.status', 1)
+                ->select('ps.id','s.name','ps.surgery_date')
+                ->get();
+        return Datatables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function ($row) {
+             $btn = '<a href="javascript:void(0)" data-toggle="tooltip" onclick="editFunction('.$row->id.')" ><i class="i-Pen-4" style="color: #2cb8ea;"></i></a>';
+             $btn .= '<i id="labdelid" class="i-Close" onclick="deleteFunction('.$row->id.')" title="Delete Surgery" style="color: red; cursor: pointer;"></i>';
+            return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    }
+
     public function fetchPatientRelationshipQuestionnaire(Request $request)
     {
         $patientId   = sanitizeVariable($request->route('patient_id'));
@@ -474,11 +690,17 @@ class PatientController extends Controller
     public function savePatientInfo(Request $request){
         
     }
+    public function getCountryCode(Request $request){
+        $state = DB::select("select * from patients.countries order by countries_name asc");
+        return response()->json($state);
+    }
+ 
 
-    public function patientRegistration(PatientAddRequest $request) { //
-        
-    $practice = sanitizeVariable($request->practice_id);
-    // $pcp =  sanitizeVariable($request->pcp);
+    public function patientRegistration(Request $request) { //PatientAddRequest
+    $provider = session()->get('userid');
+    $practice = Providers::where('physician_id',$provider)->get();
+    $practice_id = $practice[0]->practice_id;
+    $provider_id = $practice[0]->physician_id;
     $fname =  sanitizeVariable($request->fname);
     $lname =  sanitizeVariable($request->lname);
     $mname =  sanitizeVariable($request->mname);
@@ -506,13 +728,13 @@ class PatientController extends Controller
                 'dob'                        => $dob,
                 'email'                      => $email,
                 'gender'                     => $gender,
-                'practice_id'                => $practice,
+                'practice_id'                => $practice_id,
+                'provider_id'                => $provider_id,
                 'city'                       => $city,
                 'state'                      => $state,
                 'address'                    => $address,
                 'country_code'               => $country_code,
                 'zipcode'                    => $zipcode,
-                //'surgery_date'               => $surgery_date,
                 'status'                     => 1,
             ); 
             // dd($patient_data);

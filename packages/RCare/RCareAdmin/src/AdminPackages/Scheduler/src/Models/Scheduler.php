@@ -30,10 +30,8 @@ class Scheduler extends Model
     ];
     protected $fillable = [
         'id',
-        'activity_id',
-        'module_id',
-        'operation',
-        'day_of_execution',
+        'content_temp_id',
+        'day_before_surgery',
         'time_of_execution',
         'comments',
         'created_by',
@@ -45,7 +43,12 @@ class Scheduler extends Model
 
     public function users()
     {
-         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by'); 
+        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');  
+    }
+    
+    public function content()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate','content_temp_id'); 
     }
 
     public function activity() 

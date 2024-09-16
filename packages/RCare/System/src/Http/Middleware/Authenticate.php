@@ -62,9 +62,9 @@ class Authenticate extends Middleware
 			//return redirect('/home');
 		}
 		else{
-			$url = url('').'/rcare-login';
+			$url = url('').'/login';
 			
-			echo '<script>window.location.href="/rcare-login";</script>';
+			echo '<script>window.location.href="/login";</script>';
 		}
 		
 	}

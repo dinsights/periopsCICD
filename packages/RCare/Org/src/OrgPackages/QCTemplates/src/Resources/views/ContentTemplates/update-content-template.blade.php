@@ -69,7 +69,7 @@
                                 <div class="invalid-feedback"></div>
                             </div>
                         </div>
-                         <div class="row">
+                         <div class="row" style="display:none">
                             <div class="col-md-6 form-group mb-3">
                                 <label for="loginuser" class=""><span class="error">*</span>Module</label>
                                 @selectMasterModule("module",["id"=>"module", "disabled"=>"disabled"])
@@ -94,10 +94,7 @@
                                 <label><span class="error">*</span> Subject</label>
                                 @text("subject", ["id" => "subject", "placeholder" => "Enter Subject",  "value"=>"$content->subject"])
                             </div> 
-                            <div class="col-md-6 form-group mb-3">
-                                <label>Devices</label>
-                                @selectDevice("devices",["id"=>"devices"])
-                            </div>  
+                            
                         </div>
                     </div>
                     <h1>Content</h1>

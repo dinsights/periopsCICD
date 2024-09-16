@@ -432,15 +432,25 @@ Thanks :)*/
             <input type="hidden" id="temp_id" name="question_id" value="{{ $data->id }}">
             <div class="form-group">
                <div class="row">
-                    <div class="col-md-2"><label>Content Name <span class="error">*</span></label></div>
-                    <input type="text" class="form-control col-md-3" name="content_title" value="{{ $data->content_title }}">
+                    <div class="col-md-4 form-group mb-3">
+                        <label class="">Content Title <span class="error">*</span></label>  
+                        <input type="text" class="form-control" name="content_title" value="{{ $data->content_title }}">
+                    </div>  
+                    <div class="col-md-4 form-group mb-3">
+                        <label class="">Sequence <span class="error">*</span></label>
+                        <input type="number" class="form-control " name="sequence" id="sequence" value="{{ $data->sequence }}">       
+                    </div>
+                    <div class="col-md-4 form-group mb-3">
+                            <label>Surgery</label>
+                            @selectsurgery("surgery", ["id" => "surgery"])
+                     </div>
+
                     <div class="col-md-2 offset-md-1" style="display:none"><label>Content Type <span class="error">*</span></label></div>
 
                     <select class="custom-select col-md-3" name="template_type" id="template_type" style="display:none">
                          <option value="{{ 6 }}">Decision Tree</option>
                     </select>
-                    <label class="col-md-2 offset-md-1" >Sequence</label>
-                    <input type="number" class="form-control col-md-3" name="sequence" id="sequence" value="{{ $data->sequence }}"> 
+                    
                </div>
             </div>
             <div class="form-group" style="display:none">
@@ -660,34 +670,30 @@ Thanks :)*/
                    
             }   
 
-                           $queData = json_decode($data['question']); ?>
-
-
-
-
+                           $queDatas = json_decode($data['question']); 
+                           foreach($queDatas->question as $key => $qdata){
+                            $queData = $qdata;
+                            //dd($key);
+                           ?>
 <div class="tree" id="decision_tree_content">
     <ul>
-		<li class="question_tree" id="question_tree_1">
-			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question 1</button>
+		<li class="question_tree" id="question_tree_<?php echo $key; ?>" style="margin-top:50px;">
+			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question {{$key}}</button>
             <div class="question_div" id="demo">
                         <div class="form-group" id = "question">
                             <div class="row">
 							<?php
-                           
-                            if(property_exists($queData->question->qs, 'opt')){ 
-                                $c = count((array)$queData->question->qs->opt) ; 
-								$allKeys = array_keys((array)$queData->question->qs->opt);
+                            if(property_exists($queData->qs, 'opt')){ 
+                                $c = count((array)$queData->qs->opt) ; 
+								$allKeys = array_keys((array)$queData->qs->opt);
 								$co = $allKeys[$c-1];
                             }
 							?>
-                            <input type="hidden" value="<?php if(property_exists($queData->question->qs, 'opt')){ echo $co ; }else{echo 0;} ?>" id="lbcount">    
+                            <input type="hidden" value="<?php if(property_exists($queData->qs, 'opt')){ echo $co ; }else{echo 0;} ?>" id="lbcount">    
                             <input type="hidden" value="0" id="count">
                             <input type="hidden" value="0" id="subcounter">
-                                    <label class="col-md-2">Question 1 <span class="error">*</span></label>
-                                    
-                                    <!--<input type="text" name="DT[qs][q]" class="form-control col-md-3 qt" value="">-->
-                                    <textarea name="DT[qs][q]" class="form-control col-md-3 qt" >{{$queData->question->qs->q}}</textarea>
-                                    <!--i class="i-Add col-md-2" id="addQuestion" style="color: #2cb8ea;  font-size: 22px;"></i-->
+                                    <label class="col-md-2">Question {{$key}} <span class="error">*</span></label>
+                                    <textarea name="DT[{{$key}}][qs][q]" class="form-control col-md-3 qt" >{{$queData->qs->q}}</textarea>
                             </div>   
                         </div>
 
@@ -696,13 +702,12 @@ Thanks :)*/
                                 <div class="col-md-2">
                                     <label>Answer Format <span class="error">*</span></label>
                                 </div>
-                                <!-- @selectanswerformat("question[q][1][answerFormat]",["id" => "answerFormat", "class" => "form-control custom-select col-md-3"]) -->
-                                <select class="custom-select col-md-3" name="DT[qs][AF]" id="answerFormat" onchange="getChild(this)"> 
-                                    <option value="{{ 3 }}" <?php if ($queData->question->qs->AF==3){echo 'selected';} ?>>Radio</option>
-                                    <option value="{{ 2 }}" <?php if ($queData->question->qs->AF==2){echo 'selected';} ?>>Textbox</option>
+                                <select class="custom-select col-md-3" name="DT[{{$key}}][qs][AF]" id="answerFormat" onchange="getChild(this)"> 
+                                    <option value="{{ 3 }}" <?php if ($queData->qs->AF==3){echo 'selected';} ?>>Radio</option>
+                                    <option value="{{ 2 }}" <?php if ($queData->qs->AF==2){echo 'selected';} ?>>Textbox</option>
                                     
-                                    <option value="{{ 5 }}" <?php if ($queData->question->qs->AF==5){echo 'selected';} ?>>Textarea</option>
-                                    <option value="{{ 1 }}" <?php if ($queData->question->qs->AF==1){echo 'selected';} ?>>Checkbox</option>
+                                    <option value="{{ 5 }}" <?php if ($queData->qs->AF==5){echo 'selected';} ?>>Textarea</option>
+                                    <option value="{{ 1 }}" <?php if ($queData->qs->AF==1){echo 'selected';} ?>>Checkbox</option>
                                 </select>
                             </div> 
                         </div>
@@ -710,7 +715,7 @@ Thanks :)*/
                         <div class="form-group" id="labels">
                             <div class="row labels_container" id="labels_container_1">
                                         <label class="col-md-2">Response Content </label>
-                                        <div class="col-md-1"><i id="add1" type="button" <?php if($queData->question->qs->AF==2 || $queData->question->qs->AF==5){ ?> onclick="addLabelsQue(this);" <?php }else{ ?> onclick="addLabels(this);" <?php } ?> class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
+                                        <div class="col-md-1"><i id="add1" type="button" <?php if($queData->qs->AF==2 || $queData->qs->AF==5){ ?> onclick="addLabelsQue(this);" <?php }else{ ?> onclick="addLabels(this);" <?php } ?> class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
                                         <!--div class="new-text-div col-md-10"></div-->
                                     <!-- @text("label", ["id" => "label", "placeholder" => "Enter Label", "class" => "form-control col-md-3"]) -->
                                
@@ -719,25 +724,16 @@ Thanks :)*/
                     </div>
                     </a>   
 			<ul  class="new-text-div">
-            <?php
-                           //dd($queData);
-                          // echo $queData->question->qs->q; 
-                           //echo "<br>";                          
-                           //echo $queData->question->qs->AF; 
-                           //echo "<br>";  
-                           
-                           //echo "<pre>";
-                           if(property_exists($queData->question->qs, 'opt')){ renderTree($queData->question->qs->opt,'DT[qs][q]','1','question_tree_');}
-                           //print_r($queData->question->qs);
-                         
-                                
-                           ?> 
+            <?php           
+                if(property_exists($queData->qs, 'opt')){ renderTree($queData->qs->opt,'DT['.$key.'][qs][q]',$key,'question_tree_');}              
+            ?> 
 				
 			</ul>
 		</li>
 	</ul>
 </div>
 
+<?php } ?>
                            
 <div class="card-footer">
     <div class="mc-footer">
@@ -1059,7 +1055,8 @@ $(document).ready(function(){
 
 
 	
-    // var module_id = {{$data->module_id}};
+     //var module_id = {{$data->module_id}};
+     //var surgery = {{$data->surgery}};
     // var submodule_id = {{$data->component_id}};
     // var stage_id = {{($data->stage_id != "") ? $data->stage_id : 0 }};
     // var stage_code = {{ ($data->stage_code != "") ? $data->stage_code : 0 }}
@@ -1069,6 +1066,7 @@ $(document).ready(function(){
     //util.updateSubModuleList(parseInt(module_id), $("#sub_module"), parseInt(submodule_id));
    // util.updateStageList(parseInt(submodule_id), $("#stages"), parseInt(stage_id));
     //util.updateStageCodeList(parseInt(stage_id), $("#stage_code"), parseInt(stage_code));
+     //$("#surgery").val(surgery);
     $("[name='module']").on("change", function () {
         util.updateSubModuleList(parseInt($(this).val()), $("#sub_module"));
     });

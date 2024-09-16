@@ -53,12 +53,14 @@ class Users extends Authenticatable
         'dob',
         'password',
         'role',
-        'org_id',
-        'profile_img',
+        'address',
+        'city',
+        // 'org_id',
+        // 'profile_img',
         'gender',
-        'report_to',
-        'emp_id',
-        'extension',
+        //'report_to',
+        //'emp_id',
+        //'extension',
         'number',
         'country_code',
         'otp_code', // add by anand
@@ -221,14 +223,14 @@ class Users extends Authenticatable
             "id"           => $this->id,
             "f_name"       => $this->f_name,
             "l_name"       => $this->l_name,
+            "m_name"       => $this->m_name,
             "email"        => $this->email,
             "status"       => $this->status,
             "role"         => $this->role,
-            "org_id"       => $this->org_id,
-            "profile_img"  => $this->profile_img,
-            "partner_id"   => $this->partner_id,
-            "report_to"    => $this->report_to,
-            "practice__id" => $this->practice__id,
+            "dob"          => $this->dob,
+            "address"      => $this->address,
+            "gender"       => $this->gender,
+            "city"         => $this->city,
             "category_id"  => $this->category_id,
             "emp_id"       => $this->emp_id
 
@@ -285,9 +287,6 @@ class Users extends Authenticatable
         return $cm;
     }
 
-
-
-
     public static function RpmActiveCareManager()
     {
         $cm = DB::select("select u.id, u.f_name, u.l_name, r.role_name 
@@ -305,6 +304,8 @@ class Users extends Authenticatable
         }
         return $cm;
     }
+
+
     public static function caremanagerPatients($caremanagerid)
     {
         $p = DB::table('task_management.user_patients')

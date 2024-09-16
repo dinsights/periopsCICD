@@ -25,11 +25,11 @@ class providersAddRequest extends FormRequest
         return validationRules(True,
             [   'practice_id'          =>'required|integer', 
                 // 'name'                 =>'required|unique:ren_core.providers,name',
-                'provider_type_id'     =>'required|integer',
-                'provider_subtype_id'  =>'nullable|integer',
+                // 'provider_type_id'     =>'required|integer', 
+                // 'provider_subtype_id'  =>'nullable|integer',
                 'speciality_id'        =>'nullable|integer',
-                'name'                 =>'required|min:2|max:50|regex:/^[a-zA-Z- . , ( )]*$/',//[a-zA-Z0-9- ]
-                'phone'                =>'required|phone|max:14',
+                // 'name'                 =>'required|min:2|max:50|regex:/^[a-zA-Z- . , ( )]*$/',//[a-zA-Z0-9- ]
+                // 'phone'                =>'required|phone|max:14',
                 'address'              =>'required|address|min:3', 
                 'email'                =>'required|email:rfc,dns|regex:/^[a-zA-Z0-9_.-]+@[a-zA-Z.]+.[a-zA-Z]$/',//email:rfc,dns|
                 // 'physicians_uid'    =>'required',

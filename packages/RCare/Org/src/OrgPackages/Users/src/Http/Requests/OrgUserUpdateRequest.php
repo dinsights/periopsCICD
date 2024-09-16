@@ -29,14 +29,17 @@ class OrgUserUpdateRequest extends FormRequest
                 'l_name'                => 'required|alpha_spaces|max:50',
                 'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email,'.$request->id,
                 'role'                  => 'required|integer',
-                'report_to'             => 'required|integer',
+                // 'report_to'             => 'required|integer',
                 'status'                => 'required|integer', 
+                'country_code'          => 'required',
+                'dob'                   => 'required',
+                'gender'                => 'required',
                /* 'practice__id'          => 'required',*/
                 // 'profile_img'           => 'required',
                 // 'category_id'           => 'required',
-               'extension'              =>'nullable|min:2|regex:/^[0-9]*$/',
-                'office_id'             => 'nullable|integer',
-                "emp_id"                => 'required|alpha_num|max:10|unique:ren_core.users,emp_id,'.$request->id
+            //    'extension'              =>'nullable|min:2|regex:/^[0-9]*$/',
+            //     'office_id'             => 'nullable|integer',
+            //     "emp_id"                => 'required|alpha_num|max:10|unique:ren_core.users,emp_id,'.$request->id
             ]
         );
 

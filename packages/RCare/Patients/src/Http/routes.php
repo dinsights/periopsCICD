@@ -22,10 +22,11 @@ Route::middleware(["auth", "roleAccess", "web"])->group(function () {
         Route::get('/patients', 'RCare\Patients\Http\Controllers\PatientController@index');
     });
 });
-// Authenticated user only routes
+// Authenticated user only routes 
 Route::middleware(["auth", "web"])->group(function () {
     Route::prefix('patients')->group(function () { 
-        Route::get('/patients-list', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
+         Route::get('/patients-list/{patient_id}/{practice_id}/{provider_id}/{surgery_date}/{que_status}', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
+        // Route::get('/patients-list/{practices}/{surgerydate}/{questionnairestatus}', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         Route::get('/patientdetails/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetching')->name('patient.details');   
         Route::post('/patient-surgery', 'RCare\Patients\Http\Controllers\PatientController@savePatientSurgeryData')->name("save.patient.surgeryData");
        
@@ -33,8 +34,18 @@ Route::middleware(["auth", "web"])->group(function () {
         
         Route::get('/questions/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetchQuestions')->name('questions'); 
         Route::get('/questions-render/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetchTreeQuestions')->name('questions.render'); 
+        Route::post('/send-questions-render/{id}', 'RCare\Patients\Http\Controllers\PatientController@sendTreeQuestions')->name('questions.render'); 
         Route::get('/patient-relationship-questionnaire/{patient_id}/{module_id}/{component_id}/patient-relationship-questionnaire', 'RCare\Patients\Http\Controllers\PatientController@fetchPatientRelationshipQuestionnaires')->name('patient_relationship_questionnaire');
         Route::post('/monthly-monitoring-call-relationship', 'RCare\Patients\Http\Controllers\PatientController@SaveCallRelationship')->name('monthly.monitoring.call.relationship');
+        //Surgery
+        Route::get('/surgery-list/{id}/search', 'RCare\Patients\Http\Controllers\PatientController@getPatientSurgeryData')->name('surgery_list_search'); 
+        Route::get('/countryCode','RCare\Patients\Http\Controllers\PatientController@getCountryCode');
+        
+        Route::get('/withoutLoginQuestionnaire','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');  
+        
+        Route::get('/questionnaire/{id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');
+
+        Route::get('/get-master-question/{patientId}/{moduleId}/{componentId}/{stageId}/{stepId}/render', 'RCare\Patients\Http\Controllers\PatientController@getTemplateQuestion')->name('get.master.question');
     });
 });
 
