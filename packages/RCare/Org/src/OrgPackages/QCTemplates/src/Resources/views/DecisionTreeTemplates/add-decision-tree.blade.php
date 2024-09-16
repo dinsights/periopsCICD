@@ -306,6 +306,7 @@ The markup will be simple nested lists
                     </div>
                 </div>
             </div-->  
+            <input type='hidden' id='counter' value='1'>
 <div class="tree" id="decision_tree_content">
     <ul>
 		<li class="question_tree" id="question_tree_1">
@@ -317,21 +318,16 @@ The markup will be simple nested lists
                             <input type="hidden" value="0" id="count">
                             <input type="hidden" value="0" id="subcounter">
                                     <label class="col-md-2">Question 1 <span class="error">*</span></label>
-                                    <!--@text("question", ["name" => "DT[qs][q]", "placeholder" => "Enter Question", "class" => "form-control col-md-3 qt"])-->
-                                    <textarea name="DT[qs][q]" class="form-control col-md-3 qt" placeholder="Enter Question"></textarea>
-                                    <!--i class="i-Add col-md-2" id="addQuestion" style="color: #2cb8ea;  font-size: 22px;"></i-->
-                                    
+                                    <textarea name="DT[1][qs][q]" class="form-control col-md-3 qt" placeholder="Enter Question"></textarea>
                             </div>   
                             <div class="row"><span id="error" class="col-md-9" style="display:none;color:red">Please enter question</span></div>
                         </div>
-
                         <div class="form-group" id="dropdown">
                             <div class="row">
                                 <div class="col-md-2">
                                     <label>Answer Format <span class="error">*</span></label>
                                 </div>
-                                <!-- @selectanswerformat("question[q][1][answerFormat]",["id" => "answerFormat", "class" => "form-control custom-select col-md-3"]) -->
-                                <select class="custom-select col-md-3" name="DT[qs][AF]" id="answerFormat" onchange="getChild(this)"> 
+                                <select class="custom-select col-md-3" name="DT[1][qs][AF]" id="answerFormat" onchange="getChild(this)"> 
                                     <option value="{{ 3 }}">Radio</option>
                                     <option value="{{ 2 }}">Textbox</option>
                                     <option value="{{ 5 }}">Textarea</option>
@@ -342,52 +338,23 @@ The markup will be simple nested lists
 
                         <div class="form-group" id="labels">
                             <div class="row labels_container" id="labels_container_1">
-                                        <label class="col-md-2">Response Content </label>
-                                        <div class="col-md-1"><i id="add1" type="button" onclick="addLabels(this);" class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
-                                        <!--div class="new-text-div col-md-10"></div-->
-                                    <!-- @text("label", ["id" => "label", "placeholder" => "Enter Label", "class" => "form-control col-md-3"]) -->
-                               
+                                <label class="col-md-2">Response Content </label>
+                                <div class="col-md-1"><i id="add1" type="button" onclick="addLabels(this);" class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
                             </div>   
                         </div>
                     </div>
                     </a>   
 			<ul  class="new-text-div">
                 
-				<!--li>
-					<a href="#">Child</a>
-					<ul>
-						<li>
-							<a href="#">Grand Child</a>
-						</li>
-					</ul>
-				</li>
-				<li>
-					<a href="#">Child</a>
-					<ul>
-						<li><a href="#">Grand Child</a></li>
-						<li>
-							<a href="#">Grand Child</a>
-							<ul>
-								<li>
-									<a href="#">Great Grand Child</a>
-								</li>
-								<li>
-									<a href="#">Great Grand Child</a>
-								</li>
-								<li>
-									<a href="#">Great Grand Child</a>
-								</li>
-							</ul>
-						</li>
-						<li><a href="#">Grand Child</a></li>
-					</ul>
-				</li-->
 			</ul>
 		</li>
 	</ul>
 </div>
+
 <div class="tree" id="append_div">
 </div>
+
+<button type="button" class="btn btn-info" style="height: fit-content;" id="addNextQuestion">Add Questuion</button>
 <div class="card-footer">
     <div class="mc-footer">
         <div class="row">
@@ -582,22 +549,22 @@ $(document).on('click', 'i.lremove', function( e ) {
     
 
 
-/*
-$('#addQuestion').on('click', function( e ) {
+
+$('#addNextQuestion').on('click', function( e ) {
         $.ajax({
-        url: "get-form",
+        url: "next-question",
         success: function (data) {  
             template = $(data);
             var count=parseInt($('#counter').val()) + 1;
             $('#counter').val(count);
 
             template.find('.question_tree').attr('id', 'question_tree_'+count);
-            template.find('.btn-info').attr('data-target', '#appendedQuestion_'+count);
-            template.find('.appendedQuestion').attr('id', 'appendedQuestion_'+count);           
-            template.find('#question').attr('name', "question[q]["+count+"][questionTitle]");
-            template.find('#question').attr('id', 'question_'+count);
-            template.find('#answerFormat').attr('name', "question[q]["+count+"][answerFormat]");
-            template.find('#answerFormat').attr('id', 'answerFormat_'+count);
+            //template.find('.btn-info').attr('data-target', '#appendedQuestion_'+count);
+            //template.find('.appendedQuestion').attr('id', 'appendedQuestion_'+count);           
+            template.find('.qt').attr('name', "DT["+count+"][qs][q]");
+            //template.find('#question').attr('id', 'question_'+count);
+            template.find('#answerFormat').attr('name', "DT["+count+"][qs][AF]");
+            template.find('#answerFormat').attr('id', 'answerFormat'+count);
             // $('#label').attr('name', "question[q]["+count+"][label]");
             // $('#label').attr('id', 'label_'+count);
 
@@ -612,7 +579,7 @@ $('#addQuestion').on('click', function( e ) {
         dataType: 'html'
         });
         
-    });*/
+    });
    
 function questionRemove(obj){
 

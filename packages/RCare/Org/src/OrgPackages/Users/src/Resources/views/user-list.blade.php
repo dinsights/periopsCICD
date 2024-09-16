@@ -1,4 +1,4 @@
-@extends('Theme::layouts_2.master')
+@extends('Theme::layouts_2.to-do-master')
 @section('page-css')
 
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
@@ -221,28 +221,47 @@
                                                 </div> 
                                             </div>
                                             <div class="row">
-                                                <div class="col-md-4 form-group mb-3">
+                                                <div class="col-md-2 form-group mb-3">
                                                     <label for="email"><span class="error">*</span> Email Address</label>
-                                                     @email("email", ["id" => "edit-email", "class" => " "])
+                                                     @email("email", ["id" => "edit-email"])
                                                 </div>
                                                 <div class="col-md-2 form-group mb-3">
                                                     <label>Country Code</label>
                                                     @selectcountrycode("country_code", ["id" => "edit_country_code"]) 
                                                 </div> 
                                                 <div class="col-md-2 form-group mb-3">
-                                                    <label for="password"><span class="error">*</span> Contact Number (MFA)</label>
+                                                    <label for="password"><span class="error">*</span> Contact Number</label>
                                                         @phone("number", ["id"=> "edit-number"])
+                                                </div>
+                                                <div class="col-md-2 form-group mb-3" >
+                                                    <label for="dob"><span class="error">*</span> Date of Birth</label>
+                                                    @date("dob",["id"=> "edit-dob"])
+                                                </div>
+                                                <div class="col-md-2 form-group mb-3">
+                                                    <label for="gender"><span class="error">*</span> Gender</label>
+                                                    <select name="gender" id="edit-gender" class="custom-select show-tick">
+                                                        <option value="0">Male</option>
+                                                        <option value="1">Female</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-2 form-group mb-3">
+                                                    <label for="city">City</label>
+                                                    @text("city", ["id" => "edit-city", "class" => "capitalize"])
                                                 </div>
                                             </div> 
                                         </div>
                                         <div class="separator-breadcrumb border-top"></div>
                                         <div class="row">
                                             <div class="col-md-6 form-group mb-3">
+                                                <label for="addr1">Address</label>
+                                                @text("address", ["id" => "edit-address"])
+                                            </div>
+                                            <div class="col-md-6 form-group mb-3">
                                                 <label for="role"><span class="error">*</span> Role</label>
                                                  @selectorgrole("role", ["id" => "edit-roles"])
                                             </div>
-
                                         </div>
+                                        <div class="separator-breadcrumb border-top"></div>
                                         <div class="row">
                                             <div class="col-md-4 form-group mb-3" >
                                                 <label for="Status"><span class="error">*</span>Status</label>

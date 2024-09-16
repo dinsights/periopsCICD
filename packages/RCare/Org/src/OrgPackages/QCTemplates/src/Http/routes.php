@@ -26,7 +26,7 @@ Route::middleware(["auth", "roleAccess", "web"])->group(function () {
         Route::get('/decisiontree-template', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@listDecision')->name('rpm-decisiontree-template');
     });
     Route::prefix('patients')->group(function () {
-        // Route::get('/content-template', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\ContentTemplateController@listContentTemplates')->name('patients-content-template');
+         Route::get('/content-template', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\ContentTemplateController@listContentTemplates')->name('patients-content-template');
         Route::get('/questionnaire-template', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@listQuestionnaireTemplates')->name('patients-questionnaire-template');
          Route::get('/decisiontree-template', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@listDecision')->name('patients-decisiontree-template');
     });
@@ -142,6 +142,7 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/add-decisiontree-template', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@addDecision')->name('add-decisiontree-template');
         Route::post('save-dtemplate', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@saveDTemplate')->name('save-dtemplate');
         Route::view('dynamic-template-decision', 'QCTemplates::DecisionTreeTemplates.questionnairetest');
+        Route::view('next-question', 'QCTemplates::DecisionTreeTemplates.nextQuestion');
         Route::get('view-decisiontree-template/{id}', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@disableviewdecisiontree');
         Route::get('update-decisiontree-template/{id}', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@viewdecisiontree');
         Route::post('EditDecisionTree', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@EditDecision')->name('edit-Decision-Tree');

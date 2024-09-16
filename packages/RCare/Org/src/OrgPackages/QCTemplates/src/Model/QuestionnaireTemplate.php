@@ -42,7 +42,8 @@ class QuestionnaireTemplate extends Model
         'one_time_entry',
         'display_months',
         'score',
-        'tags'
+        'tags',
+        'surgery'
     ];
 
     public function template(){

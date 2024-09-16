@@ -4602,15 +4602,15 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
             }
         }
         if (isset($request->template_id)) {
-            foreach ($template_id as $key => $value) {
-                CallWrap::where('patient_id', $patient_id)->where('template_type', 'dt' . $value)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
-            }
+            // foreach ($template_id as $key => $value) {
+            //     CallWrap::where('patient_id', $patient_id)->where('template_type', 'dt' . $value)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
+            // }
         }
-        CallWrap::where('patient_id', $patient_id)->where('topic', 'Last Month follow up')->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
-        CallWrap::where('patient_id', $patient_id)->where('topic', 'Greatest health concern')->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
+        // CallWrap::where('patient_id', $patient_id)->where('topic', 'Last Month follow up')->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
+        // CallWrap::where('patient_id', $patient_id)->where('topic', 'Greatest health concern')->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
         $t = array("Upcoming office visits", "Other issues?", "Preferred day/time?", "Annual screenings/vaccinations?", "Topic's for next month");
         foreach ($t as $k => $v) {
-            CallWrap::where('patient_id', $patient_id)->where('topic', $v)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
+           // CallWrap::where('patient_id', $patient_id)->where('topic', $v)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
         }
         if (isset($follow_up_date->rec_date)) {
             $fud = $follow_up_date->rec_date;
@@ -4619,7 +4619,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
         } else {
             $follow_up = '';
         }
-        $last_sub_sequence = CallWrap::where('patient_id', $patient_id)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->where('sequence', $sequence)->max('sub_sequence');
+        $last_sub_sequence = 0;//CallWrap::where('patient_id', $patient_id)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->where('sequence', $sequence)->max('sub_sequence');
         $new_sub_sequence = $last_sub_sequence + 1;
         $note = array(
             'uid'                 => $uid,
@@ -4631,11 +4631,11 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
             'sequence'            => $sequence,
             'sub_sequence'        => $new_sub_sequence
         );
-        if (CallWrap::where('patient_id', $patient_id)->where('topic', 'Last Month follow up')->exists()) {
-            CallWrap::where('patient_id', $patient_id)->where('topic', 'Last Month follow up')->update($note);
-        } else {
-            CallWrap::create($note);
-        }
+        // if (CallWrap::where('patient_id', $patient_id)->where('topic', 'Last Month follow up')->exists()) {
+        //     CallWrap::where('patient_id', $patient_id)->where('topic', 'Last Month follow up')->update($note);
+        // } else {
+        //     CallWrap::create($note);
+        // }
         $new_sub_sequence = $new_sub_sequence + 1;
         $note1 = array(
             'uid'                 => $uid,
@@ -4647,14 +4647,14 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
             'sequence'            => $sequence,
             'sub_sequence'        => $new_sub_sequence
         );
-        if (CallWrap::where('patient_id', $patient_id)->where('topic', 'Greatest health concern')->exists()) {
-            CallWrap::where('patient_id', $patient_id)->where('topic', 'Greatest health concern')->update($note1);
-        } else {
-            CallWrap::create($note1);
-        }
+        // if (CallWrap::where('patient_id', $patient_id)->where('topic', 'Greatest health concern')->exists()) {
+        //     CallWrap::where('patient_id', $patient_id)->where('topic', 'Greatest health concern')->update($note1);
+        // } else {
+        //     CallWrap::create($note1);
+        // }
         if (isset($request->template_id)) {
             foreach ($template_id as $key => $value) {
-                CallWrap::where('patient_id', $patient_id)->where('template_type', 'dt' . $value)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
+                //CallWrap::where('patient_id', $patient_id)->where('template_type', 'dt' . $value)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
                 $DT_topics0 = [];
                 $dti = sanitizeMultiDimensionalArray($request['DT' . $key]);
                 $i = 0;
@@ -4723,7 +4723,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                     );
                     //print_r($notes);
                     if ($invalue != '') {
-                        CallWrap::create($notes);
+                        //CallWrap::create($notes);
                     }
                     $sqind++;
                 }
@@ -4754,7 +4754,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                     'sub_sequence'        => $new_sub_sequence
                 );
                 if (sanitizeVariable($request->monthly_notes[$key]) != "") {
-                    CallWrap::create($monthly_notes_insert);
+                   // CallWrap::create($monthly_notes_insert);
                 }
                 if ($ins == 1) {
                     QuestionnaireTemplatesUsageHistory::create($data);
@@ -4764,7 +4764,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
             }
         }
         //record time
-        $record_time  = CommonFunctionController::recordTimeSpent($start_time, $end_time, $patient_id, $module_id, $component_id, $stage_id, $billable, $uid, $step_id, $form_name, $form_start_time, $form_save_time);
+        //$record_time  = CommonFunctionController::recordTimeSpent($start_time, $end_time, $patient_id, $module_id, $component_id, $stage_id, $billable, $uid, $step_id, $form_name, $form_start_time, $form_save_time);
         foreach ($t as $k => $v) {
             $new_sub_sequence = $new_sub_sequence + 1;
             $note2 = array(
@@ -4778,14 +4778,14 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                 'sub_sequence'        => $new_sub_sequence
             );
 
-            if (CallWrap::where('patient_id', $patient_id)->where('topic', $v)->exists()) {
-                CallWrap::where('patient_id', $patient_id)->where('topic', $v)->update($note2);
-            } else {
-                CallWrap::create($note2);
-            }
+            // if (CallWrap::where('patient_id', $patient_id)->where('topic', $v)->exists()) {
+            //     CallWrap::where('patient_id', $patient_id)->where('topic', $v)->update($note2);
+            // } else {
+            //     CallWrap::create($note2);
+            // }
         }
         //return response()->json(['success' => "Added successfully."]);
-        return response(['form_start_time' => $form_save_time]);
+        //return response(['form_start_time' => $form_save_time]);
         /*  DB::commit();
         } catch(\Exception $ex) {
             DB::rollBack();

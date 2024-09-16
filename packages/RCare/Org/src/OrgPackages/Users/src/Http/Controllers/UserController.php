@@ -75,6 +75,7 @@ class UserController extends Controller {
                 'address'      => sanitizeVariable($request->address),
                 'city'         => sanitizeVariable($request->city),
                 'dob'          => sanitizeVariable($request->dob),
+                'gender'       => sanitizeVariable($request->gender),
             );
              //dd($userdata);
             $user = Users::create($userdata);
@@ -121,7 +122,6 @@ class UserController extends Controller {
            return Datatables::of($data)  
             ->addIndexColumn() 
             ->addColumn('action', function($row){ 
-                // dd($row->role);
             $cid = session()->get('userid');
             $usersdetails = Users::where('id',$cid)->get();
             $roleid = $usersdetails[0]->role ; 
@@ -132,16 +132,17 @@ class UserController extends Controller {
             }else {
                 $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_active" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
             }
-            if($row->block_unblock_status == 1 || $row->temp_lock_time != null && $row->temp_lock_time != "00:00:00"){
-                $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_block" data-toggle="tooltip" data-original-title="Unlock"  title="Unlock">Unlock</a>';
-            }else{
-              //  $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_block" data-toggle="tooltip" data-original-title="Block"  title="Block">Block</a>';
-            }
+            
+            // if($row->block_unblock_status == 1 || $row->temp_lock_time != null && $row->temp_lock_time != "00:00:00"){
+            //     $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_block" data-toggle="tooltip" data-original-title="Unlock"  title="Unlock">Unlock</a>';
+            // }else{
+            //   //  $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_block" data-toggle="tooltip" data-original-title="Block"  title="Block">Block</a>';
+            // }
 
-            if($roleid == 6){
-                $btn1 = '<a href="#" title="Login As"><button type="button" id ="loginas'.$row->id.'"class="btn btn-primary_loginas" onclick="loginAction('.$row->id.')">Login As</button></a>';    
-                $btn = $btn.$btn1; 
-            } 
+            // if($roleid == 6){
+            //     $btn1 = '<a href="#" title="Login As"><button type="button" id ="loginas'.$row->id.'"class="btn btn-primary_loginas" onclick="loginAction('.$row->id.')">Login As</button></a>';    
+            //     $btn = $btn.$btn1; 
+            // } 
             
             return $btn;
             })
@@ -162,54 +163,22 @@ class UserController extends Controller {
         $id =   sanitizeVariable($request->id);
         $users = Users::find($id);
         $userId = $users->id;
-        
-            if($request->role == '6'){
-                $reportto = 0;
-            }else{
-                $reportto = sanitizeVariable($request->report_to);
-            }
-        $update_users = array(
-                    'f_name'       => sanitizeVariable($request->f_name), 
-                    'l_name'       => sanitizeVariable($request->l_name), 
-                    'email'        => sanitizeVariable($request->email),  
-                    'status'       => sanitizeVariable($request->status), 
-                    'role'         => sanitizeVariable($request->role),
-                    'category_id'  => 2, 
-                    'org_id'       => sanitizeVariable($request->org_id),
-                    'report_to'    => $reportto, 
-                    'practice__id' => sanitizeVariable($request->practice__id),
-                    'emp_id'       => sanitizeVariable($request->emp_id), 
-                    'profile_img'  => $img_path,
-                    'updated_by'   => session()->get('userid'),
-                    'status'       => 1,
-                    'extension'    => sanitizeVariable($request->extension),
-                    'office_id'    => sanitizeVariable($request->office_id),
-                    'number'    => str_replace(" ", "", sanitizeVariable($request->number)),
-                    'country_code' => sanitizeVariable($request->country_code),
-                  //  'responsibility_id' => $myJSON//$res
-            ); 
-            // dd($update); 
-        $user_update = Users::where('id',$id)->update($update_users);
-        $responsibility_id = sanitizeVariable($request->responsibility_id);
-            $myJSON = json_encode($responsibility_id);
-            $json = json_decode($myJSON); 
-            if($json!=''){  
-                UsersResponsibility::where('user_id',$userId)->delete();
-                foreach($json as $key => $val) {
-                    // echo "$key = $val<br/>"; 
-                    if(!empty($key) &&  !empty($val)){
-                        $UpdateUsersResponsibility =array(
-                            'user_id' =>$userId,  
-                            'responsibility_id' => $key,
-                            'created_by' =>  session()->get('userid'),
-                            'updated_by' => session()->get('userid')
-                        ); 
-                        // print_r($UpdateUsersResponsibility);
-                        UsersResponsibility::create($UpdateUsersResponsibility);
-                    }
-                } 
-            }
-   
+            $update_users = array(
+                'f_name'       => sanitizeVariable($request->f_name), 
+                'l_name'       => sanitizeVariable($request->l_name),
+                'm_name'       => sanitizeVariable($request->m_name),
+                'role'         => sanitizeVariable($request->role),
+                'email'        => sanitizeVariable($request->email), 
+                'updated_by'   => session()->get('userid'),
+                'number'       => str_replace(" ", "", sanitizeVariable($request->number)),
+                'country_code' => sanitizeVariable($request->country_code),
+                'address'      => sanitizeVariable($request->address),
+                'city'         => sanitizeVariable($request->city),
+                'dob'          => sanitizeVariable($request->dob),
+                'gender'       => sanitizeVariable($request->gender),
+            );
+                        // dd($update); 
+        $user_update = Users::where('id',$id)->update($update_users);   
     }
     //User level MFA
     public function updateUserlevelMfa(Request $request) {

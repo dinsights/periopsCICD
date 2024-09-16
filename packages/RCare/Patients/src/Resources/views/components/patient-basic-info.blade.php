@@ -1,6 +1,6 @@
 <div id='success'></div>
-<div class="row mb-4">
-    <div class="col-md-12">
+<div class="">
+    <div class="col-lg-12 mb-3 mt-3 ">
         <div class="card grey-bg">
             <div class="card-body">             
                 <div class="form-row">
@@ -35,12 +35,12 @@
                                     <i class="text-muted i-Post-Sign"></i> : {{ $patient[0]->city}} {{ $patient[0]->state}} {{ $patient[0]->address}} {{ $patient[0]->zipcode}}</label> 
                             </div>
 
-                            <div class="col-md-4 right-divider">  
+                            <div class="col-md-4 right">  
                                 <label for="Practice" data-toggle="tooltip" data-placement="top" title="Practice" data-original-title="Patient Practice">
                                     <i class="text-muted i-Hospital"></i> : 
                                     {{empty($patient[0]->practices['name']) ? '' :  $patient[0]->practices['name']}}
                                 </label><br>
-                                <label for="EMR" data-toggle="tooltip" data-placement="top" title="EMR" data-original-title="Patient EMRrrr">
+                                <label for="surgeryDate" data-toggle="tooltip" data-placement="top" title="surgeryDate" data-original-title="Patient surgeryDate">
                                     <i class="text-muted i-ID-Card"></i>
                                      : {{ empty($patient[0]->surgery_date) ? '' : $patient[0]->surgery_date }}
                                 </label>
@@ -53,6 +53,5 @@
         </div>
     </div>
 </div>
-                                </div>
 
         

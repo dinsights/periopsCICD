@@ -155,7 +155,7 @@
                           <div id="edit-user-password-msg"></div>
                           <form action="{{ route("ajax.user.password.update") }}" id="change_password" name="change_password" method="POST" class="form-horizontal">
                           {{ csrf_field() }}
-                          <input type="text" name="id" id="id">
+                          <input type="text" name="phy_id" id="phy_id">
                               <div class="card-body">
                                   <div class="form-row ">
                                       <div class="col-md-6 form-group mb-3">

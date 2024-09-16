@@ -29,7 +29,7 @@ class RCareServiceProvider extends ServiceProvider
         $this->app->register('RCare\RCareAdmin\AdminPackages\Menu\src\Providers\MenuServiceProvider');
         $this->app->register('RCare\RCareAdmin\AdminPackages\AccessMetrics\src\Providers\AccessServiceProvider');
         $this->app->register('RCare\RCareAdmin\AdminPackages\Configuration\src\Providers\ConfigurationServiceProvider');
-        //$this->app->register('RCare\RCareAdmin\AdminPackages\Protocol\src\Providers\ProtocolServiceProvider');
+        // //$this->app->register('RCare\RCareAdmin\AdminPackages\Protocol\src\Providers\ProtocolServiceProvider');
         // $this->app->register('RCare\RCareAdmin\AdminPackages\Scheduler\src\Providers\SchedulerServiceProvider');    
         // $this->app->register('RCare\RCareAdmin\AdminPackages\AccessMetrics\src\Providers\AccessMetricsServiceProvider');
     }

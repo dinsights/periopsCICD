@@ -55,11 +55,12 @@
     $patient_list = \Request::segment(3);
     $showLoader = true;
     ?>
-    <div class="app-admin-wrap layout-horizontal-bar clearfix">
-        @include('Theme::layouts_2.header-menu') <!-- ============ end of header menu ============= -->
-
+    <div class="app-admin-wrap layout-sidebar-vertical sidebar-full">
+         <!-- ============ end of header menu ============= -->
+         @include('Theme::layouts_2.sidebar')
         <!-- ============ Body content start ============= -->
-        <div class="main-content-wrap  d-flex flex-column">
+        <div class="main-content-wrap  mobile-menu-content bg-off-white m-0 d-flex flex-column  flex-grow-1">
+            @include('Theme::layouts_2.header-menu')
             <div class="main-content">
                 @inertia
                 @vite('resources/js/appInertia.js')

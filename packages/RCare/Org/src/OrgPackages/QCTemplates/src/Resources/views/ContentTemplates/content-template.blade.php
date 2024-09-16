@@ -33,10 +33,10 @@
                             <th>No</th>
                             <th>Content Name</th>
                             <th>Type</th> 
-                            <th>Module</th>
+                            <!--th>Module</th>
                             <th>Sub Module</th>
                             <th>Stage</th>
-                            <th>Step</th>
+                            <th>Step</th-->
                             <th>Last Modified By</th>
                             <th>Last Modified On</th>
                             <th>Action</th>
@@ -71,20 +71,20 @@
                         }
                     },
                     {data: 'template.template_type', name: 'template.template_type'},
-                    {data: 'service.module', name: 'service.module'},
-                    {data: 'subservice.components', name: 'subservice.components'},
-                    {data: 'stage.description', name: 'stage.description',render: function(data, type, full, meta){
-                        if(data!='' && data!='NULL' && data!=undefined){
-                            return data;
-                        }else{return '';}
-                        }
-                    },
-                    {data: 'step.description', name: 'step.description',render: function(data, type, full, meta){
-                        if(data!='' && data!='NULL' && data!=undefined){
-                            return data;
-                        }else{return '';}
-                        }
-                    },
+                    //{data: 'service.module', name: 'service.module'},
+                    //{data: 'subservice.components', name: 'subservice.components'},
+                    // {data: 'stage.description', name: 'stage.description',render: function(data, type, full, meta){
+                    //     if(data!='' && data!='NULL' && data!=undefined){
+                    //         return data;
+                    //     }else{return '';}
+                    //     }
+                    // },
+                    // {data: 'step.description', name: 'step.description',render: function(data, type, full, meta){
+                    //     if(data!='' && data!='NULL' && data!=undefined){
+                    //         return data;
+                    //     }else{return '';}
+                    //     }
+                    // },
                     {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                         if(data!='' && data!='NULL' && data!=undefined){
                             return data + ' ' + full.users.l_name;

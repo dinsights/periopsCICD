@@ -56,8 +56,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS',  'RCareNoReply@renovahealth.care'), // 'renova@d-insights.global'), //developer@renovahealth.care
-        'name' => env('MAIL_FROM_NAME', 'RCARE'),
+        'address' => env('MAIL_FROM_ADDRESS',  'renova@d-insights.global'), // 'renova@d-insights.global'), //developer@renovahealth.care
+        'name' => env('MAIL_FROM_NAME', 'PeriOps'),
     ], 
  
     /* 
@@ -84,9 +84,9 @@ return [
     |
     */
 
-    'username' => env('MAIL_USERNAME','RCareNoReply@renovahealth.care'),//'renova@d-insights.global'),//'' //developer@renovahealth.care
+    'username' => env('MAIL_USERNAME','renova@d-insights.global'),//'renova@d-insights.global'),//'' //developer@renovahealth.care
 
-    'password' => env('MAIL_PASSWORD', 'Dak97733'),//RENova@2021//'DevN@2022' 
+    'password' => env('MAIL_PASSWORD', 'RENova@2021'),//RENova@2021//'DevN@2022' 
 
 
  

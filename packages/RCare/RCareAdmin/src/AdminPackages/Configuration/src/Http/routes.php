@@ -10,16 +10,16 @@
 | contains the "web" middleware group. Now create something great!
 |
 */
-Route::middleware(["auth","roleAccess", "web"])->group(function () {
-    Route::prefix('configuration')->group(function () { 
-        Route::get("/configuration", "RCare\RCareAdmin\AdminPackages\Configuration\src\Http\Controllers\ConfigurationController@index")->name("displayConfiguration");
+// Route::middleware(["auth","roleAccess", "web"])->group(function () {
+//     Route::prefix('configuration')->group(function () { 
+//         Route::get("/configuration", "RCare\RCareAdmin\AdminPackages\Configuration\src\Http\Controllers\ConfigurationController@index")->name("displayConfiguration");
 
-    });
-}); 
+//     });
+// }); 
    
 Route::middleware(["auth", "web"])->group(function () {
 Route::prefix('configuration')->group(function () {
-    
+    Route::get("/configuration", "RCare\RCareAdmin\AdminPackages\Configuration\src\Http\Controllers\ConfigurationController@index")->name("displayConfiguration");
 
     Route::post('/createConfiguration', 'RCare\RCareAdmin\AdminPackages\Configuration\src\Http\Controllers\ConfigurationController@createConfiguration')->name('createConfiguration'); 
 

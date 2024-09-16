@@ -241,11 +241,14 @@ $('#addProvider').click(function () {
 	$("form[name='AddProviderForm'] input[name='practice_id']").removeClass('is-invalid');
 	$('[name="practice_id"]').next(".invalid-feedback").html('');
  
-	$("form[name='AddProviderForm'] input[name='provider_type_id']").removeClass('is-invalid');
-	$('[name="provider_type_id"]').next(".invalid-feedback").html('');
- 
-	$('input[name="name"]').removeClass('is-invalid');
-	$('[name="name"]').next(".invalid-feedback").html('');
+	$('input[name=f_"name"]').removeClass('is-invalid');
+	$('[name="f_name"]').next(".invalid-feedback").html('');
+	
+	$('input[name="l_name"]').removeClass('is-invalid');
+	$('[name="l_name"]').next(".invalid-feedback").html('');
+
+	$('input[name="m_name"]').removeClass('is-invalid');
+	$('[name="m_name"]').next(".invalid-feedback").html('');
 
 	$('input[name="email"]').removeClass('is-invalid');
 	$('[name="email"]').next(".invalid-feedback").html('');
@@ -255,7 +258,24 @@ $('#addProvider').click(function () {
 
 	$('input[name="phone"]').removeClass('is-invalid');
 	$('[name="phone"]').next(".invalid-feedback").html('');
+	
+	$('input[name="city"]').removeClass('is-invalid');
+	$('[name="city"]').next(".invalid-feedback").html('');
 
+	$('input[name="dob"]').removeClass('is-invalid');
+	$('[name="dob"]').next(".invalid-feedback").html('');
+
+	$('input[name="gender"]').removeClass('is-invalid');
+	$('[name="gender"]').next(".invalid-feedback").html('');
+
+	$('input[name="country_code"]').removeClass('is-invalid');
+	$('[name="country_code"]').next(".invalid-feedback").html('');
+	
+	$('input[name="qualification"]').removeClass('is-invalid');
+	$('[name="qualification"]').next(".invalid-feedback").html('');
+
+	$('input[name="licenese_number"]').removeClass('is-invalid');
+	$('[name="licenese_number"]').next(".invalid-feedback").html('');
 
 });
 
@@ -269,7 +289,6 @@ $('body').on('click', '.editProvider', function () {
 //addProvidertype
 $('#addProvidertype').click(function () {
 	$('#add_provider_type_modal').modal('show');
-	
 	$('input[name="provider_type"]').removeClass('is-invalid');
 	$('[name="provider_type"]').next(".invalid-feedback").html('');
 

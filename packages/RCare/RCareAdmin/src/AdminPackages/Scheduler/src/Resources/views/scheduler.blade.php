@@ -12,7 +12,7 @@
             <h4 class="card-title mb-3">Scheduler</h4> 
         </div>
         <div class="col-md-1"> 
-            <a class="" href="javascript:void(0)" id="addScheduler"><i class="add-icons i-Administrator" data-toggle="tooltip" data-placement="top" title="Add Scheduler"></i><i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Add Scheduler"></i></a>  
+            <a class="" href="javascript:void(0)" id="addScheduler"><i class="add-icons i-Administrator" data-toggle="tooltip" data-placement="top" title=""></i><i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title=""></i></a>  
         </div>
     </div>
    <!-- ss -->             
@@ -29,9 +29,8 @@
                         <thead>
                             <tr>
                                 <th width="50px">Sr No.</th>
-                                <th>Activity</th>
-                                <th>Services</th>
-                                <th>Day of Execution</th>               
+                                <th>Content Template</th>
+                                <th>Days before Surgery date</th>               
                                 <th>Time of Execution</th> 
                                 <th>Created by</th>
                                 <th>Comments</th> 
@@ -51,49 +50,30 @@
     <div class="modal-dialog">  
         <div class="modal-content">
             <div class="modal-header">
-            <h4 class="modal-title">Add Scheduler</h4>
-            <button type="button" class="close" data-dismiss="modal" onClick="form_clear()">&times;</button>
+            <h4 class="modal-title"></h4>
+              <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
        
             <div class="modal-body">
                <form action="{{route('save.scheduler')}}" name="add_scheduler_form" id="add_scheduler_form"  method="POST" class="form-horizontal">
                 {{ csrf_field() }} 
                 <div class="form-group">  
+                    <input type="hidden" id="hidden_id" name="hidden_id">
                    <div class="row">
-                        <div class="col-md-6  form-group mb-3">
-                            <label for="activity">Activity</label>   
-                            @selectactivitytimertype("activity", ["id" => "activity","class" => "select2"])
-                            <span id="lblError" style="color: red"></span>
+                        <div class="col-md-12 form-group mb-3">
+                            <label for="content_temp_id">Content Template</label>   
+                              @selectcontenttitle("content_temp_id", ["id" => "content_temp_id","class" => "select2"])
+                            <span id="lblError" style="color: red"></span>  
                         </div>
                         <div class="col-md-6 form-group mb-3">
-                            <label for="Services">Services</label><br> 
-                            @foreach($modules as $m)
-                            <input type="checkbox" name="{{$m->module}}" id="services" value="{{$m->id}}" >{{$m->module}} &nbsp; 
-                            @endforeach  
+                            <label>Days before Surgery date </label>
+                                @text("day_before_surgery", ["id" => "day_before_surgery"])          
                         </div>
-                   </div> 
-
-                   <div class="row">
-                        <div class="col-md-8">
-                         <label>Date & Time Execution </label>
-                            <div class="row"> 
-                                <div class="col-md-6 form-group mb-3">
-                                    @date("day_of_execution", ["id" => "day_of_execution"])          
-                                </div>
-                                <div class="col-md-6 form-group mb-3">      
-                                    @timetext("time_of_execution",["id" => "time_of_execution"])  
-                                </div>
-                            </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <label for="time">Time Execution</label>     
+                                @timetext("time_of_execution",["id" => "time_of_execution"])  
                         </div>
-                       
-                       <div  class="col-md-4 form-group mb-3">
-                       <label for="operation">Operation</label>
-                            <select id="operation" name="operation" class="custom-select show-tick select2">
-                                <option value="1" selected>Add</option>
-                                <option value="2">Deduct</option>  
-                            </select> 
-                       </div>
-                   </div>
+                    </div>
 
                    <div class="row">
                         <div class="col-md-12 form-group mb-3">
@@ -118,79 +98,8 @@
     </div>
 </div> 
 
-<!-- <div class="modal fade" id="edit_scheduler_modal" aria-hidden="true">   
-    <div class="modal-dialog">  
-        <div class="modal-content">
 
-            <div class="modal-header">
-            <h4 class="modal-title">Edit Scheduler</h4>
-            <button type="button" class="close" data-dismiss="modal" >&times;</button>
-            </div>
-                
-            <div class="modal-body">
-            <form action="" name="edit_scheduler_form" id="edit_scheduler_form"  method="POST" class="form-horizontal">
-                {{ csrf_field() }} 
-                <div class="form-group">
-                   <div class="row">
-                        <div class="col-md-6  form-group mb-3">
-                            <label for="activity">Activity</label>  
-                            @selectactivitytimertype("activity", ["id" => "activity","class" => "select2"])
-                            <span id="lblError" style="color: red"></span>
-                        </div>
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="Services">Services</label><br> 
-                            @foreach($modules as $m)
-                            <input type="checkbox" name="services" id="services" value={{$m->id}} >{{$m->module}} &nbsp;
-                            @endforeach  
-                        </div>
-                   </div> 
 
-                   <div class="row">
-                        <div class="col-md-8">
-                         <label>Date & Time Execution </label>
-                            <div class="row">
-                                <div class="col-md-6 form-group mb-3">
-                                    @date("executiondate", ["id" => "executiondate"])          
-                                </div>
-                                <div class="col-md-6 form-group mb-3">      
-                                    @timetext("executiontime",["id" => "executiontime"])  
-                                </div>
-                            </div>
-                        </div>
-                       
-                       <div  class="col-md-4 form-group mb-3">
-                       <label for="operation">Operation</label>
-                            <select id="operation" name="operation" class="custom-select show-tick select2">
-                                <option value="1" selected>Add</option>
-                                <option value="2">Deduct</option>  
-                            </select> 
-                       </div>
-                   </div>
-
-                   <div class="row">
-                        <div class="col-md-12 form-group mb-3">
-                            <label for="comments">Comments</label><br>
-                            <textarea name="comments" class="form-control" id="comments"></textarea>    
-                        </div>   
-                   </div>  
-                </div>
-               <div class="card-footer">
-                    <div class="mc-footer">
-                        <div class="row">
-                            <div class="col-lg-12 text-right">
-                                <button type="submit"  class="btn  btn-primary m-1">Update Scheduler</button>  
-                                <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal" >Cancel</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </form>
-            </div>
-
-        </div>
-    </div>
-</div> -->
 
 @endsection
 
@@ -206,34 +115,8 @@
 var getSchedulerlisting =  function() {
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {data: 'activity',name: 'activity',
-                mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        activityname = data['activity'];
-                        return activityname;
-                    } else { 
-                        return ''; 
-                    }    
-                },orderable: false },
-            {data: 'module_id',name: 'services', 
-             mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        if(data== 2){
-                            return 'RPM';
-                        } 
-                        else if(data== 3){
-                            return 'CCM';  
-                        }
-                        else if(data== 4){
-                            return 'AWV';  
-                        }
-                        else {
-                            return 'TCM';
-                        }
-                    } 
-                },orderable: false 
-            },
-            {data:'day_of_execution', name:'day_of_execution'},
+            {data: 'content.content_title',name:'content.content_title'},
+            {data:'day_before_surgery', name:'day_before_surgery'},
             {data: 'time_of_execution',name:'time_of_execution'},
             {data:'users',
              mRender: function(data, type, full, meta){
@@ -250,34 +133,6 @@ var getSchedulerlisting =  function() {
                     }    
                 },orderable: false 
             }, 
-            // {data: 'updated_at',name:'updated_at'},
-            // {data:'updated_at',
-            //                         mRender: function(data, type, full, meta){
-                                        
-            //                             console.log("outsideif"+full['updated_at']);
-            //                             if(full['updated_at'] == null || full['updated_at']=='null' || full['updated_at']== ''  ){  
-            //                                 last_date = full['created_at'];
-            //                                 console.log("if"+full['created_at']);
-            //                                 return last_date;
-            //                             }
-            //                             else{ 
-            //                                 console.log("else"+full['updated_at']); 
-            //                                 last_date = full['updated_at'];
-            //                                 return last_date;
-            //                             }
-            //                             // if(data!='' && data!='NULL' && data!=undefined){  
-            //                             //     return last_date;
-            //                             // }
-            //                         },
-            //                         orderable: true 
-            //                     }, 
-
-            // {data: 'updated_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
-            //    if (value === null) return "";
-            //         return util.viewsDateFormatWithTime(value); 
-            //     }
-            // },
-
             {data:'comments', name:'comments'}, 
              
             {data: 'action', name: 'action', orderable: false, searchable: false},
@@ -287,13 +142,106 @@ var getSchedulerlisting =  function() {
 
 $('#addScheduler').click(function () {
     $('#add_scheduler_modal').modal('show');
+    $('.modal-title').text('Add Scheduler')
 });
 
 
+$('body').on('click', '.edit_scheduler', function () {
+    var id = $(this).data('id');
+    $("#hidden_id").val(id);
+    $('#add_scheduler_modal').modal('show');
+    $('.modal-title').text('Edit Scheduler');
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    });
+    $.ajax({
+        type   : 'get',
+        url    : '/org/ajax/populateSchedulerForm/'+id,
+        // data: {"_token": "{{ csrf_token() }}","id": id},
+        data   :  {"id": id},
+        success: function(response) {
+            var valueToSelect = response['edit_scheduler_form'].static.content_temp_id;
+             $("#content_temp_id").val(valueToSelect).change();
+            $("#day_before_surgery").val(response['edit_scheduler_form'].static.day_before_surgery);
+            $("#time_of_execution").val(response['edit_scheduler_form'].static.time_of_execution);
+            $("#comments").val(response['edit_scheduler_form'].static.comments);
+        }
+    });
+});
+
+
+$('body').on('click', '.change_scheduler_status_active', function () {
+        var id = $(this).data('id');
+        if(confirm("Are you sure you want to Deactive scheduler")){
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+            $.ajax({
+                type   : 'get',
+                url    : '/org/schedulerActiveDeactive',
+               // data: {"_token": "{{ csrf_token() }}","id": id},
+                data   :  {"id": id},
+                success: function(response) {
+                    getSchedulerlisting();
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>  Deactivated Successfully!</strong></div>';
+                    $("#success").html(txt);
+                }
+            });
+        }else{ return false;}
+    });
+
+    $('body').on('click', '.change_scheduler_status_deactive', function () {
+        var id = $(this).data('id');
+        if(confirm("Are you sure you want to Active scheduler")){
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+            $.ajax({
+                type   : 'get',
+                url    : '/org/schedulerActiveDeactive',
+               // data: {"_token": "{{ csrf_token() }}","id": id},
+                data   :  {"id": id},
+                success: function(response) {
+                    getSchedulerlisting();
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>  Activated Successfully!</strong></div>';
+                    $("#success").html(txt);
+                }
+            });
+        }else{ return false;}
+    });
+
 $(document).ready(function(){
     getSchedulerlisting();
-    scheduler.init();  
-    util.getToDoListData(0, {{getPageModuleName()}});  
+    // scheduler.init();  
+    $('#add_scheduler_form').on('submit', function(e) {
+        e.preventDefault(); // Prevent the form from submitting via the browser
+        $.ajax({
+            type: 'POST',
+            url: "{{ route('save.scheduler') }}",
+            data: new FormData(this),
+            contentType: false, 
+            processData: false,
+            success: function(response) { 
+                    $('#add_scheduler_modal').modal('hide');
+                    getSchedulerlisting();// Reload the DataTable to reflect new data
+                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">� </button><strong> Data saved successfully!</strong></div>';
+                        $("#success").html(txt);
+                        $("#success").show();
+                        setTimeout(function () {
+                            $("#success").hide();
+                        }, 5000);
+            },
+            error: function(error) {
+                toastr.error('Something went wrong. Please try again later.');
+            }
+        });
+    });
 });   
 
 

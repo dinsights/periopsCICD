@@ -15,11 +15,14 @@
 Route::middleware(["auth","roleAccess", "web"])->group(function () {
     //Auth::routes();
     Route::prefix('org')->group(function () {
+        Route::get("/org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@index")->name("org_provider");
         //User Role CRUD
-        Route::get("/org-provider", function(){
-                return view('Providers::provider-main');
-            })->name("org_provider");  
+        //     Route::get("/org-provider", function(){
+        //             return view('Providers::provider-main');
+        //         })->name("org_provider");  
     });
+    
+    
 });
 
 
@@ -46,20 +49,22 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::post('update-org-providersubtype','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updateprovidersubtype')->name('update_org_provider_subtype');
         Route::get('/ajax/provider_subtype_populate/{id}/providersubtypepopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providersubtypepopulate')->name('ajax.providersubtype.populate');
         Route::get('/changeProvidersubtypestatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeProvidersubtypestatus');
-
-         Route::post("create-org-providerspeciality", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@createproviderspeciality")->name("create_org_providerspeciality");
-
-         Route::post('update-org-providerspeciality','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updateproviderspeciality')->name('update_org_providerspeciality');
-
-          Route::get("/org-providers-speciality-list", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@SpecialistList")->name("org_providers_speciality_list");
-
-         Route::get('/ajax/provider_speciality_populate/{id}/specialitypopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@specialitypopulate')->name('ajax.speciality.populate');
-
-          Route::get('/changeSpecialitystatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeSpecialitystatus');
-
-           Route::get('ajax/provider/list/{practice_id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getActivePracticeProvidersList')->name("ajax.provider.list");
-
-
+        
+        Route::post("create-org-providerspeciality", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@createproviderspeciality")->name("create_org_providerspeciality");
+        
+        Route::post('update-org-providerspeciality','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updateproviderspeciality')->name('update_org_providerspeciality');
+        
+        Route::get("/org-providers-speciality-list", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@SpecialistList")->name("org_providers_speciality_list");
+        
+        Route::get('/ajax/provider_speciality_populate/{id}/specialitypopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@specialitypopulate')->name('ajax.speciality.populate');
+        
+        Route::get('/changeSpecialitystatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeSpecialitystatus');
+        
+        Route::get('ajax/provider/list/{practice_id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getActivePracticeProvidersList')->name("ajax.provider.list");
+        
+        Route::get('activeSpeciality', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@activeSpeciality')->name("activeSpeciality");
+        
+        
         //    Route::get('ajax/provider/list/{practice_id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getActivePracticeProvidersList')->name("ajax.provider.list");
     });
 });

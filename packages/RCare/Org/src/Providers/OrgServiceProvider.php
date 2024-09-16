@@ -18,8 +18,10 @@ class OrgServiceProvider extends ServiceProvider
        //     'Illuminate\Contracts\Auth\Registrar',
           //  'App\Services\Registrar'
      //   );
+        
+        $this->app->register('RCare\Org\OrgPackages\Configuration\src\Providers\ConfigurationServiceProvider');
         $this->app->register('RCare\Org\OrgPackages\Roles\src\Providers\UserRolesServiceProvider');
-        $this->app->register('RCare\Org\OrgPackages\Users\src\Providers\UserServiceProvider');
+        $this->app->register('RCare\Org\OrgPackages\Users\src\Providers\UserServiceProvider'); 
         $this->app->register('RCare\Org\OrgPackages\Modules\src\Providers\ModuleServiceProvider');
         $this->app->register('RCare\Org\OrgPackages\Menus\src\Providers\MenuServiceProvider');
         $this->app->register('RCare\Org\OrgPackages\Practices\src\Providers\PracticeServiceProvider');
@@ -30,7 +32,7 @@ class OrgServiceProvider extends ServiceProvider
         $this->app->register('RCare\Org\OrgPackages\QCTemplates\src\Providers\QCTemplatesServiceProvider');
         // $this->app->register('RCare\Org\OrgPackages\Diagnosis\src\Providers\DiagnosisServiceProvider');
       
-        
+    
         // $this->app->register('RCare\Org\OrgPackages\CarePlanTemplate\src\Providers\CarePlanTemplateServiceProvider');
       
         $this->app->register('RCare\Org\OrgPackages\Providers\src\Providers\ProviderServiceProvider');
@@ -38,6 +40,8 @@ class OrgServiceProvider extends ServiceProvider
         // $this->app->register('RCare\Org\OrgPackages\Offices\src\Providers\OfficeServiceProvider');
         
         // $this->app->register('RCare\Org\OrgPackages\Scheduler\src\Providers\SchedulerServiceProvider');
+        
+        $this->app->register('RCare\RCareAdmin\AdminPackages\Scheduler\src\Providers\SchedulerServiceProvider');    
         // $this->app->register('RCare\Org\OrgPackages\DeactivationReasons\src\Providers\DeactivationReasonsServiceProvider'); 
        
         // $this->app->register('RCare\Org\OrgPackages\RPMBillingConfiguration\src\Providers\RPMBillingConfigurationServiceProvider');

@@ -1430,7 +1430,7 @@ class FormServiceProvider extends ServiceProvider
             return '<?php
                 $options    = [];
                 $params     = [' . $expression . '];
-                $name       = $params[0];
+                $name       = $params[0]; 
                 $attributes = defaultParameter($params, 1, []);
                 $selected   = defaultParameter($params, 2, "");
                 foreach (RCare\RCareAdmin\AdminPackages\Organization\src\Models\Rcare_Modules::all() as $module) {
@@ -1438,6 +1438,22 @@ class FormServiceProvider extends ServiceProvider
                 }
                 $options = array_unique($options);
                 echo RCare\System\Support\Form::select("Module", $name, $options, $attributes, $selected);
+            ?>';
+        });
+
+
+        Blade::directive("selectcontenttitle", function ($expression) {
+            return '<?php
+                $options       = [];
+                $params        = [' . $expression . ']; 
+                $name          = $params[0];
+                $attributes    = defaultParameter($params, 1, []);
+                $selected      = defaultParameter($params, 2, "");
+                foreach (RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate::all() as $content) {
+                    $options[$content->id] = $content->content_title;
+                } 
+                $options = array_unique($options);
+                echo RCare\System\Support\Form::select("Template Title", $name, $options, $attributes, $selected);
             ?>';
         });
 
@@ -1457,18 +1473,17 @@ class FormServiceProvider extends ServiceProvider
                 echo RCare\System\Support\Form::select("Template", $name, $options, $attributes, $selected);
             ?>';
         });
+
  
         Blade::directive("selectcontentscript", function ($expression) {
             return '<?php
                 $options       = [];
                 $params        = [' . $expression . '];
                 $name          = $params[0];
-                $module_id     = $params[1];
+                $module_id     = $params[1]; 
                 $submodule_id  = $params[2];
                 $stage_id   = $params[3];
                 $step_id   = $params[4];
-            
-            
                 $attributes    = defaultParameter($params, 5, []);
                 $selected      = defaultParameter($params, 6, "");
                 $getContent    = RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate::getContentScripts($module_id, $submodule_id, $stage_id, $step_id, $device_id=null);

@@ -1392,12 +1392,9 @@
     function getDecisionTree($module_id, $patientId, $step_id, $componentId)
     {
         $enrollinRPM = 1;
-        if (RCare\Patients\Models\PatientServices::where('patient_id', $patientId)->where('module_id', 3)->where('status', 1)->exists() && RCare\Patients\Models\PatientServices::where('patient_id', $patientId)->where('module_id', 2)->where('status', 1)->exists()) {
-            $enrollinRPM = 2;
-        }
         $module_id = $module_id;
         $submodule_id = $componentId;
-        $stage_id = getFormStageId($module_id, $submodule_id, "General Question");
+        $stage_id = 0;//getFormStageId($module_id, $submodule_id, "General Question");
         $content = "";
         $last_key = 0;
         $skey = $step_id;
@@ -1405,11 +1402,11 @@
         $ccmModule = (isset($ccmModule) && ($ccmModule->isNotEmpty())) ? $ccmModule[0]->id : 0;
         $ccmSubModule = RCare\Org\OrgPackages\Modules\src\Models\ModuleComponents::where('components', "Monthly Monitoring")->where('module_id', $ccmModule)->where('status', 1)->get('id');
         $ccmSubModule = (isset($ccmSubModule) && ($ccmSubModule->isNotEmpty())) ? $ccmSubModule[0]->id : 0;
-        $ccmSID = getFormStageId($ccmModule, $ccmSubModule, 'General Question');
+      //  $ccmSID = getFormStageId($ccmModule, $ccmSubModule, 'General Question');
         if ($enrollinRPM > 1) {
-            $stage_id = $ccmSID;
-            $dmodule_id = $ccmModule;
-            $dsubmodule_id = $ccmSubModule;
+            $stage_id = 0;
+            $dmodule_id = $module_id;
+            $dsubmodule_id = $componentId;
             $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('module_id', $ccmModule)->where('status', 1)->where('stage_id', $ccmSID)->where('stage_code', $step_id)->orderBy('sequence', 'ASC')->get();
             $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
         } else {
@@ -1417,6 +1414,7 @@
             $dmodule_id = $module_id;
             $dsubmodule_id = $submodule_id;
             $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('module_id', $module_id)->where('status', 1)->where('stage_id', $stage_id)->where('stage_code', $step_id)->orderBy('sequence', 'ASC')->get();
+            // dd($decisionTree);
             $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)->where('module_id', $module_id)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
         }
 
@@ -1442,49 +1440,42 @@
         $content = $content . '<input type="hidden" name="c_id" value="' . $dsubmodule_id . '">';
         foreach ($decisionTree as $value) {
             $months = json_decode($value['display_months']);
-            $queData = json_decode($value['question']);
+            $queDatas = json_decode($value['question']);
             if (empty($months)) {
                 $months = array("All");
             }
-            if (in_array(date('F'), $months) || in_array("All", $months)) {
-                $content = $content . '<input type="hidden" name="module_id[' . $last_key . ']" value="' . $module_id . '">';
-                $content = $content . '<input type="hidden" name="component_id[' . $last_key . ']" value="' . $submodule_id . '">';
+           
 
-                $content = $content . '<input type="hidden"  id ="stage_id" name="stage_id[' . $last_key . ']" value="' . $value['stage_id'] . '">';
-                $content = $content . '<input type="hidden" name="stage_code[' . $last_key . ']" value="' . $value['stage_code'] . '">';
-                $content = $content . '<input type="hidden" name="step_id" value="' . $value['stage_code'] . '">';
-                $content = $content . '<input type="hidden" name="form_name" value="general_question_form">';
-                if ($value['template_type_id'] == 6) {
-                    $content = $content . '<input type="hidden" name="template_id[' . $last_key . ']" value="' . $value['id'] . '">';
-                    $content = $content . '<div class="mb-4 radioVal" id="' . $last_key . 'general_question11">';
-                    $que_val = trim(preg_replace('/\s+/', ' ', $queData->question->qs->q));
-                    $content = $content . '<label for="are-you-in-pain" class="col-md-12"><input type="hidden" name="DT' . $last_key . '[qs][q]" value="' . $que_val . '">' . $queData->question->qs->q . '</label>';
-                    $content = $content . '<input type="hidden" name="sq[' . $value['id'] . '][0]" value="0">';
-                    $content = $content . '<div class="d-inline-flex mb-2 col-md-12">';
-                    if (property_exists($queData->question->qs, 'opt')) {
-                        $rendOption = renderTrees($queData->question->qs->opt, 'DT' . $last_key . '[qs][q]', '1', $last_key, $queData->question->qs->AF, 0, $value['id']);
-                        $content = $content . $rendOption;
-                    }
-                    $content = $content . '</div>';
-                    $content = $content . '<p class="message" style="color:red"></p>';
-                    $content = $content . '</div>';
-                    $content = $content . '<div id="question' . $last_key . '"></div>';
-                    $content = $content . '<div id="in-pain">';
-                    $content = $content . '<label for="" class="mr-3">Current Monthly Notes:</label>';
-                    $content = $content . '<input type="hidden" name="monthly_topic[' . $last_key . ']" value="' . $value['content_title'] . ' Related Monthly Notes">';
-                    $content = $content . '<textarea class="form-control" placeholder="Monthly Notes" name="monthly_notes[' . $last_key . ']">';
-                    foreach ($genQuestion as $key => $val) {
-                        if ($val->template_id == $value['id']) {
-                            $content = $content . $val->monthly_notes;
+                if (in_array(date('F'), $months) || in_array("All", $months)) {
+                    $content = $content . '<input type="hidden" name="module_id[' . $last_key . ']" value="' . $module_id . '">';
+                    $content = $content . '<input type="hidden" name="component_id[' . $last_key . ']" value="' . $submodule_id . '">';
+
+                    $content = $content . '<input type="hidden"  id ="stage_id" name="stage_id[' . $last_key . ']" value="' . $value['stage_id'] . '">';
+                    $content = $content . '<input type="hidden" name="stage_code[' . $last_key . ']" value="' . $value['stage_code'] . '">';
+                    $content = $content . '<input type="hidden" name="step_id" value="' . $value['stage_code'] . '">';
+                    $content = $content . '<input type="hidden" name="form_name" value="general_question_form">';
+                    if ($value['template_type_id'] == 6) {
+                        $content = $content . '<input type="hidden" name="template_id[' . $last_key . ']" value="' . $value['id'] . '">';
+                        foreach($queDatas->question as $index => $queData){
+                            $content = $content . '<div class="mb-4 radioVal" id="' . $last_key . 'general_question11">';
+                            $que_val = trim(preg_replace('/\s+/', ' ', $queData->qs->q));
+                            $content = $content . '<label for="are-you-in-pain" class="col-md-12"><input type="hidden" name="DT' . $last_key . '['.$index.'][qs][q]" value="' . $que_val . '"><b>'. $index.' '. $queData->qs->q . '</b></label>';
+                            $content = $content . '<input type="hidden" name="sq[' . $value['id'] . '][0]" value="0">';
+                            $content = $content . '<div class="d-inline-flex mb-2 col-md-12">';
+                            if (property_exists($queData->qs, 'opt')) {
+                                $rendOption = renderTrees($queData->qs->opt, 'DT' . $last_key . '['.$index.'][qs][q]', $index, $last_key, $queData->qs->AF, 0, $value['id']);
+                                $content = $content . $rendOption;
+                            }
+                            $content = $content . '</div>';
+                            $content = $content . '<p class="message" style="color:red"></p>';
+                            $content = $content . '</div>';
+                            $content = $content . '<div id="question' . $last_key . '"></div>';
+                            $last_key++;
                         }
+                        $content = $content . '<hr>';
+                        
                     }
-                    $content = $content . '</textarea>';
-                    $content = $content . '<p class="txtmsg" style="color:red"></p>';
-                    $content = $content . '</div>';
-                    $content = $content . '<hr>';
-                    $last_key++;
                 }
-            }
         }
         $last_key = $last_key;
         $rendQ = getRelationshipQ($patientId, $skey, $dmodule_id, $dsubmodule_id, $stage_id);
@@ -1504,7 +1495,7 @@
         $content = $content . '</div>';
         $content = $content . '</div>';
         $content = $content . '</form>';
-        return $content;
+        echo $content;
     }
 
     function getQm($patient_id){
@@ -2049,7 +2040,7 @@
                     if ($exist == 1) {
                         $sc = '<strong>Score :</strong> <span id="total-' . $step_name_trimmed . '">' . ($questionExist && $exist ? $patient_questionnaire['score'] : '0') . '</span>';
                     }
-                    $content = $content . '<div><span class="mr-3">Current Monthly Notes:</span><textarea class="form-control col-md-8" placeholder="Current Monthly Notes" name="' . $step_name_trimmed . '[current_monthly_notes]">' . $monthly_notes . '</textarea><div class="invalid-feedback"></div></div> <div class="mt-2">' . $sc . '</div>';
+                   // $content = $content . '<div><span class="mr-3">Current Monthly Notes:</span><textarea class="form-control col-md-8" placeholder="Current Monthly Notes" name="' . $step_name_trimmed . '[current_monthly_notes]">' . $monthly_notes . '</textarea><div class="invalid-feedback"></div></div> <div class="mt-2">' . $sc . '</div>';
                     if ($exist == 1) {
                         $content = $content . '<input type="hidden" name="' . $step_name_trimmed . '[question][score]"  value="' . ($questionExist && $exist ? $patient_questionnaire['score'] : '0') . '" id="score-' . $step_name_trimmed . '"><hr>';
                     }

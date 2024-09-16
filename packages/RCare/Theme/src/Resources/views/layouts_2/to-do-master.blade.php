@@ -85,7 +85,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
     $themeMode = "dark-theme";
 } ?>
 
-<body class="layout_2 text-left {{$themeMode}}">
+<body class="text-start {{$themeMode}}">
     {{-- <!-- @vite(['resources/js/appInertia.js','resources/laravel/js/bootstrap.js','resources/laravel/js/form.js', 'resources/laravel/js/utility.js','resources/laravel/js/carePlanDevelopment.js', 'resources/laravel/js/ccmcpdcommonJS.js']) --> --}}
 
     <!-- <div id="app">        -->
@@ -99,14 +99,16 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
         </div>
     </div>
     <!-- Pre Loader end  -->
-    <div class="app-admin-wrap layout-horizontal-bar clearfix">
-        @include('Theme::layouts_2.header-menu')
+    <div class="app-admin-wrap layout-sidebar-vertical sidebar-full">
+       
         <!-- ============ end of header menu ============= -->
-
+        @include('Theme::layouts_2.sidebar')
+        <div class="switch-overlay"></div>
         <!-- ============ end of left sidebar ============= -->
         <!-- ============ Body content start ============= -->
-        <div class="main-content-wrap  d-flex flex-column">
-            <div class="main-content">
+        <div class="main-content-wrap  mobile-menu-content bg-off-white m-0 d-flex flex-column  flex-grow-1">
+        @include('Theme::layouts_2.header-menu')
+            <div class="main-content" style="padding-top: 1.5rem !important;">
                 @yield('main-content')
             </div>
             @include('Theme::layouts_2.footer')
@@ -205,6 +207,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
     {{-- common js --}}
 
     <script src="{{ asset('assets/js/common-bundle-script.js')}}"></script>
+    <script defer src="{{asset('assets/js/laravel/iapp.js')}}"></script>
 
     <!--script src="{{  asset('assets/js/ckeditor.js')}}"></script--->
     <script src="https://cdn.ckeditor.com/4.14.0/basic/ckeditor.js"></script>
@@ -361,7 +364,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                 }
             });
             setTimeout(function() {
-                document.getElementById("customizer_id").style.display = "block";
+                /* document.getElementById("customizer_id").style.display = "block"; */
             }, 3000);
 
             CKEDITOR.replace('email_title_area');
@@ -391,7 +394,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                     }
                 })
             });
-            util.totalTimeSpentByCM();
+            /* util.totalTimeSpentByCM(); */
         });
 
         /*********************************************************************************************************************************************** */
@@ -562,6 +565,18 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             }
             util.getPatientPreviousMonthNotes(patient_id, module_id, month, year);
         });
+
+        $(".menu-toggle").click(function() {
+            if($(".app-admin-wrap.sidebar-full .sidebar-panel").hasClass("hidemenu")){
+                $(".app-admin-wrap.sidebar-full .sidebar-panel").removeClass("hidemenu"); 
+                $(".app-admin-wrap.sidebar-full .main-content-wrap").removeClass("hidemenu-wrap"); 
+            }else{
+                $(".app-admin-wrap.sidebar-full .sidebar-panel").addClass("hidemenu"); 
+                $(".app-admin-wrap.sidebar-full .main-content-wrap").addClass("hidemenu-wrap"); 
+            }
+            
+        });
+
         //******************************************************************************************************************************************************** */                
     </script>
 
