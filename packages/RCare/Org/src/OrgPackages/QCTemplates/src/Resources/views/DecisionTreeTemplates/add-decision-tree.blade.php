@@ -310,7 +310,7 @@ The markup will be simple nested lists
 <div class="tree" id="decision_tree_content">
     <ul>
 		<li class="question_tree" id="question_tree_1">
-			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question 1</button>
+			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question </button>
             <div class="question_div" id="demo">
                         <div class="form-group" id = "question">
                             <div class="row">

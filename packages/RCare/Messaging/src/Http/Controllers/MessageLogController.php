@@ -57,7 +57,7 @@ class MessageLogController extends Controller
       $query = "select count(distinct patient_id) from ccm.message_log ml where patient_id in (select distinct patient_id 
       from task_management.user_patients up where user_id = $caremanager and up.status = 1  and read_status = 1) or 
       patient_id  in (select distinct patient_id from ccm.message_log ml where created_by= $caremanager  and read_status = 1) and read_status = 1";
-      $data  = DB::select(DB::raw($query));
+      $data  = DB::select($query);
      // dd($data[0]->count);
       $count = $data[0]->count;
     }elseif($roles[0]->role_name == 'Team Lead'){
@@ -66,7 +66,7 @@ class MessageLogController extends Controller
       patient_id in (select distinct  b.patient_id from ren_core.user_practices a join patients.patient_providers b
       on a.practice_id = b.practice_id join ccm.message_log c on b.patient_id = c.patient_id  where a.user_id = $caremanager and b.is_active = 1 and read_status = 1) or
       patient_id  in (select distinct patient_id from ccm.message_log ml where created_by= $caremanager  and read_status = 1) and read_status = 1";
-      $data  = DB::select(DB::raw($query));
+      $data  = DB::select($query);
      // dd($data[0]->count);
       $count = $data[0]->count;
     }else{
@@ -82,7 +82,7 @@ class MessageLogController extends Controller
     $id = sanitizeVariable($request->id);
     MessageLog::where('patient_id',$id)->where('read_status', 1)->update(['read_status' => 0]);
     $data = MessageLog::where('patient_id',$id)->where('message','!=','')->orderBy('message_date','asc')->get();
-    $info = Patients::where('id',$id)->latest()->first();
+    $info = Patients::where('pid',$id)->latest()->first();
     $name = $info->fname.' '.$info->mname.' '.$info->lname;
     $enrollModule = PatientServices::where('patient_id',$id)->get();
     $module = 'CCM';
@@ -147,7 +147,7 @@ class MessageLogController extends Controller
     $role_id = session()->get('role');
     $roles = Roles::where('id',$role_id)->get();
    // $practices =null;
-    $practicesgrp = sanitizeVariable($request->practicesgrp);
+    $practicesgrp = 0;//sanitizeVariable($request->practicesgrp);
     $module = sanitizeVariable($request->module);
     $caremanager = sanitizeVariable($request->caremanager);
     $fromdate= sanitizeVariable($request->fromdate);
@@ -162,18 +162,18 @@ class MessageLogController extends Controller
       $dt2 = DatesTimezoneConversion::userToConfigTimeStamp( $todate1); 
       if($roles[0]->role_name == 'Team Lead' && $caremanager == 'null'){
         $cm = session()->get('userid');
-        $query="select patientid,id,message,fname,lname,mname,profile_img,
+        $query="select patientid,id,message,fname,lname,mname,
         to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, readstatus
         from patients.message_list_team_lead($practices,$practicesgrp,$caremanager,$module,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$cm."','".$readstatus."')";
      }else{
-        $query="select patientid,id,message,fname,lname,mname,profile_img,
+        $query="select patientid,id,message,fname,lname,mname,
         to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, readstatus
-        from patients.message_list($practices,$practicesgrp,$caremanager,$module,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$readstatus."')";
+        from patients.message_list($practices,null,$caremanager,null,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$readstatus."')";
       }
    
 
-     // print_r($query);
-  $data  = DB::select(DB::raw($query));
+      //dd($query);
+  $data  = DB::select($query);
   foreach($data as $datas){
    //active_chat
    if($datas->patientid ==  sanitizeVariable($request->uid)){
@@ -207,18 +207,16 @@ class MessageLogController extends Controller
 
   public function getUserList($value,$id){
    
-    $query = "select p.id as id, fname, mname, mname, lname, message_date, message, primary_cell_phone, mob, home_number, secondary_cell_phone, 
-    p.country_code, secondary_country_code, consent_to_text from patients.patient p
+    $query = "select p.pid as id, fname, mname, mname, lname, message_date, message, mob, 
+    p.country_code, text_consent from patients.patient_new p
     left join (select distinct max(mm.id) mid,patient_id from ccm.message_log mm group by patient_id ) m1 on p.id = m1.patient_id 
     left join ccm.message_log m on m.id = m1.mid ";
     $query.="left join ren_core.users u on m.updated_by = u.id
-    left join task_management.user_patients up on p.id = up.patient_id and up.status = 1
-    left join ren_core.users u1 on up.user_id = u1.id where 1 = 1
     ";
     if($id == 'null'){
      
     }else{
-      $query.=" and (u1.id=$id or m.updated_by = $id)";
+      $query.=" and (u.id=$id or m.updated_by = $id)";
     }
     
     if($value == 'concent patient list'){
@@ -228,11 +226,11 @@ class MessageLogController extends Controller
       $query.=" and (fname like '%$value%' or lname like '%$value%' or mname like '%$value%')";
     }
    
-    $data  = DB::select(DB::raw($query));
+    $data  = DB::select($query);
     foreach($data as $val){ 
       $number = 1;
       $name = $val->fname.' '.$val->mname.' '.$val->lname;
-      if(($val->primary_cell_phone == 1 || $val->secondary_cell_phone == 1) and $val->consent_to_text == 1){
+      if($val->text_consent == 1){
             echo '<div class="chat_list" id="'.$val->id.'" onclick="getHistory('.$val->id.','.$number.','."'$name'".')">
             <div class="chat_people">
               <div class="chat_img"> <img src="https://ptetutorials.com/images/user-profile.png" alt="sunil"> </div>
@@ -248,8 +246,7 @@ class MessageLogController extends Controller
             <div class="chat_img"> <img src="https://ptetutorials.com/images/user-profile.png" alt="sunil"> </div>
             <div class="chat_ib">
               <h5>'.$val->fname.' '.$val->mname.' '.$val->lname.' <span class="chat_date">'.$val->message_date.'</span></h5>
-              <p style="float:left">No Consent for Text</p> <button class="btn btn-info editContact" style="float: right;
-              margin-top: -17px;" data-toggle="modal"  data-id="'.$val->id.'">Edit</button>
+              <p style="float:left">No Consent for Text</p> 
             </div>
           </div>
         </div>';
@@ -278,7 +275,7 @@ class MessageLogController extends Controller
       to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, u1fname,u1lname
       from patients.message_log($practices,$practicesgrp,$caremanager,$module,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."')";
    
-  $data  = DB::select( DB::raw($query) );
+  $data  = DB::select($query) ;
 
   return Datatables::of($data)
       ->addIndexColumn()
@@ -306,7 +303,7 @@ class MessageLogController extends Controller
   public function sendMessage(Request $request){
     $id = sanitizeVariable($request->id);
     $content = sanitizeVariable($request->text);
-    $module_id = sanitizeVariable($request->module);
+    $module_id = 8;
     $number = sanitizeVariable($request->number);
     $start_time   = sanitizeVariable($request->timer_start);
     $end_time     = sanitizeVariable($request->timer_paused);
@@ -315,11 +312,11 @@ class MessageLogController extends Controller
       $data = MessageLog::where('patient_id',$id)->where('status','!=','received')->latest()->first();
       $number = $data->to_phone;
     }else{
-      $data = Patients::where('id',$id)->latest()->first();
-      if($data->primary_cell_phone == 1){
+      $data = Patients::where('pid',$id)->latest()->first();
+      if($data->enrollment_consent == 1){
         $number = $data->country_code.''.$data->mob;
       }else{
-        $number = $data->secondary_country_code.''.$data->home_number;
+       // $number = $data->secondary_country_code.''.$data->home_number;
       }
     }
     $data = MessageLog::where('patient_id',$id)->where('status','!=','received')->latest()->first();
@@ -330,7 +327,7 @@ class MessageLogController extends Controller
     $component_id = 0;
     //print_r($data->to_phone);
     sendTextMessage($number, $content, $id, $module_id, $stage_id); 
-    $record_time  = CommonFunctionController::recordTimeSpent($start_time, $end_time, $id, $module_id, $component_id, $stage_id, $billable, $id, $step_id, $form_name);
+    //$record_time  = CommonFunctionController::recordTimeSpent($start_time, $end_time, $id, $module_id, $component_id, $stage_id, $billable, $id, $step_id, $form_name);
 
     $text_note = array(
       'uid'                 => $id,

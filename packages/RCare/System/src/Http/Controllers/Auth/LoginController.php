@@ -587,7 +587,8 @@ class LoginController extends Controller
         $response = array();
         $DomainFeatures= DomainFeatures::where('features','2FA')
         ->whereRaw('LOWER(url) like ?', [$base_url])
-        ->where('status',1)->first();
+        // ->where('status',1)
+        ->first();
         // dd($DomainFeatures);
         // dd($DomainFeatures->password_attempts); 
         $no_of_days  =  !empty($DomainFeatures) ? $DomainFeatures->no_of_days:''; 
@@ -611,7 +612,7 @@ class LoginController extends Controller
                 // dd(Auth::guard('renCore_user')->attempt($credentials,$remember));
                 if(Auth::guard('renCore_user')->attempt($credentials,$remember)==true){
                     if($DomainFeatures!=null){
-                        // dd('saaa');  
+                        // dd('saaa'); 
                         $domainFeatures_status = DomainFeatures::where('features','2FA')
                         ->whereRaw('LOWER(url) like ?', [$base_url])
                         //DomainFeatures::where('features','2FA')->where('url',$base_url)

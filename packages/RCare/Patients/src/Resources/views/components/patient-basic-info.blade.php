@@ -7,11 +7,10 @@
                     <input type="hidden" name="hidden_id" id="hidden_id" value="{{$patient[0]->id}}">
                     <div class="col-md-12">
                         <div class="form-row"> 
-
                             <div class="col-md-4 right-divider">
                                 <label data-toggle="tooltip" data-toggle="tooltip" data-placement="top" title="Name">
                                 <i class="text-muted i-Doctor"></i> :  {{$patient[0]->fname}} {{$patient[0]->lname}}</label><br/>
-                                <label data-toggle="tooltip" title="DOB" data-original-title="Patient DOB" for="dob">{{ $patient[0]->dob }}</label>  |
+                                <label data-toggle="tooltip" title="DOB" data-original-title="Patient DOB" for="dob">{{ date('m-d-Y', strtotime($patient[0]->dob)) }}</label>  |
                                 <label data-toggle="tooltip" title="Gender" data-original-title="Patient Gender" for="gender"> 
                                 <?php 
                                     if($patient[0]->gender == 0) { 
@@ -42,7 +41,7 @@
                                 </label><br>
                                 <label for="surgeryDate" data-toggle="tooltip" data-placement="top" title="surgeryDate" data-original-title="Patient surgeryDate">
                                     <i class="text-muted i-ID-Card"></i>
-                                     : {{ empty($patient[0]->surgery_date) ? '' : $patient[0]->surgery_date }}
+                                     : {{ empty($patient[0]->surgery_date) ? '' : date('m-d-Y', strtotime($patient[0]->surgery_date)) }}
                                 </label>
                             </div>
 

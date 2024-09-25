@@ -56,8 +56,15 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
        'updated_by', 
        'surgery_date',
        'practice_id',
-       'provider_id',
-       
+       'enrollment_consent',
+       'token',
+       'token_expires_at',
+       'enrollment_consentlink_created_at',
+       'diabetes',
+       'blood_presure',
+       'smoke',
+       'any_medications',
+       'text_consent'
     ];
 	
 	//  public function populationRelations()

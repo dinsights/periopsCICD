@@ -1,5 +1,5 @@
 <!--li class="question_tree_list" id="tree"-->
-<a href="#" onclick="return false;"><button type="button" class="btn btn-info mb-4" data-toggle="collapse" data-target="#question_div">Question 1</button>
+<a href="#" onclick="return false;"><button type="button" class="btn btn-info mb-4" data-toggle="collapse" data-target="#question_div">Next Question</button>
 <div class="appendedQuestion" id="question_div" >
     <div class="form-group" >
         <div class="row">

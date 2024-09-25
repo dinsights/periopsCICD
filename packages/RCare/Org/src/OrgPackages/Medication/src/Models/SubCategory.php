@@ -32,7 +32,7 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     protected $fillable = [
 		'id',
         'category',
-        'subcategory',
+        'sub_category',
         'created_by',
         'updated_by',
         'status'

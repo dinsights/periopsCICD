@@ -185,8 +185,7 @@ return [
         RCare\Org\Providers\OrgServiceProvider::class,
         RCare\Ccm\Providers\CcmServiceProvider::class,
         RCare\Patients\Providers\PatientServiceProvider::class,
-        RCare\TaskManagement\Providers\TaskManagementServiceProvider::class,
-        RCare\Reports\Providers\ReportProvider::class,
+       
         RCare\API\Providers\APIServiceProvider::class,
         RCare\Messaging\Providers\MessagingProvider::class,
         // pdf

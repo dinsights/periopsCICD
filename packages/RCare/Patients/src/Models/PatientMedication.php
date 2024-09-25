@@ -32,23 +32,9 @@ class PatientMedication extends Model
     protected $fillable = [
         'id', 
         'patient_id', 
-        'uid',
-        'med_id', 
-        'description', 
-        'purpose', 
-        'dosage', 
-        'strength', 
-        'frequency',
-        'route',
-        'duration',
-        'drug_reaction',
-        'pharmacogenetic_test',
+        'medications',
         'created_by', 
         'updated_by',
-        'review',
-        'med_name',
-        'pharmacy_name',
-        'pharmacy_phone_no',
         'status'
     ]; 
     
@@ -64,10 +50,10 @@ class PatientMedication extends Model
         return self::where('patient_id', $patient_id)->where('status',1)->orderBy('created_at', 'desc')->first();
     }
 
-    public function medication()
-    {       
-        return $this->belongsTo('RCare\Org\OrgPackages\Medication\src\Models\Medication', 'med_id');
-    }
+    // public function medication()
+    // {       
+    //     return $this->belongsTo('RCare\Org\OrgPackages\Medication\src\Models\Medication', 'med_id');
+    // }
      public function users()
     {
          return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');

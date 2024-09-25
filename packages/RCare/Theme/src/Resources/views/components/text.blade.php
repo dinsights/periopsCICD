@@ -10,11 +10,8 @@
             <div class="col-md-4 form-group mb-3" id="cntctlist"><label>Contact No.<span class="error">*</span></label>
                 <select class="custom-select" name="contact_no" id="text_contact_number">
                     <option value="">Choose Contact Number</option>
-                    @if(isset($patient[0]->mob) && ($patient[0]->mob != "") && ($patient[0]->mob != null) && ($patient[0]->primary_cell_phone == "1"))
+                    @if(isset($patient[0]->mob) && ($patient[0]->mob != "") && ($patient[0]->mob != null))
                     <option value="{{$patient[0]->country_code}}{{$patient[0]->mob}}">{{$patient[0]->mob}}</option>
-                    @endif
-                    @if(isset($patient[0]->home_number) && ($patient[0]->home_number != "") && ($patient[0]->home_number != null) && ($patient[0]->secondary_cell_phone == "1"))
-                    <option value="{{$patient[0]->secondary_country_code}}{{$patient[0]->home_number}}">{{$patient[0]->home_number}}</option>
                     @endif
                 </select>
                 <div class="invalid-feedback"></div>  

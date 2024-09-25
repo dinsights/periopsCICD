@@ -7,6 +7,7 @@ use RCare\System\Support\ModelMapper;
 use RCare\System\Support\GeneratedFillableModel;
 use Carbon\Carbon;
 use RCare\System\Traits\DatesTimezoneConversion;
+use RCare\Org\OrgPackages\Users\src\Models\Users;
 
 
 class Providers extends Model
@@ -42,9 +43,10 @@ class Providers extends Model
         'physician_id',
         'created_by',
         'updated_by',
-        'is_active',
+        // 'is_active',
         'created_at',
         'updated_at',
+        'practice_id',
         'speciality_id'
     ];
     public static function self($id)
@@ -144,10 +146,6 @@ class Providers extends Model
     //     return Providers::orderBy('name','asc')->where('practice_id',$practiceid)->where("is_active", 1)->where("name","!=","null")->get();
     // }
 
-    // public static function activePCPProvider()
-    // {
-    //     return Providers::where("is_active", 1)->where('provider_type_id',1)->where("name","!=","null")->orderBy('name','asc')->get();
-    // }
 
     // public function  users_physician()
     // {
@@ -170,6 +168,14 @@ class Providers extends Model
     public function users()
     {
          return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
+    }
+    
+    public static function activePCPProvider()
+    {
+        // return Providers::with('users')->where("is_active", 1)
+        // // ->where("name","!=","null")
+        // ->orderBy('f_name','asc')->get();
+        return Users::where('status',1)->where('role',2)->whereNotNull('f_name')->get();
     }
 
     // /**

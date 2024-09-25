@@ -20,10 +20,10 @@
                                 </div>
                             @endif
                             <ul class="nav nav-tabs" id="myIconTab" role="tablist">
-                                <li class="nav-item">
+                                <!-- <li class="nav-item">
                                     <a class="nav-link active" id="practice-icon-tab" data-toggle="tab" href="#practice" role="tab" aria-controls="practice" aria-selected="true"><i class="nav-icon color-icon i-Telephone mr-1"></i>Practice</a>
                                 </li>
-                                
+                                 -->
                             </ul>
                             <div class="tab-content" id="myIconTabContent">
                                 <div class="tab-pane show active" id="practice" role="tabpanel" aria-labelledby="practice-icon-tab">
@@ -83,9 +83,9 @@ $(document).ready(function() {
         }
     });
     
-    $("[name='practice_id']").on("change", function () {
-        util.updatePhysicianListWithoutOther(parseInt($(this).val()), $("#providers"))
-    });
+    // $("[name='practice_id']").on("change", function () {
+    //     util.updatePhysicianListWithoutOther(parseInt($(this).val()), $("#providers"))
+    // });
             
 });
 

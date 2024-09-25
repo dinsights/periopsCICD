@@ -624,7 +624,6 @@ class FormServiceProvider extends ServiceProvider
                 $options = array_unique($options);
                 echo RCare\System\Support\Form::select("All Clinic", $name, $options, $attributes, $selected);
             ?>';
-            //$options    = ["0" => "All"];
         });
 
         // created by priya 10dec2020 for provider
@@ -1228,7 +1227,7 @@ class FormServiceProvider extends ServiceProvider
                 $selected   = defaultParameter($params, 2, "");
                 $options    = [];
                 foreach (RCare\Org\OrgPackages\Providers\src\Models\Providers::activePCPProvider() as $providers) {
-                    $options[$providers->id] = $providers->name;
+                    $options[$providers->id] = $providers->f_name. "  " . $providers->l_name ;
                 }
                 $options = array_unique($options);
                 echo RCare\System\Support\Form::select("Primary Care Provider (PCP)", $name, $options, $attributes, $selected);
@@ -1283,7 +1282,7 @@ class FormServiceProvider extends ServiceProvider
        });
 
         Blade::directive("selectpatient", function ($expression) {
-            
+  
             return '<?php
                $params     = [' . $expression . '];
                $name       = $params[0];

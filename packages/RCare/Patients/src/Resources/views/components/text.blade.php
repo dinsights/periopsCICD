@@ -22,7 +22,7 @@
             <input type="hidden" name="template_type_id" value=""> 
             <div class="card">
                 <div class="card-body">
-                    @include('Theme::components.text')
+                    @include('Messaging::text-message')
                     
                 </div>
                 <div class="card-footer">

@@ -4,12 +4,12 @@
         </div-->
         <div class="d-flex align-items-center">
         <div class="menu-toggle mobile-menu-icon">
-            <div></div>
+            <div></div> 
             <div></div>
             <div>
             </div>
         </div>
-            <a href="{{ route('work.list') }}"> <img src="{{'/images/home.png'}}" class="home-icon d-sm-inline-block" alt="" aria-expanded="false" height='27'></a>
+            <a href="{{ route('patients.list') }}"> <img src="{{'/images/home.png'}}" class="home-icon d-sm-inline-block" alt="" aria-expanded="false" height='27'></a>
             <div class="form-row" style="color: #fff; background-color: transparent; font-weight: bold;">
             </div>
         </div>
@@ -31,21 +31,19 @@
                         <div class="dropdown-header">
                             <em class="i-Lock-User mr-1" style="color:#69aac2 !important;"></em> <?php echo Session::get('f_name') . ' ' . Session::get('l_name'); ?>
                         </div>
-                        <em class="i-Over-Time" style="color: #3f829a;padding-left: 23px;"></em><span class="cmtotaltimespent" data-toggle="tooltip" data-placement="right" title="" data-original-title="Total Time spent/Total No. of patients" style="margin-left: 8px; "></span>
-                        <a class="dropdown-item" href="{{route('logout')}}" id="sign-out-btn">Sign out</a>
-                        @if( (Session('parentrole') != NULL) && !empty(Session('parentrole')) && (Session('role') != '6'))
+                        <!-- <em class="i-Over-Time" style="color: #3f829a;padding-left: 23px;"></em><span class="cmtotaltimespent" data-toggle="tooltip" data-placement="right" title="" data-original-title="Total Time spent/Total No. of patients" style="margin-left: 8px; "></span> -->
+                        <a class="dropdown-item" href="{{route('logout')}}" id="sign-out-btn"><b style="color:#69aac2 !important;" >Sign out</b></a> 
+                        <!-- @if( (Session('parentrole') != NULL) && !empty(Session('parentrole')) && (Session('role') != '6'))
                         <a href="#" title="Login As Parentdeveloper">
                             <button type="button" id="loginasparentdeveloper" class="btn btn-primary" onclick="util.loginAction('<?php echo Session::get('parentuserid') ?>')">
                                 Login As ParentDeveloper</button></a>
-                        @endif
+                        @endif -->
 
-                        <label class="checkbox checkbox-primary" style="margin-left: 19px;">
-                            <input type="checkbox" name="test" id="dark-checkbox" <?php if ($themeMode == 'dark-theme') {
-                                                                                        echo "checked";
-                                                                                    } ?>>
+                        <!-- <label class="checkbox checkbox-primary" style="margin-left: 19px;">
+                            <input type="checkbox" name="test" id="dark-checkbox" <?php if ($themeMode == 'dark-theme') { echo "checked";} ?>>
                             <span>Enable Dark Mode</span>
                             <span class="checkmark"></span>
-                        </label>
+                        </label> -->
                     </div>
                 </div>
             </div>

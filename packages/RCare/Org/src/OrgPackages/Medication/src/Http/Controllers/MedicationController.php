@@ -30,7 +30,6 @@ class MedicationController extends Controller {
         $sub_category = sanitizeVariable($request->sub_category);
         $duration = sanitizeVariable($request->duration);
         $created_by  = session()->get('userid');
-        // $updated_by  = session()->get('userid');
         $status = '1';
         $medication_array = array(
             'code'   => $code,
@@ -49,24 +48,23 @@ class MedicationController extends Controller {
     //showing list of roles 
     public function MedicationList(Request $request) {
         if ($request->ajax()) {
-        $data = Medication::with('users')->latest()->get();
+        $data = Medication::with('users','category','subcategory')->get();
+        // dd($data);
         return Datatables::of($data)
         ->addIndexColumn()
         ->addColumn('action', function($row){
-        $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="edit" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
+        $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editMedication" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
         if($row->status == 1){
-            // $btn = $btn. '<a href="changePracticeStatus/'.$row->id.'"><i class="i-Yess i-Yes medicationstatus" title="Active"></i></a>';
-            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
+            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'"  class="change_medicationstatus" id="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
         } else {
-            // $btn = $btn.'<a href="changePracticeStatus/'.$row->id.'" class="medstatus"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
-            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'"  class="change_medicationstatus" id="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
         }
         return $btn;
         })
         ->rawColumns(['action'])
         ->make(true);
         }
-        return view('Medication::surgery-list');
+        // return view('Medication::surgery-list');
     }
 
 
@@ -78,18 +76,26 @@ class MedicationController extends Controller {
             ->addColumn('action', function($row){
                 $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
                     if($row->status == 1){
-                            $btn = $btn. '<a href="javascript:void(0)" class="changeCategorystatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
+                            $btn = $btn. '<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
                         }
                     else
                     {
-                        $btn = $btn.'<a href="javascript:void(0)" class="changeCategorystatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                        $btn = $btn.'<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
                     }
                 return $btn;
             })
             ->rawColumns(['action'])
             ->make(true);
         }
-        return view('Medication::category-list');
+        // return view('Medication::category-list');
+    }
+
+    
+    public function changeCategorystatus($id) {
+        $id = sanitizeVariable($id);
+        $row = Category::find($id);
+        $row->status=!$row->status;
+        $row->save();
     }
 
     public function populateMedication(Request $request) {   
@@ -100,7 +106,7 @@ class MedicationController extends Controller {
     }
 
     // edit users
-    public function updateMedication(MedicationUpdateRequest $request) {
+    public function updateMedication(MedicationRequest $request) {
         $id= sanitizeVariable($request->id);        
         $code = sanitizeVariable($request->code);
         $name = sanitizeVariable($request->name);
@@ -109,7 +115,8 @@ class MedicationController extends Controller {
         $sub_category = sanitizeVariable($request->sub_category);
         $duration = sanitizeVariable($request->duration);
         $updated_by  = session()->get('userid');
-       $update = array(
+        
+        $update = array(
            'code'   => $code,
             'name'   => $name,
             'description' => $description,
@@ -118,52 +125,61 @@ class MedicationController extends Controller {
             'duration' => $duration,
             'updated_by' =>$updated_by
         );
-        $update_medication = Medication::where('id',$id)->update($update);
-        // echo "1";
+        Medication::where('id',$id)->update($update);
     } 
 
     public function changeMedicationStatus(Request $request) {
         $id = sanitizeVariable($request->id);
-         $deviceid = sanitizeVariable($request->deviceid);
-
-        $data = Medication::where('id',$id)->get();
-        $status =$data[0]->status;
-        if($status==1){
-          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
-          $update_query = Medication::where('id',$id)->orderBy('id', 'desc')->update($status);
-        }else{
-          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
-          $update_query = Medication::where('id',$id)->orderBy('id', 'desc')->update($status);
-        }
+        $row = Medication::find($id);
+        $row->status=!$row->status;
+        $row->save();
     }
  
-    public function getActiveMedicationList() {
-        $medicationList = [];
-        $medicationList = Medication::activeMedication();
-        return response()->json($medicationList);
-    }
-    public function getMedicationName() {
-        $medicationList = [];
-        $medicationList = Medication::all();
-        return $medicationList;
-    }
+    // public function getActiveMedicationList() {
+    //     $medicationList = [];
+    //     $medicationList = Medication::activeMedication();
+    //     return response()->json($medicationList);
+    // }
+    // public function getMedicationName() {
+    //     $medicationList = [];
+    //     $medicationList = Medication::all();
+    //     return $medicationList;
+    // }
 
     public function createCategory(CategoryRequest $request) {
+      
         $data = [
         'category'=> sanitizeVariable($request->category),     
         'created_by' =>session()->get('userid'), 
         'updated_by' =>session()->get('userid'),
         'status' => 1,
         ];
-        $exist=Category::where('category',sanitizeVariable($request->category))->exists();
-        if($exist==false){
-            $user = Category::create($data);
-        }
-        else
-        {
-            return "yes";
-        }
+        Category::create($data);
        
+    }
+    
+    public function updateCategory(Request $request) {
+      $id = sanitizeVariable($request->id);
+        $data = [
+            'category' =>sanitizeVariable($request->category),
+            'updated_by' =>session()->get('userid'),
+            ];
+            
+        Category::where('id',$id)->update($data);
+    }
+
+     public function populateCategory(Request $request) {   
+        $id = sanitizeVariable($request->id);
+        $category = (Category::self($id) ? Category::self($id)->population() : "");
+        $result['editCategoryForm'] = $category;    
+        return $result;
+    }
+    
+    public function changeSubCategorystatus($id) {
+        $id = sanitizeVariable($id);
+        $row = SubCategory::find($id);
+        $row->status=!$row->status;
+        $row->save();
     }
 
     public function SubCategoryList(Request $request){
@@ -175,39 +191,42 @@ class MedicationController extends Controller {
             ->addColumn('action', function($row){
                 $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editSubCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
                 if($row->status == 1){
-                        $btn = $btn. '<a href="javascript:void(0)" class="changeSubCategorystatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
+                        $btn = $btn. '<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
                     }
                 else
                 {
-                    $btn = $btn.'<a href="javascript:void(0)" class="changeSubCategorystatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                    $btn = $btn.'<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
                 }
                 return $btn;
             })
             ->rawColumns(['action'])
             ->make(true);
         }
-        return view('Medication::sub-category-list');
+        // return view('Medication::sub-category-list');
     }
 
     
+     public function populateSubCategory(Request $request) {   
+        $id = sanitizeVariable($request->id);
+        $org_category = (SubCategory::self($id) ? SubCategory::self($id)->population() : "");
+        $result['editSubCategoryForm'] = $org_category;    
+        return $result;
+    }
 
     public function updateSubcategory(SubCategoryRequest $request) {
-        $data = [
+        $id = sanitizeVariable($request->id);
+        $data = [ 
             'category' =>sanitizeVariable($request->category),
-            'subcategory'=> sanitizeVariable($request->subcategory),
-            'created_by' =>session()->get('userid'),
-            'updated_by' =>session()->get('userid'),
-            'status' => 1,
+            'sub_category'=> sanitizeVariable($request->sub_category),
+            'updated_by' =>session()->get('userid')
             ];
             
-        $user = SubCategory::create($data);
+        SubCategory::where('id',$id)->update($data);
     }
     public function createSubCategory(SubCategoryRequest $request) {
-        // dd($request);
-        // $id= sanitizeVariable($request->hidden_Subcategory_id);
         $data = [
         'category' =>sanitizeVariable($request->category),
-        'subcategory'=> sanitizeVariable($request->subcategory),
+        'sub_category'=> sanitizeVariable($request->sub_category),
         'created_by' =>session()->get('userid'),
         'updated_by' =>session()->get('userid'),
         'status' => 1,

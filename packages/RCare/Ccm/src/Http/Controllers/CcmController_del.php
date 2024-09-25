@@ -4459,18 +4459,20 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
         } else {
             $devicecode = "";
         }
+        
+        $base_url = strtolower(URL::to('/'));
         $intro = get_object_vars(json_decode($scripts[0]->content));
         $provider_data = (array)$patient_providers;
         $provider_name = empty($patient_providers->provider['name']) ? '[provider]' : $patient_providers->provider['name'];
         $practice_name = empty($patient_providers['practice']['name']) ? '' : $patient_providers['practice']['name'];
         $replace_provider = str_replace("[provider]", $provider_name, $intro['message']);
         $replace_practice_name = str_replace("[practice_name]", $practice_name, $replace_provider);
-
+        $replace_questionnaire_link = $base_url.'/questionnaire/'.$uid.'/1101';
         $replace_user = str_replace("[users_name]", Session::get('f_name') . " " . Session::get('l_name'), $replace_practice_name);
         $replace_pt = str_replace("[patient_name]", $patient[0]->fname . ' ' . $patient[0]->lname, $replace_user);
         $replace_id = str_replace("[patientid]", $patient[0]->id, $replace_pt);
         $replace_primary = str_replace("[primary_contact_number]", $patient[0]->mob, $replace_id);
-        $data_emr = str_replace("[EMR]", $patient_providers['practice_emr'], $replace_primary);
+        $data_emr = str_replace("[EMR]", $patient_providers['practice_emr'], $replace_primary); 
         $replace_secondary = str_replace("[secondary_contact_number]", $patient[0]->home_number, $data_emr);
         $replace_devicelist = str_replace("[device_list]", $device, $replace_secondary);
         $replace_final = str_replace("[devicecode]", $devicecode, $replace_devicelist);
@@ -4657,7 +4659,10 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                 //CallWrap::where('patient_id', $patient_id)->where('template_type', 'dt' . $value)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
                 $DT_topics0 = [];
                 $dti = sanitizeMultiDimensionalArray($request['DT' . $key]);
+                $sqind = 0;
+            foreach($dti as $kin => $val){
                 $i = 0;
+                $dti = sanitizeMultiDimensionalArray($request['DT' . $key][$kin]);
                 while (isset($dti['qs'])) {
                     if ($i == 0) {
                         $qtn = $dti['qs']['q'];
@@ -4705,7 +4710,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                     }
                     $i++;
                 }
-                $sqind = 0;
+                
                 foreach ($DT_topics0 as $inkey => $invalue) {
                     $new_sub_sequence = $new_sub_sequence + 1;
                     $notes = array(
@@ -4719,7 +4724,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                         'sequence'            => $sequence,
                         'sub_sequence'        => $new_sub_sequence,
                         'question_sequence'   => $value,
-                        'question_sub_sequence' => sanitizeVariable($request->sq[$value][$sqind])
+                        'question_sub_sequence' => 0//sanitizeVariable($request->sq[$value][$sqind])
                     );
                     //print_r($notes);
                     if ($invalue != '') {
@@ -4727,6 +4732,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                     }
                     $sqind++;
                 }
+            }
                 $data = array(
                     'contact_via'   => 'decisiontree',
                     'template_type' => 6,
@@ -4737,7 +4743,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                     'template'      => json_encode(sanitizeMultiDimensionalArray($request['DT' . $key])),
                     'created_by'    => session()->get('userid'),
                     'patient_id'    => $patient_id,
-                    'monthly_notes' => sanitizeVariable($request->monthly_notes[$key]),
+                    //'monthly_notes' => sanitizeVariable($request->monthly_notes[$key]),
                     'stage_code'    => sanitizeVariable($request->stage_code[$key]),
                     'step_id'       => 0,
                 );
@@ -4745,17 +4751,15 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                 $monthly_notes_insert = array(
                     'uid'                 => $uid,
                     'record_date'         => Carbon::now(),
-                    'topic'               => sanitizeVariable($request->monthly_topic[$key]),
-                    'notes'               => sanitizeVariable($request->monthly_notes[$key]),
+                    //'topic'               => sanitizeVariable($request->monthly_topic[$key]),
+                   // 'notes'               => sanitizeVariable($request->monthly_notes[$key]),
                     'created_by'          => session()->get('userid'),
                     'patient_id'          => $patient_id,
                     'template_type'       => 'dt' . $value,
                     'sequence'            => $sequence,
                     'sub_sequence'        => $new_sub_sequence
                 );
-                if (sanitizeVariable($request->monthly_notes[$key]) != "") {
-                   // CallWrap::create($monthly_notes_insert);
-                }
+                
                 if ($ins == 1) {
                     QuestionnaireTemplatesUsageHistory::create($data);
                 }
@@ -4771,7 +4775,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                 'uid'                 => $uid,
                 'record_date'         => Carbon::now(),
                 'topic'               => str_replace('_', ' ', $v),
-                'notes'               => null,
+                'notes'               => null, 
                 'created_by'          => session()->get('userid'),
                 'patient_id'          => $patient_id,
                 'sequence'            => $sequence,

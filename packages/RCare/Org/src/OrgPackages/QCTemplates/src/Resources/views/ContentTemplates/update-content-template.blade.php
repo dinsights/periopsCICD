@@ -63,10 +63,14 @@
                                 <label class=""><span class="error">*</span> Content Title</label>
                                 @text("content_title", ["id"=>"content_title", "value"=>"$data->content_title"])
                             </div>
-                            <div class="col-md-6 form-group mb-3">
+                            <div class="col-md-6 form-group mb-3" style="display:none">
                                 <label class=""><span class="error">*</span> Content Type</label>
                                 @selectContentType("template_type",["id"=>"template_type"])
                                 <div class="invalid-feedback"></div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="questionnaire_link" class=""> Questionnaire Link <span class="error">*</span></label>
+                                    @text("questionnaire_link", ["id"=>"questionnaire_link"])
+                                </div>
                             </div>
                         </div>
                          <div class="row" style="display:none">
@@ -80,11 +84,11 @@
                             </div>   
                             <div class="col-md-6 form-group mb-3">
                                 <label>Stage</label>
-                                @select("Stage", "stages", [], ["id" => "stages"])
+                                @select("Stage", "stages", [], ["id" => "stages","value" => "0"])
                             </div>
                             <div class="col-md-6 form-group mb-3">
                                 <label>Step</label>
-                                @select("Step", "stage_code", [], ["id" => "stage_code"])
+                                @select("Step", "stage_code", [], ["id" => "stage_code","value" => "0"])
                             </div>
                             <div class="col-md-6 form-group mb-3" id="from">
                                 <label><span class="error">*</span> From</label>
@@ -270,6 +274,7 @@
         $('#module').val(module_id);
         $('#template_type').val(template_type);
         $('#devices').val(device_id);
+        $('#template_type').val(2).trigger('change');   
         util.updateSubModuleList(parseInt(module_id), $("#sub_module"), parseInt(submodule_id));
         util.updateStageList(parseInt(submodule_id), $("#stages"), parseInt(stage_id));
         util.updateStageCodeList(parseInt(stage_id), $("#stage_code"), parseInt(stage_code));

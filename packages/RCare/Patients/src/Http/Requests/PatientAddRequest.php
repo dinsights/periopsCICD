@@ -25,12 +25,9 @@ class PatientAddRequest extends FormRequest
     {
 		//$insurance_primary_idnum_check = $request->post('insurance_primary_idnum_check');
         return [
-			//"uid"							  => "unique:patients.patient,id",
-            "practice_id"                     => "required|integer",
-            // "provider_id"                     => "required|integer", //|exists:practice_physicians,id",
-            // 'provider_name'                   => 'nullable|required_if:provider_id,0|provider_unique_name', //added by pranali on 29Oct2020
+			"practice_id"                     => "required|integer",
             "fname"                           => "required|max:35|regex:/^[\pL\s\- ._]+$/u",
-           "mname"                            => "nullable|max:35|regex:/^[\pL\s\- ._]+$/u",
+            "mname"                            => "nullable|max:35|regex:/^[\pL\s\- ._]+$/u",
             "lname"                           => "required|max:35|regex:/^[\pL\s\- ._]+$/u",
             "gender"                          => "required|gender",
             "dob"                             => "required|date|after:".date('Y-m-d',strtotime('01/01/1902'))."|before:".date('d-m-Y'), //|before_or_equal:".date('d-m-Y')
@@ -40,7 +37,7 @@ class PatientAddRequest extends FormRequest
             "zipcode"                         => "nullable|digits_between:5,10|numeric",
             "country_code"                    => "required",
             "mob"                             => "required|phone",
-            "email"                           => "nullable|max:255",//|unique:patients,email,noemail@renovahealth.care,email",
+            "email"                           => "nullable|max:255|unique:patients.patient_new,email,noemail@periops.care,email",
         ];
     }
 

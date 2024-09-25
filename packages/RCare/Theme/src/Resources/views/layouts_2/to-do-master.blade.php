@@ -8,7 +8,7 @@
     <!-- CSRF Token --> 
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('page-title') PeriOp</title>
-    <!--  <link href="https://fonts.googleapis.com/css?family=Ubuntu:300,400,400i,600,700,800,900" rel="stylesheet"> -->
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,400i,600,700,800,900" rel="stylesheet">
 
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico')}}">
     <link rel="stylesheet" href="{{ asset('assets/styles/external-css/fonts-googleapis.css')}}">
@@ -43,7 +43,9 @@
             height: 34px !important;
         }
 
-        <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="X-UA-Compatible" content="ie=edge">< !-- CSRF Token --><meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('page-title') PeriOp</title>< !-- <link href="https://fonts.googleapis.com/css?family=Ubuntu:300,400,400i,600,700,800,900" rel="stylesheet">--><link rel="stylesheet" href="{{ asset('assets/styles/external-css/fonts-googleapis.css')}}"><link rel="stylesheet" href="{{ asset('assets/styles/external-css/select2.min.css') }}">< !-- <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />--><link rel="stylesheet" href="{{asset('assets/styles/vendor/calendar/fullcalendar.min.css')}}">@yield('before-css') {
+        <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="X-UA-Compatible" content="ie=edge">< !-- CSRF Token --><meta name="csrf-token" content="{{ csrf_token() }}"><title>@yield('page-title') PeriOp</title>
+		 <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,400i,600,700,800,900" rel="stylesheet">
+		< !-- <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />--><link rel="stylesheet" href="{{asset('assets/styles/vendor/calendar/fullcalendar.min.css')}}">@yield('before-css') {
                 {
                 -- form wizard --
             }
@@ -61,13 +63,14 @@
             }
         }
 
-        <link id="gull-theme" rel="stylesheet" href="{{ asset('assets/styles/css/themes/lite-purple.min.css') }}"><link rel="stylesheet" href="{{ asset('assets/styles/vendor/perfect-scrollbar.css') }}">< !-- dropdown css --><link rel="stylesheet" href="{{ asset('assets/styles/vendor/bootstrap-select@1.13.14/dist/css/bootstrap-select.min.css') }}">< !-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>-->< !-- <script src="{{asset('assets/js/vendor/jquery-3.3.1.min.js')}}"></script>--> {
+        <link id="gull-theme" rel="stylesheet" href="{{ asset('assets/styles/css/themes/lite-purple.min.css') }}"><link rel="stylesheet" href="{{ asset('assets/styles/vendor/perfect-scrollbar.css') }}">< !-- dropdown css -->
+		{
                 {
                 -- page specific css --
             }
         }
 
-        < !-- <link href="https://code.jquery.com/ui/1.10.2/themes/smoothness/jquery-ui.css" rel="Stylesheet" />--><link rel="Stylesheet" href="{{ asset('assets/styles/external-css/themes-smoothness-jquery-ui.css')}}"><link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">@yield('page-css') <style>.select2-container .select2-selection--single {
+      @yield('page-css') <style>.select2-container .select2-selection--single {
             height: 34px !important;
         }
 
@@ -147,62 +150,8 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
     </div>
     <!-- LAModel Ended here -->
 
-    <div id="enrolleddateModal" class="modal fade" role="dialog">
-        <div class="modal-dialog">
-            <div class="modal-content">
+   
 
-                <!-- Header -->
-                <div class="modal-header">
-                    <h5>Enrolled Date</h5>
-                </div>
-
-                <!-- Body -->
-                <div class="modal-body">
-
-                    <form action="{{route('save.enrolleddate')}}" method="post" name="enrolleddateform" id="enrolleddateform">
-                        @csrf
-                        <div class="modal-body">
-                            <div id="messagingbody"></div>
-                            <?php
-                            $module_id    = getPageModuleName();
-                            $submodule_id = getPageSubModuleName();
-                            $cid = session()->get('userid');
-                            $roleid = session()->get('role');
-                            // $usersdetails = Users::where('id',$cid)->get();
-                            // $roleid = $usersdetails[0]->role; 
-                            ?>
-                            <input type="hidden" name="patient_id" value="<?php if (isset($patient[0]->id)) {
-                                                                                echo $patient[0]->id;
-                                                                            } ?>" />
-                            <input type="hidden" name="uid" value="<?php if (isset($patient[0]->id)) {
-                                                                        echo $patient[0]->id;
-                                                                    } ?>">
-                            <input type="hidden" name="start_time" value="00:00:00">
-                            <input type="hidden" name="end_time" value="00:00:00">
-                            <!-- <input type="hidden" name="module_id" value="{{ getPageModuleName() }}" />
-                            <input type="hidden" name="component_id" value="{{ getPageSubModuleName() }}" /> -->
-                            <input type="hidden" name="roleid" id="roleid" value="<?php echo $roleid; ?>">
-                            <div class="row">
-                                @date('date_enrolled',["id" => "date_enrolled"])
-                            </div>
-
-
-                        </div>
-                        <div class="modal-footer">
-                            <button type="submit" class="btn btn-primary float-right" id="">Submit</button>
-                            <button type="button" class="btn btn-default float-left" data-dismiss="modal">Close</button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Footer -->
-
-            </div>
-        </div>
-    </div>
-    </div>
-    <!-- <input type="hidden" id="patientScreenTimeout" name="patientScreenTimeout" value="<?php //echo idleTimeRedirect(); 
-                                                                                            ?>" /> -->
 
     {{-- common js --}}
 
@@ -337,64 +286,15 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             });
 
             var $body = $("body");
-            // //Dark version
-            $('#dark-checkbox').change(function() {
-                if ($(this).prop('checked')) {
-                    $body.addClass("dark-theme");
-                    var ch = 1;
-                } else {
-                    $body.removeClass("dark-theme");
-                    var ch = 0;
-                }
-                $.ajax({
-                    method: "get",
-                    url: "/org/ajax/theme-dark",
-                    data: {
-                        darkmode: ch
-                    }
-                });
-            });
+          
 
-            $("[name='partner_id']").on("change", function() {
-                if ($(this).val() == '') {
-                    var partner_id = null;
-                    util.updatePartnerDevice(parseInt(partner_id), $("#partner_devices_id"));
-                } else {
-                    util.updatePartnerDevice(parseInt($(this).val()), $("#partner_devices_id"));
-                }
-            });
-            setTimeout(function() {
-                /* document.getElementById("customizer_id").style.display = "block"; */
-            }, 3000);
+            
 
             CKEDITOR.replace('email_title_area');
             $('.select2').select2();
             $('.select2-container--default .select2-selection--single').attr('style', 'border-radius: 0.25rem !important');
 
-            $("#ThresholdTab #P-tab_2").on("click", function() {
-                var patient_id = $("#patient_id").val();
-                var module_id = $("#module_id").val();
-                $.ajax({
-                    url: '/patients/systemThresholdTab/' + patient_id + '/' + module_id,
-                    type: 'get',
-                    success: function(data) {
-                        $("#heading_thr").html(data[1]);
-                        $("#p_systolichigh").html(data[0].systolichigh);
-                        $("#p_systoliclow").html(data[0].systoliclow);
-                        $("#p_diastolichigh").html(data[0].diastolichigh);
-                        $("#p_diastoliclow").html(data[0].diastoliclow);
-                        $("#p_heartratehigh").html(data[0].bpmhigh);
-                        $("#p_heartratelow").html(data[0].bpmlow);
-                        $("#p_oxygensaturationhigh").html(data[0].oxsathigh);
-                        $("#p_Oxygensaturationlow").html(data[0].oxsatlow);
-                        $("#p_glucosehigh").html(data[0].glucosehigh);
-                        $("#p_glucoselow").html(data[0].glucoselow);
-                        $("#p_temperaturehigh").html(data[0].temperaturehigh);
-                        $("#p_temperaturelow").html(data[0].temperaturelow);
-                    }
-                })
-            });
-            /* util.totalTimeSpentByCM(); */
+            
         });
 
         /*********************************************************************************************************************************************** */
@@ -435,137 +335,8 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
         $("#logout_no").click(function(e) {
             $('#logout_modal').modal('hide');
         });
-        var patient_id = $("#patient_id").val();
-        var module_id = $("input[name='module_id']").val();
-        util.getPatientPreviousMonthCalender(patient_id, module_id);
-        var regis = $("#regi_mnth").val();
-        var months = new Array("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December");
 
-        var d = new Date();
-        var currentMonth = moment().format("MM");
-        var currentYear = moment().format("YYYY");
-        $("#display_month_year").html(moment().format("MMMM YYYY"));
-
-        $("#prev-sidebar-month").click(function() {
-            var patient_id = $("#patient_id").val();
-            var module_id = $("input[name='module_id']").val();
-            util.getPatientPreviousMonthCalender(patient_id, module_id);
-            var registeredcalender = $("#regi_mnth").val();
-            var dateObj1 = new Date(registeredcalender);
-            var registeredmonth = dateObj1.getMonth() + 1; //months from 1-12 =>Because getmonth() start from 0.
-            var registeredday = dateObj1.getDate();
-            var registeredyear = dateObj1.getFullYear();
-            // ==================================================== //
-            var patient_id = $("#hidden_id").val();
-            var module_id = $("input[name='module_id']").val();
-            var display_month_year_data = $("#display_month_year").text();
-            var display_month_year_dataarray = display_month_year_data.split(' '); //21spt
-            var display_month_year_datamonth = display_month_year_dataarray[0];
-            var display_month_year_datayear = display_month_year_dataarray[1];
-            var prev_year = display_month_year_datayear;
-
-            for (var i = 0; i < months.length; i++) {
-                if (months[i] == display_month_year_datamonth) {
-                    var prev_month = i - 1;
-                }
-            }
-
-            if (display_month_year_datamonth == 'January') {
-                var prev_month = 11;
-                var prev_year = prev_year - 1;
-            }
-
-            if (registeredcalender.length > 0) {
-                $("#display_month_year").html(months[prev_month] + ' ' + prev_year);
-                year = prev_year;
-                month = prev_month + 1;
-                if (new Date(year, month) < new Date(currentYear, currentMonth)) {
-                    $("#next-sidebar-month").show();
-                } else {
-                    $("#next-sidebar-month").hide();
-                }
-
-                if (new Date(year, month) >= new Date(registeredyear, registeredmonth)) {
-                    $("#prev-sidebar-month").show();
-                } else {
-                    var displaydata = "Patient CareTools"
-                    $("#display_month_year").html(displaydata);
-                    $("#prev-sidebar-month").hide();
-                    $(".previous_month-body").hide();
-                    $("#temp").show();
-                    $("#temp").html('');
-                    $('#temp').append($(".patientCaretool-body").html());
-                }
-            } else {
-                var displaymonth = months[currentMonth - 2];
-                var displaydata = "Patient CareTools"
-                $("#display_month_year").html(displaydata);
-                $("#next-sidebar-month").show();
-                $("#prev-sidebar-month").hide();
-                $(".previous_month-body").hide();
-                $("#temp").show();
-                $('#temp').html('');
-                $('#temp').append($(".patientCaretool-body").html());
-            }
-            util.getPatientPreviousMonthNotes(patient_id, module_id, month, year);
-        });
-        // function curr_month_Fun(){
-        $("#next-sidebar-month").click(function() {
-            var registeredcalender = $("#regi_mnth").val();
-            var dateObj1 = new Date(registeredcalender);
-            var month_name = dateObj1.getMonth();
-            var registeredmonth = dateObj1.getMonth() + 1; //months from 1-12 =>Because getmonth() start from 0.
-            var registeredday = dateObj1.getDate();
-            var registeredyear = dateObj1.getFullYear();
-            var display_month_year_data = $("#display_month_year").text();
-            var display_month_year_dataarray = display_month_year_data.split(' '); //21spt
-            var display_month_year_datamonth = display_month_year_dataarray[0];
-            var display_month_year_datayear = display_month_year_dataarray[1];
-            var nxt_year = display_month_year_datayear;
-            for (var i = 0; i < months.length; i++) {
-                if (months[i] == display_month_year_datamonth) {
-                    var nxt_month = i + 1;
-                }
-            }
-            if (display_month_year_datamonth == 'December') {
-                var nxt_month = 0;
-                nxt_year = parseInt(nxt_year) + 1;
-            } else if (display_month_year_datamonth == 'Patient' ||
-                display_month_year_datamonth == 'Patient CareTools' || display_month_year_datamonth == 'undefined') {
-                var nxt_month = parseInt(registeredmonth) - 1;
-                nxt_year = registeredyear;
-            }
-            year = nxt_year;
-            month = nxt_month;
-            $("#temp").hide();
-            $(".previous_month-body").show();
-            if (registeredcalender.length > 0) {
-                $("#display_month_year").html(months[month] + ' ' + year);
-                month = month + 1; //bcz array starts from 0 so miunused 1 from above
-
-                if (new Date(year, month) < new Date(currentYear, currentMonth)) {
-                    $("#next-sidebar-month").show();
-                } else {
-                    $("#next-sidebar-month").hide();
-                }
-                if (new Date(year, month) >= new Date(registeredyear, registeredmonth)) {
-                    $("#prev-sidebar-month").show();
-                } else {
-                    $("#prev-sidebar-month").hide();
-                    $(".previous_month-body").hide();
-                    $("#temp").show();
-                    $('#temp').html('');
-                    $('#temp').append($(".patientCaretool-body").html());
-                }
-            } else {
-                var displaymonth = months[currentMonth - 1];
-                $("#display_month_year").html(displaymonth + ' ' + year);
-                $("#next-sidebar-month").hide();
-                $("#prev-sidebar-month").show();
-            }
-            util.getPatientPreviousMonthNotes(patient_id, module_id, month, year);
-        });
-
+        
         $(".menu-toggle").click(function() {
             if($(".app-admin-wrap.sidebar-full .sidebar-panel").hasClass("hidemenu")){
                 $(".app-admin-wrap.sidebar-full .sidebar-panel").removeClass("hidemenu"); 

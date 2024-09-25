@@ -7,17 +7,12 @@
       <div class=" card-body">
         <div class="row">
           <div class="col-md-10">
-            <div class="alert alert-success" id="success-alert" style="display: none;">
-              <button type="button" class="close" data-dismiss="alert">x</button>
-              <strong>Surgery Data saved successfully! </strong><span id="text"></span>
-            </div>
-            <div id ="provider_success"></div>
+            <div id ="surgery_success"></div>
           </div>
           <div class="col-md-2">
             <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addMedication">Add Surgery</a>  
           </div>
-          <div class="separator-breadcrumb border-top"></div>
-        <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
+          <div class="separator-breadcrumb border-top"></div>      
             @include('Theme::layouts.flash-message')
           <div class="table-responsive">
           <table id="MedicationList" class="display table table-striped table-bordered" style="width:100%">
@@ -28,7 +23,7 @@
                   <th width="15px">Code</th>  
                   <th width="15px">Description</th>      
                   <th width="15px">Category</th>  
-                  <th width="15px">Sub Category</th>      
+                  <th width="15px">Surgery data</th>      
                   <th width="15px">Tentative Duration</th>  
                   <th width="15px">Last Modified By</th>
                   <th width="15px">Last Modified On</th>                 
@@ -59,36 +54,34 @@
       <div class="modal-body">
       <form action="{{ route('update_org_medication') }}" method="POST" name="editMedicationForm" id="editMedicationForm">
          {{ csrf_field() }}
-       <input type="hidden" name="id" id="id">
+       <input type="hidden" name="id" id="medication_hidden_id">
           <div class="form-group">
           <div class="row">
             <div class="col-md-12  form-group mb-3">            
                 <label for="code">Code </label>
-                @text("code", ["placeholder" => "Enter Code"])
+                @text("code", ["id" =>"code-edit", "placeholder" => "Enter Code"])
               </div>
               <div class="col-md-12  form-group mb-3">            
                 <label for="name">Name<span class='error'>*</span></label>
-                @text("name",["placeholder" => "Enter Surgery Name"])
+                @text("name",["id" =>"name-edit", "placeholder" => "Enter Surgery Name"])
               </div>
               <div class="col-md-12  form-group mb-3">            
                 <label for="description">Description </label>
-                @text("description", ["placeholder" => "Enter Description"])
+                @text("description", ["id" =>"description-edit", "placeholder" => "Enter Description"])
               </div>
               
               <div class="col-md-12  form-group mb-3">            
                 <label for="category">Category </label>
-                <!-- @text("category", ["placeholder" => "Enter Category"]) -->
-                @selectcategory("category",["id"=>"category"])
+                @selectcategory("category",["id"=>"category-edit"])
               </div>
               
               <div class="col-md-12  form-group mb-3">            
-                <label for="sub_category">Sub category </label>
-                <!-- @text("sub_category", ["placeholder" => "Enter Sub category"]) -->
-                @selectsubcategory("sub_category",["id"=>"sub_category"])
+                <label for="sub_category">Sub Category </label>
+                @selectsubcategory("sub_category",["id"=>"sub_category-edit"])
               </div>
               <div class="col-md-12  form-group mb-3">            
                 <label for="duration">Tentative Duration</label>
-                @text("duration",["placeholder" => "Enter Duration"])
+                @text("duration",["id" =>"duration-edit", "placeholder" => "Enter Duration"])
               </div>     
             </div>
           </div>
@@ -97,7 +90,7 @@
               <div class="mc-footer">
                   <div class="row">
                       <div class="col-lg-12 text-right">
-                          <button type="submit"  class="btn  btn-primary m-1">Update Medication</button>
+                          <button type="submit"  class="btn  btn-primary m-1">Update</button>
                           <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
                       </div>
                   </div>
@@ -124,7 +117,6 @@
       <div class="modal-body">
       <form action="{{ route('create_org_medication') }}" method="POST" name="AddMedicationForm" id="AddMedicationForm">
          {{ csrf_field() }}
-
         <div class="form-group">
           <div class="row">
             <div class="col-md-12  form-group mb-3">            
@@ -148,8 +140,8 @@
               </div>
               
               <div class="col-md-12  form-group mb-3">            
-                <label for="sub_category">Sub category</label>
-                <!-- @text("sub_category", ["placeholder" => "Enter Sub category"]) -->
+                <label for="sub_category">Sub Category</label>
+                <!-- @text("sub_category", ["placeholder" => "Enter Surgery data"]) -->
                 @selectsubcategory("sub_category",["id"=>"sub_category"])
                  
               </div>
@@ -175,3 +167,160 @@
     </div>
   </div>
 </div> 
+<script>
+  var renderSurgeryTable =  function() {
+        var columns= [
+            {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+            {data: 'code', name: 'code'},
+            {data: 'name', name: 'name'},
+            {data: 'description', name: 'description'},
+            {data: 'category.category', name: 'category.category'},
+            {data: 'subcategory.sub_category', name: 'subcategory.sub_category'},
+            {data: 'duration', name: 'duration'},
+            {data: 'users',
+                mRender: function(data, type, full, meta){
+                if(data!='' && data!='NULL' && data!=undefined){
+                l_name = data['l_name'];
+                if(data['l_name'] == null && data['f_name'] == null){
+                l_name = '';
+                return '';
+                }
+                else
+                {
+
+                return data['f_name'] + ' ' + l_name;
+                }
+                } else { 
+                    return ''; 
+                }    
+                },orderable: false
+                }, 
+            {data: 'updated_at',name:'updated_at',
+                render: function(data, type, row) {
+                var date = new Date(data);
+                return date.toLocaleDateString(); // Formats the date according to the user's locale
+                }
+            },
+            {data: 'action', name: 'action', orderable: false, searchable: false},
+            ];
+        var table = util.renderDataTable('MedicationList', "{{ route('org_medication_list') }}", columns, "{{ asset('') }}");   
+    };
+    
+  $(document).ready(function() {
+   renderSurgeryTable();
+    
+        $("#addMedication").click(function(){
+            $("#AddMedicationForm")[0].reset(),
+            $(".invalid-feedback").text(""),
+            $(".form-control").removeClass("is-invalid"),
+            $("#add_medication_modal").modal("show");
+        });
+        
+        var onMedicationSaveData = function (formObj, fields, response) {
+            var form_name = 'AddMedicationForm';//fields.values.form_name;
+            if (response.status == 200) {
+                $('#add_medication_modal').modal('hide');
+                renderSurgeryTable();
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                '<strong> Surgery data saved successfully!</strong></div>';     
+                $("#surgery_success").html(txt);
+                $("#surgery_success").show();
+                // Hide the alert after 5 seconds
+                setTimeout(function () {
+                    $("#surgery_success").fadeOut('slow', function() {
+                        $(this).remove(); // Remove the alert element from the DOM
+                    });
+                }, 5000);
+
+            }
+        };
+        
+        form.ajaxForm("AddMedicationForm", onMedicationSaveData, function () {
+            return true;
+        });
+       
+        $('body').on('click', '.editMedication', function (){
+            var id = $(this).data('id');
+                $("input").removeClass("is-invalid");
+                $("select").removeClass("is-invalid");
+                $('.invalid-feedback').html('');
+                $('#edit_medication_modal').modal('show');
+                $.get("/org/ajax/medication_populate" +'/' + id +'/populate', function (data) {
+                    // alert(data.editMedicationForm.static.code);
+                    $('#medication_hidden_id').val(id); 
+                    $('#code-edit').val(data.editMedicationForm.static.code);
+                    $('#name-edit').val(data.editMedicationForm.static.name); 
+                    $('#description-edit').val(data.editMedicationForm.static.description); 
+                    $('#category-edit').val(data.editMedicationForm.static.category).trigger('change'); 
+                    $('#sub_category-edit').val(data.editMedicationForm.static.sub_category).trigger('change'); 
+                    $('#duration-edit').val(data.editMedicationForm.static.duration);
+                }); 
+        });
+
+        
+            var onMedicationUpdate = function (formObj, fields, response) {
+                var form_name = 'EditMedicationForm';//fields.values.form_name;
+                if (response.status == 200) {
+                    $('#edit_medication_modal').modal('hide');
+                    renderSurgeryTable();
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                    '<strong> Surgery data updated successfully!</strong></div>';     
+                    $("#surgery_success").html(txt);
+                    $("#surgery_success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#surgery_success").fadeOut('slow', function() {
+                            $(this).remove(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
+
+                }
+            };
+            
+            form.ajaxForm("EditMedicationForm", onMedicationUpdate, function () {
+                return true;
+            });
+
+
+            
+         $('body').on('click', '.change_medicationstatus', function () {
+            var id = $(this).data("id");
+            var checkstr = confirm("Are You sure want to update !");
+            if(checkstr == true){
+                $.ajax({
+                    type: "get",
+                    url: "/org/change_medicationstatus"+'/'+ id,
+                    success: function (data){
+                    renderSurgeryTable();
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                    '<strong> Surgery status updated successfully!</strong></div>';     
+                    $("#surgery_success").html(txt);
+                    $("#surgery_success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#surgery_success").fadeOut('slow', function() {
+                            $(this).remove(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
+
+                    },
+                    error: function (data) {
+                        console.log('Error:', data);
+                    }
+                });
+            }else{
+                return false;
+            }
+        });
+  });
+
+</script>

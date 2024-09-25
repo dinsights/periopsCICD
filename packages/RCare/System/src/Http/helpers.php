@@ -1233,12 +1233,15 @@
 
     function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id)
     {
-        $sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
-        if (isset($sms->configurations)) {
-            $sms_detail = json_decode($sms->configurations);
+        //$sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
+        //if (isset($sms->configurations)) {
+            //$sms_detail = json_decode($sms->configurations);
 
-            $sid = $sms_detail->username;
-            $token = $sms_detail->password;
+            $sid   = "ACe170983ee6606430b241a4b93b32dedd";
+            $token = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
+            $phone = '+18442891685';
+            //$sid = $sms_detail->username;
+            //$token = $sms_detail->password;
             $client = new Client($sid, $token);
 
             // Use the client to do fun stuff like send text messages!
@@ -1248,7 +1251,7 @@
                     $phoneNumber,
                     [
                         // A Twilio phone number you purchased at twilio.com/console
-                        'from' => $sms_detail->phone,
+                        'from' => $phone,
                         // the body of the text message you'd like to send
                         'body' => $text
                         //"statusCallback" => "https://demo.twilio.com/welcome/sms/reply"
@@ -1257,7 +1260,7 @@
                 $sid = $message->sid;
 
                 $message1 = $client->messages($sid)->fetch();
-                $record_messages  = CommonFunctionController::recordMessages($patient_id, $module_id, $stage_id, $sid, $sms_detail->phone, $phoneNumber, $message1->status, $text);
+                $record_messages  = CommonFunctionController::recordMessages($patient_id, $module_id, $stage_id, $sid, $phone, $phoneNumber, $message1->status, $text);
                 $messagestatus['sending'] = 'Message status is ';
                 $messagestatus['queued'] = 'Message has been ';
                 $messagestatus['sent'] = 'Message has been ';
@@ -1272,8 +1275,7 @@
             } catch (TwilioException $e) {
                 return ($e->getCode() . ' : ' . $e->getMessage());
             }
-        } else {
-        }
+        //} 
     }
 
     /*function getMessageHistory($patient_id){
@@ -1367,26 +1369,115 @@
                 $treeobjval =  str_replace("'", "&#39;", $treeObj->$i->val);
                 if ($answarFormet == '1') {
                     $content = $content . '<label class="checkbox  checkbox-primary mr-3">';
-                    $onchage = "onchange=ajaxRenderTree($jobj,'$label','$id','$i','$tree_key',$seq,$tempid)";
-                    $content = $content . "<input type='checkbox' name='" . $label . "' id='" . $id . "_" . $tree_key . "_" . $i . "' value='" . ($treeobjval ? $treeobjval : "") . "' onchange='ajaxRenderTree($jobj,this,$id,$i,$tree_key,$seq,$tempid)'>";
+                    $onchage = "onchange=ajaxRenderTree($jobj,'$label','$id','$i','$tree_key',$seq,$tempid,$val)";
+                    $content = $content . "<input type='checkbox' name='" . $label . "' id='" . $id . "_" . $tree_key . "_" . $i . "' value='" . ($treeobjval ? $treeobjval : "") . "' onchange='ajaxRenderTree($jobj,this,$id,$i,$tree_key,$seq,$tempid,$val)'>";
                     //$content = $content . '<input type="checkbox" name="'.$label.'" id="'.$id . '_' . $tree_key.'_'.$i.'" value="'.($treeobjval ? $treeobjval : '' ).'"  onchange=ajaxRenderTree('.$jobj.','.$label.','.$id.','.$i.','.$tree_key.',$seq,$tempid)>';
                     $content = $content . '<span>' . ($treeObj->$i->val ? $treeObj->$i->val : '') . '</span>';
                     $content = $content . '<span class="checkmark"></span>';
                     $content = $content . '</label>';
                 } else if ($answarFormet == '2' || $answarFormet == '5') {
-                    $content = $content . "<input type='text' class='form-control col-md-5' name='" . $label . "' id='" . $id . "_" . $tree_key . "_" . $i . "' value='' onkeyup='ajaxRenderTree($jobj,this,$id,$i,$tree_key,$seq,$tempid)'>";
-                    $content = $content . "<input type='hidden' class='form-control name='" . $label . "' col-md-5 firsttbox'  style='display:none' onclick='ajaxRenderTree($jobj,this,$id,$i,$tree_key,$seq,$tempid)'>";
+                    $content = $content . "<input type='text' class='form-control col-md-5' name='" . $label . "' id='" . $id . "_" . $tree_key . "_" . $i . "' value='' onkeyup='ajaxRenderTree($jobj,this,$id,$i,$tree_key,$seq,$tempid,$val)'>";
+                    $content = $content . "<input type='hidden' class='form-control name='" . $label . "' col-md-5 firsttbox'  style='display:none' onclick='ajaxRenderTree($jobj,this,$id,$i,$tree_key,$seq,$tempid,$val)'>";
                 } else {
                     $content = $content . '<label class="radio radio-primary mr-3">';
-                    $content = $content . "<input type='radio' name='" . $label . "' id='" . $id . "_" . $tree_key . "_" . $i . "' value='" . ($treeobjval ? $treeobjval : "") . "' onchange='ajaxRenderTree($jobj,this,$id,$i,$tree_key,$seq,$tempid)'>";
+                    $content = $content . "<input type='radio' name='" . $label . "' id='" . $id . "_" . $tree_key . "_" . $i . "' value='" . ($treeobjval ? $treeobjval : "") . "' onchange='ajaxRenderTree($jobj,this,$id,$i,$tree_key,$seq,$tempid,$val)'>";
                     $content = $content . '<span>' . ($treeObj->$i->val ? $treeObj->$i->val : '') . '</span>';
                     $content = $content . '<span class="checkmark"></span>';
 
                     $content = $content . '</label>';
+
+                    // $content = $content . '<input type="radio" id="radioBanana" name="radioFruit" value="banana">
+                    //                         <label for="radioBanana">Banana</label>
+                    //                         <input type="radio" id="radioOrange" name="radioFruit" value="orange">
+                    //                         <label for="radioOrange">Orange</label> ';
                 }
             }
         }
         return $content;
+    }
+
+    function renderSQ($treeObj){
+        $optCount = count((array) $treeObj);
+        $javaObj = json_encode($treeObj);
+        $i = 1;
+        $content = "";
+        for ($i = 1; $i <= 25; $i++) {
+            if (property_exists($treeObj, $i)) {
+                $content = $content .'<div class="d-inline-flex mb-2 col-md-12"><span>'. $treeObj->$i->val.'</span></div>';
+                if(property_exists($treeObj->$i, 'qs') ){
+                    $qtncount = count((array)$treeObj->$i->qs);
+					$qtnkey = array_keys((array)$treeObj->$i->qs);
+                    $j = 1;
+                    foreach($qtnkey as &$j){
+                        if(property_exists($treeObj->$i->qs,$j)){
+                            $content = $content . '<div class="mb-4 radioVal" >';
+                            $content = $content . '<label for="are-you-in-pain" class="col-md-12"><b>'.$treeObj->$i->qs->$j->q.'</b></label>';
+                            if(property_exists($treeObj->$i->qs->$j, 'opt')){
+                                $rendOption = renderSQ($treeObj->$i->qs->$j->opt);
+                                $content = $content . $rendOption;
+                            }
+                            $content = $content . '</div>';
+                        }
+                    }
+                }
+            }
+        }
+        return $content;
+    }
+
+    function getSavedQuestion($module_id, $patientId, $step_id, $componentId){
+        $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)->where('module_id', $module_id)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
+        
+
+        $distinctDates = [];
+        foreach ($genQuestion as $key => $value) {
+            $dateOnly = explode(' ', $value['created_at'])[0];
+            if (!in_array($dateOnly, $distinctDates)) {
+                        $distinctDates[] = $dateOnly;
+            }
+        }
+        $content = '';
+        //$content = "<div class='card'><div class='card-body'>";
+        //$content = $content . '<div class="container">';
+        $id = 1;
+        $class = '';
+        foreach($distinctDates as $date){
+            if($id == 1){
+                $class = 'show';
+            }
+            $content = $content . '<div  id="accordion">';
+            $content = $content . '<div class="card">';
+            $content = $content . '<div class="card-header">';
+            $content = $content . '<a class="card-link" data-toggle="collapse" href="#collapse'.$id.'">'.$date.'</a>';
+            $content = $content . '</div>';
+            $content = $content . '<div id="collapse'.$id.'" class="collapse '.$class.'" data-parent="#accordion">';
+            $content = $content . '<div class="card-body">';
+            foreach ($genQuestion as $key => $value) {
+               $dateExist =  explode(' ', $value['created_at'])[0];
+               if($date == $dateExist){
+                    $editGq = json_decode($value['template']);
+                    foreach($editGq as $key => $val){
+                        $content = $content . '<div class="mb-4 radioVal" >';
+                        $content = $content . '<label for="are-you-in-pain" class="col-md-12"><b>'.$key.' '.$val->qs->q.'</b></label>';
+                        if(property_exists($val->qs, 'opt')){
+                            $rendOption = renderSQ($val->qs->opt);
+                            $content = $content . $rendOption;
+                        }
+                        $content = $content . '</div>';
+                     }
+                     $content = $content . '<hr>';
+               }
+            }
+
+            $content = $content . '</div></div>';
+            $content = $content . '</div>';
+            $content = $content . '</div> ';
+            $id++;
+        }
+        
+        //$content = $content . '</div>';
+        //$content = $content . '</div></div>';
+        echo $content;
     }
 
     function getDecisionTree($module_id, $patientId, $step_id, $componentId)
@@ -1407,7 +1498,8 @@
             $stage_id = 0;
             $dmodule_id = $module_id;
             $dsubmodule_id = $componentId;
-            $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('module_id', $ccmModule)->where('status', 1)->where('stage_id', $ccmSID)->where('stage_code', $step_id)->orderBy('sequence', 'ASC')->get();
+            $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('module_id', $ccmModule)->where('status', 1)
+            ->where('stage_id', $ccmSID)->where('stage_code', $step_id)->orderBy('sequence', 'ASC')->get();
             $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
         } else {
             $stage_id = $stage_id;
@@ -1423,7 +1515,7 @@
             $editGq = json_decode($value['template']);
             $javaObj = str_replace("'", "&#39;", json_encode($editGq));
             $sc = $value["stage_code"];
-            // $content = $content . "<button type='button' id='RenderGeneralQuestion".$key."' onclick='checkQuestion($javaObj,$off,$sc)' style='display: none'></button>";
+            $content = $content . "<button type='button' id='RenderGeneralQuestion".$key."' onclick='checkQuestion($javaObj,$off)' style='display: none'></button>";
             $off++;
         }
         //dd($decisionTree);
@@ -1457,7 +1549,7 @@
                     if ($value['template_type_id'] == 6) {
                         $content = $content . '<input type="hidden" name="template_id[' . $last_key . ']" value="' . $value['id'] . '">';
                         foreach($queDatas->question as $index => $queData){
-                            $content = $content . '<div class="mb-4 radioVal" id="' . $last_key . 'general_question11">';
+                            $content = $content . '<div class="mb-4 radioVal" id="'.$index.''. $last_key . 'general_question11">';
                             $que_val = trim(preg_replace('/\s+/', ' ', $queData->qs->q));
                             $content = $content . '<label for="are-you-in-pain" class="col-md-12"><input type="hidden" name="DT' . $last_key . '['.$index.'][qs][q]" value="' . $que_val . '"><b>'. $index.' '. $queData->qs->q . '</b></label>';
                             $content = $content . '<input type="hidden" name="sq[' . $value['id'] . '][0]" value="0">';
@@ -1469,9 +1561,127 @@
                             $content = $content . '</div>';
                             $content = $content . '<p class="message" style="color:red"></p>';
                             $content = $content . '</div>';
-                            $content = $content . '<div id="question' . $last_key . '"></div>';
-                            $last_key++;
+                            $dindex = $last_key.''.$index;
+                            $content = $content . '<div id="'.$index.'question' . $last_key . '"></div>';
                         }
+                        $last_key++;
+                        $content = $content . '<hr>';
+                        
+                    }
+                }
+        }
+        $last_key = $last_key;
+        $rendQ = getRelationshipQ($patientId, $skey, $dmodule_id, $dsubmodule_id, $stage_id);
+        $content = $content . $rendQ;
+        $content = $content . '</div>';
+        $content = $content . '<div class="card-footer">';
+        $content = $content . '<div class="mc-footer"> ';
+        $content = $content . '<div class="row">';
+        $content = $content . '<div class="col-lg-12 text-right">';
+        $content = $content . '<input type="hidden" name="timearr[form_start_time]" class="timearr form_start_time"  :value="start_time">';
+        $content = $content . '<button type="button" class="btn  btn-primary m-1 office-visit-save" id="generalQue' . $skey . '" onclick="saveGeneralQuestions(' . $skey . ')">Save</button>';
+        $content = $content . '</div>';
+        $content = $content . '</div>';
+        $content = $content . '</div>';
+        $content = $content . '</div>';
+        $content = $content . '</div>';
+        $content = $content . '</div>';
+        $content = $content . '</div>';
+        $content = $content . '</form>';
+        echo $content;
+    }
+
+     function getDecisionTreeByQuestionId($temp_id,$module_id, $patientId, $step_id, $componentId)
+    {   
+        $enrollinRPM = 1;
+        $module_id = $module_id;
+        $submodule_id = $componentId;
+        $stage_id = 0;//getFormStageId($module_id, $submodule_id, "General Question");
+        $content = "";
+        $last_key = 0;
+        $skey = $step_id;
+        $ccmModule = RCare\Org\OrgPackages\Modules\src\Models\Module::where('module', 'CCM')->where('status', 1)->get('id');
+        $ccmModule = (isset($ccmModule) && ($ccmModule->isNotEmpty())) ? $ccmModule[0]->id : 0;
+        $ccmSubModule = RCare\Org\OrgPackages\Modules\src\Models\ModuleComponents::where('components', "Monthly Monitoring")
+        ->where('module_id', $ccmModule)->where('status', 1)->get('id');
+        $ccmSubModule = (isset($ccmSubModule) && ($ccmSubModule->isNotEmpty())) ? $ccmSubModule[0]->id : 0;
+      //  $ccmSID = getFormStageId($ccmModule, $ccmSubModule, 'General Question');
+        if ($enrollinRPM > 1) {
+            $stage_id = 0;
+            $dmodule_id = $module_id;
+            $dsubmodule_id = $componentId;
+            $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('module_id', $ccmModule)
+            ->where('status', 1)->where('id',$temp_id)
+            ->where('stage_id', $ccmSID)->where('stage_code', $step_id)->orderBy('sequence', 'ASC')->get();
+            $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)
+            ->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)
+            ->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
+        } else {
+            $stage_id = $stage_id;
+            $dmodule_id = $module_id;
+            $dsubmodule_id = $submodule_id;
+            $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('module_id', $module_id)->where('status', 1)->where('id',$temp_id)
+            ->where('stage_id', $stage_id)->where('stage_code', $step_id)->orderBy('sequence', 'ASC')->get();
+            // dd($decisionTree);
+            $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)
+            ->where('module_id', $module_id)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
+        }
+
+        $off = 1;
+        foreach ($genQuestion as $key => $value) {
+            $editGq = json_decode($value['template']);
+            $javaObj = str_replace("'", "&#39;", json_encode($editGq));
+            $sc = $value["stage_code"];
+            $content = $content . "<button type='button' id='RenderGeneralQuestion".$key."' onclick='checkQuestion($javaObj,$off)' style='display: none'></button>";
+            $off++;
+        }
+        //dd($decisionTree);
+        $content = $content . '<form name="general_question_form_' . $step_id . '" id="general_question_form_' . $step_id . '" >';
+        $content = $content . '<input type="hidden" name="uid" value="' . $patientId . '">';
+        $content = $content . '<input type="hidden" name="start_time" value="00:00:00">';
+        $content = $content . '<input type="hidden" name="end_time" value="00:00:00">';
+        $content = $content . '<div class="row">';
+        $content = $content . '<div class="col-lg-12 mb-3">';
+        $content = $content . '<div class="card">';
+        $content = $content . '<div class="card-body">';
+        $content = $content . '<input type="hidden" name="patient_id" value="' . $patientId . '">';
+        $content = $content . '<input type="hidden" name="m_id" value="' . $dmodule_id . '">';
+        $content = $content . '<input type="hidden" name="c_id" value="' . $dsubmodule_id . '">';
+        foreach ($decisionTree as $value) {
+            $months = json_decode($value['display_months']);
+            $queDatas = json_decode($value['question']);
+            if (empty($months)) {
+                $months = array("All");
+            }
+           
+
+                if (in_array(date('F'), $months) || in_array("All", $months)) {
+                    $content = $content . '<input type="hidden" name="module_id[' . $last_key . ']" value="' . $module_id . '">';
+                    $content = $content . '<input type="hidden" name="component_id[' . $last_key . ']" value="' . $submodule_id . '">';
+
+                    $content = $content . '<input type="hidden"  id ="stage_id" name="stage_id[' . $last_key . ']" value="' . $value['stage_id'] . '">';
+                    $content = $content . '<input type="hidden" name="stage_code[' . $last_key . ']" value="' . $value['stage_code'] . '">';
+                    $content = $content . '<input type="hidden" name="step_id" value="' . $value['stage_code'] . '">';
+                    $content = $content . '<input type="hidden" name="form_name" value="general_question_form">';
+                    if ($value['template_type_id'] == 6) {
+                        $content = $content . '<input type="hidden" name="template_id[' . $last_key . ']" value="' . $value['id'] . '">';
+                        foreach($queDatas->question as $index => $queData){
+                            $content = $content . '<div class="mb-4 radioVal" id="'.$index.''. $last_key . 'general_question11">';
+                            $que_val = trim(preg_replace('/\s+/', ' ', $queData->qs->q));
+                            $content = $content . '<label for="are-you-in-pain" class="col-md-12"><input type="hidden" name="DT' . $last_key . '['.$index.'][qs][q]" value="' . $que_val . '"><b>'. $index.' '. $queData->qs->q . '</b></label>';
+                            $content = $content . '<input type="hidden" name="sq[' . $value['id'] . '][0]" value="0">';
+                            $content = $content . '<div class="d-inline-flex mb-2 col-md-12">';
+                            if (property_exists($queData->qs, 'opt')) {
+                                $rendOption = renderTrees($queData->qs->opt, 'DT' . $last_key . '['.$index.'][qs][q]', $index, $last_key, $queData->qs->AF, 0, $value['id']);
+                                $content = $content . $rendOption;
+                            }
+                            $content = $content . '</div>';
+                            $content = $content . '<p class="message" style="color:red"></p>';
+                            $content = $content . '</div>';
+                            $dindex = $last_key.''.$index;
+                            $content = $content . '<div id="'.$index.'question' . $last_key . '"></div>';
+                        }
+                        $last_key++;
                         $content = $content . '<hr>';
                         
                     }

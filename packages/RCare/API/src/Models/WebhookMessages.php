@@ -13,7 +13,7 @@ class WebhookMessages extends Model
 {
     //
     use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
-     protected $table ='api.webhook_message';
+     protected $table ='patients.webhook_message';
 
 
       /**
