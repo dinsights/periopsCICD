@@ -43,16 +43,15 @@
 
 <!-- Modal -->
 <!-- Edit medication -->
-<div class="modal fade" id="edit_medication_modal" aria-hidden="true">
+<div class="modal fade" id="edit_surgery_data_modal" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
         <div class="modal-header">
                 <h4 class="modal-title" id="modelHeading1">Edit Surgery</h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
-    
       <div class="modal-body">
-      <form action="{{ route('update_org_medication') }}" method="POST" name="editMedicationForm" id="editMedicationForm">
+      <form action="{{ route('update_org_medication') }}" method="POST" name="editSurgeryDataForm" id="editSurgeryDataForm">
          {{ csrf_field() }}
        <input type="hidden" name="id" id="medication_hidden_id">
           <div class="form-group">
@@ -72,18 +71,18 @@
               
               <div class="col-md-12  form-group mb-3">            
                 <label for="category">Category </label>
-                @selectcategory("category",["id"=>"category-edit"])
+                @selectsurgerycategory("category",["id"=>"category-edit"])
               </div>
               
               <div class="col-md-12  form-group mb-3">            
                 <label for="sub_category">Sub Category </label>
-                @selectsubcategory("sub_category",["id"=>"sub_category-edit"])
+                @selectsurgerysubcategory("sub_category",["id"=>"sub_category-edit"])
               </div>
               <div class="col-md-12  form-group mb-3">            
                 <label for="duration">Tentative Duration</label>
                 @text("duration",["id" =>"duration-edit", "placeholder" => "Enter Duration"])
               </div>     
-            </div>
+            </div> 
           </div>
           </div>    
           <div class="card-footer">
@@ -136,13 +135,13 @@
               <div class="col-md-12  form-group mb-3">            
                 <label for="category">Category</label>
                 <!-- @text("category", ["placeholder" => "Enter Category"]) -->
-                @selectcategory("category",["id"=>"category"])
+                @selectsurgerycategory("category",["id"=>"category"])
               </div>
               
               <div class="col-md-12  form-group mb-3">            
                 <label for="sub_category">Sub Category</label>
                 <!-- @text("sub_category", ["placeholder" => "Enter Surgery data"]) -->
-                @selectsubcategory("sub_category",["id"=>"sub_category"])
+                @selectsurgerysubcategory("sub_category",["id"=>"sub_category"])
                  
               </div>
               <div class="col-md-12  form-group mb-3">            
@@ -167,7 +166,7 @@
     </div>
   </div>
 </div> 
-<script>
+<script type="text/javascript">
   var renderSurgeryTable =  function() {
         var columns= [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
@@ -195,7 +194,7 @@
                 }    
                 },orderable: false
                 }, 
-            {data: 'updated_at',name:'updated_at',
+                {data: 'updated_at',name:'updated_at',
                 render: function(data, type, row) {
                 var date = new Date(data);
                 return date.toLocaleDateString(); // Formats the date according to the user's locale
@@ -241,54 +240,88 @@
         form.ajaxForm("AddMedicationForm", onMedicationSaveData, function () {
             return true;
         });
+
+        
+        $("#editSurgeryDataForm").on("submit", function (e) {
+          e.preventDefault(); // Prevent page refresh
+          var id = $("#medication_hidden_id").val();
+          $.ajax({ 
+              url: "{{ route('update_org_medication') }}",
+              type: "POST", 
+              data: $(this).serialize(), // Serialize form data
+              success: function (response) {
+                  if (response.status == 200) { 
+                      $("#edit_surgery_data_modal").modal("hide");
+                      renderSurgeryTable();
+                      // showSuccessMessage("Surgery data updated successfully!");
+                      var scrollPos = $(".main-content").offset().top;
+                      $(window).scrollTop(scrollPos);
+                      var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                      '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                      '<strong> Surgery data updated successfully!</strong></div>';     
+                      $("#surgery_success").html(txt);
+                      $("#surgery_success").show();
+                      // Hide the alert after 5 seconds
+                      setTimeout(function () {
+                          $("#surgery_success").fadeOut('slow', function() {
+                              $(this).remove(); // Remove the alert element from the DOM
+                          });
+                      }, 5000);
+                  }
+              },
+              error: function (response) {
+                  // Handle form errors
+                  console.log("Error:", response);
+              }
+          });
+      });
+
+            // var onSurgeryDataUpdate = function (formObj, fields, response) {
+            //   debugger;
+            //     var form_name = 'EditSurgeryDataForm';//fields.values.form_name;
+            //     if (response.status == 200) {
+            //         $('#edit_surgery_data_modal').modal('hide');
+            //         renderSurgeryTable();
+            //         var scrollPos = $(".main-content").offset().top;
+            //         $(window).scrollTop(scrollPos);
+            //         var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+            //                         '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+            //                         '<strong> Surgery data updated successfully!</strong></div>';     
+            //         $("#surgery_success").html(txt);
+            //         $("#surgery_success").show();
+            //         // Hide the alert after 5 seconds
+            //         setTimeout(function () {
+            //             $("#surgery_success").fadeOut('slow', function() {
+            //                 $(this).remove(); // Remove the alert element from the DOM
+            //             });
+            //         }, 5000);
+
+            //     }
+            // };
+            
+            // form.ajaxForm("EditSurgeryDataForm", onSurgeryDataUpdate, function () {
+            //     return true;
+            // });
        
         $('body').on('click', '.editMedication', function (){
             var id = $(this).data('id');
                 $("input").removeClass("is-invalid");
                 $("select").removeClass("is-invalid");
                 $('.invalid-feedback').html('');
-                $('#edit_medication_modal').modal('show');
+                $('#edit_surgery_data_modal').modal('show');
                 $.get("/org/ajax/medication_populate" +'/' + id +'/populate', function (data) {
-                    // alert(data.editMedicationForm.static.code);
+                    // alert(data.editSurgeryDataForm.static.code);
                     $('#medication_hidden_id').val(id); 
-                    $('#code-edit').val(data.editMedicationForm.static.code);
-                    $('#name-edit').val(data.editMedicationForm.static.name); 
-                    $('#description-edit').val(data.editMedicationForm.static.description); 
-                    $('#category-edit').val(data.editMedicationForm.static.category).trigger('change'); 
-                    $('#sub_category-edit').val(data.editMedicationForm.static.sub_category).trigger('change'); 
-                    $('#duration-edit').val(data.editMedicationForm.static.duration);
+                    $('#code-edit').val(data.editSurgeryDataForm.static.code);
+                    $('#name-edit').val(data.editSurgeryDataForm.static.name); 
+                    $('#description-edit').val(data.editSurgeryDataForm.static.description); 
+                    $('#category-edit').val(data.editSurgeryDataForm.static.category).trigger('change'); 
+                    $('#sub_category-edit').val(data.editSurgeryDataForm.static.sub_category).trigger('change'); 
+                    $('#duration-edit').val(data.editSurgeryDataForm.static.duration);
                 }); 
         });
 
-        
-            var onMedicationUpdate = function (formObj, fields, response) {
-                var form_name = 'EditMedicationForm';//fields.values.form_name;
-                if (response.status == 200) {
-                    $('#edit_medication_modal').modal('hide');
-                    renderSurgeryTable();
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Surgery data updated successfully!</strong></div>';     
-                    $("#surgery_success").html(txt);
-                    $("#surgery_success").show();
-                    // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#surgery_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
-
-                }
-            };
-            
-            form.ajaxForm("EditMedicationForm", onMedicationUpdate, function () {
-                return true;
-            });
-
-
-            
+          
          $('body').on('click', '.change_medicationstatus', function () {
             var id = $(this).data("id");
             var checkstr = confirm("Are You sure want to update !");

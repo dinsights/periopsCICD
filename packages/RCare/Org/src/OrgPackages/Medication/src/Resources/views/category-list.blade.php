@@ -116,8 +116,7 @@
     </div>
   </div> 
 </div>
-<script>
-  
+<script type="text/javascript">
   var renderCategoryTable =  function() {
       var columns=[
           {data: 'DT_RowIndex', name: 'DT_RowIndex'},

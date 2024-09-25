@@ -38,9 +38,10 @@ Route::middleware(["auth", "web"])->group(function () {
         // Route::get('/patients-list/{practices}/{surgerydate}/{questionnairestatus}', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         Route::get('/patientdetails/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetching')->name('patient.details');   
         Route::post('/patient-surgery', 'RCare\Patients\Http\Controllers\PatientController@savePatientSurgeryData')->name("save.patient.surgeryData");
+        Route::get('/patient-delete-surgery/{id}/patientSurgerydelete', 'RCare\Patients\Http\Controllers\PatientController@changeStatusPatientSurgeryData')->name("edit.patient.surgeryData");
        
         Route::post('/ajax/submitRegistration', 'RCare\Patients\Http\Controllers\PatientController@savepatientRegistration')->name("ajax.patient.registration");
-        
+         
         Route::get('/questions/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetchQuestions')->name('questions'); 
         Route::get('/questions-render/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetchTreeQuestions')->name('questions.render'); 
         Route::post('/send-questions-render/{id}', 'RCare\Patients\Http\Controllers\PatientController@sendTreeQuestions')->name('questions.render'); 

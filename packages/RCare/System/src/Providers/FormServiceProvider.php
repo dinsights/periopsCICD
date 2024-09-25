@@ -1077,7 +1077,7 @@ class FormServiceProvider extends ServiceProvider
             ?>';
         });
 
-        Blade::directive("selectsubcategory", function ($expression) {
+        Blade::directive("selectsurgerysubcategory", function ($expression) {
             return '<?php 
                $options    = [];
                $params     = [' . $expression . '];
@@ -1086,7 +1086,7 @@ class FormServiceProvider extends ServiceProvider
                $selected   = defaultParameter($params, 2, "");
                $options    = [];
                foreach (RCare\Org\OrgPackages\Medication\src\Models\SubCategory::activeSubCategory() as $medicine) {
-                   $options[$medicine->id] = $medicine->subcategory;
+                   $options[$medicine->id] = $medicine->sub_category;
                }
                $options = array_unique($options);
                echo RCare\System\Support\Form::select("Subcategory", $name, $options, $attributes, $selected);
@@ -1094,7 +1094,7 @@ class FormServiceProvider extends ServiceProvider
        });
 
        
-       Blade::directive("selectcategory", function ($expression) {
+       Blade::directive("selectsurgerycategory", function ($expression) {
         return '<?php 
            $options    = [];
            $params     = [' . $expression . '];

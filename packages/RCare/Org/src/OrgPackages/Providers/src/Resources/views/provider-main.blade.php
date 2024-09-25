@@ -79,6 +79,7 @@
 
 
     $(document).ready(function() {
+        $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
         renderProvidersTable();
         $("#addProvider").click(function() {
             $("#AddProviderForm")[0].reset(),

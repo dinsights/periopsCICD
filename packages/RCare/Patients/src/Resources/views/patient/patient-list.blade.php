@@ -213,8 +213,13 @@
     <form action="{{ route('save.patient.surgeryData') }}" method="POST" name="surgeriesPatientForm" id="surgeriesPatientForm">
     {{ csrf_field() }} 
     <div id ="error-msg"></div>
-    <input type="hidden" name="id" id="id"> 
+    <!-- <input type="text" name="id" id="surgery_id">  -->
     <input type="hidden" name="patient_id" id="patient_id">
+    <div class="row">
+        <div class="form-group">
+            <div class="col-md-12  form-group mb-3"><b>Patient Name : </b>  <?php echo $patient->fname.' '.$patient->lname; ?></div>
+         </div>
+    </div>
     <div class="form-group">
     <div class="row">
     <div class="col-md-6  form-group mb-3">            
@@ -223,7 +228,7 @@
     </div>
     <div class="col-md-6  form-group mb-3">            
     <label for="description">Date<span class='error'>*</span></label>
-    @date("surgery_date[]", ["placeholder" => "Enter Date"])
+    @date("surgery_date[]", ["placeholder" => "Enter Date","id"=>"surgery_date"])
     </div>     
     </div>
     <div class="col-md-12 pt-1" id="append_surgeries"></div>
@@ -273,9 +278,57 @@
     <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
     <script type="text/javascript">
     
-    function editFunction(id) {
-        console.log("Editing record with ID:", id);
-    }
+    // function editFunction(id) {
+    //     $('#surgery_id').val(id);
+    //     $("input").removeClass("is-invalid");
+    //     $("select").removeClass("is-invalid");
+    //     $('.invalid-feedback').html(''); 
+    //     $.get("/patients/patient-edit-surgery" +'/' + id +'/patientSurgerypopulate', function (data) {
+    //         alert(data.static.surgery_id);
+    //         $("#surgery_name").val(data.static.surgery_id);
+    //             var surgeryDate = data.static.surgery_date; // Assuming surgery_date comes from the API
+    //             var formattedDate = surgeryDate.split(' ')[0]; // Extract date part
+    //             var change_date_format = formattedDate.split('-');
+    //             var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
+    //             $('#surgery_date').val(set_date);
+    //     });
+         
+    // }
+        function deleteFunction(id){
+            var patient_id = $('#patient_id').val();
+            alert(patient_id);
+            var checkstr = confirm("Are You sure want to delete this Surgery record !");
+            if(checkstr == true){
+                $.ajax({
+                    type: "get",
+                    url: "/patients/patient-delete-surgery/"+ id +"/patientSurgerydelete",
+                    success: function (data){
+                    getSurgeryPatientList(patient_id);
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                    '<strong> Surgery deleted successfully!</strong></div>';     
+                    $("#error-msg").html(txt);
+                    $("#error-msg").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#error-msg").fadeOut('slow', function() {
+                            $(this).remove(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
+
+                    },
+                    error: function (data) {
+                        console.log('Error:', data);
+                    }
+                });
+            }else{
+                return false;
+            }
+        };
+
+    
 
     function sentQuestions($id){
         // e.preventDefault(); // Prevent the form from submitting via the browser
@@ -292,19 +345,6 @@
                     }, 5000);
                 
             }
-            //success: function(response) {  
-            // if (response.success) {
-            //    
-            //     
-            //         var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">� </button><strong> Data saved successfully!</strong></div>';
-            //         $("#error-msg").html(txt);
-            //         $("#error-msg").show();
-            //         setTimeout(function () {
-            //             $("#error-msg").hide();
-            //         }, 5000);
-                
-            //     // toastr.success('Patient surgeries data added successfully.');
-            // }
         });
     }
     var surgerycount = 0;
@@ -316,95 +356,95 @@
         $("form[name='" + formName + "'] #surgery_date" + surgerycount).val('');
     }
     var getPatientList = function(patient_id = null,practice_id = null, provider_id = null,surgery_date = null, que_status = null) {
-    var columns = [
-        {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-        {data: 'fname',name: 'fname',
-            mRender: function(data, type, full, meta){
-                if(data!='' && data!='NULL' && data!=undefined){
-                    if(full['mname'] == null){
-                        return full['fname']+' '+full['lname'];
-                    }else{
-                        return full['fname']+' '+full['mname']+' '+full['lname'];
+        var columns = [
+            {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+            {data: 'fname',name: 'fname',
+                mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        if(full['mname'] == null){
+                            return full['fname']+' '+full['lname'];
+                        }else{
+                            return full['fname']+' '+full['mname']+' '+full['lname'];
+                        }
+                        
                     }
+                },
+                orderable: false
+            },
+            {data: 'dob', type: 'date-dd-mmm-yyyy', name: 'dob',
+                "render":function (value) {
+                    if (value === null) return "";
+                    return moment(value).format('MM-DD-YYYY');
+                } 
+            },
+            {data: 'email', name: 'email'},
+            {data: 'mob', name: 'mob'},
+        
+            {data: 'pracname',name: 'pracname'}, 
+
+            {data: 'name',name: 'name'},
+
+            {data: 'surgery_date', type: 'date-dd-mmm-yyyy', name: 'surgery_date',
+                "render":function (value) {
+                    if (value === null) return "";
+                    return moment(value).format('MM-DD-YYYY');
+                } 
+            },
+            {data: 'surgery_date', type: 'date-dd-mmm-yyyy', name: 'surgery_date',
+                "render":function (value) {
+                    if (value === null) { return "" }
+                    else{
+                        const date = new Date(value);
+                        var today = new Date();
+                
+                        var timeDiff = date.getTime() - today.getTime();
+                        var dayDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                        return (dayDiff >= 0) 
+                ? dayDiff + " days to surgery" // Future date
+                : Math.abs(dayDiff) + " days pre surgery";
+                        
                     
+                    }
+                } 
+            },
+            {data: 'add', name: 'add', orderable: false, searchable: false},
+
+            {data: 'total_ques_resp', name:'total_ques_resp',
+                mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        return full['total_ques_resp'];
+                    }
+                    return '2';
                 }
             },
-            orderable: false
-        },
-        {data: 'dob', type: 'date-dd-mmm-yyyy', name: 'dob',
-            "render":function (value) {
-                if (value === null) return "";
-                return moment(value).format('MM-DD-YYYY');
-            } 
-        },
-        {data: 'email', name: 'email'},
-        {data: 'mob', name: 'mob'},
-    
-        {data: 'pracname',name: 'pracname'}, 
 
-        {data: 'name',name: 'name'},
-
-        {data: 'surgery_date', type: 'date-dd-mmm-yyyy', name: 'surgery_date',
-            "render":function (value) {
-                if (value === null) return "";
-                return moment(value).format('MM-DD-YYYY');
-            } 
-        },
-        {data: 'surgery_date', type: 'date-dd-mmm-yyyy', name: 'surgery_date',
-            "render":function (value) {
-                if (value === null) { return "" }
-                else{
-                    const date = new Date(value);
-                    var today = new Date();
-               
-                    var timeDiff = date.getTime() - today.getTime();
-                    var dayDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
-                    return (dayDiff >= 0) 
-            ? dayDiff + " days to surgery" // Future date
-            : Math.abs(dayDiff) + " days pre surgery";
-                    
-                
+            {data: 'pending_ques_resp', name:'pending_ques_resp',
+                mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        return full['pending_ques_resp'];
+                    }
+                    return '5';
+                } 
+            },
+            {data: 'pending_ques_resp', name:'pending_ques_resp',
+                mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        return full['pending_ques_resp'];
+                    }
+                    return 'YES'; 
                 }
-            } 
-        },
-        {data: 'add', name: 'add', orderable: false, searchable: false},
-
-        {data: 'total_ques_resp', name:'total_ques_resp',
-            mRender: function(data, type, full, meta){
-                if(data!='' && data!='NULL' && data!=undefined){
-                    return full['total_ques_resp'];
+            },
+            {data: 'name', name:'questions',
+                mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        return full['questions'];
+                    }
+                    return ''; 
                 }
-                return '2';
-            }
-        },
-
-        {data: 'pending_ques_resp', name:'pending_ques_resp',
-            mRender: function(data, type, full, meta){
-                if(data!='' && data!='NULL' && data!=undefined){
-                    return full['pending_ques_resp'];
-                }
-                return '5';
-            } 
-        },
-        {data: 'pending_ques_resp', name:'pending_ques_resp',
-            mRender: function(data, type, full, meta){
-                if(data!='' && data!='NULL' && data!=undefined){
-                    return full['pending_ques_resp'];
-                }
-                return 'YES'; 
-            }
-        },
-        {data: 'name', name:'questions',
-            mRender: function(data, type, full, meta){
-                if(data!='' && data!='NULL' && data!=undefined){
-                    return full['questions'];
-                }
-                return ''; 
-            }
-        }, 
-        // {data: 'questions', name: 'questions', orderable: false, searchable: false},
-        {data: 'action', name: 'action', orderable: false, searchable: false},
-    ]
+            }, 
+            // {data: 'questions', name: 'questions', orderable: false, searchable: false},
+            {data: 'action', name: 'action', orderable: false, searchable: false},
+        ]
         if(practice_id==''){practice_id=null;}                        
         if(patient_id==''){ patient_id=null; }
         if(provider_id=='')  { provider_id=null; }
@@ -481,40 +521,39 @@
             $('body').on('click', '.surgeryPatient', function () {
                 var id = $(this).data('id');
                 $("#patient_id").val(id);
+                 $("#surgeriesPatientForm")[0].reset(),
                 $('#surgery_patient_modal').modal('show');
                 getSurgeryPatientList(id);
-                // populateForm(id, url);
+                $("#patient_name").val();
             });
             
-             
-            $("#surgeriesPatientForm").on('submit', function(e) {
-                e.preventDefault(); // Prevent the form from submitting via the browser
-                $.ajax({
-                    type: 'POST',
-                    url: "{{ route('save.patient.surgeryData') }}",
-                    data: new FormData(this),
-                    contentType: false, 
-                    processData: false,
-                    success: function(response) { 
-                        if (response.success) {
-                            $('#surgery_patient_modal').modal('hide');
-                            // table1.ajax.reload();
-                                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">� </button><strong> Data saved successfully!</strong></div>';
-                                $("#error-msg").html(txt);
-                                $("#error-msg").show();
-                                setTimeout(function () {
-                                    $("#error-msg").hide();
-                                }, 5000);
-                            
-                            // toastr.success('Patient surgeries data added successfully.');
-                        } else { 
-                            toastr.error('Failed to add patient. Please try again.');
-                        }
-                    },
-                    error: function(error) {
-                        toastr.error('Something went wrong. Please try again later.');
-                    }
-                });
+                     
+        var onSurgerySaveData = function (formObj, fields, response) {
+            var form_name = 'surgeriesPatientForm';//fields.values.form_name;
+            if (response.status == 200) {
+                // $('#surgery_patient_modal').modal('hide');
+                var id = $('#patient_id').val();
+                getSurgeryPatientList(id);
+                $("#surgeriesPatientForm")[0].reset();
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                '<strong> Surgery data saved successfully!</strong></div>';     
+                $("#error-msg").html(txt);
+                $("#error-msg").show();
+                // Hide the alert after 5 seconds
+                setTimeout(function () {
+                    $("#error-msg").fadeOut('slow', function() {
+                        $(this).remove(); // Remove the alert element from the DOM
+                    });
+                }, 5000);
+
+            }
+        };
+
+            form.ajaxForm("surgeriesPatientForm", onSurgerySaveData, function () {
+                return true;
             });
             //Family Data
             var onPatientData = function (formObj, fields, response) {

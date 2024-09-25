@@ -57,7 +57,7 @@
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
                 <label for="physicianame">Category<span style="color:red">*</span></label>
-                @selectcategory("category",["id"=>"category-edit"])
+                @selectsurgerycategory("category",["id"=>"category-edit"])
               </div>
               <div class='invalid-feedback'></div>
               <div class="col-md-12  form-group mb-3 ">
@@ -98,7 +98,7 @@
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
                 <label for="physicianame">Category<span style="color:red">*</span></label>
-                @selectcategory("category",["id"=>"category"])
+                @selectsurgerycategory("category",["id"=>"category"])
               </div>
               <div class='invalid-feedback'></div>
               <div class="col-md-12  form-group mb-3 ">
@@ -201,6 +201,7 @@
 
         
             var onSubcategoryUpdate = function (formObj, fields, response) {
+              
                 var form_name = 'EditSubcategoryForm';//fields.values.form_name;
                 if (response.status == 200) {
                     $('#edit_subcategory_modal').modal('hide');

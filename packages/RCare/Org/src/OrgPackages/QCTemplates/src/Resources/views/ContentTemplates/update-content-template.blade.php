@@ -18,18 +18,18 @@
                     if($module_name == 'rpm') {
                 ?>
                         <!-- <a class="btn btn-success btn-sm" href="{{ route("rpm-content-template") }}" ><i class="i-Back1"></i></a> -->
-                        <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button>
+                        <!-- <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button> -->
 
                 <?php
                     } else if($module_name == 'ccm') {
                 ?>
                       <!--   <a class="btn btn-success btn-sm " href="{{ route("ccm-content-template") }}" ><i class="i-Back1"></i></a> -->
-                        <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button>
+                        <!-- <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button> -->
                 <?php  
                     } else if($module_name == 'patients') {
                 ?>
                       <!--   <a class="btn btn-success btn-sm " href="{{ route("patients-content-template") }}" ><i class="i-Back1"></i></a> -->
-                        <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button>
+                        <!-- <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button> -->
                 <?php  
                     }
                 ?>

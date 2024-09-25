@@ -100,33 +100,65 @@ class MedicationController extends Controller {
 
     public function populateMedication(Request $request) {   
         $id = sanitizeVariable($request->id);
-        $org_medication = (Medication::self($id) ? Medication::self($id)->population() : "");
-        $result['editMedicationForm'] = $org_medication;    
+        $medication = (Medication::self($id) ? Medication::self($id)->population() : "");
+        $result['editSurgeryDataForm'] = $medication;    
         return $result;
     }
 
     // edit users
-    public function updateMedication(MedicationRequest $request) {
-        $id= sanitizeVariable($request->id);        
-        $code = sanitizeVariable($request->code);
-        $name = sanitizeVariable($request->name);
-        $description = sanitizeVariable($request->description);
-        $category = sanitizeVariable($request->category);
-        $sub_category = sanitizeVariable($request->sub_category);
-        $duration = sanitizeVariable($request->duration);
-        $updated_by  = session()->get('userid');
-        
-        $update = array(
-           'code'   => $code,
-            'name'   => $name,
-            'description' => $description,
-            'category' => $category,
-            'sub_category' => $sub_category,
-            'duration' => $duration,
-            'updated_by' =>$updated_by
-        );
-        Medication::where('id',$id)->update($update);
-    } 
+    public function updateMedication(Request $request)
+{
+    // Sanitize input data
+    $id = sanitizeVariable($request->id);
+    $code = sanitizeVariable($request->code);
+    $name = sanitizeVariable($request->name);
+    $description = sanitizeVariable($request->description);
+    $category = sanitizeVariable($request->category);
+    $sub_category = sanitizeVariable($request->sub_category);
+    $duration = sanitizeVariable($request->duration);
+    $updated_by = session()->get('userid');
+
+    // Check if the medication exists
+    $medication = Medication::find($id);
+    
+    if (!$medication) {
+        // If the medication is not found, return a 404 error response
+        return response()->json([
+            'status' => 404,
+            'message' => 'Medication not found'
+        ], 404);
+    }
+
+    // Prepare data for update
+    $data = [
+        'code' => $code,
+        'name' => $name,
+        'description' => $description,
+        'category' => $category,
+        'sub_category' => $sub_category,
+        'duration' => $duration,
+        'updated_by' => $updated_by
+    ];
+
+    // Perform the update
+    try {
+        Medication::where('id', $id)->update($data);
+
+        // If successful, return a success response
+        return response()->json([
+            'status' => 200,
+            'message' => 'Medication updated successfully'
+        ], 200);
+
+    } catch (\Exception $e) {
+        // If there's an error, return a 500 error response
+        return response()->json([
+            'status' => 500,
+            'message' => 'An error occurred while updating the medication',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
 
     public function changeMedicationStatus(Request $request) {
         $id = sanitizeVariable($request->id);

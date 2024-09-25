@@ -1,23 +1,24 @@
-<div class="mb-3" id ="txt-msg" style="display:none">
+<div class="mb-3" id ="txt-msg" >
 <?php 
 //echo $org[0]->assign_message;
 //echo $patient[0]->primary_cell_phone;
-$assign_message = isset($org[0]->assign_message)? $org[0]->assign_message :'';
-$consent_to_text = isset($patient[0]->consent_to_text)?$patient[0]->consent_to_text:'';
+$assign_message = 1;
+$consent_to_text = isset($patient[0]->text_consent)?$patient[0]->text_consent:'';
+$consent_to_Enroll = isset($patient[0]->enrollment_consent)?$patient[0]->enrollment_consent:'';
 // $configurations =  isset($conf->configurations)? $conf->configurations:'';
-if($consent_to_text == '1' && isset($conf->configurations) && $assign_message == '1'){?>
+if($consent_to_text == '1' && $assign_message == '1' && $consent_to_Enroll == '1'){?>
 <!-- <div class="form-group" id="template_content"> -->
 <div class="row">
    <div class="col-md-6"><label>Contact No. <span class="error">*</span></label>
       <?php  //echo $patient[0]->secondary_cell_phone; ?>
-      <select class="forms-element custom-select" name="phone_no" id="contact_number">
+      <select class="forms-element custom-select" name="contact_no" id="contact_number">
          <option value="">Choose Contact Number</option>
          <?php
-         // if(isset($patient[0]->mob) && ($patient[0]->mob != "") && ($patient[0]->mob != null) && ($patient[0]->primary_cell_phone == "1")){
+          if(isset($patient[0]->mob) && ($patient[0]->mob != "") && ($patient[0]->mob != null)){
             ?>
-            <!-- <option value="{{--$patient[0]->country_code--}}{{--$patient[0]->mob--}}">{{--$patient[0]->mob--}} (P)<i class="i-Telephone"></i></option> -->
+            <option value="{{$patient[0]->country_code}}{{$patient[0]->mob}}">{{$patient[0]->mob}} (P)<i class="i-Telephone"></i></option>
             <?php
-         // }
+          }
          ?>
          <?php
 
@@ -41,7 +42,7 @@ if($consent_to_text == '1' && isset($conf->configurations) && $assign_message ==
       }
       $call_not_answered_step_id = getFormStepId($module_id, $submodule_id, $stage_id, 'Call Not Answered');
       ?>
-      @selectcontentscript("call_not_answer_template_id",$module_id,$submodule_id,$stage_id,$call_not_answered_step_id,["id"=>"ccm_content_title","class"=>"custom-select", "value" =>$template_id])
+      @selectcontentscript("template",$module_id,$submodule_id,$stage_id,$call_not_answered_step_id,["id"=>"ccm_content_title","class"=>"custom-select", "value" =>$template_id])
    </div>
    <div id="">
    </div>
@@ -52,7 +53,7 @@ if($consent_to_text == '1' && isset($conf->configurations) && $assign_message ==
 <div class="row" id="textarea">
    <div class="col-md-12 form-group mb-3">
       <label><b>Content</b><span class="error">*</span></label>
-      <textarea name="text_msg" class="form-control" id="ccm_content_area" style="padding: 5px;width: 47em;min-height: 5em;overflow: auto;height: 87px;}"></textarea>
+      <textarea name="message" class="form-control" id="ccm_content_area" style="padding: 5px;width: 47em;min-height: 5em;overflow: auto;height: 87px;}"></textarea>
    </div>
 </div>
 <!--div class="row">
@@ -61,8 +62,8 @@ if($consent_to_text == '1' && isset($conf->configurations) && $assign_message ==
    </div>
 </div-->
 <!--/div>--> 
-<?php }else if(!isset($conf->configurations)){ 
-   echo "<div class='alert alert-warning mt-2 ml-2'>Texting has been disabled for the system</div> <input type='hidden' name='error' value='Texting has been disabled for the system.'>"; }
+<?php }else if($consent_to_Enroll != 1){ 
+   echo "<div class='alert alert-warning mt-2 ml-2'>Patient has not given consent to Enrollment</div> <input type='hidden' name='error' value='Patient has not given consent to Enrollment.'>"; }
    else if($assign_message !='1'){ 
       echo "<div class='alert alert-warning mt-2 ml-2'>Texting is disabled for Patient's Organization</div> <input type='hidden' name='error' value='Texting is disabled for Patient's Organization.'>"; }
       else{ 

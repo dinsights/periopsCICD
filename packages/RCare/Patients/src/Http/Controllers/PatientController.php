@@ -178,7 +178,15 @@ class PatientController extends Controller
     //     ]);
     
     // }
-
+    
+    public function changeStatusPatientSurgeryData(Request $request){
+        $id = sanitizeVariable($request->id);  
+        $row = PatientSurgery::find($id);
+        $row->status=!$row->status;
+        $row->save();
+        // $PatientSurgery = (PatientSurgery::self($id) ? PatientSurgery::self($id)->population() : "");
+        // return $PatientSurgery;
+    } 
     public function savePatientEnrollmentConsent(Request $request){ 
     $patient_id   = sanitizeVariable($request->route('id'));
        DB::beginTransaction();
@@ -612,7 +620,6 @@ class PatientController extends Controller
                 }
             }
             DB::commit();
-            return response(['patient_id' =>$patient_id]);
         } catch (\Exception $ex) {
             DB::rollBack();
             return $ex;
@@ -635,8 +642,8 @@ class PatientController extends Controller
         return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
-             $btn = '<a href="javascript:void(0)" data-toggle="tooltip" onclick="editFunction('.$row->id.')" ><i class="i-Pen-4" style="color: #2cb8ea;"></i></a>';
-             $btn .= '<i id="labdelid" class="i-Close" onclick="deleteFunction('.$row->id.')" title="Delete Surgery" style="color: red; cursor: pointer;"></i>';
+            //  $btn = '<a href="javascript:void(0)" data-toggle="tooltip" onclick="editFunction('.$row->id.')" ><i class="i-Pen-4" style="color: #2cb8ea;"></i></a>';
+             $btn = '<i id="labdelid" class="i-Close" onclick="deleteFunction('.$row->id.')" title="Delete Surgery" style="color: red; cursor: pointer;"></i>';
             return $btn;
             })
             ->rawColumns(['action'])
