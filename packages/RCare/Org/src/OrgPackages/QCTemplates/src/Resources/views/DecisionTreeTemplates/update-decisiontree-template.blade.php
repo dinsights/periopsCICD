@@ -678,7 +678,7 @@ Thanks :)*/
 <div class="tree" id="decision_tree_content">
     <ul>
 		<li class="question_tree" id="question_tree_<?php echo $key; ?>" style="margin-top:50px;">
-			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question {{$key}}</button>
+			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question </button>
             <div class="question_div" id="demo">
                         <div class="form-group" id = "question">
                             <div class="row">
@@ -692,7 +692,7 @@ Thanks :)*/
                             <input type="hidden" value="<?php if(property_exists($queData->qs, 'opt')){ echo $co ; }else{echo 0;} ?>" id="lbcount">    
                             <input type="hidden" value="0" id="count">
                             <input type="hidden" value="0" id="subcounter">
-                                    <label class="col-md-2">Question {{$key}} <span class="error">*</span></label>
+                                    <label class="col-md-2">Question  <span class="error">*</span></label>
                                     <textarea name="DT[{{$key}}][qs][q]" class="form-control col-md-3 qt" >{{$queData->qs->q}}</textarea>
                             </div>   
                         </div>

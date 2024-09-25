@@ -19,19 +19,29 @@ use RCare\Org\OrgPackages\Providers\src\Models\Providers;
 Route::get("/test1", "RCare\Patients\Http\Controllers\DashboardController@test")->name("home");
 Route::middleware(["auth", "roleAccess", "web"])->group(function () {
     Route::prefix('patients')->group(function () {
-        Route::get('/patients', 'RCare\Patients\Http\Controllers\PatientController@index');
+        Route::get('/patients', 'RCare\Patients\Http\Controllers\PatientController@index')->name('patients.list');
     });
 });
+ 
+Route::get('/questionnaire/{id}/{temp_id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
+Route::post('/generate_enrollment_consent/{id}','RCare\Patients\Http\Controllers\PatientController@generateTemporaryUrl');//withoutLoginQuestionnaire
+Route::post('/ajax/save/enrollment_consent/{id}', 'RCare\Patients\Http\Controllers\PatientController@savePatientEnrollmentConsent')->name("ajax.save.enrollment.consent");
+Route::get('/enrollment_consent/{token}', 'RCare\Patients\Http\Controllers\PatientController@getTemporaryUrl')->name('temporary.access');
+Route::get('/enroll_question/{id}', 'RCare\Patients\Http\Controllers\PatientController@getEnrollQuestion')->name('enroll.question');
+Route::post('/ajax/save/enroll_question/{id}', 'RCare\Patients\Http\Controllers\PatientController@savePatientEnrolQuestion')->name("ajax.save.enroll.question");
+
+
 // Authenticated user only routes 
 Route::middleware(["auth", "web"])->group(function () {
     Route::prefix('patients')->group(function () { 
-         Route::get('/patients-list/{patient_id}/{practice_id}/{provider_id}/{surgery_date}/{que_status}', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
+        Route::get('/patients-list/{patient_id}/{practice_id}/{provider_id}/{surgery_date}/{que_status}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         // Route::get('/patients-list/{practices}/{surgerydate}/{questionnairestatus}', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         Route::get('/patientdetails/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetching')->name('patient.details');   
         Route::post('/patient-surgery', 'RCare\Patients\Http\Controllers\PatientController@savePatientSurgeryData')->name("save.patient.surgeryData");
+        Route::get('/patient-delete-surgery/{id}/patientSurgerydelete', 'RCare\Patients\Http\Controllers\PatientController@changeStatusPatientSurgeryData')->name("edit.patient.surgeryData");
        
-        Route::post('/ajax/submitRegistration', 'RCare\Patients\Http\Controllers\PatientController@patientRegistration')->name("ajax.patient.registration");
-        
+        Route::post('/ajax/submitRegistration', 'RCare\Patients\Http\Controllers\PatientController@savepatientRegistration')->name("ajax.patient.registration");
+         
         Route::get('/questions/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetchQuestions')->name('questions'); 
         Route::get('/questions-render/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetchTreeQuestions')->name('questions.render'); 
         Route::post('/send-questions-render/{id}', 'RCare\Patients\Http\Controllers\PatientController@sendTreeQuestions')->name('questions.render'); 
@@ -42,9 +52,6 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/countryCode','RCare\Patients\Http\Controllers\PatientController@getCountryCode');
         
         Route::get('/withoutLoginQuestionnaire','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');  
-        
-        Route::get('/questionnaire/{id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');
-
         Route::get('/get-master-question/{patientId}/{moduleId}/{componentId}/{stageId}/{stepId}/render', 'RCare\Patients\Http\Controllers\PatientController@getTemplateQuestion')->name('get.master.question');
     });
 });

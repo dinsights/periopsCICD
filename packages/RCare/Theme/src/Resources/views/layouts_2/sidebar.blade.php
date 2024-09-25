@@ -43,11 +43,13 @@ if (Session::get('user_type') == 1) {
                 @foreach($menu as $mvalues)
                 <?php if (($mvalues['menu_url'] == '#') && ($mvalues['parent'] == '0')) { 
                     $cls = "has-arrow";
+                    $url = '#';
                 }else{
                     $cls = "";
+                    $url = url('').'/'.$mvalues['menu_url'];
                 }?> 
                     <li class="Ul_li--hover">
-                        <a class="{{ $cls }}" href="{{ url('').'/'.$mvalues['menu_url'] }}" aria-expanded="false">
+                        <a class="{{ $cls }}" href="{{ $url }}" aria-expanded="false">
                             <i class="{{$mvalues['icon']}} text-20 me-2 text-muted"></i>
                             <span class="item-name  text-muted"> {{$mvalues['menu']}} </span>
                         </a>

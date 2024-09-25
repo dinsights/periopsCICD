@@ -50,18 +50,21 @@
                             <div class="row">                                
                                 <div class="col-md-6 mb-3">
                                     <label for="content_title" class=""> Content Title <span class="error">*</span></label>
-                                   
-                                    @text("content_title", ["id"=>"content_title"])
-                                     </div> 
-                               
-                                <div class="col-md-6 mb-3">
+                                         @text("content_title", ["id"=>"content_title"])
+                                </div> 
+
+                                <div class="col-md-6 mb-3" style="display:none">
                                     <label class=""> Content Type <span class="error">*</span></label>
-                                   
-                                    @selectContentType("template_type",["id"=>"template_type"])
+                                        @selectContentType("template_type",["id"=>"template_type"])
                                      </div>  
-                                  <!--   <div class="invalid-feedback"></div> -->
                                 </div>
+                                
                                <div class="row" style="display:none">  
+                                <div class="col-md-6 mb-3">
+                                    <label for="questionnaire_link" class=""> Questionnaire Link <span class="error">*</span></label>
+                                         @text("questionnaire_link", ["id"=>"questionnaire_link"])
+                                </div> 
+
                                 <div class="col-md-6 mb-3">
                                     <label for="loginuser" class="">Module <span class="error">*</span></label>
                                     @selectMasterModule("module",["id"=>"module", "disabled"=>"disabled"])  
@@ -75,12 +78,12 @@
                                <div class="row" style="display:none"> 
                                 <div class="col-md-6 mb-3">
                                     <label>Stage</label>                                 
-                                    @select("Stage", "stages", [], ["id" => "stages"])
-                                     </div>  
+                                    @select("Stage", "stages", [], ["id" => "stages","value" =>"0"])
+                                </div>  
                                 
                                 <div class="col-md-6 mb-3">
                                     <label>Step</label>                                    
-                                    @select("Step", "stage_code", [], ["id" => "stage_code"])
+                                    @select("Step", "stage_code", [], ["id" => "stage_code","value" =>"0"])
                                  </div>
                                 </div>
                                <div class="row"> 
@@ -204,13 +207,13 @@
                             $('[name="module"]').next(".invalid-feedback").html('');
                         }
 
-                        // if(request.responseJSON.errors.stages) {
-                        //     $('[name="stages"]').addClass("is-invalid");
-                        //     $('[name="stages"]').next(".invalid-feedback").html(request.responseJSON.errors.stages);
-                        // } else {
-                        //     $('[name="stages"]').removeClass("is-invalid");
-                        //     $('[name="stages"]').next(".invalid-feedback").html('');
-                        // }
+                        if(request.responseJSON.errors.stages) {
+                            $('[name="stages"]').addClass("is-invalid");
+                            $('[name="stages"]').next(".invalid-feedback").html(request.responseJSON.errors.stages);
+                        } else {
+                            $('[name="stages"]').removeClass("is-invalid");
+                            $('[name="stages"]').next(".invalid-feedback").html('');
+                        }
 
                         if(request.responseJSON.errors.from) {
                             $('[name="from"]').addClass("is-invalid");
@@ -283,6 +286,7 @@
                     $('#sub').show();
                 }
             });
+            $('#template_type').val(2).trigger('change');
             var module_id    = '{{ getPageModuleName() }}';
             $("#module").val(module_id);
             util.updateSubModuleList(parseInt(module_id), $("#sub_module"));

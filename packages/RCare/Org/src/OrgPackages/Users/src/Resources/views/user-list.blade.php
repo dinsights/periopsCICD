@@ -133,10 +133,10 @@
                        
                         <div class="separator-breadcrumb border-top"></div>
                         <div class="row">
-                            <div class="col-md-6 form-group mb-3">
+                            <!-- <div class="col-md-6 form-group mb-3">
                                 <label for="role"><span class="error">*</span> Role</label>
                                 @selectorgrole("role", ["id" => "roles"])
-                            </div>
+                            </div> -->
                         </div>
                        <div class="row" id ="providers_details">
                             <div class="col-md-6 form-group mb-3" > 
@@ -256,10 +256,10 @@
                                                 <label for="addr1">Address</label>
                                                 @text("address", ["id" => "edit-address"])
                                             </div>
-                                            <div class="col-md-6 form-group mb-3">
+                                            <!-- <div class="col-md-6 form-group mb-3">
                                                 <label for="role"><span class="error">*</span> Role</label>
                                                  @selectorgrole("role", ["id" => "edit-roles"])
-                                            </div>
+                                            </div> -->
                                         </div>
                                         <div class="separator-breadcrumb border-top"></div>
                                         <div class="row">
@@ -443,18 +443,17 @@
         renderUserTable();
         orgusers.init();
         // util.getToDoListData(0, {{getPageModuleName()}});
-        
         $('#providers_details').hide();
         $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
 
-        $('#roles').change(function() { 
-            // alert(this.value);
-            if(this.value == '2'){
-                $('#providers_details').show();
-            } else {
-                $('#providers_details').hide();
-            }
-        });
+        // $('#roles').change(function() { 
+        //     // alert(this.value);
+        //     if(this.value == '2'){
+        //         $('#providers_details').show();
+        //     } else {
+        //         $('#providers_details').hide();
+        //     }
+        // });
     });
 
    

@@ -49,7 +49,7 @@
                                 {{--$data->module_id --}}
                             </div>
                         </div> 
-                        <div class="form-row">
+                        <div class="form-row" style="display:none">
                             <div class="form-group col-md-6">
                                 <strong class="mr-1">Modules</strong>	
                                 {{ $module[0]->module }}
@@ -59,7 +59,7 @@
                                 {{ $components[0]->components }}
                             </div> 
                         </div> 
-                        <div class="form-row">
+                        <div class="form-row" style="display:none">
                             <div class="form-group col-md-6">
                                 <strong class="mr-1">Stage</strong>
                                 @if(isset($stage[0]->description) && $stage[0]->description != "")
@@ -73,7 +73,7 @@
                                 @endif
                             </div>
                         </div> 
-                        <div class="form-row">
+                        <div class="form-row" style="display:none">
                             <div class="form-group col-md-6">
                                 <strong class="mr-1">Devices</strong>
                                 @if(isset($devices[0]->device_name) && $devices[0]->device_name != "")

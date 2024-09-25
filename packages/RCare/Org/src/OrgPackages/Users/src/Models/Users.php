@@ -55,12 +55,7 @@ class Users extends Authenticatable
         'role',
         'address',
         'city',
-        // 'org_id',
-        // 'profile_img',
         'gender',
-        //'report_to',
-        //'emp_id',
-        //'extension',
         'number',
         'country_code',
         'otp_code', // add by anand

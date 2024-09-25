@@ -49,7 +49,7 @@
         <h4 class="modal-title" id="modelHeading1">Edit Sub category </h4>
         <button type="button" class="close" data-dismiss="modal">&times;</button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body"> 
           <form action="{{ route('update_org_subcategory') }}" method="post" id="EditSubcategoryForm" name="EditSubcategoryForm" class="form-horizontal">
           {{ csrf_field() }}
           <input type="hidden" name="id" id="hidden_subcategory_id">
@@ -57,12 +57,12 @@
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
                 <label for="physicianame">Category<span style="color:red">*</span></label>
-                @selectcategory("category",["id"=>"category"])
+                @selectsurgerycategory("category",["id"=>"category-edit"])
               </div>
               <div class='invalid-feedback'></div>
               <div class="col-md-12  form-group mb-3 ">
                 <label for="physicianame">Sub Category<span style="color:red">*</span></label>
-                @text("subcategory", ["placeholder" => "Enter Sub category "])
+                @text("sub_category", ["id" =>"subcategory-edit","placeholder" => "Enter Sub category "])
               </div>
               <div class='invalid-feedback'></div>
             </div>  
@@ -72,7 +72,7 @@
           <div class="mc-footer">
             <div class="row">
               <div class="col-lg-12 text-right">
-                <button type="button"  class="btn  btn-primary m-1" id="updatesubtype">Update</button>
+                <button type="submit"  class="btn  btn-primary m-1" id="updatesubtype">Update</button>
                 <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
               </div>
             </div>
@@ -98,12 +98,12 @@
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
                 <label for="physicianame">Category<span style="color:red">*</span></label>
-                @selectcategory("category",["id"=>"category"])
+                @selectsurgerycategory("category",["id"=>"category"])
               </div>
               <div class='invalid-feedback'></div>
               <div class="col-md-12  form-group mb-3 ">
                 <label for="physicianame">Sub Category<span style="color:red">*</span></label>
-                @text("subcategory", ["placeholder" => "Enter Sub category "])
+                @text("sub_category", ["placeholder" => "Enter Sub category "])
               </div>
               <div class='invalid-feedback'></div>
             </div>  
@@ -123,3 +123,144 @@
     </div>
   </div> 
 </div>
+<script>
+  
+    var renderSubcategoryTable =  function() {
+        var columns=[
+            {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+            {data: 'category.category', name: 'category.category'}, 
+            {data: 'sub_category', name: 'sub_category'},    
+            {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
+                        if(data!='' && data!='NULL' && data!=undefined){
+                            return data + ' ' + full.users.l_name;
+                        }else{ return '';} 
+                        }
+                    },
+            {data: 'updated_at', name: 'updated_at',
+                render: function(data, type, row) {
+                var date = new Date(data);
+                return date.toLocaleDateString(); // Formats the date according to the user's locale
+                }
+            },      
+            {data: 'action', name: 'action', orderable: false, searchable: false},
+        ];
+        var table = util.renderDataTable('SubCategoryList', "{{ route('org_medication_subcategory_list') }}", columns, "{{ asset('') }}");   
+    };
+
+  $(document).ready(function() {
+   renderSubcategoryTable();
+    
+        $("#addSubcategory").click(function(){
+            $("#AddSubcategoryForm")[0].reset(),
+            $(".invalid-feedback").text(""),
+            $(".form-control").removeClass("is-invalid"),
+            $("#add_subcategory_modal").modal("show");
+        });
+        
+        var onSubCategorySaveData = function (formObj, fields, response) {
+            var form_name = 'AddSubcategoryForm';//fields.values.form_name;
+            if (response.status == 200) {
+                $('#add_subcategory_modal').modal('hide');
+                renderSubcategoryTable();
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                '<strong> Sub Category saved successfully!</strong></div>';     
+                $("#subcategory_success").html(txt);
+                $("#subcategory_success").show();
+                // Hide the alert after 5 seconds
+                setTimeout(function () {
+                    $("#subcategory_success").fadeOut('slow', function() {
+                        $(this).remove(); // Remove the alert element from the DOM
+                    });
+                }, 5000);
+
+            }
+        };
+        
+        form.ajaxForm("AddSubcategoryForm", onSubCategorySaveData, function () {
+            return true;
+        });
+       
+        $('body').on('click', '.editSubCategory', function (){
+            var id = $(this).data('id');
+                $("input").removeClass("is-invalid");
+                $("select").removeClass("is-invalid");
+                $('.invalid-feedback').html('');
+                $('#edit_subcategory_modal').modal('show');
+                $.get("/org/ajax/populateSubCategory" +'/' + id +'/subcategorypopulate', function (data) {
+                    // alert(data.editSubCategoryForm.static.category);
+                    $('#hidden_subcategory_id').val(id);
+                    // debugger;
+                    $('#category-edit').html(data);
+                    $('#category-edit').val(data.editSubCategoryForm.static.category).trigger('change');
+                    $('#subcategory-edit').val(data.editSubCategoryForm.static.sub_category);
+                });
+        });
+
+        
+            var onSubcategoryUpdate = function (formObj, fields, response) {
+              
+                var form_name = 'EditSubcategoryForm';//fields.values.form_name;
+                if (response.status == 200) {
+                    $('#edit_subcategory_modal').modal('hide');
+                    renderSubcategoryTable();
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                    '<strong> Sub category updated successfully!</strong></div>';     
+                    $("#subcategory_success").html(txt);
+                    $("#subcategory_success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#subcategory_success").fadeOut('slow', function() {
+                            $(this).remove(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
+
+                }
+            };
+            
+            form.ajaxForm("EditSubcategoryForm", onSubcategoryUpdate, function () {
+                return true;
+            });
+
+
+            
+         $('body').on('click', '.changeSubCategorystatus', function () {
+            var id = $(this).data("id");
+            var checkstr = confirm("Are You sure want to update !");
+            if(checkstr == true){
+                $.ajax({
+                    type: "get",
+                    url: "/org/changeSubCategorystatus"+'/'+ id,
+                    success: function (data){
+                    renderSubcategoryTable();
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                    '<strong> Sub category status updated successfully!</strong></div>';     
+                    $("#subcategory_success").html(txt);
+                    $("#subcategory_success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#subcategory_success").fadeOut('slow', function() {
+                            $(this).remove(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
+
+                    },
+                    error: function (data) {
+                        console.log('Error:', data);
+                    }
+                });
+            }else{
+                return false;
+            }
+        });
+  });
+
+</script>

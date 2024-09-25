@@ -5,11 +5,7 @@
   <div class="row">
     <div class="col-lg-12 mb-3">
       <div class="card">
-        <div class="alert alert-success" id="success-alert" style="display: none;">
-          <button type="button" class="close" data-dismiss="alert">x</button>
-          <strong>Category Data  Saved Successfully</strong><span id="text"></span>
-        </div>
-        <div id="provider_speciality_success"></div>
+        <div id="category_success"></div>
         <div class=" card-body">
           <div class="row">
            <div class="col-md-10">
@@ -65,8 +61,8 @@
           <div class="form-group">
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
-               <label for="physicianname">Category<span style="color:red">*</span></label>
-                  @text("category")
+               <label for="categoryname">Category<span style="color:red">*</span></label>
+                  @text("category",["id" =>"category-edit"])
               </div>
            </div>
           </div>
@@ -120,3 +116,138 @@
     </div>
   </div> 
 </div>
+<script type="text/javascript">
+  var renderCategoryTable =  function() {
+      var columns=[
+          {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+          {data: 'category', name: 'category'},    
+          {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
+                      if(data!='' && data!='NULL' && data!=undefined){
+                          return data + ' ' + full.users.l_name;
+                      }else{ return '';} 
+                      }
+                  },
+          {data: 'updated_at', name: 'updated_at',
+              render: function(data, type, row) {
+              var date = new Date(data);
+              return date.toLocaleDateString(); // Formats the date according to the user's locale
+              }
+          },      
+          {data: 'action', name: 'action', orderable: false, searchable: false},
+      ];
+      var table = util.renderDataTable('CategoryList', "{{ route('org_medication_category_list') }}", columns, "{{ asset('') }}");   
+  };
+
+  $(document).ready(function() {
+   renderCategoryTable();
+       $("#AddCategory").click(function(){
+            $("#AddCategoryForm")[0].reset(),
+            $(".invalid-feedback").text(""),
+            $(".form-control").removeClass("is-invalid"),
+            $("#add_category_modal").modal("show");
+        });
+
+        
+        var onCategorySaveData = function (formObj, fields, response) {
+            var form_name = 'AddCategoryForm';//fields.values.form_name;
+            if (response.status == 200) {
+                $('#add_category_modal').modal('hide');
+                renderCategoryTable();
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                '<strong> Category saved successfully!</strong></div>';     
+                $("#category_success").html(txt);
+                $("#category_success").show();
+                // Hide the alert after 5 seconds
+                setTimeout(function () {
+                    $("#category_success").fadeOut('slow', function() {
+                        $(this).remove(); // Remove the alert element from the DOM
+                    });
+                }, 5000);
+
+            }
+        };
+        
+        form.ajaxForm("AddCategoryForm", onCategorySaveData, function () {
+            return true;
+        });
+       
+        $('body').on('click', '.editCategory', function (){
+            var id = $(this).data('id');
+                $("input").removeClass("is-invalid");
+                $("select").removeClass("is-invalid");
+                $('.invalid-feedback').html('');
+                $('#edit_category_modal').modal('show');
+                $.get("/org/ajax/populateCategory" +'/' + id +'/categorypopulate', function (data) {
+                    // alert(data.editCategoryForm.static.category);
+                    $('#hidden_category_id').val(id); 
+                    $('#category-edit').val(data.editCategoryForm.static.category);
+                });
+        });
+
+        
+            var onCategoryUpdate = function (formObj, fields, response) {
+                var form_name = 'EditCategoryForm';//fields.values.form_name;
+                if (response.status == 200) {
+                    $('#edit_category_modal').modal('hide');
+                    renderCategoryTable();
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                    '<strong> Category updated successfully!</strong></div>';     
+                    $("#category_success").html(txt);
+                    $("#category_success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#category_success").fadeOut('slow', function() {
+                            $(this).remove(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
+
+                }
+            };
+            
+            form.ajaxForm("EditCategoryForm", onCategoryUpdate, function () {
+                return true;
+            });
+
+
+            
+         $('body').on('click', '.changeCategorystatus', function () {
+            var id = $(this).data("id");
+            var checkstr = confirm("Are You sure want to update !");
+            if(checkstr == true){
+                $.ajax({
+                    type: "get",
+                    url: "/org/changeCategorystatus"+'/'+ id,
+                    success: function (data){
+                    renderCategoryTable();
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                    '<strong> Category status updated successfully!</strong></div>';     
+                    $("#category_success").html(txt);
+                    $("#category_success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#category_success").fadeOut('slow', function() {
+                            $(this).remove(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
+
+                    },
+                    error: function (data) {
+                        console.log('Error:', data);
+                    }
+                });
+            }else{
+                return false;
+            }
+        });
+  });
+
+</script>

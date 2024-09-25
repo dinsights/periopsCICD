@@ -73,11 +73,11 @@ h3
                     <td><b>Content Name:</b> {{$data->content_title }}</td>
                     <td><b>Content Type:</b> {{ $type[0]->template_type }}</td>
                 </tr>
-                <tr>
+                <tr style="display:none">
                     <td><b>Modules:</b> {{$module[0]->module }}</td>
                     <td><b>Step:</b> @if(isset($stageCode[0]->description) && $stageCode[0]->description != "") {{ $stageCode[0]->description }} @endif</td>
                 </tr>
-                <tr>
+                <tr style="display:none">
                     <td><b>Sub Modules:</b> {{ $components[0]->components }}</td>
                     <td><b>Stage:</b> @if(isset($stage[0]->description) && $stage[0]->description != "") {{ $stage[0]->description }} @endif</td>
                     <td>@if(isset($devices[0]->device_name) && $devices[0]->device_name != "") <b>Devices:</b> {{ $devices[0]->device_name }} @endif</td>

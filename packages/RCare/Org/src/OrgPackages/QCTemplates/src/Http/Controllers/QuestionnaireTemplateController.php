@@ -26,7 +26,8 @@ class QuestionnaireTemplateController extends Controller
             $module_name = sanitizeVariable(\Request::segment(1));
             $check_module_name = DB::select("SELECT * FROM ren_core.modules WHERE LOWER(module) ='".strtolower($module_name)."'");
             $module_id = $check_module_name[0]->id;
-            $data = QuestionnaireTemplate::where('module_id',$module_id)->where('template_type_id',5)->where('status', '!=' , 2)->with('module','components','template','users','stage','step')
+            $data = QuestionnaireTemplate::where('module_id',$module_id)->where('template_type_id',5)
+            ->where('status', '!=' , 2)->with('module','components','template','users','stage','step')
             ->orderBy('updated_at','desc')->get();
             // $data = QuestionnaireTemplate::with('module','components')->where('status',1)->get();
             return Datatables::of($data)
@@ -45,7 +46,7 @@ class QuestionnaireTemplateController extends Controller
                     $btn = $btn.'<a href="delete-questionnaire-template/'.$row->id.'" data-toggle="tooltip" data-original-title="Deactive"  data-id="'.$row->id.'" class="change_status_decision_template_deactive" id="deactive"><i class="i-Closee i-Close"  title="Deactive"></i></a>';
                 }
                 return $btn;  
-            })
+            }) 
             ->rawColumns(['action'])  
             ->make(true);
         }
@@ -279,12 +280,26 @@ class QuestionnaireTemplateController extends Controller
             $module_name = sanitizeVariable(\Request::segment(1));
             $check_module_name = DB::select("SELECT * FROM ren_core.modules WHERE LOWER(module) ='".strtolower($module_name)."'");
             $module_id = $check_module_name[0]->id;
-            //dd($module_id);
+            $user_id = Session::get('userid');
+            $user_role = Session::get('role');
             $configTZ = config('app.timezone');
 			$userTZ = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
+            if($user_role == 2){
+                $data = DB::select("select a.id as \"DT_RowId\", content_title, a.status, a.sequence, 
+                to_char(a.updated_at at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as updated_at,
+                a.id FROM ren_core.questionnaire_templates as a 
+                inner join ren_core.users u on u.id = a.created_by
+                WHERE  a.module_id='".$module_id."' AND  template_type_id = 6  and a.status =1 and (u.id ='".$user_id."' 
+                OR (a.created_by IN (SELECT u1.id FROM ren_core.users u1 WHERE u1.role!= 2))) order by a.updated_at DESC"); //and a.status != 2
+            
+            }else{
+                $data = DB::select("select a.id as \"DT_RowId\", content_title, a.status, a.sequence,
+                to_char(a.updated_at at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as updated_at,
+                a.id FROM ren_core.questionnaire_templates as a 
+                inner join ren_core.users u on u.id = a.created_by
+                WHERE  a.module_id='".$module_id."' AND  template_type_id = 6 and a.status =1 and (a.created_by IN (SELECT u1.id FROM ren_core.users u1 WHERE u1.role!= 2)))  order by a.updated_at DESC"); //and a.status != 2
+            }
             //$data = QuestionnaireTemplate::where('module_id',$module_id)->where('template_type_id',6)->with('module','components','template','users','stage','step')->where('status',1)->get();
-            $data = DB::select("select a.id as \"DT_RowId\", content_title, a.status, a.sequence, to_char(a.updated_at at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as updated_at, a.id FROM ren_core.questionnaire_templates as a 
-            WHERE  a.module_id='".$module_id."' AND  template_type_id = 6  and a.status != 2 order by a.updated_at DESC");
             // $data = QuestionnaireTemplate::with('module','components')->get();
             return Datatables::of($data)
             ->addIndexColumn()
@@ -295,11 +310,11 @@ class QuestionnaireTemplateController extends Controller
                 } 
                 // $btn = $btn . '<a href="delete-questionnaire-template/'.$row->id.'"><i class=" i-Close" style="color: #2cb8ea;"></i></a>';
                 else if($row->status == 1){
-                  $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'" data-toggle="tooltip" data-original-title="Active"  title="Active" class="change_status_decision_template_active" id="active"><i class="i-Yess i-Yes" title="Active"></i></a>';
+                  //$btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'" data-toggle="tooltip" data-original-title="Active"  title="Active" class="change_status_decision_template_active" id="active"><i class="i-Yess i-Yes" title="Active"></i></a>';
                 }
                 else
                 {
-                    $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive" class="change_status_decision_template_deactive" id="deactive"><i class="i-Closee i-Close"  title="Deactive"></i></a>';
+                    //$btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive" class="change_status_decision_template_deactive" id="deactive"><i class="i-Closee i-Close"  title="Deactive"></i></a>';
                 }
                 return $btn; 
             })
@@ -471,9 +486,9 @@ class QuestionnaireTemplateController extends Controller
         //'tags' => sanitizeVariable($request->tags)
         );
         //dd($data);
-        QuestionnaireTemplate::where('id',sanitizeVariable($request->question_id))->update(['status' => 2, 'updated_by' =>session()->get('userid')]);
+        QuestionnaireTemplate::where('id',sanitizeVariable($request->question_id))->update($data);
         $data['created_by']= session()->get('userid');
-        QuestionnaireTemplate::create($data);
+       // QuestionnaireTemplate::create($data);
         if($request->module==2){
             return redirect()->route('rpm-decisiontree-template')->with('success','Template Modified successfully!');
         }else{

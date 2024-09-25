@@ -47,7 +47,7 @@ class ContentTemplateController extends Controller
             ->addIndexColumn()
             ->addColumn('action', function($row){
                 $btn = '<a href="update-content-template/'.$row->id.'"  data-toggle="tooltip" data-original-title="Edit"  title="Edit"><i class=" editform i-Pen-4" style="color: #2cb8ea;"></i></a>';
-                $btn = $btn . '<a href="view-content-template/'.$row->id.'"  data-toggle="tooltip" data-original-title="View"  title="View"><i class="text-15 i-Eye" style="color: green;"></i></a>';
+                //$btn = $btn . '<a href="view-content-template/'.$row->id.'"  data-toggle="tooltip" data-original-title="View"  title="View"><i class="text-15 i-Eye" style="color: green;"></i></a>';
                 if($row->status == 1){
                     $btn = $btn . '<a href="delete-content-template/'.$row->id.'"  data-toggle="tooltip" data-original-title="Close"  title="Close"><i class="i-Yess i-Yes" title="Active"></i></a>';
                 }else{
@@ -85,6 +85,12 @@ class ContentTemplateController extends Controller
         } else {
             $editorData = '';
         }
+        
+        if(sanitizeVariable($request->has('questionnaire_link'))) {
+            $editorData = sanitizeVariable($request->content);
+        } else {
+            $editorData = '';
+        }
 
         //check for the form field
         if(sanitizeVariable($request->has('from'))) {
@@ -113,7 +119,7 @@ class ContentTemplateController extends Controller
         } else {
             $stage_code = '0';
         }
-
+        // dd($stage_code);
         //create content details array
         $contentDetails = array(
                                     'message' => $editorData,
@@ -123,11 +129,12 @@ class ContentTemplateController extends Controller
         $data = array(
                         'content_title'    => sanitizeVariable($request->content_title),
                         'template_type_id' => sanitizeVariable($request->template_type),
+                        'questionnaire_link'=> sanitizeVariable($request->questionnaire_link),
                         'module_id'        => sanitizeVariable($request->module),
                         'component_id'     => sanitizeVariable($request->sub_module),
-                        'stage_id'         => $stages,
-                        'stage_code'       => $stage_code,
-                        'status'           =>1,
+                        'stage_id'         => 0, //$stages,
+                        'stage_code'       => 0, //$stage_code,
+                        'status'           => 1,
                         'device_id'        => sanitizeVariable($request->devices),
                         'content'          => json_encode($contentDetails)
                     );

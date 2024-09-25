@@ -64,7 +64,7 @@ class UserController extends Controller {
                 'f_name'       => sanitizeVariable($request->f_name), 
                 'l_name'       => sanitizeVariable($request->l_name),
                 'm_name'       => sanitizeVariable($request->m_name),
-                'role'         => sanitizeVariable($request->role),
+                // 'role'         => 1,//sanitizeVariable($request->role),
                 'email'        => sanitizeVariable($request->email), 
                 'password'     => Hash::make(sanitizeVariable($request->input('password'))),
                 'created_by'   => session()->get('userid'),
@@ -79,29 +79,29 @@ class UserController extends Controller {
             );
              //dd($userdata);
             $user = Users::create($userdata);
-            $userId = $user->id;
-            $roleId = $user->role;
+            // $userId = $user->id;
+            // $roleId = $user->role;
            // dd($roleId);
-           if($roleId) {
-                //echo $UserRole;
-                $UserRole = OrgUserRole::create([
-                    'user_id'      => $userId,
-                    'role_id'      => $roleId,
-                    'created_by'   => session()->get('userid'),
-                    'updated_by'   => session()->get('userid'),
-                ]);
-            }
-            if($userId){ 
-                $userId = Providers::create([
-                    'physician_id'        => $userId,
-                    'qualification'       => sanitizeVariable($request->qualification),
-                    'licenese_number'     => sanitizeVariable($request->licenese_number),
-                    'speciality_id'       => sanitizeVariable($request->speciality_id),
-                    'created_by'          => session()->get('userid'),
-                    'updated_by'          => session()->get('userid'),
-                    'is_active'           => 1,
-                ]);
-            }
+        //    if($roleId) {
+        //         //echo $UserRole;
+        //         $UserRole = OrgUserRole::create([
+        //             'user_id'      => $userId,
+        //             'role_id'      => $roleId,
+        //             'created_by'   => session()->get('userid'),
+        //             'updated_by'   => session()->get('userid'),
+        //         ]);
+        //     }
+        //     if($userId){ 
+        //         $userId = Providers::create([
+        //             'physician_id'        => $userId,
+        //             'qualification'       => sanitizeVariable($request->qualification),
+        //             'licenese_number'     => sanitizeVariable($request->licenese_number),
+        //             'speciality_id'       => sanitizeVariable($request->speciality_id),
+        //             'created_by'          => session()->get('userid'),
+        //             'updated_by'          => session()->get('userid'),
+        //             'is_active'           => 1,
+        //         ]);
+        //     }
         } catch (\Exception $ex){
             // \Log::error("Error in store(): ".$ex->getMessage());
             \DB::rollBack();
@@ -117,7 +117,7 @@ class UserController extends Controller {
     { 
         if ($request->ajax()) {
           
-            $data = Users::with('reportto','roleName','rcareOrgs','users')->orderby('updated_at','desc')->get();
+            $data = Users::with('roleName','users')->orderby('updated_at','desc')->get();
            // dd($data);
            return Datatables::of($data)  
             ->addIndexColumn() 
@@ -132,18 +132,6 @@ class UserController extends Controller {
             }else {
                 $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_active" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
             }
-            
-            // if($row->block_unblock_status == 1 || $row->temp_lock_time != null && $row->temp_lock_time != "00:00:00"){
-            //     $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_block" data-toggle="tooltip" data-original-title="Unlock"  title="Unlock">Unlock</a>';
-            // }else{
-            //   //  $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_block" data-toggle="tooltip" data-original-title="Block"  title="Block">Block</a>';
-            // }
-
-            // if($roleid == 6){
-            //     $btn1 = '<a href="#" title="Login As"><button type="button" id ="loginas'.$row->id.'"class="btn btn-primary_loginas" onclick="loginAction('.$row->id.')">Login As</button></a>';    
-            //     $btn = $btn.$btn1; 
-            // } 
-            
             return $btn;
             })
  
@@ -167,7 +155,7 @@ class UserController extends Controller {
                 'f_name'       => sanitizeVariable($request->f_name), 
                 'l_name'       => sanitizeVariable($request->l_name),
                 'm_name'       => sanitizeVariable($request->m_name),
-                'role'         => sanitizeVariable($request->role),
+                'role'         => 1,//sanitizeVariable($request->role),
                 'email'        => sanitizeVariable($request->email), 
                 'updated_by'   => session()->get('userid'),
                 'number'       => str_replace(" ", "", sanitizeVariable($request->number)),

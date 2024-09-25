@@ -49,7 +49,7 @@ class PatientSurgery extends Model
     }
     public static function self($id)
     {
-         $ids=sanitizeVariable($id);
+         $ids = sanitizeVariable($id);
         return self::where('id', $ids)->orderBy('created_at', 'desc')->first();
     }
 }

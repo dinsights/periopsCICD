@@ -17,7 +17,7 @@ use RCare\Patients\Models\PatientPartResearchStudy;
 use RCare\Patients\Models\PatientPersonalNotes;
 use RCare\Patients\Models\PatientThreshold;
 use RCare\Patients\Models\PatientFinNumber;
-use RCare\TaskManagement\Models\ToDoList;
+//use RCare\TaskManagement\Models\ToDoList;
 use RCare\Org\OrgPackages\Modules\src\Models\Module;
 use Illuminate\Http\Request;
 use RCare\Patients\Http\Requests\TextAddRequest;
@@ -307,7 +307,7 @@ class PatientEnrollmentController extends Controller
         }
     }
 
-    public function saveCallSatusFinal(CallSatusFinalAddRequest $request) {  //step4
+    /*public function saveCallSatusFinal(CallSatusFinalAddRequest $request) {  //step4
         $enroll_id           = sanitizeVariable($request->enrollment_id);
         $patient_id          = sanitizeVariable($request->patient_id);
         $enroll_status       = sanitizeVariable($request->enroll_status);
@@ -407,7 +407,7 @@ class PatientEnrollmentController extends Controller
             return response(['message'=>'Something went wrong, please try again or contact administrator.!!'], 406);
         }
     }
-    
+    */
     public function saveCallSatus(CallAddRequest $request) { // step1
         // dd($request->all());
         $patient_id                  = sanitizeVariable($request->patient_id);
@@ -523,7 +523,7 @@ class PatientEnrollmentController extends Controller
             return response(['message'=>'Something went wrong, please try again or contact administrator.!!'], 406);
         }  
     }
-
+/*
     function saveEnrollmentStatus(EnrollmentStatusAddRequest $request) {
         $patient_id                    = sanitizeVariable($request->patient_id);
         $uid                           = sanitizeVariable($request->uid);
@@ -1018,4 +1018,5 @@ class PatientEnrollmentController extends Controller
         return $result; 
 
     }
+*/
 }

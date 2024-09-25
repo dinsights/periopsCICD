@@ -52,35 +52,14 @@ class MessageReplyController extends Controller {
        
        die; */
        $content=$request->all();  
-        $newcontent=json_encode($content); 
-       
-        $currenturl = url()->full();	
-        if($currenturl == 'https://rcare.d-insights.global/API/sms/reply'){
-            $response = Http::post('https://rcareconnect.com/API/sms/reply',$content);
-            if ($response->getStatusCode() == 200) {
-                $data=array(
-                    'content'=>$newcontent ,
-                    'created_by'=>'symtech',
-                    'rconnect_transfer_flag' => 1         
-                );
-            }else{
-                $data=array(
-                    'content'=>$newcontent ,
-                    'created_by'=>'symtech',
-                    'rconnect_transfer_flag' => 0         
-                );
-            }
-        }else{
-            $data=array(
-                'content'=>$newcontent ,
-                'created_by'=>'symtech',
-                'rconnect_transfer_flag' => 0          
-            );
-        }
+       $newcontent=json_encode($content); 
+       $data=array(
+           'content'=>$newcontent ,
+           'created_by'=>'symtech'          
+       );
        $result= WebhookMessages::create($data);
-          if($result)
-          {
-           
+       if($result)
+       { 
             $newcontent1 = json_decode($newcontent);
             $text = strtolower($newcontent1->Body);
             $contactno = substr($newcontent1->From, 2);
@@ -90,20 +69,20 @@ class MessageReplyController extends Controller {
             $phoneno="(".$contact1.") ".$contact2."-".$contact3;
 
             if(trim($text) == 'stop' || trim($text) == 'unsubscribe'){
-                Patients::where('mob',  $phoneno)->orWhere('home_number', $phoneno)->update(["consent_to_text" => "0"]);
-            }else if(trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){
-                Patients::where('mob',  $phoneno)->orWhere('home_number', $phoneno)->update(["consent_to_text" => "1"]);
-            }
+                Patients::where('mob',  $phoneno)->update(["text_consent" => "0"]);
+             } else if(trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){
+                Patients::where('mob',  $phoneno)->update(["text_consent" => "1"]);
+             }
            
-           $getPid =  MessageLog::where('status', 'delivered')->where('to_phone', $phoneno)->orWhere('to_phone', 'like', '%' . $phoneno . '%')->first();
+           $getPid =  MessageLog::where('to_phone', $phoneno)->orWhere('to_phone', 'like', '%' . $phoneno . '%')->first();
            //dd($dt->patient_id);
             //$pid = Patients::where('id', $getPid->patient_id)->where('mob',  $phoneno)->orWhere('home_number', $phoneno)->get();
             $id = $getPid->patient_id;
-            $ap = UserPatients::where('patient_id', $id)->where('status', 1)->get();
+            //$ap = UserPatients::where('patient_id', $id)->where('status', 1)->get();
            $data = array(
                 "message_id" => $newcontent1->MessageSid,
                 "patient_id" => $id,
-                "module_id" => 3,
+                "module_id" => 8,
                 "stage_id" => 0,
                 "from_phone" => $newcontent1->From,
                 "to_phone" => $newcontent1->To,
@@ -116,11 +95,14 @@ class MessageReplyController extends Controller {
             );
             
             $insert = MessageLog::create($data);
+
+            $patient = Patients::where('pid',$id)->get();
+            $enroll_tex = "Hello ".$patient[0]->fname." ".$patient[0]->lname.", This message is sent from the PeriOps Ortho Team. We would request you to please click on the following link to provide your consent for our services. https://periopsdev.d-insights.global/enrollment_consent/".$id;
+                if(trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){ 
+                    sendTextMessage($newcontent1->From, $enroll_tex, $id, 8, 0);
+                }
             return response()->json("Data inserted successfully!");
-         }
-          else
-          {
-            return "failed";
-          }
+        }
+         
     }
 } 

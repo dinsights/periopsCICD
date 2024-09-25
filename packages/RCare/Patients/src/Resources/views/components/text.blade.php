@@ -22,14 +22,15 @@
             <input type="hidden" name="template_type_id" value=""> 
             <div class="card">
                 <div class="card-body">
-                    @include('Theme::components.text')
+                    <div id="errorMsg"></div>
+                    @include('Messaging::text-message')
                     
                 </div>
                 <div class="card-footer">
                     <div class="mc-footer">
                         <div class="row">
                             <div class="col-lg-12 text-right">
-                                <button type="submit" id="save-text" class="btn  btn-primary m-1">Submit</button>
+                                <button type="button" id="save-text" class="btn  btn-primary m-1" onclick="saveText()">Submit</button>
                             </div>
                         </div>
                     </div>

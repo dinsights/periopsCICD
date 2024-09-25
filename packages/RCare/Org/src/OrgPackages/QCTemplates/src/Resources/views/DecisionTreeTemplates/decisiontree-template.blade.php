@@ -77,7 +77,7 @@
         </div> 
         <div class="col-md-1">
             <!-- <a class="btn btn-success btn-sm " href="addTemplate" > Add Questionnaire Template</a>   -->
-            <a class="" href="copy-decisiontree-template"><i class="add-icons i-Data-Copy" data-toggle="tooltip" data-placement="top" title="Copy DecisionTree Template" style="margin-right: -7px"></i>&nbsp;<i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Copy DecisionTree Template"></i></a> 
+            <!-- <a class="" href="copy-decisiontree-template"><i class="add-icons i-Data-Copy" data-toggle="tooltip" data-placement="top" title="Copy DecisionTree Template" style="margin-right: -7px"></i>&nbsp;<i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Copy DecisionTree Template"></i></a>  -->
         </div> 
     </div>
    <!-- ss -->             

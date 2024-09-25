@@ -77,7 +77,8 @@ public static function InactivePractices()
 public static function activePcpPractices()
 {
     // $prac= Practices::where("is_active", 1)->orderBy('name','asc')->get();
-    $prac = \DB::table('ren_core.practices')->where("is_active", 1)->where("practice_type", 'pcp')->orderBy('name','asc')->get();
+    $prac = \DB::table('ren_core.practices')->where("is_active", 1)//->where("practice_type", 'pcp')
+    ->orderBy('name','asc')->get();
     // dd($prac);
 	
     return $prac;

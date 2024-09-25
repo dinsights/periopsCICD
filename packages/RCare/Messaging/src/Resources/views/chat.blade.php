@@ -34,28 +34,26 @@ Message Log
                 <form id="report_form" name="report_form" method="post" action ="">
                 @csrf
                 <div class="form-row">
-                    <div class="col-md-2 form-group mb-3">
+                    <!-- <div class="col-md-2 form-group mb-3">
                         <label for="practicegrp">{{config('global.practice_group')}}</label>
                          @selectgrppractices("practicesgrp", ["class" => "select2","id" => "practicesgrp"]) 
-                    </div>
+                    </div> -->
                     <div class="col-md-2 form-group mb-3">
                         <label for="practicename">Practice</label>
                           @selectGroupedPractices("practices",["id" => "practices", "class" => "form-control select2"])                         
                     </div>
-                    <div class="col-md-2 form-group mb-3">
+                    <div class="col-md-2 form-group mb-3" style="display:none">
                         <label for="caremanagername">Care Manger</label>
-                        @selectcaremanagerwithAll("caremanagerid", ["class" => "select2","id" => "caremanagerid", "placeholder" => "Select Care Manager"])
+                        @selectcaremanagerwithAll("caremanagerid", ["class" => "select2","id" => "caremanagerid", "placeholder" => "Select Users"])
                     </div>
-                    <div class="col-md-2 form-group mb-3">
-                        
+                    <!-- <div class="col-md-2 form-group mb-3">                   
                         <label for="module">Module Name</label>
                             <select id="modules" class="custom-select show-tick" name="modules">
                             <option value="0">None</option>
                             <option value="3" selected>CCM</option>
                             <option value="2">RPM</option>
                             </select> 
-                    
-                    </div>
+                    </div> -->
                     <div class="col-md-2 form-group mb-2" style="display:none">
                         <label for="date">From Date</label>
                         @date('date',["id" => "fromdate"])
@@ -158,24 +156,18 @@ Message Log
             <!--p id="chat_user_number"></p-->
           </div>
           <div class="user_info col-md-2 block hide"style="display:none" >
-            <div class="hovicon effect-4 sub-b" id="mmlink"></div>
+            <!-- <div class="hovicon effect-4 sub-b" id="mmlink"></div> -->
           </div>
           <div class="col-md-4 hide" style="display:none">
                                 <div class="col-md-11 careplan">
-                                    <label for="total time" data-toggle="tooltip" data-placement="right" title="Billable Time" data-original-title="Billable Time" style="color: white!important;"><i class="text-muted i-Clock-4" style="color: white!important;"></i> {{-- Total Time Elapsed --}}:
+                                    <!-- <label for="total time" data-toggle="tooltip" data-placement="right" title="Billable Time" data-original-title="Billable Time" style="color: white!important;"><i class="text-muted i-Clock-4" style="color: white!important;"></i> {{-- Total Time Elapsed --}}:
                                     <span class="last_time_spend" id="btime"></span></label>
                                     <label for="total time" data-toggle="tooltip" data-placement="right" title="Non Billable Time" data-original-title="Non Billable Time" style="color: white!important;">
-                                     / <span class="non_billabel_last_time_spend" id="nbtime"></span></label>
-                                    <!--button class="button" style="border: 0px none;background: #f7f7f7;outline: none;"><a href="/patients/registerd-patient-edit/" title="Edit Patient Info" data-toggle="tooltip" data-placement="top"  data-original-title="Edit Patient Info" ><i class=" editform i-Pen-4" style="color: #2cb8ea;"></i></a></button-->
+                                     / <span class="non_billabel_last_time_spend" id="nbtime"></span></label> -->
+                                   
                                     <div class="demo-div">
-                                        @hidden("timer_start",["id"=>"timer_start"])
-                                        @hidden("timer_end",["id"=>"timer_end"])
-                                        @hidden("page_landing_time",["id"=>"page_landing_time"])
-                                        @hidden("patient_time",["id"=>"patient_time"])
-                                        @hidden("pause_time",["id"=>"pause_time", "value"=>"0"])
-                                        @hidden("play_time",["id"=>"play_time", "value"=>"0"])
-                                        @hidden("pauseplaydiff",["id"=>"pauseplaydiff", "value"=>"0"])
-                                        <div class="stopwatch" id="stopwatch" style="margin-top: -7px;">
+                                        
+                                        <!-- <div class="stopwatch" id="stopwatch" style="margin-top: -7px;">
                                             <i class="text-muted i-Timer1" style="color: white!important;"> :</i>
                                             <div id="time-container" class="container" data-toggle="tooltip" data-placement="right" title="Current Running Time" data-original-title="Current Running Time" style="color: white!important;"></div>
                                             <button class="button" id="start" data-toggle="tooltip" data-placement="top" title="Start Timer" data-original-title="Start Timer" style="background: #27a8de;"><img src="{{asset('assets/images/play.png')}}" style=" width: 28px;" /></button>
@@ -186,7 +178,7 @@ Message Log
                                             <a href="javascript:void(0)" id="log_time" data-toggle="tooltip" data-placement="right" title="Log Time" data-original-title="Log Time" 
                                             style="padding: 0px 8px;"><img src="{{asset('assets/images/log_time.png')}}" style=" width: 27px;" /></a>
 
-                                        </div>
+                                        </div> -->
                                     </div>       
                                        
                                 </div>

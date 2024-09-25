@@ -13,14 +13,12 @@
         <div class=" card-body">
           <div class="row">
            <div class="col-md-10">
-            <!-- <h4 class="card-title mb-3">Physicians Type</h4> -->
           </div>
           <div class="col-md-2">
             <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addspeciality"> Add Speciality</a>  
           </div>
           <div class="separator-breadcrumb border-top"></div>
-          <!-- <div id="provider_type_success"></div> -->
-          
+        
           @include('Theme::layouts.flash-message')
           <div class="table-responsive">
             <table id="SpecialityList" class="display table table-striped table-bordered" style="width:100%">
@@ -66,16 +64,8 @@
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
                <label for="physicianname">Speciality<span style="color:red">*</span></label>
-                  @text("speciality")
+                  @text("speciality" ,["id" => "speciality"])
               </div>
-              <!-- <div class="col-md-12  form-group mb-3 ">
-               <label for="physicianname">Phone Number</label>
-                   @text("phone_no")
-              </div>
-              <div class="col-md-12  form-group mb-3 ">
-               <label for="name">Address</label>
-                  @text("address")
-              </div>  -->
            </div>
           </div>
         </div>
@@ -111,14 +101,6 @@
                <label for="physicianame">Speciality<span style="color:red">*</span></label>
                @text("speciality")
              </div>
-             <!-- <div class="col-md-12  form-group mb-3 ">
-               <label for="physicianname">Address</label>
-               @text("address")
-             </div>
-              <div class="col-md-12  form-group mb-3 ">
-               <label for="physicianname">Contact Number</label>
-               @text("phone_no")
-              </div>--> 
            </div>
          </div> 
         </div>

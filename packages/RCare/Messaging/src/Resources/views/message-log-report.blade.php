@@ -21,30 +21,28 @@ Message Log
             <div class="card-body">
                 
                 <form id="report_form" name="report_form" method="post" action ="">
-                @csrf
+                @csrf 
                 <div class="form-row">
-                    <div class="col-md-2 form-group mb-3">
+                    <!-- <div class="col-md-2 form-group mb-3">
                         <label for="practicegrp">{{config('global.practice_group')}}</label>
                          @selectgrppractices("practicesgrp", ["class" => "select2","id" => "practicesgrp"]) 
-                    </div>
+                    </div> -->
                     <div class="col-md-2 form-group mb-3">
                         <label for="practicename">Practice</label>
                           @selectGroupedPractices("practices",["id" => "practices", "class" => "form-control select2"])                         
                     </div>
                     <div class="col-md-2 form-group mb-3">
                         <label for="caremanagername">Care Manger</label>
-                        @selectcaremanagerwithAll("caremanagerid", ["class" => "select2","id" => "caremanagerid", "placeholder" => "Select Care Manager"])
+                        @selectcaremanagerwithAll("caremanagerid", ["class" => "select2","id" => "caremanagerid", "placeholder" => "Select Sent Users"])
                     </div>
-                    <div class="col-md-2 form-group mb-3">
-                        
+                    <!-- <div class="col-md-2 form-group mb-3">
                         <label for="module">Module Name</label>
                             <select id="modules" class="custom-select show-tick" name="modules">
                             <option value="0">None</option>
                             <option value="3" selected>CCM</option>
                             <option value="2">RPM</option>
                             </select> 
-                    
-                    </div>
+                    </div> -->
                     <div class="col-md-2 form-group mb-2">
                         <label for="date">From Date</label>
                         @date('date',["id" => "fromdate"])

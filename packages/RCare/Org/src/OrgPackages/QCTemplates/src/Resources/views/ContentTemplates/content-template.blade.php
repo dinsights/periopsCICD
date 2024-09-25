@@ -31,7 +31,7 @@
                     <thead>
                         <tr>
                             <th>No</th>
-                            <th>Content Name</th>
+                            <!-- <th>Content Name</th> -->
                             <th>Type</th> 
                             <!--th>Module</th>
                             <th>Sub Module</th>
@@ -70,7 +70,7 @@
                             return name
                         }
                     },
-                    {data: 'template.template_type', name: 'template.template_type'},
+                    // {data: 'template.template_type', name: 'template.template_type'},
                     //{data: 'service.module', name: 'service.module'},
                     //{data: 'subservice.components', name: 'subservice.components'},
                     // {data: 'stage.description', name: 'stage.description',render: function(data, type, full, meta){

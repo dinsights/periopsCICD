@@ -24,7 +24,7 @@
                 <thead>
                   <tr>
                     <th width='10px'>Sr No.</th>
-                    <th width='10px'>Physician </th>  
+                    <th width='10px'>Physician </th>
                     <th width='10px'>Clinic </th>
                     <th width='10px'>Speciality</th>
                     <th width='10px'>Phone Number</th>
@@ -64,22 +64,20 @@
                   <div class="tab-pane fade show active" id="basicDetails" role="tabpanel" aria-labelledby="basic-details-tab">
                       <form action="{{ route('update_org_provider') }}" method="POST" id="EditProviderForm" name="EditProviderForm" class="form-horizontal">
                       {{ csrf_field() }}
-                      
-                      <div class="card mb-4">
-                          <div class="card-header">Change Physician Details</div>
                           <!--begin::form-->
                           <div id="edit-user-msg"></div>
-                          <input type="text" name="id" id="id">
+                          <input type="hidden" name="id" id="id">
+                          <input type="hidden" name="uid" id="uid">
                           <div class="modal-body">
                             <div class="form-group">
                               <div class="row">
                                 <div class="col-md-6  form-group mb-3 ">
                                   <label for="physicianame">Select Clinic <span class='error'>*</span></label>
-                                  @selectpractices("practice_id", ["placeholder" => "Select Clinic Name" ])
+                                  @selectpractices("practice_id", ["id" => "practice_id", "placeholder" => "Select Clinic Name" ])
                                 </div>
                                 <div class="col-md-6  form-group mb-3" >
                                   <label for="speciality">Select Speciality</label>
-                                  @selectspeciality("speciality_id",["placeholder" => "Select Speciality" ])
+                                  @selectspeciality("speciality_id",["id" => "speciality_id", "placeholder" => "Select Speciality" ])
                                 </div>
                                 <div class="col-md-4 form-group mb-3" >
                                     <label for="username"><span class="error">*</span> First Name</label>
@@ -95,11 +93,11 @@
                                 </div>
                                 <div class="col-md-6 form-group mb-3">
                                     <label>Date of Birth</label>
-                                    @date("dob")
+                                    @date("dob",["id" =>"dob"])
                                 </div>
                                 <div class="col-md-6 form-group mb-3">
                                     <label>Gender</label>
-                                    @select("Gender", "gender", [ 0 => "Male", 1 => "Female"])
+                                    @select("Gender", "gender", [ 0 => "Male", 1 => "Female"], ['id' => 'gender'])
                                 </div>
                                 <div class="col-md-6 form-group mb-3" > 
                                     <label for="extn">Licenese Number</label>
@@ -111,7 +109,7 @@
                                 </div>
                                 <div class="col-md-6  form-group mb-3 ">
                                 <label for="physicianname">Email <span class='error'>*</span></label>
-                                @email('email')
+                                @email('email',["id" => "email"])
                                 </div> 
                                 <div class="col-6 form-group mb-3">
                                     <label for="city">City</label>
@@ -123,11 +121,11 @@
                                 </div>
                                 <div class="col-md-6  form-group mb-3 ">
                                 <label for="name">Phone Number<span class='error'>*</span></label>
-                                @phone('phone')
+                                @phone('phone',["id"=>"phone"])
                                 </div> 
                                 <div class="col-md-12  form-group mb-3 ">
                                 <label for="physicianname">Address<span class='error'>*</span></label>
-                                @text('address')
+                                @text('address',["id"=>"address"])
                                 </div>
                               </div>
                             </div> 
@@ -143,7 +141,6 @@
                             </div>
                           </div>
                           <!-- end::form -->    
-                      </div>
                       </form>     
                   </div>
                     <div class="tab-pane fade" id="managePassword" role="tabpanel" aria-labelledby="manage-password-tab-tab">
@@ -153,9 +150,9 @@
                           </div>
                           <!--begin::form-->
                           <div id="edit-user-password-msg"></div>
-                          <form action="{{ route("ajax.user.password.update") }}" id="change_password" name="change_password" method="POST" class="form-horizontal">
+                          <form action="{{ route("ajax.provider.password.update") }}" id="change_password" name="change_password" method="POST" class="form-horizontal">
                           {{ csrf_field() }}
-                          <input type="text" name="phy_id" id="phy_id">
+                          <input type="hidden" name="phy_id" id="phy_id">
                               <div class="card-body">
                                   <div class="form-row ">
                                       <div class="col-md-6 form-group mb-3">
@@ -208,7 +205,7 @@
       <form action="{{ route('create_org_provider') }}" name="AddProviderForm" id="AddProviderForm" method="post">
           {{ csrf_field() }}
         <div class="modal-body">
-          <div class="form-group">
+          <div class="form-group"> 
             <div class="row"> 
              <input type="hidden" name="role" value="2">
               <div class="col-md-6  form-group mb-3"> 
@@ -232,11 +229,11 @@
                   @text("l_name", ["id" => "l_name","class" => "capital-first"])
               </div>
               <div class="col-md-6 form-group mb-3">
-                  <label>Date of Birth</label>
+                  <label><span class="error">*</span>Date of Birth</label>
 									@date("dob")
               </div>
               <div class="col-md-6 form-group mb-3">
-                  <label>Gender</label>
+                  <label><span class="error">*</span>Gender</label>
                   @select("Gender", "gender", [ 0 => "Male", 1 => "Female"])
               </div>
               <div class="col-md-6 form-group mb-3" > 
@@ -251,12 +248,20 @@
                <label for="physicianname">Email <span class='error'>*</span></label>
                @email('email')
               </div> 
+              <div class="col-md-6 form-group mb-3">
+                  <label for="password"><span class="error">*</span> Password</label>
+                  @password("password", ["id" => "password",  "placeholder" => "Enter Password"])
+              </div>
+              <div class="col-md-6 form-group mb-3" >
+                  <label for="repassword"><span class="error">*</span> Confirm Password</label>
+                  @password("password_confirmation", ["id" => "password_confirmation",  "placeholder" => "Confirm password"])
+              </div>
               <div class="col-6 form-group mb-3">
                   <label for="city">City</label>
                   @text("city", ["id" => "city", "class" => "capitalize"])
               </div>
               <div class="col-md-6 form-group mb-3">
-								<label>Country Code</label>
+								<label><span class="error">*</span>Country Code</label>
 								@selectcountrycode("country_code", ["id" => "country_code"]) 
 							</div>
               <div class="col-md-6  form-group mb-3 ">

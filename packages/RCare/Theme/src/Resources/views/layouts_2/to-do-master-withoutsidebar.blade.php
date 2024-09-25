@@ -64,15 +64,23 @@
                     <!-- include('Theme::layouts_2.header-menu') -->
                         <?php 
                         $module_id =8;
-                        $patient_id =0;
+                        $patient_id = $patient[0]->pid;
                         $step_id=0;
                         $componentId=0;
+                        // $temp_id;
+                        // dd($temp_id);
                         ?>
                         <div class="card text-left">   
                             <div class="card-body">
                                 <div class="col-md-12">
                                     @include('Patients::components.patient-basic-info')		
-                                    <div class="col-lg-12 mb-3"> <?php echo getDecisionTree($module_id, $patient_id, $step_id, $componentId);?></div>
+                                    <div class="alert alert-success general_success" id="success-alert" style="display: none;">
+                                        <button type="button" class="close" data-dismiss="alert">x</button>
+                                        <strong>Questionnaire saved successfully! </strong><span id="text"></span>
+                                    </div>
+                                    <div class="col-lg-12 mb-3"> <?php //echo getDecisionTree($module_id, $patient_id, $step_id, $componentId);?>
+                                    <?php echo getDecisionTreeByQuestionId($temp_id,$module_id, $patient_id, $step_id, $componentId);?>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -98,7 +106,7 @@
         
         <script src="{{asset('assets/js/sidebar-horizontal.script.js')}}"></script>
        
-
+        <script defer src="{{asset('assets/js/laravel/iapp.js')}}"></script>
         {{-- laravel js --}}
        <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
          <script src="{{asset('assets/js/vendor/dataTables.select.min.js')}}"></script>
@@ -123,6 +131,10 @@
                 $('.select2-container--default .select2-selection--single').attr('style', 'border-radius: 0.25rem !important');
                 $(document).ready(function () { 
                    
+                });
+
+                $(document).ready(function(){ 
+                    $('#RenderGeneralQuestion0').click();
                 });
 
             </script>

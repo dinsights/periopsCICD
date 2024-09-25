@@ -38,7 +38,8 @@ class ContentTemplate extends Model
         'created_by', 
         'updated_by', 
         'status', 
-        'device_id'
+        'device_id',
+        'questionnaire_link'
     ];
 
     public function template(){

@@ -24,10 +24,7 @@ class CategoryRequest extends FormRequest
     public function rules()
     {
         return [
-            //
-            // 'description'          => 'required|regex:/^[a-zA-Z0-9-%+().# ]+$/|medication_unique_name', //|unique:ren_core.medication,description,'.$this->id,
-            // 'drug_reaction' => 'nullable|regex:/^[a-zA-Z0-9-, ]+$/'
-            'category' =>'required',
+            'category' =>'required|min:2|max:50|alpha_spaces|unique:ren_core.category,category',
 
         ];
     }
