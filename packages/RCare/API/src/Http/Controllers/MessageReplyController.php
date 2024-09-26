@@ -70,14 +70,15 @@ class MessageReplyController extends Controller {
 
             if(trim($text) == 'stop' || trim($text) == 'unsubscribe'){
                 Patients::where('mob',  $phoneno)->update(["text_consent" => "0"]);
-             } else if(trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){
+             } else if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){
                 Patients::where('mob',  $phoneno)->update(["text_consent" => "1"]);
              }
            
-           $getPid =  MessageLog::where('to_phone', $phoneno)->orWhere('to_phone', 'like', '%' . $phoneno . '%')->first();
+           //$getPid =  MessageLog::where('to_phone', $phoneno)->orWhere('to_phone', 'like', '%' . $phoneno . '%')->first();
+           $patient = Patients::where('mob',$phoneno)->get();
            //dd($dt->patient_id);
             //$pid = Patients::where('id', $getPid->patient_id)->where('mob',  $phoneno)->orWhere('home_number', $phoneno)->get();
-            $id = $getPid->patient_id;
+            $id = $patient[0]->pid;
             //$ap = UserPatients::where('patient_id', $id)->where('status', 1)->get();
            $data = array(
                 "message_id" => $newcontent1->MessageSid,
@@ -96,9 +97,9 @@ class MessageReplyController extends Controller {
             
             $insert = MessageLog::create($data);
 
-            $patient = Patients::where('pid',$id)->get();
+            //$patient = Patients::where('pid',$id)->get();
             $enroll_tex = "Hello ".$patient[0]->fname." ".$patient[0]->lname.", This message is sent from the PeriOps Ortho Team. We would request you to please click on the following link to provide your consent for our services. https://periopsdev.d-insights.global/enrollment_consent/".$id;
-                if(trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){ 
+                if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){ 
                     sendTextMessage($newcontent1->From, $enroll_tex, $id, 8, 0);
                 }
             return response()->json("Data inserted successfully!");

@@ -121,6 +121,7 @@
                 if (response.status == 200) {
                     $('#add_provider_modal').modal('hide');
                     renderProvidersTable();
+                     $("#AddProviderForm")[0].reset();
                     var scrollPos = $(".main-content").offset().top;
                     $(window).scrollTop(scrollPos);
                     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
@@ -244,6 +245,7 @@
             if (response.status == 200) {
                 $('#add_provider_speciality_modal').modal('hide');
                 renderSpecialityTable();
+                $("#AddProviderSpecialityForm")[0].reset();
                 var scrollPos = $(".main-content").offset().top;
                 $(window).scrollTop(scrollPos);
                 var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +

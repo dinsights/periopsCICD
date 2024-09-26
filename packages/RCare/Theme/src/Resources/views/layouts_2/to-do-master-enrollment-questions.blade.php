@@ -17,7 +17,6 @@
         }
 
         .container {
-            width: 40%;
             margin: 50px auto;
             background-color: white;
             padding: 20px;
@@ -91,10 +90,26 @@
         .submit-btn:hover {
             background-color: #004a99;
         }
+
+        h2 { font-size: 1rem; }
+
+@media (min-width: 576px) {
+    h2  { font-size: 1rem; }
+}
+@media (min-width: 768px) {
+    h2  { font-size: 1rem; }
+}
+@media (min-width: 992px) {
+    h2 { font-size: 1.2rem; }
+}
+@media (min-width: 1200px) {
+    h2  { font-size: 1.5rem; }
+}
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="container" id="success" style="display:none"><h2 style="color: green;text-align: center;">Form submitted successfully</h2></div>
+    <div class="container" id="saved">
         <h1>Welcome, <?php echo $patient[0]->fname;?>! 👋</h1>
         <p>Please answers the following questions.</p>
         <form action="" method="post" id="enrollment_questions_form" name="enrollment_questions_form">
@@ -226,8 +241,10 @@
                     type: 'POST',
                     data: formData,
                     success: function (response) {
+                        $("#saved").hide();
+                        $("#success").show();
                         // Handle success response
-                        alert('Form submitted successfully!');
+                        //alert('Form submitted successfully!');
                         // Redirect to another page after successful submission
                         // window.location.href = '/getEnrollQuestion/'+pid; // Replace with your actual URL
                     },

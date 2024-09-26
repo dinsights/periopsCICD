@@ -162,6 +162,7 @@
             if (response.status == 200) {
                 $('#add_subcategory_modal').modal('hide');
                 renderSubcategoryTable();
+                $("#AddSubcategoryForm")[0].reset();
                 var scrollPos = $(".main-content").offset().top;
                 $(window).scrollTop(scrollPos);
                 var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +

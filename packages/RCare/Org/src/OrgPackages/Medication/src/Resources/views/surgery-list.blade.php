@@ -212,6 +212,7 @@
             $("#AddMedicationForm")[0].reset(),
             $(".invalid-feedback").text(""),
             $(".form-control").removeClass("is-invalid"),
+            $("#AddMedicationForm")[0].reset(),
             $("#add_medication_modal").modal("show");
         });
         
@@ -220,6 +221,7 @@
             if (response.status == 200) {
                 $('#add_medication_modal').modal('hide');
                 renderSurgeryTable();
+                 $("#AddMedicationForm")[0].reset();
                 var scrollPos = $(".main-content").offset().top;
                 $(window).scrollTop(scrollPos);
                 var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +

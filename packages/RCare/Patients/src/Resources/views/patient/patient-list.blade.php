@@ -107,7 +107,7 @@
 
 <!-- Add medication -->
 <div class="modal fade" id="add_patient_modal" aria-hidden="true">
-<div class="modal-dialog ">
+<div class="modal-dialog modal-lg">
 <div class="modal-content">
 <div class="modal-header">
 <h4 class="modal-title" id="modelHeading1">Add patient</h4>
@@ -119,6 +119,7 @@
 <div class="form-group">
 <?php //dd(session()->get('role'));?>
 <div class="row"> 
+<input type="text" name="role" id="role" value="<?php echo session()->get('role')?>">
 <?php if(session()->get('role')!=2){?>
     <div class="col-md-12 form-group mb-3">
     <label for="practicename">Clinic</label>
@@ -148,24 +149,6 @@
     </div>
     </div>
     <div class="row">
-    <div class="col-6 form-group mb-3">
-    <label for="city">City</label>
-    @text("city", ["id" => "city", "class" => "capitalize"])
-    </div>
-    <div class="col-6 form-group mb-3">
-    <label for="state">State</label>
-    @selectstate("state", request()->input("state"))
-    </div>
-    <div class="col-6 form-group mb-3">
-    <label for="zipcode">zipcode</label>
-    @text("Zipcode", ["id" => "zipcode", "class" => "capitalize"])
-    </div>
-    <div class="col-md-6 form-group mb-3">
-    <label for="email"> Email Address</label>
-    @email("email", ["id" => "email", "class" => " "])
-    </div>
-    </div>
-    <div class="row">
     <div class="col-md-6 form-group mb-3">
     <label>Country Code</label>
     @selectcountrycode("country_code", ["id" => "country_code"]) 
@@ -183,6 +166,25 @@
     </div>
     </div>
     </div>    
+    <div class="row">
+    <div class="col-6 form-group mb-3">
+    <label for="city">City</label>
+    @text("city", ["id" => "city", "class" => "capitalize"])
+    </div>
+    <div class="col-6 form-group mb-3">
+    <label for="state">State</label>
+    @selectstate("state", request()->input("state"))
+    </div>
+    <div class="col-6 form-group mb-3">
+    <label for="zipcode">zipcode</label>
+    @text("Zipcode", ["id" => "zipcode", "class" => "capitalize"])
+    </div>
+    <div class="col-md-6 form-group mb-3">
+    <label for="email"> Email Address</label>
+    @email("email", ["id" => "email", "class" => " "])
+    </div>
+    </div>
+    
     </div>    
     <div class="card-footer">
     <div class="mc-footer">
@@ -217,7 +219,7 @@
     <input type="hidden" name="patient_id" id="patient_id">
     <div class="row">
         <div class="form-group">
-            <div class="col-md-12  form-group mb-3"><b>Patient Name : </b>  <?php echo $patient->fname.' '.$patient->lname; ?></div>
+            <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="surgery_patient_name"></span></div>
          </div>
     </div>
     <div class="form-group">
@@ -520,11 +522,16 @@
 
             $('body').on('click', '.surgeryPatient', function () {
                 var id = $(this).data('id');
-                $("#patient_id").val(id);
-                 $("#surgeriesPatientForm")[0].reset(),
+                $("#surgeriesPatientForm")[0].reset(),
                 $('#surgery_patient_modal').modal('show');
-                getSurgeryPatientList(id);
-                $("#patient_name").val();
+                var change_date_format = id.split('/');
+                // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
+                var pid = change_date_format[0];
+                $("#patient_id").val(change_date_format[0]);
+                $("#surgery_patient_name").html(change_date_format[2] + ' ' + change_date_format[1]);
+                 getSurgeryPatientList(pid);
+               
+              
             });
             
                      

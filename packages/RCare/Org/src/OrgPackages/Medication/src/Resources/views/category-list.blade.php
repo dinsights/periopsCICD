@@ -144,6 +144,7 @@
             $("#AddCategoryForm")[0].reset(),
             $(".invalid-feedback").text(""),
             $(".form-control").removeClass("is-invalid"),
+            $("#AddCategoryForm")[0].reset(),
             $("#add_category_modal").modal("show");
         });
 
@@ -153,6 +154,7 @@
             if (response.status == 200) {
                 $('#add_category_modal').modal('hide');
                 renderCategoryTable();
+                $("#AddCategoryForm")[0].reset();
                 var scrollPos = $(".main-content").offset().top;
                 $(window).scrollTop(scrollPos);
                 var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
@@ -181,7 +183,7 @@
                 $('.invalid-feedback').html('');
                 $('#edit_category_modal').modal('show');
                 $.get("/org/ajax/populateCategory" +'/' + id +'/categorypopulate', function (data) {
-                    // alert(data.editCategoryForm.static.category);
+                    alert(data.editCategoryForm.static.category);
                     $('#hidden_category_id').val(id); 
                     $('#category-edit').val(data.editCategoryForm.static.category);
                 });
@@ -192,7 +194,7 @@
                 var form_name = 'EditCategoryForm';//fields.values.form_name;
                 if (response.status == 200) {
                     $('#edit_category_modal').modal('hide');
-                    renderCategoryTable();
+                    renderCategoryTable(); 
                     var scrollPos = $(".main-content").offset().top;
                     $(window).scrollTop(scrollPos);
                     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
