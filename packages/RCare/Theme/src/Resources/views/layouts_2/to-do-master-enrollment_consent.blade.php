@@ -17,7 +17,6 @@
         }
 
         .container {
-            width: 60%;
             margin: 50px auto;
             background-color: white;
             padding: 20px;
@@ -73,6 +72,21 @@
         .submit-btn:hover {
             background-color: #004a99;
         }
+        
+        h3 { font-size: 1rem; }
+
+        @media (min-width: 576px) {
+            h3  { font-size: 1rem; }
+        }
+        @media (min-width: 768px) {
+            h3  { font-size: 1rem; }
+        }
+        @media (min-width: 992px) {
+            h3  { font-size: 1.2rem; }
+        }
+        @media (min-width: 1200px) {
+            h3  { font-size: 1.5rem; }
+        }
     </style>
 </head>
 <body>
@@ -120,7 +134,7 @@
                         <h3>Persons/Organizations Providing Medical Records</h3>
                         <table class="info-table">
                             <tr>
-                                <td class="label">Name:</td>
+                                <td class="label">Clinic Name:</td>
                                 <td><?php 
                                 if(isset($patient[0]->practices['name'])){
                                     echo $patient[0]->practices['name'].' '. $patient[0]->practices['location']; 

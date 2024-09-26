@@ -56,6 +56,7 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
        'updated_by', 
        'surgery_date',
        'practice_id',
+       'provider_id',
        'enrollment_consent',
        'token',
        'token_expires_at',

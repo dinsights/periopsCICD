@@ -25,7 +25,7 @@ class PatientAddRequest extends FormRequest
     {
 		//$insurance_primary_idnum_check = $request->post('insurance_primary_idnum_check');
         return [
-			"practice_id"                     => "required|integer",
+			"practice_id"                     => "nullable|required_if:role,1",
             "fname"                           => "required|max:35|regex:/^[\pL\s\- ._]+$/u",
             "mname"                            => "nullable|max:35|regex:/^[\pL\s\- ._]+$/u",
             "lname"                           => "required|max:35|regex:/^[\pL\s\- ._]+$/u",
@@ -36,7 +36,7 @@ class PatientAddRequest extends FormRequest
             "state"                           => "nullable|max:35",
             "zipcode"                         => "nullable|digits_between:5,10|numeric",
             "country_code"                    => "required",
-            "mob"                             => "required|phone",
+            "mob"                             => "required|phone|unique:patients.patient_new,mob",
             "email"                           => "nullable|max:255|unique:patients.patient_new,email,noemail@periops.care,email",
         ];
     }
