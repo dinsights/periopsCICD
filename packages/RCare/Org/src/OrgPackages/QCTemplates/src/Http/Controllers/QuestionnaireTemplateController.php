@@ -298,7 +298,7 @@ class QuestionnaireTemplateController extends Controller
                 a.id FROM ren_core.questionnaire_templates as a 
                 inner join ren_core.users u on u.id = a.created_by
                 WHERE  a.module_id='".$module_id."' AND  template_type_id = 6 and a.status =1
-                and (a.created_by IN (SELECT u1.id FROM ren_core.users u1 WHERE u1.role!= 2)))  order by a.updated_at DESC"); //and a.status != 2
+                and (a.created_by IN (SELECT u1.id FROM ren_core.users u1 WHERE u1.role!= 2))  order by a.updated_at DESC"); //and a.status != 2
             }
             //$data = QuestionnaireTemplate::where('module_id',$module_id)->where('template_type_id',6)->with('module','components','template','users','stage','step')->where('status',1)->get();
             // $data = QuestionnaireTemplate::with('module','components')->get();

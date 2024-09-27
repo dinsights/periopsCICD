@@ -9,7 +9,7 @@
                         <div class="form-row"> 
                             <div class="col-md-4 right-divider">
                                 <label data-toggle="tooltip" data-toggle="tooltip" data-placement="top" title="Name">
-                                <i class="text-muted i-Doctor"></i> :  {{$patient[0]->fname}} {{$patient[0]->lname}}</label><br/>
+                                <i class="text-muted i-Doctor"></i> :  {{$patient[0]->fname}} {{$patient[0]->lname}} {{$patient[0]->suffix}}</label><br/>
                                 <label data-toggle="tooltip" title="DOB" data-original-title="Patient DOB" for="dob">{{ date('m-d-Y', strtotime($patient[0]->dob)) }}</label>  |
                                 <label data-toggle="tooltip" title="Gender" data-original-title="Patient Gender" for="gender"> 
                                 <?php 

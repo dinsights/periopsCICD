@@ -77,12 +77,18 @@ var renderPracticeTable =  function() {
 $(document).ready(function() {
   practices.init();
   renderPracticeTable(); 
+  $("#addPractice").click(function() {
+        $("#AddPracticeForm")[0].reset(),
+        $(".invalid-feedback").text(""),
+        $(".form-control").removeClass("is-invalid"),
+        $("#add_practice_modal").modal("show"),
+        $("#addPractice").html("Add Clinic")
+    });
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
     });
-    
     // $("[name='practice_id']").on("change", function () {
     //     util.updatePhysicianListWithoutOther(parseInt($(this).val()), $("#providers"))
     // });

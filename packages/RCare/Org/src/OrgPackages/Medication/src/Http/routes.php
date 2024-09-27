@@ -40,6 +40,8 @@ Route::prefix('org')->group(function () {
         Route::post('update-org-subcategory','RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@updateSubcategory')->name('update_org_subcategory');
         Route::get('/ajax/populateSubCategory/{id}/subcategorypopulate','RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@populateSubCategory')->name('ajax.Subcategory.populate');
         Route::get('/changeSubCategorystatus/{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeSubCategorystatus');
+      //
+        Route::get('/get-subcategory/{categoryId}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeSubcategory');
       
     });
 });

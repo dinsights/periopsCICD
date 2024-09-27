@@ -26,6 +26,7 @@ class PatientAddRequest extends FormRequest
 		//$insurance_primary_idnum_check = $request->post('insurance_primary_idnum_check');
         return [
 			"practice_id"                     => "nullable|required_if:role,1",
+            "suffix"                          => "nullable",
             "fname"                           => "required|max:35|regex:/^[\pL\s\- ._]+$/u",
             "mname"                            => "nullable|max:35|regex:/^[\pL\s\- ._]+$/u",
             "lname"                           => "required|max:35|regex:/^[\pL\s\- ._]+$/u",

@@ -92,7 +92,7 @@
 <body>
     <?php if($patient[0]->enrollment_consent !='1'){ ?>
     <div class="container">
-        <h1>Welcome, <?php echo $patient[0]->fname;?>! 👋</h1>
+        <h1>Welcome, <?php echo $patient[0]->fname;?> <?php echo $patient[0]->lname;?> <?php echo $patient[0]->suffix;?>! 👋</h1>
         <p>Please review the consent form and accept the terms and conditions to proceed.</p>
         <form action="" method="post" id="enrollment_concent_form" name="enrollment_concent_form">
             @csrf <!-- Laravel CSRF Token -->

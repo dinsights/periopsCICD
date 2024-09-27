@@ -110,7 +110,7 @@
 <body>
     <div class="container" id="success" style="display:none"><h2 style="color: green;text-align: center;">Form submitted successfully</h2></div>
     <div class="container" id="saved">
-        <h1>Welcome, <?php echo $patient[0]->fname;?>! 👋</h1>
+        <h1>Welcome, <?php echo $patient[0]->fname;?> <?php echo $patient[0]->lname;?> <?php echo $patient[0]->suffix;?>! 👋</h1>
         <p>Please answers the following questions.</p>
         <form action="" method="post" id="enrollment_questions_form" name="enrollment_questions_form">
             @csrf <!-- Laravel CSRF Token -->
@@ -156,11 +156,11 @@
                 <label>Are you currently taking any medications?</label>
                 <div class="options">
                     <label>
-                        <input type="radio" name="medications" value="1" required onclick="toggleMedications(true)">
+                        <input type="radio" name="any_medications" value="1" required onclick="toggleMedications(true)">
                         Yes
                     </label>
                     <label>
-                        <input type="radio" name="medications" value="0" required onclick="toggleMedications(false)">
+                        <input type="radio" name="any_medications" value="0" required onclick="toggleMedications(false)">
                         No
                     </label>
                 </div>
@@ -243,10 +243,6 @@
                     success: function (response) {
                         $("#saved").hide();
                         $("#success").show();
-                        // Handle success response
-                        //alert('Form submitted successfully!');
-                        // Redirect to another page after successful submission
-                        // window.location.href = '/getEnrollQuestion/'+pid; // Replace with your actual URL
                     },
                     error: function (xhr, status, error) {
                         // Handle error response

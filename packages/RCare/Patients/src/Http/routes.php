@@ -50,7 +50,8 @@ Route::middleware(["auth", "web"])->group(function () {
         //Surgery
         Route::get('/surgery-list/{id}/search', 'RCare\Patients\Http\Controllers\PatientController@getPatientSurgeryData')->name('surgery_list_search'); 
         Route::get('/countryCode','RCare\Patients\Http\Controllers\PatientController@getCountryCode');
-        
+
+        //without menubar
         Route::get('/withoutLoginQuestionnaire','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');  
         Route::get('/get-master-question/{patientId}/{moduleId}/{componentId}/{stageId}/{stepId}/render', 'RCare\Patients\Http\Controllers\PatientController@getTemplateQuestion')->name('get.master.question');
     });

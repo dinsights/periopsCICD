@@ -12,8 +12,10 @@ use RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory;
 use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers;
+
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
 use RCare\Patients\Models\Patients;
+use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
 use RCare\Patients\Http\Requests\PatientAddRequest;
 use Session;
@@ -62,7 +64,7 @@ class PatientController extends Controller
 
     public function fetching(Request $request){
         $patient_id   = sanitizeVariable($request->route('id'));
-        $patient = Patients::with('practices')->where('pid',$patient_id)->get();
+        $patient = Patients::with('practices')->with('medication')->where('pid',$patient_id)->get();
         // dd($patient[0]->practices['name']);
         return view('Patients::patient.patient-details', compact('patient'));
     }
@@ -88,10 +90,10 @@ class PatientController extends Controller
             return response(['Message' =>'Patient has not given consent to Enrollment']);
         }
 
-        $patient_name =$patient_details[0]->fname.' '.$patient_details[0]->lname;
+        $patient_name =$patient_details[0]->fname.' '.$patient_details[0]->lname.' '.$patient_details[0]->suffix;
         $mob = $patient_details[0]->mob;
         $country_code = $patient_details[0]->country_code;
-        $take_template_decision_tree =  DB::select("select p.fname , p.lname,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
+        $take_template_decision_tree =  DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
                                         from ren_core.questionnaire_templates qt , patients.patient_new p , 
                                         (select * from patients.patient_surgery ps where ps.patient_id ='".$patientId."'
                                         and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
@@ -117,6 +119,7 @@ class PatientController extends Controller
              return response(['Message' =>$msg]);
         }
     }
+
 
 
     public function changeStatusPatientSurgeryData(Request $request){
@@ -152,12 +155,12 @@ class PatientController extends Controller
     
     public function savePatientEnrolQuestion(Request $request){ 
     $patient_id   = sanitizeVariable($request->route('id'));
-       DB::beginTransaction();
-        try {  
+    //dd($request->all());
+        DB::beginTransaction();
+         try {  
                 $enrollment_question = array(
-                    'patient_id'   => $patient_id,
                     'diabetes' => sanitizeVariable($request->diabetes),
-                    'blood_presure' => sanitizeVariable($request->blood_presure),
+                    'blood_presure' => sanitizeVariable($request->blood_pressure),
                     'smoke' => sanitizeVariable($request->smoke),
                     'any_medications' => sanitizeVariable($request->any_medications),
                     'updated_by'   => session()->get('userid'),
@@ -165,21 +168,25 @@ class PatientController extends Controller
                 Patients::where('pid',$patient_id)->update($enrollment_question);
 
                 if(sanitizeVariable($request->any_medications)==1){
-                    $medication_name = array(
-                        'patient_id'   => $patient_id,
-                        'medications'  => sanitizeVariable($request->medications),
-                        'created_by'   => session()->get('userid'),
-                        'updated_by'   => session()->get('userid'),
-                        'status'       => 1
-                    );
-                    PatientMedication::create($medication_name);
+                    PatientMedication::where('patient_id',$patient_id)->delete();
+                    $med = sanitizeVariable($request->medications);
+                        foreach($med as $medication){
+                        $medication_name = array(
+                            'patient_id'   => $patient_id,
+                            'medications'  => $medication,
+                            'created_by'   => session()->get('userid'),
+                            'updated_by'   => session()->get('userid'),
+                            'status'       => 1
+                        );
+                        PatientMedication::create($medication_name);
+                    }
                 }
             DB::commit();
-            return response(['patient_id' =>$patient_id]); 
-        } catch (\Exception $ex) {
-            DB::rollBack();
-            return $ex;
-        } 
+             return response(['patient_id' =>$patient_id]); 
+         } catch (\Exception $ex) {
+             DB::rollBack();
+             return $ex;
+         } 
     }
     
     public function generateTemporaryUrl($id){
@@ -220,7 +227,7 @@ class PatientController extends Controller
         // dd($patient_id);
         $this->generateTemporaryUrl($patient_id); 
         $patient = Patients::with('practices')->where('pid',$patient_id)->get();
-        $take_template_decision_tree = DB::select("select p.fname , p.lname,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
+        $take_template_decision_tree = DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
                                         from ren_core.questionnaire_templates qt , patients.patient_new p , 
                                         (select * from patients.patient_surgery ps where ps.patient_id ='".$patient_id."'
                                         and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
@@ -244,16 +251,18 @@ class PatientController extends Controller
         $que_status = sanitizeVariable($request->route('que_status'));
         $logged_in_id = session()->get('userid'); 
         $role = session()->get('role');
+        //   dd($role);
         if($role != 2){
              $provider = sanitizeVariable($request->route('provider_id'));
              $practice = sanitizeVariable($request->route('practice_id'));
         }else{
             $provider = $logged_in_id;
-            $get_details = Providers::where('physician_id',$provider)->where('is_active',1)->get();
+            $get_details = Providers:://where('physician_id',$provider)->
+            where('is_active',1)->get();
             $practice = $get_details[0]->practice_id;
         }
         if ($role!= 2) {
-            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.email,p.mob,p.dob,pp.name as pracname,
+            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.suffix,p.email,p.mob,p.dob,pp.name as pracname,
             p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date from patients.patient_new as p 
             left join (SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
                 FROM patients.patient_surgery ps
@@ -283,10 +292,10 @@ class PatientController extends Controller
             }
             
             // Group by clause
-            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname, p.email, p.mob, p.dob,pp.name, p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date order by id desc";
+            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name, p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date order by id desc";
    
         }else{
-            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.email,p.mob,p.dob,pp.name as pracname,
+            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.suffix,p.email,p.mob,p.dob,pp.name as pracname,
             p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date from patients.patient_new as p 
             left join (SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
                 FROM patients.patient_surgery ps
@@ -314,12 +323,11 @@ class PatientController extends Controller
             if (($que_status)!='null') {
                 $qry .= " AND p.que_status = $que_status ";
             }
-        
             // Group by clause
-            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname, p.email, p.mob, p.dob,pp.name, p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date order by id desc";
+            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name, p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date order by id desc";
 
         }
-        // dd($qry);
+        // dd($qry); 
         $data = DB::select($qry);
         return Datatables::of($data)
             ->addIndexColumn()
@@ -330,7 +338,7 @@ class PatientController extends Controller
                 return $btn;
             })
             ->addColumn('add', function ($row) {
-                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'" 
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'" 
                 data-original-title="Edit" class="surgeryPatient" id = "surgeryPatient" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
                 return $btn;
             })
@@ -571,7 +579,6 @@ class PatientController extends Controller
  
  
     public function savepatientRegistration(PatientAddRequest $request) { //
-    // dd(session()->get('role'));
     if(session()->get('role')!=2){
         $provider_id = session()->get('userid');
         $practice_id = sanitizeVariable($request->practice_id);
@@ -584,6 +591,7 @@ class PatientController extends Controller
     $fname =  sanitizeVariable($request->fname);
     $lname =  sanitizeVariable($request->lname);
     $mname =  sanitizeVariable($request->mname);
+    $suffix = sanitizeVariable($request->suffix);
     $gender = sanitizeVariable($request->gender);
     $email =  sanitizeVariable($request->email);
     $dob =  sanitizeVariable($request->dob);
@@ -594,7 +602,7 @@ class PatientController extends Controller
     $zipcode =  sanitizeVariable($request->zipcode);
     $country_code = sanitizeVariable($request->country_code);
     $data     = DB::select("SELECT patients.generate_patient_uid('" . $fname . "' , '" . $dob . "', '" . $lname . "') AS id");
-    $uid      = $data[0]->id;
+    $uid      = $data[0]->id; 
     $patient_id = $uid;
     // DB::beginTransaction();
     // try{

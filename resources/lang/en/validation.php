@@ -586,7 +586,7 @@ return [
         ],
 
         'mob' => [
-            'required' => 'Phone is required .'
+            'required' => 'Contact number is required .'
         ],
 
         'family_fname' => [
@@ -618,7 +618,7 @@ return [
         ],
 
         'ordertype' => [
-            'required' => 'Consol Type is required .'
+            'required' => 'Console Type is required .'
         ],
 
         'shipping_option' => [
@@ -626,7 +626,7 @@ return [
         ],
 
         'practices' => [
-            'required' => 'Practice Name is required .'
+            'required' => 'Clinic Name is required .'
         ],
 
         'patient_id' => [
@@ -679,6 +679,13 @@ return [
             'required_with'    => 'The additional notes field is required.',
             'min'              => 'The additional notes must be at least 3 characters.',
         ],
+        'practice_id' => [
+            'required_if' => 'The Clinic field is required.'
+        ],
+
+        // 'mob' => [
+        //     'required' => 'The contact number has already used.'
+        // ]
 
         // 'module' => [
         //     'exists' => 'The module has already been taken...'
@@ -697,20 +704,19 @@ return [
      */
 
     'attributes' => [
-        'practice_id'                => 'Practice',
+        'practice_id'                => 'Clinic',
         'provider_id'                => 'Provider',
         'provider_subtype_id'        => "credential",
         'specialist_id'              => "specialist",
         'f_name'                     => 'First Name',
         'l_name'                     => 'Last Name',
         'fname'                      => 'First Name',
-        'lname'                      => 'Last Name',
+        'lname'                      => 'Last Name', 
         'add_1'                      => 'Address',
-        'mob'                        => 'Primary phone number',
+        'mob'                        => 'phone number',
         'org_id'                     => 'Organization',
         'emr'                        => 'EMR',
         'category_id'                => 'Category',
-        'practice__id'               => 'Practice',
         'template_type'              => 'Content type',
         'question.q.*.questionTitle' => "Question title",
         'question.q.*.answerFormat'  => "Answer format",
@@ -718,7 +724,7 @@ return [
         'api_url.required_if'        => "The API url field is required.",
         'med_id'                     => "medication ",
         'provider_type_id'           => "provider type",
-        'provider_name'              => "provider",
+        'provider_name'              => "physician",
         // 'name'                       => "practice",
         'q2_datetime'                => "date",
         'sub_provider_type'          => "Credential",

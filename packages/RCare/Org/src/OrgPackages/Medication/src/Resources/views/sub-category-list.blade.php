@@ -57,7 +57,7 @@
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
                 <label for="physicianame">Category<span style="color:red">*</span></label>
-                @selectsurgerycategory("category",["id"=>"category-edit"])
+                @selectsurgerycategory("category",["id"=>"subcategory-category-edit"])
               </div>
               <div class='invalid-feedback'></div>
               <div class="col-md-12  form-group mb-3 ">
@@ -195,7 +195,7 @@
                     $('#hidden_subcategory_id').val(id);
                     // debugger;
                     $('#category-edit').html(data);
-                    $('#category-edit').val(data.editSubCategoryForm.static.category).trigger('change');
+                    $('#subcategory-category-edit').val(data.editSubCategoryForm.static.category).trigger('change');
                     $('#subcategory-edit').val(data.editSubCategoryForm.static.sub_category);
                 });
         });

@@ -22,6 +22,17 @@ class MedicationController extends Controller {
     //     return view('Medication::medications_list');
     // }
 
+    public function changeSubcategory($categoryId){
+        // Fetch practices based on provider ID
+        $subcategory = SubCategory::with('subCategory')->where('category', $categoryId)->get();
+        // Create options for dropdown
+        $options = '<option value="">Select Sub category</option>';
+        foreach($subcategory as $values) {
+            $options .= '<option value="'.$values[0]->id.'">'.$values[0]->sub_category.'</option>';
+        }    
+        return response()->json($options);
+    }
+
     public function addMedication(MedicationRequest $request) {
         $code = sanitizeVariable($request->code);
         $name = sanitizeVariable($request->name);

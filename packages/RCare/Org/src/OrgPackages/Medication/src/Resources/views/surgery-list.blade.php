@@ -276,35 +276,8 @@
                   console.log("Error:", response);
               }
           });
-      });
-
-            // var onSurgeryDataUpdate = function (formObj, fields, response) {
-            //   debugger;
-            //     var form_name = 'EditSurgeryDataForm';//fields.values.form_name;
-            //     if (response.status == 200) {
-            //         $('#edit_surgery_data_modal').modal('hide');
-            //         renderSurgeryTable();
-            //         var scrollPos = $(".main-content").offset().top;
-            //         $(window).scrollTop(scrollPos);
-            //         var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-            //                         '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-            //                         '<strong> Surgery data updated successfully!</strong></div>';     
-            //         $("#surgery_success").html(txt);
-            //         $("#surgery_success").show();
-            //         // Hide the alert after 5 seconds
-            //         setTimeout(function () {
-            //             $("#surgery_success").fadeOut('slow', function() {
-            //                 $(this).remove(); // Remove the alert element from the DOM
-            //             });
-            //         }, 5000);
-
-            //     }
-            // };
-            
-            // form.ajaxForm("EditSurgeryDataForm", onSurgeryDataUpdate, function () {
-            //     return true;
-            // });
-       
+        });
+  
         $('body').on('click', '.editMedication', function (){
             var id = $(this).data('id');
                 $("input").removeClass("is-invalid");
@@ -324,7 +297,7 @@
         });
 
           
-         $('body').on('click', '.change_medicationstatus', function () {
+        $('body').on('click', '.change_medicationstatus', function () {
             var id = $(this).data("id");
             var checkstr = confirm("Are You sure want to update !");
             if(checkstr == true){
@@ -355,6 +328,40 @@
             }else{
                 return false;
             }
+        });
+        
+        $("#category").change(function(){
+            var categoryVal = $("#category").val();
+            $('#sub_category').html();
+              // Call an AJAX function or update the practices dropdown dynamically based on categoryVal
+            $.ajax({
+                url: '/org/get-subcategory/' + categoryVal,  // The backend route to get practices based on category
+                type: 'GET',
+                success: function(response) {
+                    // Assuming response contains the practice options (HTML <option> tags)
+                    $('#sub_category').html(response); // Update the practices dropdown
+                },
+                error: function(xhr) {
+                    console.error("An error occurred while fetching practices.");
+                }
+            });
+        });
+        
+        $("#category-edit").change(function(){
+            var categoryVal = $("#category-edit").val();
+            $('#sub_category-edit').html();
+              // Call an AJAX function or update the practices dropdown dynamically based on categoryVal
+            $.ajax({
+                url: '/org/get-subcategory/' + categoryVal,  // The backend route to get practices based on category
+                type: 'GET',
+                success: function(response) {
+                    // Assuming response contains the practice options (HTML <option> tags)
+                    $('#sub_category-edit').html(response); // Update the practices dropdown
+                },
+                error: function(xhr) {
+                    console.error("An error occurred while fetching practices.");
+                }
+            });
         });
   });
 

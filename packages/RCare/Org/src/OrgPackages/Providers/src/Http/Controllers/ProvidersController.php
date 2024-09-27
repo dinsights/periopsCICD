@@ -12,9 +12,12 @@ use Illuminate\Http\Request;
 
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers; 
+use RCare\Org\OrgPackages\Practices\src\Models\Practices; 
 // use RCare\Org\OrgPackages\Providers\src\Models\ProviderType;
 // use RCare\Org\OrgPackages\Providers\src\Models\ProviderSubtype;
 use RCare\Org\OrgPackages\Providers\src\Models\Speciality;
+
+use RCare\Patients\Models\Patients;
 use Illuminate\Support\Facades\DB;
 // use RCare\Rpm\Models\Providers;
 
@@ -298,5 +301,29 @@ class ProvidersController extends Controller {
         $providerList = [];
         $providerList = Providers::activePracticeProvider($practiceid);
         return response()->json($providerList);
+    }
+
+    
+    public function getPracticesByProvider($providerId) {
+        // Fetch practices based on provider ID
+        $practices = Patients::with('providers','practices')->where('provider_id', $providerId)->get();
+        // Create options for dropdown
+        $options = '<option value="">Select Practice</option>';
+        foreach($practices as $practice) {
+            $options .= '<option value="'.$practices[0]->practices['id'].'">'.$practices[0]->practices['name'].'</option>';
+        }    
+        return response()->json($options);
+    }
+    public function getPatientByProviderPractice($providerId,$practiceId) {
+        // Fetch practices based on provider ID
+        $patients = Patients::with('providers','practices')//->where('provider_id', $providerId)
+        ->where('practice_id',$practiceId)->get();
+        // Create options for dropdown
+    
+        $options = '<option value="">Select Patient</option>';
+        foreach($patients as $patient) {
+            $options .= '<option value="'.$patient->id.'">'.$patient->fname.'</option>';
+        }   
+        return response()->json($options);
     }
 } 
