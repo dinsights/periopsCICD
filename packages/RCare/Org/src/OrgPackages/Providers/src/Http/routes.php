@@ -34,7 +34,7 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::post('update-org-provider','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updateprovider')->name('update_org_provider');
         Route::get('/changeProviderstatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeProviderstatus');
         Route::get('/ajax/provider_populate/{id}/providerpopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerpopulate')->name('ajax.provider.populate');
-         Route::post('/ajax/update-provider-password','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updatePassword')->name('ajax.provider.password.update');
+        Route::post('/ajax/update-provider-password','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updatePassword')->name('ajax.provider.password.update');
        
         // // provider type
         // Route::get("/org-providers-type-list", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerTypeList")->name("org_providers_type_list");
@@ -63,7 +63,11 @@ Route::middleware(["auth", "web"])->group(function () {
         
         // Route::get('activeSpeciality', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@activeSpeciality')->name("activeSpeciality");
         
+        // Route::get('ajax/provider/list/{practice_id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getActivePracticeProvidersList')->name("ajax.provider.list");
+        //DropDown changes 
         
-        //    Route::get('ajax/provider/list/{practice_id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getActivePracticeProvidersList')->name("ajax.provider.list");
+        Route::get('/get-patients/{providerId}/{practiceId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPatientByProviderPractice');
+        Route::get('/get-practices/{providerId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPracticesByProvider');
+
     });
 });

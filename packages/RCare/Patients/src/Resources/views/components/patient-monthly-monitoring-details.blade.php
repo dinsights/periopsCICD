@@ -7,6 +7,9 @@
                         <a href="#0"><span class="desc"><label>Questionnaire</label></span></a>
                     </li>
                     <li data-target="step-2" id="s2">
+                        <a href="#0"><span class="desc"><label>Enrollment Questions</label></span></a>
+                    </li>     
+                    <li data-target="step-3" id="s3">
                         <a href="#0"><span class="desc"><label>Text</label></span></a>
                     </li>                                                 
                 </ul>
@@ -18,6 +21,9 @@
                         @include('Patients::components.relationship')
                     </div>
                     <div id="step-2" class="tsf-step step-2">
+                        @include('Patients::components.enrollquestions')
+                    </div>	
+                    <div id="step-3" class="tsf-step step-3">
                         @include('Patients::components.text')
                     </div>	
                 </div>				

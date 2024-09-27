@@ -62,7 +62,7 @@
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
                <label for="categoryname">Category<span style="color:red">*</span></label>
-                  @text("category",["id" =>"category-edit"])
+                  @text("category",["id" =>"module-category-edit"])
               </div>
            </div>
           </div>
@@ -183,9 +183,9 @@
                 $('.invalid-feedback').html('');
                 $('#edit_category_modal').modal('show');
                 $.get("/org/ajax/populateCategory" +'/' + id +'/categorypopulate', function (data) {
-                    alert(data.editCategoryForm.static.category);
+                    // alert(data.editCategoryForm.static.category);
                     $('#hidden_category_id').val(id); 
-                    $('#category-edit').val(data.editCategoryForm.static.category);
+                    $('#module-category-edit').val(data.editCategoryForm.static.category);
                 });
         });
 

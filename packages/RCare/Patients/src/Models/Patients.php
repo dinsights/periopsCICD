@@ -65,7 +65,8 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
        'blood_presure',
        'smoke',
        'any_medications',
-       'text_consent'
+       'text_consent',
+       'suffix'
     ];
 	
 	//  public function populationRelations()
@@ -98,6 +99,14 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
         return $this->belongsTo('RCare\Org\OrgPackages\Practices\src\Models\Practices','practice_id');
     }
 
+    public function providers(){
+        return $this->belongsTo('RCare\Org\OrgPackages\Providers\src\Models\Providers','provider_id');
+    }
+
+    public function medication()
+    {       
+        return $this->belongsTo('RCare\Patients\Models\PatientMedication', 'pid' , 'patient_id');
+    }
     
     // public function tasks() {
     //     return $this->belongsTo('RCare\Patients\src\Models\PatientTimeRecords', 'id')->withDefault(['id'=>'none']);

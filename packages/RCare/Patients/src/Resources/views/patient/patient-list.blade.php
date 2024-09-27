@@ -119,25 +119,30 @@
 <div class="form-group">
 <?php //dd(session()->get('role'));?>
 <div class="row"> 
-<input type="text" name="role" id="role" value="<?php echo session()->get('role')?>">
+<input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
 <?php if(session()->get('role')!=2){?>
     <div class="col-md-12 form-group mb-3">
     <label for="practicename">Clinic</label>
     @selectpracticespcp("practice_id", ["id" => "practices"]) 
     </div>
 <?php }?>
-    <div class="col-md-4 form-group mb-3" >
+    <div class="col-md-3 form-group mb-3" >
     <label for="username"><span class="error">*</span> First Name</label>
     @text("fname", ["id" => "fname", "class" => "capital-first "])
     </div>
-    <div class="col-md-4 form-group mb-3">  
+    <div class="col-md-3 form-group mb-3">  
     <label for="username"><span class="error">*</span> Last Name</label>
     @text("lname", ["id" => "lname","class" => "capital-first"])
     </div> 
-    <div class="col-md-4 form-group mb-3">
+    <div class="col-md-3 form-group mb-3">
     <label for="username"><span class="error"></span> Middle Name</label>
     @text("mname", ["id" => "mname","class" => "capital-first"])
     </div>
+    <div class="col-md-3 form-group mb-3" >
+    <label for="suffix"><span class="error">*</span>Suffix</label>
+    @text("suffix", ["id" => "suffix", "class" => "capital-first "])
+    </div>
+
     </div>
     <div class="row">
     <div class="col-md-6 form-group mb-3" ><label><span class="error">*</span>Date of Birth</label>
@@ -298,7 +303,7 @@
     // }
         function deleteFunction(id){
             var patient_id = $('#patient_id').val();
-            alert(patient_id);
+            // alert(patient_id);
             var checkstr = confirm("Are You sure want to delete this Surgery record !");
             if(checkstr == true){
                 $.ajax({
@@ -363,10 +368,15 @@
             {data: 'fname',name: 'fname',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
-                        if(full['mname'] == null){
+                        if(full['mname'] == null && full['suffix']== null){
                             return full['fname']+' '+full['lname'];
-                        }else{
+                        }
+                        else if(full['mname'] == null || full['suffix']!= null){
+                            return full['fname']+' '+full['lname']+' '+full['suffix'];
+                        }else if(full['mname'] != null || full['suffix']== null){
                             return full['fname']+' '+full['mname']+' '+full['lname'];
+                        }else{
+                            return full['fname']+' '+full['mname']+' '+full['lname'] +' '+full['suffix'];
                         }
                         
                     }
@@ -528,7 +538,7 @@
                 // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
                 var pid = change_date_format[0];
                 $("#patient_id").val(change_date_format[0]);
-                $("#surgery_patient_name").html(change_date_format[2] + ' ' + change_date_format[1]);
+                $("#surgery_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
                  getSurgeryPatientList(pid);
                
               
@@ -575,6 +585,7 @@
                     $("#msg").html(txt);
                     $("#msg").show();
                     // Hide the alert after 5 seconds
+                    getPatientList(null,null,null,null,null);
                     setTimeout(function () {
                         $("#msg").fadeOut('slow', function() {
                             $(this).remove(); // Remove the alert element from the DOM
@@ -586,6 +597,41 @@
 
             form.ajaxForm("patient_registration_form", onPatientData, function () {
                 return true;
+            });
+
+            $("#provider").change(function(){
+                var providerVal = $("#provider").val();
+                $('#practices').html();
+                 // Call an AJAX function or update the practices dropdown dynamically based on providerVal
+                $.ajax({
+                    url: '/org/get-practices/' + providerVal,  // The backend route to get practices based on provider
+                    type: 'GET',
+                    success: function(response) {
+                        // Assuming response contains the practice options (HTML <option> tags)
+                        $('#practices').html(response); // Update the practices dropdown
+                    },
+                    error: function(xhr) {
+                        console.error("An error occurred while fetching practices.");
+                    }
+                });
+            });
+
+            $("#practices").change(function(){
+                var providerVal = $("#provider").val();
+                var practiceVal = $("#practices").val();
+                $('#patient').html();
+                 // Call an AJAX function or update the practices dropdown dynamically based on providerVal
+                $.ajax({ 
+                    url: '/org/get-patients/' + providerVal+'/'+practiceVal,  // The backend route to get practices based on provider
+                    type: 'GET',
+                    success: function(response) {
+                        // Assuming response contains the practice options (HTML <option> tags)
+                        $('#patient').html(response); // Update the practices dropdown
+                    },
+                    error: function(xhr) {
+                        console.error("An error occurred while fetching practices.");
+                    }
+                });
             });
     });
     </script>
