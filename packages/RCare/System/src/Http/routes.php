@@ -61,9 +61,9 @@ Route::middleware("web")->group(function () {
     Route::post('password_mail', 'RCare\System\Http\Controllers\Auth\ForgotPasswordController@sendResetLinkEmail')->name('password_mail');
     Route::get('password/reset', function () {
         return view('System::passwords.reset');
-    })->name('password.request');
-    // Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.request');
-    Route::post('/password_update', 'RCare\System\Http\Controllers\Auth\ResetPasswordController@updatePassword')->name('password_update');
+    })->name('password.request'); 
+    Route::get('password/reset/{token}', 'RCare\System\Http\Controllers\Auth\ResetPasswordController@showResetForm')->name('password.request');
+    Route::post('/password_update', 'RCare\System\Http\Controllers\Auth\ResetPasswordController@updatePassword')->name('password.update');
 
     Route::middleware("auth")->group(function () {
 

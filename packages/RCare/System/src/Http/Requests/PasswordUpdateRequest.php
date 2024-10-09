@@ -4,6 +4,9 @@ namespace Rcare\System\src\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+
 class PasswordUpdateRequest extends FormRequest
 {
     /**
@@ -25,8 +28,15 @@ class PasswordUpdateRequest extends FormRequest
     {
         return validationRules(true, [
             'email'  => 'required',
-            'password' => 'required|min:6|confirmed'
-        ]
-        );
+            //'password' => 'required|min:6|confirmed'
+             'password' => [
+                    'required',
+                    'confirmed',
+                    Password::min(8)
+                        ->mixedCase()
+                        ->numbers()
+                        ->symbols(),
+                ],
+        ]);
     }
 }

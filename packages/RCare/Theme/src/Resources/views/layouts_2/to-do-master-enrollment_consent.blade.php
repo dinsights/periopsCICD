@@ -115,7 +115,7 @@
                             </tr>
                             <tr>
                                 <td class="label">Gender:</td>
-                                <td><?php echo ($patient[0]->gender == 0) ? "Female" : "Male"; ?></td>
+                                <td><?php echo ($patient[0]->gender == 0) ? "Male" : "Female"; ?></td> 
                             </tr>
                             <tr>
                                 <td class="label">Date of Birth:</td>

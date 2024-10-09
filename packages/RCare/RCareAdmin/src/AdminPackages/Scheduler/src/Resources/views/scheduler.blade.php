@@ -30,6 +30,7 @@
                             <tr>
                                 <th width="50px">Sr No.</th>
                                 <th>Content Template</th>
+                                <th>Questionnaire Template</th>
                                 <th>Days before Surgery date</th>               
                                 <th>Time of Execution</th> 
                                 <th>Created by</th>
@@ -64,6 +65,11 @@
                             <label for="content_temp_id">Content Template</label>   
                               @selectcontenttitle("content_temp_id", ["id" => "content_temp_id","class" => "select2"])
                             <span id="lblError" style="color: red"></span>  
+                        </div>
+                         <div class="col-md-12 form-group mb-3">
+                            <label for="content_temp_id">Question Template</label>   
+                              @selectdesiciontitle("que_temp_id", ["id" => "que_temp_id","class" => "select2"])
+                            <span id="queError" style="color: red"></span>  
                         </div>
                         <div class="col-md-6 form-group mb-3">
                             <label>Days before Surgery date </label>
@@ -116,8 +122,9 @@ var getSchedulerlisting =  function() {
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
             {data: 'content.content_title',name:'content.content_title'},
-            {data:'day_before_surgery', name:'day_before_surgery'},
-            {data: 'time_of_execution',name:'time_of_execution'},
+            {data: 'questionnaire.content_title',name:'questionnaire.content_title'},
+            {data: 'day_before_surgery', name:'day_before_surgery'},
+            {data: 'time_of_execution_converted',name:'time_of_execution_converted'},
             {data:'users',
              mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -162,11 +169,14 @@ $('body').on('click', '.edit_scheduler', function () {
         // data: {"_token": "{{ csrf_token() }}","id": id},
         data   :  {"id": id},
         success: function(response) {
-            var valueToSelect = response['edit_scheduler_form'].static.content_temp_id;
-             $("#content_temp_id").val(valueToSelect).change();
-            $("#day_before_surgery").val(response['edit_scheduler_form'].static.day_before_surgery);
-            $("#time_of_execution").val(response['edit_scheduler_form'].static.time_of_execution);
-            $("#comments").val(response['edit_scheduler_form'].static.comments);
+            var valueToSelect = response['edit_scheduler_form'].content_temp_id;
+            $("#content_temp_id").val(valueToSelect).change();
+            var valueToSelect1 = response['edit_scheduler_form'].que_temp_id;
+            $("#que_temp_id").val(valueToSelect1).change();
+            $("#day_before_surgery").val(response['edit_scheduler_form'].day_before_surgery);
+            // $("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution); 
+            $("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution_converted);
+            $("#comments").val(response['edit_scheduler_form'].comments);
         }
     });
 });

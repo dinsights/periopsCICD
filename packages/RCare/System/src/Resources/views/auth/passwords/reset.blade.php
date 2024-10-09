@@ -32,8 +32,6 @@
                                     <form id="password-update" name="password_update" method="POST">
                                     @csrf
                                     <input type="hidden" name="token" value="<?php echo (isset($_GET['token']))?$_GET['token']:'' ?>">
-                                    <input type="hidden" name="login_as" value="<?php echo $_GET['login_as']; ?>">
-
                                     <div class="form-group row">
                                         <label for="email" class="col-md-4 col-form-label text-md-right">{{ __('E-Mail Address') }}</label>
 

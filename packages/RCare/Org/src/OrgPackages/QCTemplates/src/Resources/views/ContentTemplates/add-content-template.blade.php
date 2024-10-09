@@ -1,7 +1,7 @@
 @extends('Theme::layouts.master')
 @section('page-css')
     <!--script src="https://cdn.ckeditor.com/4.8.0/full-all/ckeditor.js"></script-->
-    <script src="https://cdn.ckeditor.com/4.14.0/basic/ckeditor.js"></script>
+    
 @endsection
 
 @section('main-content')
@@ -101,10 +101,10 @@
                             
                         </div>
                         <h1>Content <span class="error">*</span></h1>
-                        <textarea name="content" id="editor" cols="30" rows="10"></textarea>
+                        <textarea name="content" id="editor" cols="120" rows="15" style="height:200px!important"></textarea>
                         <div id="editorError" class="invalid-feedback"></div>
                         <br>
-                        <button type="" id="save-template" class="btn btn-info btn-lg btn-block">Save</button> 
+                        <button type="button" id="save-template" class="btn btn-info btn-lg btn-block">Save</button> 
                     </form>
                 </div>
             </div>
@@ -113,7 +113,7 @@
 @endsection
 @section('page-js')
     <script>
-        CKEDITOR.replace( 'editor');
+       // CKEDITOR.replace( 'editor');
         $('#save-template').click(function(e){
             // var messageLength = CKEDITOR.instances['editor'].getData().replace(/<[^>]*>/gi, '').length;
             // if( !messageLength ) {
@@ -130,8 +130,8 @@
             // //     // $('[name="content"]').next(".invalid-feedback").html('');
             // // }
 			
-			for ( instance in CKEDITOR.instances )
-				CKEDITOR.instances[instance].updateElement();
+			// for ( instance in CKEDITOR.instances )
+			// 	CKEDITOR.instances[instance].updateElement();
 			
 			
 			var formdata = $('#saveccmtemplate-form').serialize();
@@ -139,7 +139,7 @@
 			
 			
 			
-            var editor = CKEDITOR.instances['editor'].getData();
+            var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
             var pathArray = window.location.pathname.split('/');
             var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
             var module_id    = '{{ getPageModuleName() }}';
@@ -165,7 +165,7 @@
                         $(".alert").show();
                         $('#editorError').css("display", "none");
                         document.getElementById("saveccmtemplate-form").reset();
-                        CKEDITOR.instances['editor'].setData('');
+                        //CKEDITOR.instances['editor'].setData('');
                         var url = $(location).attr('href');
                         var secondLevelLocation = url.split('/').reverse()[1];
                         if(secondLevelLocation == 'rpm') {

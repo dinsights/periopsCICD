@@ -3,7 +3,7 @@ namespace RCare\Org\OrgPackages\Users\src\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
-
+use Illuminate\Validation\Rule;
 class OrgUserUpdateRequest extends FormRequest
 {
     /**
@@ -27,13 +27,18 @@ class OrgUserUpdateRequest extends FormRequest
             [
                 'f_name'                => 'required|alpha_spaces|max:50',
                 'l_name'                => 'required|alpha_spaces|max:50',
-                'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email,'.$request->id,
-                'role'                  => 'required|integer',
+                // 'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email,'.$request->id,
+                'email' => [
+                    'required',
+                    'email:rfc,dns',
+                    Rule::unique('ren_core.users', 'email')->ignore($request->id, 'id'), // Exclude the current record from the unique check
+                ],
+                // 'role'                  => 'required|integer',
                 // 'report_to'             => 'required|integer',
-                'status'                => 'required|integer', 
+                // 'status'                => 'required|integer', 
                 'country_code'          => 'required',
-                'dob'                   => 'required',
-                'gender'                => 'required',
+                'dob'                   => 'nullable',
+                'gender'                => 'nullable',
                /* 'practice__id'          => 'required',*/
                 // 'profile_img'           => 'required',
                 // 'category_id'           => 'required',

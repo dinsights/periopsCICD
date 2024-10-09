@@ -354,7 +354,7 @@ The markup will be simple nested lists
 <div class="tree" id="append_div">
 </div>
 
-<button type="button" class="btn btn-info" style="height: fit-content;" id="addNextQuestion">Add Questuion</button>
+<button type="button" class="btn btn-info" style="height: fit-content;" id="addNextQuestion">Add Question</button>
 <div class="card-footer">
     <div class="mc-footer">
         <div class="row">

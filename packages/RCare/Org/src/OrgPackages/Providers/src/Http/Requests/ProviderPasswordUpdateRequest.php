@@ -3,6 +3,9 @@ namespace RCare\Org\OrgPackages\Providers\src\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+
  
 class ProviderPasswordUpdateRequest extends FormRequest
 {
@@ -25,7 +28,15 @@ class ProviderPasswordUpdateRequest extends FormRequest
     {
         return validationRules(True,  
             [
-              'password'              => 'required|min:6|confirmed'
+              //'password'              => 'required|min:6|confirmed'
+              'password' => [
+                    'required',
+                    'confirmed',
+                    Password::min(8)
+                        ->mixedCase()
+                        ->numbers()
+                        ->symbols(),
+                ],
             ]
         );
 

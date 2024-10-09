@@ -28,7 +28,7 @@ class MailPHP extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'RCARE Multifactor Authentication Code',
+            subject: 'PeriOp Ortho',
         );
     }
 

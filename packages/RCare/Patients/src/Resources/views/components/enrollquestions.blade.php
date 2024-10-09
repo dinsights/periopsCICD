@@ -27,7 +27,10 @@
                 <span><?php if($patient[0]->any_medications == 1){ echo "Yes"; }else if($patient[0]->any_medications == '0'){ echo "No"; }else{ echo ''; } ?> </span>
             </div>
             <?php if($patient[0]->any_medications == 1){
-                    echo "<b>Medication Name :</b>". $patient[0]->medication['medications'];
+                echo "<b>Medication Name :</b>";
+                    foreach($medication as $med){
+                        echo $med['medications'].', ';
+                    }
                 } ?>
         </div>
      </div>

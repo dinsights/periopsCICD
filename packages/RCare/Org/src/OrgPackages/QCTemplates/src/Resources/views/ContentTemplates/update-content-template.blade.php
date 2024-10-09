@@ -1,7 +1,7 @@
 @extends('Theme::layouts.master')
 @section('page-css')
 
-  <script src="https://cdn.ckeditor.com/4.8.0/full-all/ckeditor.js"></script> 
+  
 <!-- <link rel="stylesheet" href="{{asset('assets/styles/vendor/quill.bubble.css')}}">
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/quill.snow.css')}}"> -->
 @endsection
@@ -102,7 +102,7 @@
                         </div>
                     </div>
                     <h1>Content</h1>
-                    <textarea name="content" id="editor" cols="30" rows="10">{{ $content->message }}</textarea>
+                    <textarea name="content" id="editor" cols="120" rows="15">{{ $content->message }}</textarea>
                     <div id="editorError" class="invalid-feedback"></div>
                     <br>
                     <button  name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
@@ -115,13 +115,13 @@
 @endsection
 @section('page-js')
 <script>
-    CKEDITOR.replace( 'editor');
+   // CKEDITOR.replace( 'editor');
     $('#update').click(function(){
-		for ( instance in CKEDITOR.instances )
-				CKEDITOR.instances[instance].updateElement();
+		// for ( instance in CKEDITOR.instances )
+		// 		CKEDITOR.instances[instance].updateElement();
 			
 			
-        var editor = CKEDITOR.instances['editor'].getData();
+        var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
         var pathArray = window.location.pathname.split('/');
         var module_id = {{$data->module_id}};
         var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";

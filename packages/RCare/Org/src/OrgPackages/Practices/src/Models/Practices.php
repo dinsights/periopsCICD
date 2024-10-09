@@ -117,6 +117,10 @@ public static function InactivePcpPractices()
          return $this->belongsTo('RCare\Org\OrgPackages\Partner\src\Models\Partner','partner_id');
     }
 
+    // public function providers()
+    // {
+    //      return $this->belongsTo('RCare\Org\OrgPackages\Providers\src\Models\Providers','practice_id');
+    // }
     // public function physicians()
     // {
     //     return $this->hasMany("RCare\Rpm\Models\PracticePhysician");

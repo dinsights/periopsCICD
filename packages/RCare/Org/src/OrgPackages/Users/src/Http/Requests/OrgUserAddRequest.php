@@ -1,9 +1,14 @@
 <?php
 namespace RCare\Org\OrgPackages\Users\src\Http\Requests;
-
+use Illuminate\Http\Request;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+
+
 
 class OrgUserAddRequest extends FormRequest
+
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -26,12 +31,26 @@ class OrgUserAddRequest extends FormRequest
             [
                 'f_name'                => 'required|alpha_spaces|max:50', 
                 'l_name'                => 'required|alpha_spaces|max:50',
-                'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email',
-                'password'              => 'required|min:6|confirmed', 
-                'role'                  => 'required|integer',
+                // 'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email',
+                // 'role'                  => 'required|integer',
                 'country_code'          => 'required',
-                'dob'                   => 'required',
-                'gender'                => 'required',
+                'dob'                   => 'nullable',
+                'gender'                => 'nullable',
+                'email' => [
+                    'required',
+                    'email:rfc,dns',
+                    Rule::unique('ren_core.users', 'email')->where(function ($query) {
+                        return $query->where('status', 1);
+                    }),
+                ],
+                'password' => [
+                    'required',
+                    'confirmed',
+                    Password::min(8)
+                        ->mixedCase()
+                        ->numbers()
+                        ->symbols(),
+                ],
                 // 'report_to'             => 'required|integer',
                 // 'practice__id'          => 'required|integer', 
               /*  'profile_img'         => 'required',*/

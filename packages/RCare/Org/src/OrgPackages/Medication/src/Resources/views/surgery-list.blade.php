@@ -23,7 +23,7 @@
                   <th width="15px">Code</th>  
                   <th width="15px">Description</th>      
                   <th width="15px">Category</th>  
-                  <th width="15px">Surgery data</th>      
+                  <th width="15px">Sub Category</th>      
                   <th width="15px">Tentative Duration</th>  
                   <th width="15px">Last Modified By</th>
                   <th width="15px">Last Modified On</th>                 
@@ -170,8 +170,8 @@
   var renderSurgeryTable =  function() {
         var columns= [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {data: 'code', name: 'code'},
             {data: 'name', name: 'name'},
+            {data: 'code', name: 'code'},
             {data: 'description', name: 'description'},
             {data: 'category.category', name: 'category.category'},
             {data: 'subcategory.sub_category', name: 'subcategory.sub_category'},

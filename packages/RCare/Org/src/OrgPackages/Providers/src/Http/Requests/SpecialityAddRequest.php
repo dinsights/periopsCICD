@@ -24,7 +24,9 @@ class SpecialityAddRequest extends FormRequest
     {
         return validationRules(True,
             [   
-                'speciality' =>'required|min:2|max:50|alpha_spaces|unique:ren_core.speciality,speciality'//regex:/^[a-zA-Z- ]*$/',                
+                // 'speciality' =>'required|min:2|max:50|alpha_spaces|unique:ren_core.speciality,speciality'//regex:/^[a-zA-Z- ]*$/',        
+                'speciality' => 'required|min:2|max:50|regex:/^[a-zA-Z\s\#\-\&\/]+$/|unique:ren_core.speciality,speciality'
+        
             ]
         );
 

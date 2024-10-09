@@ -14,9 +14,9 @@
                                 <label data-toggle="tooltip" title="Gender" data-original-title="Patient Gender" for="gender"> 
                                 <?php 
                                     if($patient[0]->gender == 0) { 
-                                        echo "Female";
-                                    } else { 
                                         echo "Male";
+                                    } else { 
+                                        echo "Female";
                                     }
                                 ?>
                                 </label>

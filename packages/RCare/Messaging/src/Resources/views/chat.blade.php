@@ -39,7 +39,7 @@ Message Log
                          @selectgrppractices("practicesgrp", ["class" => "select2","id" => "practicesgrp"]) 
                     </div> -->
                     <div class="col-md-2 form-group mb-3">
-                        <label for="practicename">Practice</label>
+                        <label for="practicename">Clinic</label>
                           @selectGroupedPractices("practices",["id" => "practices", "class" => "form-control select2"])                         
                     </div>
                     <div class="col-md-2 form-group mb-3" style="display:none">

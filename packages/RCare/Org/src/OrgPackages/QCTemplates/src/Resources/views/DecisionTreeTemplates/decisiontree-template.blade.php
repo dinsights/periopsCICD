@@ -95,6 +95,7 @@
                             <tr>
                                 <th>No</th>
                                 <th>Questionnaire Name</th>
+                                <th>Surgery</th>
                                 <th>Sequence</th>   
                                 <th>Last Modifed On</th>           
                                 <th>Action</th>
@@ -231,7 +232,7 @@
                             return name
                         }
                     },
-                   
+                   {data: 'surgery', name: 'surgery'},
                     // {data: 'module', name: 'module'},
                     // {data: 'components', name: 'components'},
                     // {data: 'stage', name: 'stage'},

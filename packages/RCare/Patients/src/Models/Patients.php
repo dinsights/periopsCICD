@@ -68,6 +68,7 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
        'text_consent',
        'suffix'
     ];
+
 	
 	//  public function populationRelations()
  //    {
@@ -89,7 +90,7 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     public function generateFillables()
     {
 	   	return $this->fillable;
- 	  }	 
+ 	}	 
 
     public function users(){
         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','created_by'); 
@@ -139,7 +140,11 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
 
     public static function getpatient($patientId)
     {
-      return self::where('id',$patientId)->where('status',1)->first();
+      return self::where('pid',$patientId)->where('status',1)->first();
+    }
+
+    public static function find($id){
+        return self::where('pid',$id)->where('status',1)->first();
     }
 
 // 	public static function patientDetails($patientId)
@@ -154,20 +159,19 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     //     return $patients;
     // }
 
-    // public static function assignpatients($loginid)
-    // {
-    //     $login_user =sanitizeVariable($loginid);
-    //     // dd($login_user);
-    //     $patients = \DB::table('patients.patient as p')
-    //     ->join('task_management.user_patients as up','p.id','=','up.patient_id')
-    //     ->join('ren_core.users as usr','usr.id','=','up.user_id')
-    //     ->where('up.status',1)
-    //     ->where('usr.id',$login_user)
-    //     ->select('p.id', 'p.fname', 'p.lname','p.mname')
-    //     ->distinct('p.id')->get();
+    public static function assignpatients($loginid)
+    {
+        $login_user =sanitizeVariable($loginid);
+        // dd($login_user);
+        $patients = \DB::table('patients.patient_new as p')
+        ->join('ren_core.providers as pr','pr.physician_id','=','p.provider_id')
+        ->where('p.status',1)
+        ->where('p.provider_id',$login_user)
+        ->select('p.id', 'p.fname', 'p.lname','p.mname')
+        ->distinct('p.id')->get();
 
-    //     return $patients;
-    // }
+        return $patients;
+    }
 
     // public static function Allpatientswithnewdob()
     // {

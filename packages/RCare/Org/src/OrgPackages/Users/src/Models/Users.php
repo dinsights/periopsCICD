@@ -66,7 +66,8 @@ class Users extends Authenticatable
         'mfa_status', //add for 2fa
         'created_by',
         'updated_by',
-        'theme'
+        'theme',
+        'token_expires_at'
     ];
 
     /**

@@ -64,7 +64,7 @@ class UserController extends Controller {
                 'f_name'       => sanitizeVariable($request->f_name), 
                 'l_name'       => sanitizeVariable($request->l_name),
                 'm_name'       => sanitizeVariable($request->m_name),
-                // 'role'         => 1,//sanitizeVariable($request->role),
+                'role'         => 1,//sanitizeVariable($request->role),
                 'email'        => sanitizeVariable($request->email), 
                 'password'     => Hash::make(sanitizeVariable($request->input('password'))),
                 'created_by'   => session()->get('userid'),
@@ -79,29 +79,6 @@ class UserController extends Controller {
             );
              //dd($userdata);
             $user = Users::create($userdata);
-            // $userId = $user->id;
-            // $roleId = $user->role;
-           // dd($roleId);
-        //    if($roleId) {
-        //         //echo $UserRole;
-        //         $UserRole = OrgUserRole::create([
-        //             'user_id'      => $userId,
-        //             'role_id'      => $roleId,
-        //             'created_by'   => session()->get('userid'),
-        //             'updated_by'   => session()->get('userid'),
-        //         ]);
-        //     }
-        //     if($userId){ 
-        //         $userId = Providers::create([
-        //             'physician_id'        => $userId,
-        //             'qualification'       => sanitizeVariable($request->qualification),
-        //             'licenese_number'     => sanitizeVariable($request->licenese_number),
-        //             'speciality_id'       => sanitizeVariable($request->speciality_id),
-        //             'created_by'          => session()->get('userid'),
-        //             'updated_by'          => session()->get('userid'),
-        //             'is_active'           => 1,
-        //         ]);
-        //     }
         } catch (\Exception $ex){
             // \Log::error("Error in store(): ".$ex->getMessage());
             \DB::rollBack();
@@ -117,11 +94,11 @@ class UserController extends Controller {
     { 
         if ($request->ajax()) {
           
-            $data = Users::with('roleName','users')->orderby('updated_at','desc')->get();
+            $data = Users::where('role',1)->orderby('updated_at','desc')->get();
            // dd($data);
            return Datatables::of($data)  
             ->addIndexColumn() 
-            ->addColumn('action', function($row){ 
+            ->addColumn('action', function($row){  
             $cid = session()->get('userid');
             $usersdetails = Users::where('id',$cid)->get();
             $roleid = $usersdetails[0]->role ; 
@@ -165,7 +142,7 @@ class UserController extends Controller {
                 'dob'          => sanitizeVariable($request->dob),
                 'gender'       => sanitizeVariable($request->gender),
             );
-                        // dd($update); 
+        // dd($update); 
         $user_update = Users::where('id',$id)->update($update_users);   
     }
     //User level MFA

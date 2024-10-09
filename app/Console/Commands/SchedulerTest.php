@@ -3,108 +3,112 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use RCare\Org\OrgPackages\Scheduler\src\Models\Scheduler; 
-use RCare\Org\OrgPackages\Scheduler\src\Models\SchedulerLogHistory;
-use RCare\Org\OrgPackages\Activity\src\Models\Activity;
-use RCare\Org\OrgPackages\Activity\src\Models\PracticeActivity; 
+use RCare\RCareAdmin\AdminPackages\Scheduler\src\Models\Scheduler; 
+use RCare\RCareAdmin\AdminPackages\Scheduler\src\Models\SchedulerLogHistory;
+// use RCare\Org\OrgPackages\Activity\src\Models\Activity;
+// use RCare\Org\OrgPackages\Activity\src\Models\PracticeActivity; 
+
+use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate;
+use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate;
+use RCare\Patients\Models\Patients;
 use RCare\System\Traits\DatesTimezoneConversion; 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+
 
 class SchedulerTest extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
-    protected $signature = 'test:scheduler {schedulerId}';
+    protected $signature = 'test:scheduler {schedulerId} {patient_id} {content_temp_id} {que_temp_id}';
+    protected $description = 'Send scheduled message';
 
-    /**
-     * The console command description.
-     *
-     * @var string 
-     */
-    protected $description = 'Add-deduct time for all the patients in patient-time-record of a particular activity practices for the given schedulerid  '; 
-    /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         parent::__construct();
     }
 
-    /**
-     * Execute the console command.
-     *
-     * @return int
-     */
     public function handle()
-    { 		   
-        //created and modified by ashvini 24thmarch2021
+    {
         $schedulerId = $this->argument('schedulerId');
-        $data = Scheduler::where('id',$schedulerId)->get()->toArray();    
-        $activityid = $data[0]['activity_id'];
-        $operation  = $data[0]['operation']; 
-        $date_of_execution = $data[0]['date_of_execution'];
-        $day_of_execution  = $data[0]['day_of_execution'];
-        $time_of_execution = $data[0]['time_of_execution'];  
-        $comments = $data[0]['comments'];
-        $module_id  = 3;//$data[0]['module_id'];
-        $componentid = 0;
-        $paramdata    = PracticeActivity::where('activity_id',$activityid)->where('status',1)->distinct('practice_id')->pluck('practice_id')->toArray(); 
-		
-		 \Log::info("practice ".print_r($paramdata, true));
-        foreach($paramdata as $key=>$p)     
-        { 
-          $practicegrp = \DB::table('ren_core.practices')->where('id',$p)->where('is_active',1)->value('practice_group');
-          $patientscount = \DB::table('patients.patient_providers')->where('practice_id',$p)->where('is_active',1)->where('provider_type_id',1)->count();   
-          $practicetime = PracticeActivity::where('activity_id',$activityid)->where('status',1)->where('practice_id',$p)->value('time_required');
-          $currentdatetimeforschedulerrecorddate =   date("Y-m-d h:i:s");
-          $schedulerrecorddate = DatesTimezoneConversion::userToConfigTimeStamp($currentdatetimeforschedulerrecorddate); 
-          $scharray = array('scheduler_id'       =>  $schedulerId,  
-                          'activity_id'          =>  $activityid,
-                          'module_id'            =>  $module_id ,
-                          'operation'            =>  $operation,
-                          'start_date'           =>  $date_of_execution,
-                          'comments'             =>  $comments,
-                          'practice_id'          =>  $p,
-                          'practice_group'       =>  $practicegrp,  
-                          'execution_status'     =>  0,
-                          'patients_count'       =>  0,
-                          'exception_comments'   =>  null,
-                          'schedulerrecord_date' =>  $schedulerrecorddate   
-                          );
-          $insertscheduler = SchedulerLogHistory::create($scharray);     
-          $schedulerlogrunid =  $insertscheduler->id;  
-		  
-		  \Log::info("schedule command executed"); 
-		  \Log::info("schedule time status ".$insertscheduler); 
-         
-          try{      
-            // $insert =\DB::select('SELECT patients.insertscheduler111222(?,?,?,?,?,?,?,?) AS result', [$schedulerId,$day_of_execution,$time_of_execution,$p,$practicegrp,$activityid,$created_at,$updated_at]); 
-            $operation=='add' ? $convertedoperation=1 : $convertedoperation=0;           
-            $insert =\DB::select('SELECT patients.sp_scheduleradditionaltime(?,?,?,?,?,?,?,?,?,?) AS result', 
-                      [$practicegrp,$p,$module_id,$componentid,$practicetime,$comments,$schedulerId,$activityid,$schedulerlogrunid,$convertedoperation]); 
-                       
-                      $schupdatearray = array('execution_status'=>  1, 'patients_count'=> $patientscount);    
-                      $updatescheduler = SchedulerLogHistory::where('id',$schedulerlogrunid)->update($schupdatearray);          
+        $patientId = $this->argument('patient_id');
+        $content_temp_id = $this->argument('content_temp_id');
+        $que_temp_id = $this->argument('que_temp_id');
 
-            
-           \Log::info("schedule history section"); 
-            
-            }
-          catch(\Exception $e){    
-            \Log::info("exception catched");
-            \Log::info($e->getMessage());
-            $exceptionmsg = $e->getMessage();       
-            $schupdatearray = array('execution_status'=>  0, 'exception_comments'=> $exceptionmsg);  
-            $updatescheduler = SchedulerLogHistory::where('id',$schedulerlogrunid)->update($schupdatearray);
-          }
-           
-        }   
+        $patient_details = Patients::where('pid', $patientId)->where('status', 1)->first();
+
+        if (!$patient_details) {
+            Log::error('Patient not found or inactive.');
+            return 'Patient not found';
+        }
+
+        if ($patient_details->text_consent != 1) {
+            Log::info('Patient has not given text consent.');
+            return 'Patient has not given text consent';
+        }
+
+        if ($patient_details->enrollment_consent != 1) {
+            Log::info('Patient has not given enrollment consent.');
+            return 'Patient has not given enrollment consent';
+        }
+
+        $patient_name = $patient_details->fname . ' ' . $patient_details->lname . ' ' . $patient_details->suffix;
+        $mob = $patient_details->mob ?? '(766) 652-5828';
+        $country_code = $patient_details->country_code ?? '+91';
+            // Get the content template from the database
+            $take_content_template = DB::table('ren_core.content_templates')
+                ->where('id', $content_temp_id)
+                ->value('content');
+
+            // Decode the content JSON to extract the message
+            $templateData = json_decode($take_content_template, true);
+
+            // Access the 'message' field and clean it up
+            $message = isset($templateData['message']) ? $templateData['message'] : '';
+
+            // Remove HTML tags and clean up the message
+            $cleanMessage = strip_tags($message);
+
+            // Remove any remaining HTML entities like &nbsp;
+            $cleanMessage = str_replace('&nbsp;', ' ', $cleanMessage);
+
+            // Replace [patient_name] placeholder with actual patient name
+            $msg_with_name = str_replace('[patient_name]', $patient_name, $cleanMessage);
+
+
+        $take_template_decision_tree = DB::select("
+            SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
+            FROM ren_core.questionnaire_templates qt
+            JOIN patients.patient_new p ON p.pid = ?
+            JOIN patients.patient_surgery pss ON p.pid = pss.patient_id
+            WHERE p.pid = ?
+              AND p.enrollment_consent = 1
+              AND p.text_consent = 1
+              AND pss.surgery_id = qt.surgery
+              AND DATE(pss.surgery_date) > CURRENT_DATE
+            ORDER BY pss.surgery_date ASC
+            LIMIT 1
+        ", [$patientId, $patientId]);
+
+        if (empty($take_template_decision_tree)) {
+            return 'Please add a template for this surgery.';
+        }
+
+        $temp_id = $take_template_decision_tree[0]->question_id ?? 0;
+        $url = url('/questionnaire/' . $patientId . '/' . $temp_id);
         
-        
+        // Prepare your final message with the URL
+        $clean_text_message = "$msg_with_name $url";
+
+        if (empty($country_code) || empty($mob)) {
+            return 'Please add the contact number with country code for Question Link.';
+        } else {
+            $receiverNumber = $country_code . $mob;
+            $text_message = $clean_text_message;
+            // dd($text_message);
+            // Assuming sendTextMessage is a globally accessible function
+            $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
+
+            Log::info('Message sent', ['message' => $msg]);
+            return $msg;
+        }
     }
 }

@@ -11,7 +11,9 @@ use Illuminate\Http\Request;
 use RCare\RCareAdmin\AdminPackages\Scheduler\src\Models\Scheduler; 
 
 use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate; 
+use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate; 
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 use Session;
 use DB;
 use File;
@@ -40,19 +42,30 @@ class SchedulerController extends Controller {
 
     public function saveScheduler(Request $request)
     {
+    //  dd(carbon::now());
       $id = sanitizeVariable($request->hidden_id);
       $content_temp_id = sanitizeVariable($request->content_temp_id);
+      $que_temp_id = sanitizeVariable($request->que_temp_id);
       $services      = sanitizeVariable($request->services);
       $day_before_surgery = sanitizeVariable($request->day_before_surgery);
       $executiontime = sanitizeVariable($request->time_of_execution);
       $comments      = sanitizeVariable($request->comments);  
       $created_by    = session()->get('userid');
 
-      $data = array(
-        'content_temp_id'      =>  $content_temp_id,
-        'day_before_surgery'   =>  $day_before_surgery,
-        'time_of_execution'    =>  $executiontime,
-        'comments'             =>  $comments,
+        // Dynamically get user timezone or fallback to default app timezone
+        $configTZ = config('app.timezone');
+        $userTZ = Session::get('timezone') ? Session::get('timezone') : $configTZ;
+
+        // Convert the time from the user's timezone to UTC, but keep only the time part
+        $executionTimeUTC = Carbon::parse($executiontime, $userTZ)->setTimezone($configTZ)->format('H:i:s');
+
+    // Prepare the data array to be inserted/updated
+    $data = array(
+        'content_temp_id'      => $content_temp_id,
+        'que_temp_id'          => $que_temp_id,
+        'day_before_surgery'   => $day_before_surgery,
+        'time_of_execution'    => $executionTimeUTC, // Save only the time part in UTC
+        'comments'             => $comments,
      );
      if(!empty($id)){
         $data['updated_by'] = $created_by; 
@@ -67,12 +80,33 @@ class SchedulerController extends Controller {
 
     public function SchedulerList(Request $request)  
     {
-        if($request->ajax()){
-            $configTZ = config('app.timezone');
-            $userTZ   = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
-			//DB::enableQueryLog();
-            $data     = Scheduler::with('content')->get();   
-        //    dd($data);
+            if ($request->ajax()) {
+                $configTZ = config('app.timezone'); // Application's timezone
+                $userTZ   = Session::get('timezone') ? Session::get('timezone') : $configTZ; // User's timezone or fallback to config timezone
+
+            // Fetch scheduler data with relationships
+            $data = Scheduler::with(['content', 'questionnaire'])
+                ->orderBy('id', 'DESC')
+                ->get();
+
+            // Loop through each scheduler record and convert the time_of_execution
+            foreach ($data as $scheduler) {
+                if (!empty($scheduler->time_of_execution)) {
+                    try {
+                        // Parse time_of_execution, assuming it is in UTC and format is 'HH:MM:SS'
+                        $timestampUTC = Carbon::createFromFormat('H:i:s', $scheduler->time_of_execution, $configTZ);
+
+                        // Convert to user's timezone
+                        $scheduler->time_of_execution_converted = $timestampUTC->setTimezone($userTZ)->format('H:i:s');
+                    } catch (\Exception $e) {
+                        Log::error("Time conversion error for Scheduler ID {$scheduler->id}: " . $e->getMessage());
+                        $scheduler->time_of_execution_converted = 'Invalid Time';
+                    }
+                } else {
+                    $scheduler->time_of_execution_converted = 'N/A'; // Handle case where time_of_execution is empty
+                }
+            }
+
             return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($row){  
@@ -95,21 +129,36 @@ class SchedulerController extends Controller {
     public function populateSchedulerData($schedulerId)
     {
         $schedulerId   = sanitizeVariable($schedulerId);
-        $data = Scheduler::self($schedulerId)->population(); 
-        // $data = Scheduler::with('schedulerActivity')->where('id',$schedulerId)->population(); 
-        // dd($data); 
+        $configTZ     = config('app.timezone');
+        $userTZ       = Session::get('timezone') ? Session::get('timezone') : $configTZ;
 
-        // $data = (Scheduler::self($schedulerId) ? Scheduler::self($schedulerId)->population() : "");
-        // dd($data);
-        // $paramdata    = Activity::where('activity_id',$data->activity_id)->where('status',1)->get()->toArray(); 
+        // Correct query with timezone conversion for time_of_execution 
+        $data = Scheduler::with(['content', 'questionnaire'])
+            ->where('id', $schedulerId)
+            ->first();
+            if (!empty($data->time_of_execution)) {
+                try {
+                    // Combine a dummy date with time_of_execution to create a full timestamp
+                    // Assuming time_of_execution is in UTC
+                    $timestampUTC = Carbon::createFromFormat('H:i:s', $data->time_of_execution, $configTZ);
 
-  
-        // if($paramdata){ 
-        //    $activityparamdata      = array('paramdata'=>$paramdata);
-        //    $activitydata['static'] = array_merge($activitydata['static'], $activityparamdata);
-        // }
+                    // Convert to user's timezone
+                    $timestampUserTZ = $timestampUTC->copy()->setTimezone($userTZ)->format('H:i:s');
+
+                    // Add the converted time to the scheduler data
+                    $data->time_of_execution_converted = $timestampUserTZ;
+                } catch (\Exception $e) {
+                    Log::error("Time conversion error for Scheduler ID {$schedulerId}: " . $e->getMessage());
+                    $data->time_of_execution_converted = 'Invalid Time';
+                }
+            } else {
+                $data->time_of_execution_converted = 'N/A';
+            }
+        // Return the data
         $result['edit_scheduler_form'] = $data;
-        return $result; 
+        return $result;
+
+
     }
 
 }

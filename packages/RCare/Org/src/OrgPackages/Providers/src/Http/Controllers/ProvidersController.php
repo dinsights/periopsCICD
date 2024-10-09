@@ -140,6 +140,7 @@ class ProvidersController extends Controller {
                 ren_core.users AS u ON a.physician_id = u.id
             LEFT JOIN 
                 ren_core.users AS uc ON a.created_by = uc.id  -- Join to get the user who created the record
+            order by id desc;
             ");
         // dd($data);
         return Datatables::of($data) 
@@ -165,7 +166,7 @@ class ProvidersController extends Controller {
     
     public function SpecialistList(Request $request){
         // if ($request->ajax()) {
-        $data = Speciality::with('users')->get();
+        $data = Speciality::with('users')->orderby('id','desc')->get();
         return Datatables::of($data)
         ->addIndexColumn()
         ->addColumn('action', function($row){
@@ -237,7 +238,7 @@ class ProvidersController extends Controller {
         $id = sanitizeVariable($id);
         $search = Providers::find($id);
         $phy_id  = $search->physician_id;
-        $row = Users::find($phy_id);
+        // $row = Users::find($phy_id);
         $row->status=!$row->status;
         $row->save();
         // if($row->save()) {
@@ -306,24 +307,67 @@ class ProvidersController extends Controller {
     
     public function getPracticesByProvider($providerId) {
         // Fetch practices based on provider ID
-        $practices = Patients::with('providers','practices')->where('provider_id', $providerId)->get();
-        // Create options for dropdown
-        $options = '<option value="">Select Practice</option>';
-        foreach($practices as $practice) {
-            $options .= '<option value="'.$practices[0]->practices['id'].'">'.$practices[0]->practices['name'].'</option>';
-        }    
-        return response()->json($options);
+        if($providerId!='null'){
+            $practices = Providers::with('practice')->where('physician_id', $providerId)->where('is_active',1)->get();
+            //Patients::with('providers','practices')->where('provider_id', $providerId)->get();
+            // Create options for dropdown
+            // dd($practices);
+            $options = '<option value="">Select Practice</option>';
+            foreach($practices as $practice) {
+                $options .= '<option value="'.$practice->practice['id'].'">'.$practice->practice['name'].'</option>';
+            }    
+            return response()->json($options);
+        }else{
+            $practices = practices::where('is_active',1)->get();
+            // Create options for dropdown
+            $options = '<option value="">Select Practice</option>';
+            foreach($practices as $practice) {
+                $options .= '<option value="'.$practice->id.'">'.$practice->name.'</option>';
+            }    
+            return response()->json($options);
+        }
     }
     public function getPatientByProviderPractice($providerId,$practiceId) {
-        // Fetch practices based on provider ID
-        $patients = Patients::with('providers','practices')//->where('provider_id', $providerId)
-        ->where('practice_id',$practiceId)->get();
-        // Create options for dropdown
-    
-        $options = '<option value="">Select Patient</option>';
-        foreach($patients as $patient) {
-            $options .= '<option value="'.$patient->id.'">'.$patient->fname.'</option>';
-        }   
+        // dd($providerId);
+        // Fetch patients based on provider ID 
+        if($practiceId!='null' &&  $providerId =='null'){
+            $patients = Patients::with('providers','practices')//->where('provider_id', $providerId)
+            ->where('practice_id',$practiceId)->where('status',1)->get();
+            // Create options for dropdown
+        
+            $options = '<option value="">Select Patient</option>';
+            foreach($patients as $patient) {
+                $options .= '<option value="'.$patient->id.'">'.$patient->fname.' '.$patient->lname.'</option>';
+            }  
+        }else if($providerId!='null' && $practiceId =='null'){
+            $patients = Patients::with('providers','practices')//->where('provider_id', $providerId)
+            ->where('provider_id',$providerId)->where('status',1)->get();
+            // Create options for dropdown
+        
+            $options = '<option value="">Select Patient</option>';
+            foreach($patients as $patient) {
+                $options .= '<option value="'.$patient->id.'">'.$patient->fname.' '.$patient->lname.'</option>';
+            }
+        }else if($providerId!='null' && $practiceId!='null'){
+            $patients = Patients::with('providers','practices')//->where('provider_id', $providerId)
+            ->where('practice_id',$practiceId)->where('provider_id',$providerId)->where('status',1)->get();
+            // Create options for dropdown
+        
+            $options = '<option value="">Select Patient</option>';
+            foreach($patients as $patient) {
+                $options .= '<option value="'.$patient->id.'">'.$patient->fname.' '.$patient->lname.'</option>';
+            }
+        }else{
+             $patients = Patients::with('providers','practices')// ->where('practice_id',$practiceId)->where('provider_id',$providerId)
+           ->get();
+            // Create options for dropdown
+        
+            $options = '<option value="">Select Patient</option>';
+            foreach($patients as $patient) { 
+                $options .= '<option value="'.$patient->id.'">'.$patient->fname.' '.$patient->lname.'</option>';
+            }
+
+        }
         return response()->json($options);
     }
 } 
