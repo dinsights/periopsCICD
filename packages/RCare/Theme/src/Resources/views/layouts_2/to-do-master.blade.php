@@ -246,7 +246,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
         function setIntervalMCFunctionAgain() {
             var id = $("input[name='patient_id']").val();
             $.ajax({
-                url: "/messaging/get-message-count",
+                url: "/messaging/get-message-counts",
                 type: 'GET',
                 success: function(res) {
                     $(".message-notification").html('');
@@ -261,7 +261,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
         function setIntervalMCFunction() {
             var id = $("input[name='patient_id']").val();
             $.ajax({
-                url: "/messaging/get-message-count",
+                url: "/messaging/get-message-counts",
                 type: 'GET',
                 success: function(res) {
                     $(".message-notification").html('');
@@ -280,6 +280,8 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             $(this).mousemove(function(e) {
                 localStorage.setItem("idleTime", 0);
             });
+
+            setIntervalMCFunction();
 
             $(this).keypress(function(e) {
                 localStorage.setItem("idleTime", 0);
@@ -338,6 +340,17 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
 
         
         $(".menu-toggle").click(function() {
+            if($(".app-admin-wrap.sidebar-full .sidebar-panel").hasClass("hidemenu")){
+                $(".app-admin-wrap.sidebar-full .sidebar-panel").removeClass("hidemenu"); 
+                $(".app-admin-wrap.sidebar-full .main-content-wrap").removeClass("hidemenu-wrap"); 
+            }else{
+                $(".app-admin-wrap.sidebar-full .sidebar-panel").addClass("hidemenu"); 
+                $(".app-admin-wrap.sidebar-full .main-content-wrap").addClass("hidemenu-wrap"); 
+            }
+            
+        });
+
+        $(".ps-3").click(function() {
             if($(".app-admin-wrap.sidebar-full .sidebar-panel").hasClass("hidemenu")){
                 $(".app-admin-wrap.sidebar-full .sidebar-panel").removeClass("hidemenu"); 
                 $(".app-admin-wrap.sidebar-full .main-content-wrap").removeClass("hidemenu-wrap"); 

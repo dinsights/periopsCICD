@@ -29,7 +29,7 @@ return [
     |
     */ 
 
-    'host' => env('MAIL_HOST', 'smtp.office365.com'),//'a2plcpnl0893.prod.iad2.secureserver.net'),//smtp.googlemail.com
+    'host' => env('MAIL_HOST', 'mail.d-insights.global'),//'a2plcpnl0893.prod.iad2.secureserver.net'),//smtp.googlemail.com //smtp.office365.com
 
     /*
     |--------------------------------------------------------------------------
@@ -42,7 +42,7 @@ return [
     |
     */
 
-    'port' => env('MAIL_PORT',587),//465
+    'port' => env('MAIL_PORT',465),//587
 
     /*
     |--------------------------------------------------------------------------
@@ -56,7 +56,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS',  'renova@d-insights.global'), // 'renova@d-insights.global'), //developer@renovahealth.care
+        'address' => env('MAIL_FROM_ADDRESS',  'periops@d-insights.global'), // 'renova@d-insights.global'), //developer@renovahealth.care
         'name' => env('MAIL_FROM_NAME', 'PeriOps'),
     ], 
  
@@ -84,9 +84,9 @@ return [
     |
     */
 
-    'username' => env('MAIL_USERNAME','renova@d-insights.global'),//'renova@d-insights.global'),//'' //developer@renovahealth.care
+    'username' => env('MAIL_USERNAME','periops@d-insights.global'),//'renova@d-insights.global'),//'' //developer@renovahealth.care
 
-    'password' => env('MAIL_PASSWORD', 'RENova@2021'),//RENova@2021//'DevN@2022' 
+    'password' => env('MAIL_PASSWORD', 'PeriOPS@2024'),//RENova@2021//'DevN@2022' 
 
 
  
@@ -132,7 +132,7 @@ return [
     | for simpler reading. Otherwise, the default channel will be used.
     |
     */
-
+ 
     'log_channel' => env('MAIL_LOG_CHANNEL'), 
 
 ];

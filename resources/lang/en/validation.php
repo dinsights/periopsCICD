@@ -753,7 +753,9 @@ return [
         "fin_number"                 => "FIN Number",
         // 'validation.phone'           => "Please Enter 10 digit Number"
         "emr_monthly_summary_date.*" => "date",
-        "date_of_execution"          => "date"
+        "date_of_execution"          => "date",
+        'surgery_id.*'               => "surgery name",
+        'surgery_date.*'             => "surgery date"
 
     ]
 ];

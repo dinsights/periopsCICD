@@ -40,7 +40,7 @@
                             <th>Email</th> 
                             <th>Number</th> 
                             <th>Created At</th>
-                            <th>Role</th>		
+                            <!-- <th>Role</th>		 -->
                             <th>Last Modified By</th>
                             <th>Last Modified On</th>						
                             <th>Action</th>
@@ -80,7 +80,7 @@
                                     @text("l_name", ["id" => "l_name","class" => "capital-first"])
                                 </div>
                             </div>
-                            <div class="row">
+                            <!-- <div class="row">
                                 <div class="col-md-6 form-group mb-3" >
                                    <label for="dob"><span class="error">*</span> Date of Birth</label>
 									@date("dob")
@@ -89,7 +89,7 @@
                                     <label for="gender"><span class="error">*</span> Gender</label>
                                     @select("Gender", "gender", [ 0 => "Male", 1 => "Female"])
                                 </div>
-                            </div>
+                            </div> -->
                             <div class="row">
                                 <div class="col-6 form-group mb-3">
                                     <label for="city">City</label>
@@ -117,7 +117,7 @@
 								@selectcountrycode("country_code", ["id" => "country_code"]) 
 							</div> 
                             <div class="col-md-6 form-group mb-3">
-                                <label for="number"><span class="error">*</span> Contact Number (MFA)</label>
+                                <label for="number"><span class="error">*</span> Contact Number</label>
                                  @phone("number", ["id"=> "number"])
                             </div>
                         </div>
@@ -128,33 +128,6 @@
                                     @text("address", ["id" => "address"])
                                 </div>
                             </div>
-                            
-                        </div>
-                       
-                        <div class="separator-breadcrumb border-top"></div>
-                        <div class="row">
-                            <!-- <div class="col-md-6 form-group mb-3">
-                                <label for="role"><span class="error">*</span> Role</label>
-                                @selectorgrole("role", ["id" => "roles"])
-                            </div> -->
-                        </div>
-                       <div class="row" id ="providers_details">
-                            <div class="col-md-6 form-group mb-3" > 
-                                <label for="extn">Licenese Number</label>
-                                @text("licenese_number", ["id" =>"licenese_number"])
-                            </div>
-
-                            <div class="col-md-6 form-group mb-3">
-                                <label for="speciality_id"><span class="error">*</span> Speciality</label>
-                                @selectspeciality("speciality_id", ["id" => "speciality_id"])
-                            </div>
-                            <div class="col-md-6 form-group mb-3" > 
-                                <label for="extn">Qualification</label>
-                                @text("qualification", ["id" =>"qualification"])
-                            </div>
-                        </div>
-                        <div class="row"> 
-                            
                         </div>
                         <div class="separator-breadcrumb border-top"></div>
                 </div>
@@ -189,9 +162,9 @@
                             <a class="nav-link " id="manage-password-tab" data-toggle="tab" href="#managePassword" role="tab" aria-controls="managePassword" aria-selected="false">Change Password</a>
                         </li> 
 
-                        <li class="nav-item">
+                        <!-- <li class="nav-item">
                             <a class="nav-link" id="mfa-tab" data-toggle="tab" href="#mfa" role="tab" aria-controls="mfa" aria-selected="false">2Fa Config</a>
-                        </li>
+                        </li> -->
                     </ul>
                     <div class="tab-content" id="editUserTabContent">
                         <div class="tab-pane fade show active" id="basicDetails" role="tabpanel" aria-labelledby="basic-details-tab">
@@ -233,7 +206,7 @@
                                                     <label for="password"><span class="error">*</span> Contact Number</label>
                                                         @phone("number", ["id"=> "edit-number"])
                                                 </div>
-                                                <div class="col-md-2 form-group mb-3" >
+                                                <!-- <div class="col-md-2 form-group mb-3" >
                                                     <label for="dob"><span class="error">*</span> Date of Birth</label>
                                                     @date("dob",["id"=> "edit-dob"])
                                                 </div>
@@ -243,7 +216,7 @@
                                                         <option value="0">Male</option>
                                                         <option value="1">Female</option>
                                                     </select>
-                                                </div>
+                                                </div> -->
                                                 <div class="col-2 form-group mb-3">
                                                     <label for="city">City</label>
                                                     @text("city", ["id" => "edit-city", "class" => "capitalize"])
@@ -255,17 +228,6 @@
                                             <div class="col-md-6 form-group mb-3">
                                                 <label for="addr1">Address</label>
                                                 @text("address", ["id" => "edit-address"])
-                                            </div>
-                                            <!-- <div class="col-md-6 form-group mb-3">
-                                                <label for="role"><span class="error">*</span> Role</label>
-                                                 @selectorgrole("role", ["id" => "edit-roles"])
-                                            </div> -->
-                                        </div>
-                                        <div class="separator-breadcrumb border-top"></div>
-                                        <div class="row">
-                                            <div class="col-md-4 form-group mb-3" >
-                                                <label for="Status"><span class="error">*</span>Status</label>
-                                                @selectactivestatus("status",["id" => "edit-emp-status", "class" => " "])
                                             </div>
                                         </div>
                                         <div class="separator-breadcrumb border-top"></div>        
@@ -408,17 +370,7 @@
             },
             {data: 'email', name: 'email'},
             {data: 'number', name: 'number'},
-            {data: 'created_at', name: 'created_at'},
-            {data: 'role_name.role_name', name: 'role_name',
-                render: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        return data;
-                    } else {
-                        return "-";
-                    }
-                }
-            },
-            
+            {data: 'created_at', name: 'created_at'},  
             {data: 'users', mRender: function(data, type, full, meta){
                 if(data!='' && data!='NULL' && data!=undefined){
                     if(data['l_name'] == null && data['f_name'] == null){
@@ -443,17 +395,7 @@
         renderUserTable();
         orgusers.init();
         // util.getToDoListData(0, {{getPageModuleName()}});
-        $('#providers_details').hide();
         $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
-
-        // $('#roles').change(function() { 
-        //     // alert(this.value);
-        //     if(this.value == '2'){
-        //         $('#providers_details').show();
-        //     } else {
-        //         $('#providers_details').hide();
-        //     }
-        // });
     });
 
    

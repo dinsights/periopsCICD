@@ -21,8 +21,15 @@ Route::middleware(["auth", "roleAccess", "web"])->group(function () {
     Route::prefix('patients')->group(function () {
         Route::get('/patients', 'RCare\Patients\Http\Controllers\PatientController@index')->name('patients.list');
     });
-});
+}); 
  
+//images back-to-back
+ 
+Route::get("/periopreminder", function () {
+    return view('Theme::layouts_2.periop_reminder');
+})->name("periop.reminder");
+
+
 Route::get('/questionnaire/{id}/{temp_id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
 Route::post('/generate_enrollment_consent/{id}','RCare\Patients\Http\Controllers\PatientController@generateTemporaryUrl');//withoutLoginQuestionnaire
 Route::post('/ajax/save/enrollment_consent/{id}', 'RCare\Patients\Http\Controllers\PatientController@savePatientEnrollmentConsent')->name("ajax.save.enrollment.consent");
@@ -30,18 +37,21 @@ Route::get('/enrollment_consent/{token}', 'RCare\Patients\Http\Controllers\Patie
 Route::get('/enroll_question/{id}', 'RCare\Patients\Http\Controllers\PatientController@getEnrollQuestion')->name('enroll.question');
 Route::post('/ajax/save/enroll_question/{id}', 'RCare\Patients\Http\Controllers\PatientController@savePatientEnrolQuestion')->name("ajax.save.enroll.question");
 
-
 // Authenticated user only routes 
 Route::middleware(["auth", "web"])->group(function () {
     Route::prefix('patients')->group(function () { 
         Route::get('/patients-list/{patient_id}/{practice_id}/{provider_id}/{surgery_date}/{que_status}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         // Route::get('/patients-list/{practices}/{surgerydate}/{questionnairestatus}', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
+        Route::get('/patient-edit/{id}/patientpopulate', 'RCare\Patients\Http\Controllers\PatientController@getPopulatepatient')->name('patient.edit');
+        Route::get('/patient-delete/{id}/patientDelete', 'RCare\Patients\Http\Controllers\PatientController@changePatientDataStatus')->name("delete.patient");
+       
         Route::get('/patientdetails/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetching')->name('patient.details');   
         Route::post('/patient-surgery', 'RCare\Patients\Http\Controllers\PatientController@savePatientSurgeryData')->name("save.patient.surgeryData");
-        Route::get('/patient-delete-surgery/{id}/patientSurgerydelete', 'RCare\Patients\Http\Controllers\PatientController@changeStatusPatientSurgeryData')->name("edit.patient.surgeryData");
+        Route::get('/patient-delete-surgery/{id}/patientSurgerydelete', 'RCare\Patients\Http\Controllers\PatientController@changeStatusPatientSurgeryData')->name("delete.patient.surgeryData");
        
         Route::post('/ajax/submitRegistration', 'RCare\Patients\Http\Controllers\PatientController@savepatientRegistration')->name("ajax.patient.registration");
-         
+        Route::post('/ajax/updatePatientDetails', 'RCare\Patients\Http\Controllers\PatientController@updatePatientDetails')->name("ajax.patient.update");
+
         Route::get('/questions/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetchQuestions')->name('questions'); 
         Route::get('/questions-render/{id}', 'RCare\Patients\Http\Controllers\PatientController@fetchTreeQuestions')->name('questions.render'); 
         Route::post('/send-questions-render/{id}', 'RCare\Patients\Http\Controllers\PatientController@sendTreeQuestions')->name('questions.render'); 

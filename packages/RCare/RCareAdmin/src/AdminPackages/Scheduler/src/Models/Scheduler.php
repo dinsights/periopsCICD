@@ -31,6 +31,7 @@ class Scheduler extends Model
     protected $fillable = [
         'id',
         'content_temp_id',
+        'que_temp_id',
         'day_before_surgery',
         'time_of_execution',
         'comments',
@@ -49,6 +50,12 @@ class Scheduler extends Model
     public function content()
     {
         return $this->belongsTo('RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate','content_temp_id'); 
+    }
+
+    
+    public function questionnaire()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate','que_temp_id'); 
     }
 
     public function activity() 

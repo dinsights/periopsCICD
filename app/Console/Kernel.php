@@ -6,7 +6,14 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 use RCare\RCareAdmin\AdminPackages\Scheduler\src\Models\Scheduler;
+use RCare\Patients\Models\Patients;
+
+use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate;
+use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+
 
 class Kernel extends ConsoleKernel
 {
@@ -15,10 +22,9 @@ class Kernel extends ConsoleKernel
      *
      * @var array
      */
-    protected $commands = [
-    
-		
-    ];
+        protected $commands = [
+            \App\Console\Commands\SchedulerTest::class,
+        ];
 
     /**
      * Define the application's command schedule.
@@ -36,72 +42,49 @@ class Kernel extends ConsoleKernel
     ];
 
      
-    protected function schedule(Schedule $schedule)  
+   protected function schedule(Schedule $schedule)
     {
-        //created and modified by ashvini 06th april2021
-        
-        $currentdate = date("Y-m-d");
-		$currenttime = date("h:i:s");
-       // $schedulerdataid = Scheduler::where('scheduler_status',1)->select('id','date_of_execution','time_of_execution','day_of_execution')->get()->toArray(); 
-	   
-	   $schedulerdataid = Scheduler::Join('patients.patient_surgery', function($join) {
-                                        $join->on('day_before_surgery','=','EXTRACT(day from (patients.patient_surgery.surgery_date - current_timestamp))');
-                                        })
-                                        ->join('patients.patient_new', 'patients.patient_new.pid', '=', 'patients.patient_surgery.patient_id')
-                                       
-                                        ->whereNotNull('content_temp_id')
-                                        ->whereNotNull('day_before_surgery')
-                                        ->first([
-                                            'patients.patient_new.fname', 'patients.patient_new.lname' , 'patients.patient_surgery.surgery_date' , 'time_of_execution' , 'day_before_surgery' , 'EXTRACT(day from (patients.patient_surgery.surgery_date - current_timestamp))'
-                                        ])->get()->toArray();
-                                        dd($schedulerdataid);
-		
-        foreach($schedulerdataid as $s) 
-         { 
-         
-             $id = $s['id']; 
-             $execdate = $s['date_of_execution'];
-        
-             if($execdate==null){   
-             }else{
-                $newexecdate = explode("-",$execdate);
-                $executionstartdate = $newexecdate[2];    
-                $exectime = $s['time_of_execution'];
-                $time1 = explode(":",$exectime);
-                $exectiontime = $time1[0].":".$time1[1];   
-                $executionday = $s['day_of_execution']; 
-                $scheduler_date = $s['scheduler_date']; 
-				
-                $scheduler_type = $s['scheduler_type']; 
-                $frequency = $s['frequency']; 
-                $report_file_path = $s['report_file_path'];
-                $executionweek =$s['week_of_execution']; 
-                $executionmonth =$s['month_of_execution'];
-                //$executionyear =$s['year_of_execution'];
-                 
-                if($currentdate >= $execdate) 
-                {
-                   
-                    try{
-                        // print_r('test:scheduler '.$executionday.' '.$exectiontime);	
-                        print_r('scheduler procedure called in kernel '.$executionday.' '.$exectiontime); 
-                        $schedule->command('test:scheduler',[$id])->monthlyOn($executionday,$exectiontime);
-                    }
-                    catch(\Exception $e){    
-                    // \Log::info("exception catched");
-                    // \Log::info($e->getMessage());
-                    
-                    }
-                    
-                } 
-             }
-             
-           
-             
-         }
-		
-		
+        $currentdate = now()->format('Y-m-d');
+        $currenttime = now()->format('H:i:s');
+
+        $schedulerDataList = DB::table('ren_core.scheduler')
+            ->join('patients.patient_surgery', function ($join) {
+                $join->on('ren_core.scheduler.day_before_surgery', '=', DB::raw('(date(patients.patient_surgery.surgery_date) - CURRENT_DATE)'));
+            })
+            ->select([
+                'ren_core.scheduler.id',
+                'ren_core.scheduler.content_temp_id',
+                'ren_core.scheduler.que_temp_id',
+                'patients.patient_surgery.patient_id',
+                'patients.patient_surgery.surgery_date',
+                'ren_core.scheduler.time_of_execution',
+                'ren_core.scheduler.day_before_surgery',
+            ])
+            ->distinct()
+            ->whereNotNull('ren_core.scheduler.content_temp_id')
+            ->whereNotNull('ren_core.scheduler.day_before_surgery')
+            ->get();
+
+        foreach ($schedulerDataList as $schedulerData) {
+            $id = $schedulerData->id;
+            $patient_id = $schedulerData->patient_id;
+            $content_temp_id = $schedulerData->content_temp_id;
+            $que_temp_id = $schedulerData->que_temp_id;
+            $exectime = $schedulerData->time_of_execution;
+            $time1 = explode(":", $exectime);
+
+            // Schedule the command
+            try {
+                $cronExpression = "$time1[1] $time1[0] * * *";
+                // $cronExpression = "* * * * *";
+                $schedule->command('test:scheduler', [$id, $patient_id, $content_temp_id, $que_temp_id])->cron($cronExpression);
+                Log::info("Scheduled command: test:scheduler with cron expression: $cronExpression for patient_id: $patient_id");
+            } catch (\Exception $e) {
+                Log::error("Exception caught while scheduling command: " . $e->getMessage());
+            }
+        }
     }
+
 
     /**
      * Register the commands for the application.

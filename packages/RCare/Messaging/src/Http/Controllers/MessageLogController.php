@@ -78,6 +78,23 @@ class MessageLogController extends Controller
     return $messagearray;
   }
 
+  public function getIncomingMessageCount(Request $request){
+    $id = session()->get('userid');
+    $role_id = session()->get('role');
+
+    if($role_id == 1){
+        $query = "select count(distinct patient_id) from ccm.message_log ml where
+      patient_id  in (select distinct pid from patients.patient_new pn  where status = 1) and read_status = 1";
+    }else{
+      $query = "select count(distinct patient_id) from ccm.message_log ml where
+      patient_id  in (select distinct pid from patients.patient_new pn  where provider_id = $id and status = 1) and read_status = 1";
+    }
+   
+        $data  = DB::select($query);
+        $count = $data[0]->count;
+        return $count;
+  }
+
   public function  getMessageHistory(Request $request){
     $id = sanitizeVariable($request->id);
     MessageLog::where('patient_id',$id)->where('read_status', 1)->update(['read_status' => 0]);
@@ -148,7 +165,8 @@ class MessageLogController extends Controller
     $roles = Roles::where('id',$role_id)->get();
    // $practices =null;
     $practicesgrp = 0;//sanitizeVariable($request->practicesgrp);
-    $module = sanitizeVariable($request->module);
+    // $module = sanitizeVariable($request->module);
+    $role_id = sanitizeVariable($request->module);
     $caremanager = sanitizeVariable($request->caremanager);
     $fromdate= sanitizeVariable($request->fromdate);
     $mstatus = sanitizeVariable($request->status);
@@ -164,15 +182,16 @@ class MessageLogController extends Controller
         $cm = session()->get('userid');
         $query="select patientid,id,message,fname,lname,mname,
         to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, readstatus
-        from patients.message_list_team_lead($practices,$practicesgrp,$caremanager,$module,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$cm."','".$readstatus."')";
+        from patients.message_list_team_lead($practices,$practicesgrp,$caremanager,$role_id,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$cm."','".$readstatus."')";
      }else{
         $query="select patientid,id,message,fname,lname,mname,
         to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, readstatus
-        from patients.message_list($practices,null,$caremanager,null,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$readstatus."')";
+        from patients.message_list($practices,null,$caremanager,$role_id,null,null,'".$mstatus."','".$readstatus."')";
+        // from patients.message_list($practices,null,$caremanager,null,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$readstatus."')";
       }
    
 
-      //dd($query);
+      // dd($query);
   $data  = DB::select($query);
   foreach($data as $datas){
    //active_chat
@@ -211,7 +230,7 @@ class MessageLogController extends Controller
     p.country_code, text_consent from patients.patient_new p
     left join (select distinct max(mm.id) mid,patient_id from ccm.message_log mm group by patient_id ) m1 on p.id = m1.patient_id 
     left join ccm.message_log m on m.id = m1.mid ";
-    $query.="left join ren_core.users u on m.updated_by = u.id
+    $query.="left join ren_core.users u on m.updated_by = u.id where 1=1
     ";
     if($id == 'null'){
      
@@ -340,7 +359,7 @@ class MessageLogController extends Controller
       'created_by'          => session()->get('userid')
   );
 
-  CallWrap::create($text_note);
+  //CallWrap::create($text_note);
 
   }
 

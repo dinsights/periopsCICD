@@ -188,8 +188,8 @@
  var renderMedicationTable =  function() {
   var columns= [
     {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-    {data: 'code', name: 'code'},
     {data: 'name', name: 'name'},
+    {data: 'code', name: 'code'},
     {data: 'description', name: 'description'},
     {data: 'category', name: 'category'},
     {data: 'sub_category', name: 'sub_category'},

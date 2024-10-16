@@ -11,19 +11,21 @@ use Illuminate\Http\Request;
 use RCare\RCareAdmin\AdminPackages\Scheduler\src\Models\Scheduler; 
 
 use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate; 
+use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate; 
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 use Session;
 use DB;
 use File;
 use DataTables;
 use Validator,Redirect,Response;
 
-
 class SchedulerController extends Controller {   
 
     public function index() {
-        $modules = \DB::table('ren_core.modules')->where('patients_service',1)->get();  
-        return view('Scheduler::scheduler',compact('modules'));  
+        // $modules = \DB::table('ren_core.modules')->where('patients_service',1)->get();  
+        // return view('Scheduler::scheduler',compact('modules')); 
+        return view('Scheduler::scheduler');  
     }
 
     public function changeStatus(Request $request){
@@ -36,12 +38,12 @@ class SchedulerController extends Controller {
     }
     
 
-    
-
     public function saveScheduler(Request $request)
     {
+        
       $id = sanitizeVariable($request->hidden_id);
       $content_temp_id = sanitizeVariable($request->content_temp_id);
+      $que_temp_id = sanitizeVariable($request->que_temp_id);
       $services      = sanitizeVariable($request->services);
       $day_before_surgery = sanitizeVariable($request->day_before_surgery);
       $executiontime = sanitizeVariable($request->time_of_execution);
@@ -49,11 +51,14 @@ class SchedulerController extends Controller {
       $created_by    = session()->get('userid');
 
       $data = array(
-        'content_temp_id'      =>  $content_temp_id,
-        'day_before_surgery'   =>  $day_before_surgery,
-        'time_of_execution'    =>  $executiontime,
-        'comments'             =>  $comments,
+        'content_temp_id'      => $content_temp_id,
+        'que_temp_id'          => $que_temp_id,
+        'day_before_surgery'   => $day_before_surgery,
+        'time_of_execution'    => $executiontime,
+        'comments'             => $comments,
      );
+    //  dd($data);
+     
      if(!empty($id)){
         $data['updated_by'] = $created_by; 
         Scheduler::where('id',$id)->update($data);
@@ -71,8 +76,11 @@ class SchedulerController extends Controller {
             $configTZ = config('app.timezone');
             $userTZ   = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
 			//DB::enableQueryLog();
-            $data     = Scheduler::with('content')->get();   
-        //    dd($data);
+            $data = Scheduler::with(['content', 'questionnaire'])
+                ->orderBy('id', 'DESC')
+                ->get();
+ 
+           // dd($data);
             return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($row){  
@@ -95,21 +103,15 @@ class SchedulerController extends Controller {
     public function populateSchedulerData($schedulerId)
     {
         $schedulerId   = sanitizeVariable($schedulerId);
-        $data = Scheduler::self($schedulerId)->population(); 
-        // $data = Scheduler::with('schedulerActivity')->where('id',$schedulerId)->population(); 
-        // dd($data); 
-
-        // $data = (Scheduler::self($schedulerId) ? Scheduler::self($schedulerId)->population() : "");
-        // dd($data);
-        // $paramdata    = Activity::where('activity_id',$data->activity_id)->where('status',1)->get()->toArray(); 
-
-  
-        // if($paramdata){ 
-        //    $activityparamdata      = array('paramdata'=>$paramdata);
-        //    $activitydata['static'] = array_merge($activitydata['static'], $activityparamdata);
-        // }
+        $data = Scheduler::with(['content', 'questionnaire'])
+            ->where('id', $schedulerId)
+            ->first();
+      
         $result['edit_scheduler_form'] = $data;
+        // dd($result);   
         return $result; 
     }
 
+
+   
 }

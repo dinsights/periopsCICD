@@ -16,23 +16,29 @@ class PasswordReset extends Model
         "token"
     ];
 
-    public static function createRequest($Auth, $login_as)
+    // public static function createRequest($Auth, $login_as)
+    // { 
+    //     $token = createHash(self::HASH_LENGTH);
+    //     // dd($Auth['email']);
+    //    if ($login_as=='1'){
+    //                 $rcare_user = User::where('email',$Auth['email'])->update([
+    //                     "token" => $token
+    //                 ]);
+    //                 // dd($rcare_user);
+
+    //     }elseif ($login_as=='2') {
+    //                 $rcare_user = Users::where('email',$Auth['email'])->update([
+    //                     "token" => $token
+    //                 ]);
+    //                 // dd($rcare_user);
+    //     }
+          
+    // }
+
+    public static function createRequest($Auth)
     { 
         $token = createHash(self::HASH_LENGTH);
-        // dd($Auth['email']);
-       if ($login_as=='1'){
-                    $rcare_user = User::where('email',$Auth['email'])->update([
-                        "token" => $token
-                    ]);
-                    // dd($rcare_user);
-
-        }elseif ($login_as=='2') {
-                    $rcare_user = Users::where('email',$Auth['email'])->update([
-                        "token" => $token
-                    ]);
-                    // dd($rcare_user);
-        }
-          
+        $rcare_user = Users::where('email',$Auth['email'])->update(['token' => $token,'token_expires_at' => Carbon::now()->addHours(24)]);  
     }
 
 }

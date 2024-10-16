@@ -1056,7 +1056,7 @@ $(document).ready(function(){
 
 	
      //var module_id = {{$data->module_id}};
-     //var surgery = {{$data->surgery}};
+     var surgery = {{$data->surgery}};
     // var submodule_id = {{$data->component_id}};
     // var stage_id = {{($data->stage_id != "") ? $data->stage_id : 0 }};
     // var stage_code = {{ ($data->stage_code != "") ? $data->stage_code : 0 }}
@@ -1066,7 +1066,7 @@ $(document).ready(function(){
     //util.updateSubModuleList(parseInt(module_id), $("#sub_module"), parseInt(submodule_id));
    // util.updateStageList(parseInt(submodule_id), $("#stages"), parseInt(stage_id));
     //util.updateStageCodeList(parseInt(stage_id), $("#stage_code"), parseInt(stage_code));
-     //$("#surgery").val(surgery);
+     $("#surgery").val(surgery);
     $("[name='module']").on("change", function () {
         util.updateSubModuleList(parseInt($(this).val()), $("#sub_module"));
     });

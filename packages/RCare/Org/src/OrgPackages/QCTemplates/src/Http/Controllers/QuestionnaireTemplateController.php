@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate;
 use RCare\Org\OrgPackages\QCTemplates\src\Models\TemplateTypes;
 use RCare\Org\OrgPackages\Modules\src\Models\Module;
+use RCare\Org\OrgPackages\Medication\src\Models\Medication;
 use RCare\Org\OrgPackages\Modules\src\Models\ModuleComponents;
 use RCare\Org\OrgPackages\Stages\src\Models\Stage;
 use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
@@ -27,8 +28,9 @@ class QuestionnaireTemplateController extends Controller
             $check_module_name = DB::select("SELECT * FROM ren_core.modules WHERE LOWER(module) ='".strtolower($module_name)."'");
             $module_id = $check_module_name[0]->id;
             $data = QuestionnaireTemplate::where('module_id',$module_id)->where('template_type_id',5)
-            ->where('status', '!=' , 2)->with('module','components','template','users','stage','step')
+            ->where('status', '!=' , 2)->with('module','components','template','users','stage','step', 'surgery')
             ->orderBy('updated_at','desc')->get();
+			dd($data);
             // $data = QuestionnaireTemplate::with('module','components')->where('status',1)->get();
             return Datatables::of($data)
             ->addIndexColumn()
@@ -287,16 +289,18 @@ class QuestionnaireTemplateController extends Controller
             if($user_role == 2){
                 $data = DB::select("select a.id as \"DT_RowId\", content_title, a.status, a.sequence, 
                 to_char(a.updated_at at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as updated_at,
-                a.id FROM ren_core.questionnaire_templates as a 
+                a.id, s.name as surgery FROM ren_core.questionnaire_templates as a 
                 inner join ren_core.users u on u.id = a.created_by
+				inner join ren_core.surgery s on a.surgery = s .id
                 WHERE  a.module_id='".$module_id."' AND  template_type_id = 6  and a.status =1 and (u.id ='".$user_id."' 
                 OR (a.created_by IN (SELECT u1.id FROM ren_core.users u1 WHERE u1.role!= 2))) order by a.updated_at DESC"); //and a.status != 2
             
             }else{
                 $data = DB::select("select a.id as \"DT_RowId\", content_title, a.status, a.sequence,
                 to_char(a.updated_at at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as updated_at,
-                a.id FROM ren_core.questionnaire_templates as a 
+                a.id, s.name as surgery FROM ren_core.questionnaire_templates as a 
                 inner join ren_core.users u on u.id = a.created_by
+				inner join ren_core.surgery s on a.surgery = s .id
                 WHERE  a.module_id='".$module_id."' AND  template_type_id = 6 and a.status =1
                 and (a.created_by IN (SELECT u1.id FROM ren_core.users u1 WHERE u1.role!= 2))  order by a.updated_at DESC"); //and a.status != 2
             }

@@ -39,7 +39,7 @@
 @section('page-js')
 <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
-<script type="text/javascript">
+<script type="text/javascript"> 
     var renderProvidersTable =  function() {
         var columns=[
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
@@ -48,7 +48,6 @@
             {data: 'speciality', name: 'speciality'},
             {data: 'number', name: 'number'},
             {data: 'email', name: 'email'},
-            {data: 'address', name: 'address'},
             {data: 'created_by_name', name: 'created_by_name'},
             {data: 'updated_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
                    if (value === null) return "";

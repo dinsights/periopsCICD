@@ -69,4 +69,10 @@ class Medication extends Model
     {
         return $this->belongsTo('RCare\Org\OrgPackages\Medication\src\Models\Category','sub_category');
     }
+	
+	public function questionnaireTemplates()
+    {
+        return $this->hasMany('RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate');
+    }
+	
 }

@@ -601,7 +601,7 @@ class FormServiceProvider extends ServiceProvider
                 }
 
                 $options = array_unique($options);
-                echo RCare\System\Support\Form::select("All Practices", $name, $options, $attributes, $selected);
+                echo RCare\System\Support\Form::select("All Clinics", $name, $options, $attributes, $selected);
             ?>';
             //$options    = ["0" => "All"];
         });
@@ -1216,12 +1216,12 @@ class FormServiceProvider extends ServiceProvider
                $options = array_unique($options);
                echo RCare\System\Support\Form::select("Primary Care Provider (PCP)", $name, $options, $attributes, $selected);
            ?>';
-       });
+       }); 
 
 
         Blade::directive("selectpcpprovider", function ($expression) {
-             return '<?php
-                $params     = [' . $expression . '];
+             return '<?php 
+                $params     = [' . $expression . ']; 
                 $name       = $params[0];
                 $attributes = defaultParameter($params, 1, []);
                 $selected   = defaultParameter($params, 2, "");
@@ -1229,8 +1229,8 @@ class FormServiceProvider extends ServiceProvider
                 foreach (RCare\Org\OrgPackages\Providers\src\Models\Providers::activePCPProvider() as $providers) {
                     $options[$providers->id] = $providers->f_name. "  " . $providers->l_name ;
                 }
-                $options = array_unique($options);
-                echo RCare\System\Support\Form::select("Primary Care Provider (PCP)", $name, $options, $attributes, $selected);
+                $options = array_unique($options);  
+                echo RCare\System\Support\Form::select("Physician", $name, $options, $attributes, $selected);
             ?>';
         });
 
@@ -1437,6 +1437,23 @@ class FormServiceProvider extends ServiceProvider
                 }
                 $options = array_unique($options);
                 echo RCare\System\Support\Form::select("Module", $name, $options, $attributes, $selected);
+            ?>';
+        });
+
+        
+
+        Blade::directive("selectdesiciontitle", function ($expression) {
+            return '<?php
+                $options       = [];
+                $params        = [' . $expression . ']; 
+                $name          = $params[0];
+                $attributes    = defaultParameter($params, 1, []);
+                $selected      = defaultParameter($params, 2, "");
+                foreach (RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::all() as $content) {
+                    $options[$content->id] = $content->content_title;
+                } 
+                $options = array_unique($options);
+                echo RCare\System\Support\Form::select("Question Title", $name, $options, $attributes, $selected);
             ?>';
         });
 

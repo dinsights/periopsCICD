@@ -28,8 +28,7 @@
                     <th width='10px'>Clinic </th>
                     <th width='10px'>Speciality</th>
                     <th width='10px'>Phone Number</th>
-                    <th width='10px'>Email ID</th>     
-                    <th width='10px'>Address</th>   
+                    <th width='10px'>Email ID</th>   
                     <th width='10px'>Last Modifed By</th>
                     <th width='10px'>Last Modifed On</th>    
                     <th width='10px'>Action</th>
@@ -84,37 +83,29 @@
                                     @text("f_name", ["id" => "f_name", "class" => "capital-first "])
                                 </div>
                                 <div class="col-md-4 form-group mb-3">
-                                    <label for="username"><span class="error">*</span> Last Name</label>
+                                    <label for="username">Middle Name</label>
                                     @text("m_name", ["id" => "m_name","class" => "capital-first"])
                                 </div>
                                 <div class="col-md-4 form-group mb-3">
                                     <label for="username"><span class="error">*</span> Last Name</label>
                                     @text("l_name", ["id" => "l_name","class" => "capital-first"])
                                 </div>
-                                <div class="col-md-6 form-group mb-3">
+                                <!-- <div class="col-md-6 form-group mb-3">
                                     <label>Date of Birth</label>
                                     @date("dob",["id" =>"dob"])
                                 </div>
                                 <div class="col-md-6 form-group mb-3">
                                     <label>Gender</label>
                                     @select("Gender", "gender", [ 0 => "Male", 1 => "Female"], ['id' => 'gender'])
-                                </div>
-                                <div class="col-md-6 form-group mb-3" > 
-                                    <label for="extn">Licenese Number</label>
-                                    @text("licenese_number", ["id" =>"licenese_number"])
-                                </div>
-                                <div class="col-md-6 form-group mb-3" > 
-                                    <label for="extn">Qualification</label>
-                                    @text("qualification", ["id" =>"qualification"])
-                                </div>
-                                <div class="col-md-6  form-group mb-3 ">
+                                </div> -->
+                                <div class="col-md-12  form-group mb-3 ">
                                 <label for="physicianname">Email <span class='error'>*</span></label>
                                 @email('email',["id" => "email"])
                                 </div> 
-                                <div class="col-6 form-group mb-3">
+                                <!-- <div class="col-6 form-group mb-3">
                                     <label for="city">City</label>
                                     @text("city", ["id" => "city", "class" => "capitalize"])
-                                </div>
+                                </div> -->
                                 <div class="col-md-6 form-group mb-3">
                                   <label>Country Code</label>
                                   @selectcountrycode("country_code", ["id" => "country_code"]) 
@@ -123,10 +114,20 @@
                                 <label for="name">Phone Number<span class='error'>*</span></label>
                                 @phone('phone',["id"=>"phone"])
                                 </div> 
-                                <div class="col-md-12  form-group mb-3 ">
+                                <!-- <div class="col-md-12  form-group mb-3 ">
                                 <label for="physicianname">Address<span class='error'>*</span></label>
                                 @text('address',["id"=>"address"])
+                                </div> -->
+                                
+                                <div class="col-md-6 form-group mb-3" > 
+                                    <label for="extn">Licenese Number</label>
+                                    @text("licenese_number", ["id" =>"licenese_number"])
                                 </div>
+                                <div class="col-md-6 form-group mb-3" > 
+                                    <label for="extn">Qualification</label>
+                                    @text("qualification", ["id" =>"qualification"])
+                                </div>
+                                
                               </div>
                             </div> 
                             <div class="card-footer">
@@ -228,23 +229,15 @@
                   <label for="username"><span class="error">*</span> Last Name</label>
                   @text("l_name", ["id" => "l_name","class" => "capital-first"])
               </div>
-              <div class="col-md-6 form-group mb-3">
+              <!-- <div class="col-md-6 form-group mb-3">
                   <label><span class="error">*</span>Date of Birth</label>
 									@date("dob")
               </div>
               <div class="col-md-6 form-group mb-3">
                   <label><span class="error">*</span>Gender</label>
                   @select("Gender", "gender", [ 0 => "Male", 1 => "Female"])
-              </div>
-              <div class="col-md-6 form-group mb-3" > 
-                  <label for="extn">Licenese Number</label>
-                  @text("licenese_number", ["id" =>"licenese_number"])
-              </div>
-              <div class="col-md-6 form-group mb-3" > 
-                  <label for="extn">Qualification</label>
-                  @text("qualification", ["id" =>"qualification"])
-              </div>
-              <div class="col-md-6  form-group mb-3 ">
+              </div> -->
+              <div class="col-md-12  form-group mb-3 ">
                <label for="physicianname">Email <span class='error'>*</span></label>
                @email('email')
               </div> 
@@ -256,10 +249,10 @@
                   <label for="repassword"><span class="error">*</span> Confirm Password</label>
                   @password("password_confirmation", ["id" => "password_confirmation",  "placeholder" => "Confirm password"])
               </div>
-              <div class="col-6 form-group mb-3">
+              <!-- <div class="col-6 form-group mb-3">
                   <label for="city">City</label>
                   @text("city", ["id" => "city", "class" => "capitalize"])
-              </div>
+              </div> -->
               <div class="col-md-6 form-group mb-3">
 								<label><span class="error">*</span>Country Code</label>
 								@selectcountrycode("country_code", ["id" => "country_code"]) 
@@ -268,10 +261,19 @@
                <label for="name">Phone Number<span class='error'>*</span></label>
                @phone('phone')
               </div> 
-              <div class="col-md-12  form-group mb-3 ">
+              <!-- <div class="col-md-12  form-group mb-3 ">
                <label for="physicianname">Address<span class='error'>*</span></label>
                @text('address')
+              </div> -->
+              <div class="col-md-6 form-group mb-3" > 
+                  <label for="extn">Licenese Number</label>
+                  @text("licenese_number", ["id" =>"licenese_number"])
               </div>
+              <div class="col-md-6 form-group mb-3" > 
+                  <label for="extn">Qualification</label>
+                  @text("qualification", ["id" =>"qualification"])
+              </div>
+
             </div>
           </div> 
         </div> 

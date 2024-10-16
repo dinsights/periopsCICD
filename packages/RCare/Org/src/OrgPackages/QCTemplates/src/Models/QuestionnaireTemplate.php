@@ -1,6 +1,7 @@
 <?php
 
 namespace RCare\Org\OrgPackages\QCTemplates\src\Models;
+use RCare\Org\OrgPackages\Medication\src\Models\Medication;
 use Illuminate\Database\Eloquent\Model;
 use Eloquent;
 use RCare\System\Traits\DatesTimezoneConversion;
@@ -42,7 +43,8 @@ class QuestionnaireTemplate extends Model
         'one_time_entry',
         'display_months',
         'score',
-        'tags'
+        'tags',
+        'surgery'
     ];
 
     public function template(){
@@ -75,6 +77,10 @@ class QuestionnaireTemplate extends Model
 
     public function step(){
         return $this->belongsTo('RCare\Org\OrgPackages\StageCodes\src\Models\StageCode','stage_code');
+    }
+	
+	public function surgery(){
+        return $this->belongsTo('RCare\Org\OrgPackages\Medication\src\Models\Medication','surgery');
     }
 
     // public function moduleComponents(){

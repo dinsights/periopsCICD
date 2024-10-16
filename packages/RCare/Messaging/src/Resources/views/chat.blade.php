@@ -39,9 +39,11 @@ Message Log
                          @selectgrppractices("practicesgrp", ["class" => "select2","id" => "practicesgrp"]) 
                     </div> -->
                     <div class="col-md-2 form-group mb-3">
-                        <label for="practicename">Practice</label>
-                          @selectGroupedPractices("practices",["id" => "practices", "class" => "form-control select2"])                         
+                        <label for="practicename">Clinic</label>
+                          @selectpractices("practices",["id" => "practices", "class" => "form-control select2"])                         
                     </div>
+                    <input type="hidden" name="caremanager" id="caremanagerid" value="<?php echo session()->get('userid');?>">
+                    <input type="hidden" name="modules" id="modules" value="<?php echo session()->get('role');?>">
                     <div class="col-md-2 form-group mb-3" style="display:none">
                         <label for="caremanagername">Care Manger</label>
                         @selectcaremanagerwithAll("caremanagerid", ["class" => "select2","id" => "caremanagerid", "placeholder" => "Select Users"])
@@ -425,7 +427,7 @@ Message Log
         var id = $('#caremanagerid').val();
         if(id == ''){
                 id = null;
-            }
+        }
             $("#preloader").show();
         $.ajax({
                     type: 'get',
@@ -487,7 +489,7 @@ Message Log
             $("#"+id).addClass('active_chat');
             var patient_id = $("#hidden_id").val(); 
             var module_id = 3;//$("input[name='module_id']").val();
-            util.getPatientPreviousMonthCalender(patient_id,module_id);
+            //util.getPatientPreviousMonthCalender(patient_id,module_id);
             var regis =  $("input[name='regi_mnth']").val();
             var d = new Date();
             var currentMonth= moment().format("MM");
@@ -516,13 +518,6 @@ Message Log
                     document.getElementsByClassName('msg_history')[0].scrollTop = document.getElementsByClassName('msg_history')[0].scrollHeight;
                     var year = (new Date).getFullYear();
                     var month = (new Date).getMonth() + 1; 
-                    util.updateBillableNonBillableAndTickingTimer(id, '3');
-                    util.getPatientDetails(id,{{getPageModuleName()}});
-                    util.getPatientPreviousMonthNotes(id, {{getPageModuleName()}}, month, year);
-                    util.getPatientCareplanNotes(id, {{getPageModuleName()}});
-                    util.getPatientStatus(id, 3);
-                    util.gatCaretoolData(id, {{getPageModuleName()}});
-                    util.getToDoListData(id, {{getPageModuleName()}});
                 },
             });
             //alert($('.active_chat').attr('id'));

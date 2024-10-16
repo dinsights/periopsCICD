@@ -13,11 +13,14 @@ use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers;
 
+use RCare\Org\OrgPackages\Practices\src\Models\Practices;
+
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
 use RCare\Patients\Models\Patients;
 use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
 use RCare\Patients\Http\Requests\PatientAddRequest;
+use RCare\Patients\Http\Requests\PatientUpdateRequest;
 use Session;
 use Hash;
 use Validator, Redirect, Response;
@@ -64,9 +67,11 @@ class PatientController extends Controller
 
     public function fetching(Request $request){
         $patient_id   = sanitizeVariable($request->route('id'));
-        $patient = Patients::with('practices')->with('medication')->where('pid',$patient_id)->get();
+        $patient = Patients::with('practices')->where('pid',$patient_id)->get();
+
+        $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
         // dd($patient[0]->practices['name']);
-        return view('Patients::patient.patient-details', compact('patient'));
+        return view('Patients::patient.patient-details', compact('patient','medication'));
     }
   
     public function getTemplateQuestion($patientId ,$moduleId, $componentId, $stageID, $stepId){
@@ -82,7 +87,7 @@ class PatientController extends Controller
         $patientId  = sanitizeVariable($request->route('id')); 
         $base_url = strtolower(URL::to('/')); 
         // dd($patientId);
-        $patient_details = Patients::where('pid',$patientId)->get(); 
+        $patient_details = Patients::where('pid',$patientId)->where('status',1)->get(); 
 
         if($patient_details[0]->text_consent != 1){
             return response(['Message' =>'Patient has not given consent to send text message']);
@@ -106,21 +111,30 @@ class PatientController extends Controller
             $temp_id = $take_template_decision_tree[0]->question_id;
         }else{
             $temp_id = 0;
+            return response(['Message' => 'Please add Template for this surgery.']);
         }
        
-        $url = $base_url.'/questionnaire/'.$patientId.'/'.$temp_id;
+        $url = $base_url.'/questionnaire/'.$patientId.'/'.$temp_id; 
         // dd($url);
         if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
             return response(['Message' =>"Please ask administrator to add the contact number with country code for Question Link."]);
         }else{
              $receiverNumber = $country_code.''.$mob;
-             $text_message = "Hello ".$patient_name.", This message is sent from PeriOps Ortho Team. We would request you to please fill up the survey on the following link. ".$url;//"Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
+             $text_message = "Hello ".$patient_name.", Please fill out the following form to provide us with key medical information. By providing this information, we can better tailor and improve our services for you.".$url;
+             //"Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
              $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
              return response(['Message' =>$msg]);
         }
     }
 
-
+    public function changePatientDataStatus(Request $request){
+        $id = sanitizeVariable($request->id);  
+        $row = Patients::find($id);
+        $row->status=!$row->status;
+        $row->save();
+        // $PatientSurgery = (PatientSurgery::self($id) ? PatientSurgery::self($id)->population() : "");
+        // return $PatientSurgery;
+    } 
 
     public function changeStatusPatientSurgeryData(Request $request){
         $id = sanitizeVariable($request->id);  
@@ -135,7 +149,6 @@ class PatientController extends Controller
        DB::beginTransaction();
         try {
                 $enrollment_consent = array(
-                    'patient_id'   => $patient_id,
                     'enrollment_consent' => 1
                 );
                 Patients::where('pid',$patient_id)->update($enrollment_consent);
@@ -257,13 +270,12 @@ class PatientController extends Controller
              $practice = sanitizeVariable($request->route('practice_id'));
         }else{
             $provider = $logged_in_id;
-            $get_details = Providers:://where('physician_id',$provider)->
-            where('is_active',1)->get();
+            $get_details = Providers::where('physician_id',$provider)->where('is_active',1)->get();
             $practice = $get_details[0]->practice_id;
         }
         if ($role!= 2) {
-            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.suffix,p.email,p.mob,p.dob,pp.name as pracname,
-            p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date from patients.patient_new as p 
+            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.suffix,p.email,p.mob,p.dob,pp.name as pracname, u.f_name,u.l_name,
+            p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date,qt.template_id,p.enrollment_consent,p.text_consent from patients.patient_new as p 
             left join (SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
                 FROM patients.patient_surgery ps
                 WHERE ps.id = (
@@ -272,9 +284,14 @@ class PatientController extends Controller
                     WHERE ps2.patient_id = ps.patient_id
                 )) as ps1 on ps1.patient_id=p.pid
             left join ren_core.practices as pp on pp.id = p.practice_id
+            left join ren_core.practices as pr on pr.id = p.provider_id
+            left join ren_core.users as u on u.id = p.provider_id
             left join ren_core.surgery as s on s.id = ps1.surgery_id
-            where 1=1 ";
+            left join ccm.questionnaire_templates_usage_history qt on p.pid = qt.uid and qt.step_id = 0
+            where p.status =1";
+            
             // Add search filters conditionally
+           // left join ccm.questionnaire_templates_usage_history qt on p.pid = qt.uid and qt.step_id = 0
             if (($patient)!='null') {
                 $qry .= " AND p.id = $patient";
             }
@@ -292,11 +309,11 @@ class PatientController extends Controller
             }
             
             // Group by clause
-            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name, p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date order by id desc";
+            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name,p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, qt.template_id,p.enrollment_consent,p.text_consent order by id desc";
    
         }else{
-            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.suffix,p.email,p.mob,p.dob,pp.name as pracname,
-            p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date from patients.patient_new as p 
+            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.suffix,p.email,p.mob,p.dob,pp.name as pracname, u.f_name,u.l_name,
+            p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date,qt.template_id,p.enrollment_consent,p.text_consent from patients.patient_new as p 
             left join (SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
                 FROM patients.patient_surgery ps
                 WHERE ps.id = (
@@ -305,26 +322,24 @@ class PatientController extends Controller
                     WHERE ps2.patient_id = ps.patient_id
                 )) as ps1 on ps1.patient_id=p.pid
             left join ren_core.practices as pp on pp.id = p.practice_id
+            left join ren_core.practices as pr on pr.id = p.provider_id
+            left join ren_core.users as u on u.id = p.provider_id
             left join ren_core.surgery as s on s.id = ps1.surgery_id
-            where 1=1"; //p.provider_id = '".$logged_in_id."'
+            left join ccm.questionnaire_templates_usage_history qt on p.pid = qt.uid and qt.step_id = 0
+            where p.status =1 and p.provider_id = '".$logged_in_id."' and  p.practice_id = '".$practice."'";
+
             // Add search filters conditionally 
-            if (($patient)!='null') { 
-                $qry .= " AND p.id = $patient ";
-            }  
-            if (($practice)!='null') {
-                $qry .= " AND p.practice_id= $practice ";
-            }
             if (($provider)!='null') {
-                $qry .= " AND p.provider_id = $logged_in_id ";
+                $qry .= " AND p.provider_id = $provider";
             }
             if (($surgery_date)!='null') {
-                $qry .= " AND ps1.surgery_date = '".$surgery_date."' ";
+                $qry .= " AND ps1.surgery_date = '".$surgery_date."'";
             }
             if (($que_status)!='null') {
-                $qry .= " AND p.que_status = $que_status ";
+                $qry .= " AND p.que_status = $que_status";
             }
             // Group by clause
-            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name, p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date order by id desc";
+            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name, p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, qt.template_id, p.enrollment_consent, p.text_consent order by id desc";
 
         }
         // dd($qry); 
@@ -332,10 +347,18 @@ class PatientController extends Controller
         return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) { 
-                $btn = '<a href="patientdetails/'.$row->pid.' "title="Start" ><i class="text-20 i-Next1" style="color: #2cb8ea;"></i></a>';
-                $btn = $btn. '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'" data-original-title="Edit" class="edit" 
-                title="info"><i class=" editform i-eyes"></i></a>';   
-                return $btn;
+                $btn = '<a href="patientdetails/'.$row->pid.'" title="Start">
+                     <i class="text-20 i-Next1" style="color: #2cb8ea;"></i></a>';
+                $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->pid.'" class="editPatient" title="Edit Patient">
+                            <i class="text-20 i-Pen-4" style="color: #2cb8ea;"></i>
+                        </a>';
+
+                $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->pid.'" class="deletePatient" title="Delete Patient">
+                            <i class="text-20 i-Close-Window" style="color: red;"></i> <!-- Red trash icon -->
+                    </a>';
+
+            return $btn;
+
             })
             ->addColumn('add', function ($row) {
                 $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'" 
@@ -351,8 +374,15 @@ class PatientController extends Controller
             ->rawColumns(['action', 'add','questions']) 
             ->make(true); 
     } 
+
     
- 
+    
+    
+    public function getPopulatepatient(Request $request){    
+        $patientId = sanitizeVariable($request->route('id'));
+        $PatientEditData = (patients::getpatient($patientId) ? patients::getpatient($patientId)->population() : "");
+        return $PatientEditData;     
+    }
 
     public function savePatientSurgeryData(Request $request){
         $surgery              = sanitizeVariable($request->surgery_id);
@@ -580,7 +610,7 @@ class PatientController extends Controller
  
     public function savepatientRegistration(PatientAddRequest $request) { //
     if(session()->get('role')!=2){
-        $provider_id = session()->get('userid');
+        $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
         $practice_id = sanitizeVariable($request->practice_id);
     }else{ 
         $provider_id = session()->get('userid');
@@ -588,6 +618,8 @@ class PatientController extends Controller
         $provider_id = $get_phy_prac[0]->physician_id;
         $practice_id = $get_phy_prac[0]->practice_id;
     }
+    $get_practice_name =  Practices::where('id',$practice_id)->get();
+    // dd($get_practice_name);
     $fname =  sanitizeVariable($request->fname);
     $lname =  sanitizeVariable($request->lname);
     $mname =  sanitizeVariable($request->mname);
@@ -597,7 +629,7 @@ class PatientController extends Controller
     $dob =  sanitizeVariable($request->dob);
     $mob =  sanitizeVariable($request->mob);
     $city =  sanitizeVariable($request->city);
-    $state =  sanitizeVariable($request->state);
+    $state =  sanitizeVariable($request->state); 
     $address =  sanitizeVariable($request->address);
     $zipcode =  sanitizeVariable($request->zipcode);
     $country_code = sanitizeVariable($request->country_code);
@@ -630,7 +662,7 @@ class PatientController extends Controller
             $patient    = Patients::createFromRequest($patient_data);
             $patient_id = $patient->pid;
             $phoneNumber = $country_code.''.$mob;
-            $text = 'By providing your phone number, you consent to receive recurring automated text messages from PeriOps Ortho. Message and data rates may apply. Consent is not required for purchase. Text STOP to opt out and HELP for assistance. Message frequency varies based on interaction. For more information, visit https://www.perioportho.com/privacy-policy.';
+            $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit https://www.perioportho.com/privacy-policy.';
             sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
             // DB::commit();
             // // return response(['patient_id' =>$patient_id]);
@@ -640,6 +672,51 @@ class PatientController extends Controller
         // }
 
     }
+    
+    public function updatePatientDetails(PatientUpdateRequest $request) { //
+         $patient_Id = sanitizeVariable($request->hidden_patient_id);
+        if(session()->get('role')!=2){
+            $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
+            $practice_id = sanitizeVariable($request->practice_id);
+        }else{ 
+            $provider_id = session()->get('userid');
+            $get_phy_prac = Providers::where('physician_id',$provider_id)->get();  
+            $provider_id = $get_phy_prac[0]->physician_id;
+            $practice_id = $get_phy_prac[0]->practice_id;
+        }
+        $fname =  sanitizeVariable($request->fname);
+        $lname =  sanitizeVariable($request->lname);
+        $mname =  sanitizeVariable($request->mname);
+        $suffix = sanitizeVariable($request->suffix);
+        $gender = sanitizeVariable($request->gender);
+        $email =  sanitizeVariable($request->email);
+        $dob =  sanitizeVariable($request->dob);
+        $mob =  sanitizeVariable($request->mob);
+        $country_code = sanitizeVariable($request->country_code);
+        $city =  sanitizeVariable($request->city);
+        $state =  sanitizeVariable($request->state); 
+        $address =  sanitizeVariable($request->address);
+        $zipcode =  sanitizeVariable($request->zipcode);
+        $patient_data = array(
+            'practice_id'                => $practice_id,
+            'provider_id'                => $provider_id,
+            'fname'                      => $fname, 
+            'mname'                      => $mname,
+            'lname'                      => $lname,
+            'country_code'               => $country_code,
+            'mob'                        => $mob,
+            'dob'                        => $dob,
+            'email'                      => $email,
+            'gender'                     => $gender,
+            'city'                       => $city,
+            'state'                      => $state,
+            'address'                    => $address,
+            'zipcode'                    => $zipcode,
+        ); 
+        // dd($patient_data);
+        Patients::where('pid',$patient_Id)->update($patient_data);
+            
    
+    }   
 
 }

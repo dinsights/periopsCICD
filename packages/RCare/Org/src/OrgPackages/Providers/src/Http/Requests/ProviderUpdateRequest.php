@@ -29,10 +29,10 @@ class ProviderUpdateRequest extends FormRequest
                 'l_name'                => 'required|alpha_spaces|max:50',
                 // 'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email,'.$request->id,
                 'country_code'          => 'required',
-                'dob'                   => 'required',
-                'gender'                => 'required',
+                // 'dob'                   => 'required',
+                // 'gender'                => 'required',
                 // 'number'                => 'required',
-                'address'          => 'required',
+                // 'address'          => 'required',
             ]
         );
 

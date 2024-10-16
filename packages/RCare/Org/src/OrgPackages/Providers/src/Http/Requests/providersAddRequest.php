@@ -2,6 +2,9 @@
 namespace RCare\Org\OrgPackages\Providers\src\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 // use Illuminate\Http\Request; 
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Http\Request;
 
 class providersAddRequest extends FormRequest
 {
@@ -23,18 +26,32 @@ class providersAddRequest extends FormRequest
     public function rules()
     {
         return validationRules(True,
-            [   'practice_id'          =>'required|integer', 
-                'speciality_id'        =>'nullable|integer',
-                'address'              =>'required|address|min:3',
+            [   'practice_id'           => 'required|integer', 
+                'speciality_id'         => 'nullable|integer',
+                // 'address'               => 'required|address|min:3',
                 'f_name'                => 'required|alpha_spaces|max:50', 
                 'l_name'                => 'required|alpha_spaces|max:50',
-                'email'                 => 'required|email|unique:ren_core.users,email',
-                'password'              => 'required|min:6|confirmed', 
-                'role'                  => 'required|integer',
+                // 'email'                 => 'required|email|unique:ren_core.users,email',
+                'email' => [
+                    'required',
+                    'email:rfc,dns',
+                    Rule::unique('ren_core.users', 'email')->where(function ($query) {
+                        return $query->where('status', 1);
+                    }),
+                ],
+                'password' => [
+                    'required',
+                    'confirmed',
+                    Password::min(8)
+                        ->mixedCase()
+                        ->numbers()
+                        ->symbols(),
+                ],
+                // 'role'                  => 'required|integer',
                 'country_code'          => 'required',
-                'dob'                   => 'required',
-                'phone'                => 'required',
-                'gender'                => 'required',
+                // 'dob'                   => 'nullable',
+                'phone'                 => 'required',
+                // 'gender'                => 'nullable',
             ]
         );
 
