@@ -129,12 +129,12 @@
 <input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
 <?php if(session()->get('role')!=2){?>
     <div class="col-md-6 form-group mb-3">
-    <label for="providername">Physician</label>
+    <label for="providername"><span class="error">*</span> Physician</label>
          @selectpcpprovider("provider_id", ["id" => "provider_inside_drp"]) 
     </div>
   
     <div class="col-md-6 form-group mb-3">
-    <label for="practicename">Clinic</label>
+    <label for="practicename"><span class="error">*</span> Clinic</label>
         @selectpracticespcp("practice_id", ["id" => "practices_inside_drp"]) 
     </div>
 <?php }?>
@@ -606,25 +606,22 @@
             },
             {data: 'add', name: 'add', orderable: false, searchable: false},
 
-            {data: 'total_ques_resp', name:'total_ques_resp',
+            {data: 'total_questions', name:'total_questions', 
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
-                        return full['total_ques_resp'];
+                        return full['total_questions'];
                     }
-                    return '2';
-                }
+                    return '';
+                },
+                orderable: false
             },
 
-            {data: 'template_id', name:'template_id',
+            {data: 'answer_count.total_answers', name:'answer_count.total_answers',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
-                        return 0;
+                        return full['answer_count.total_answers'];
                     }
-                    if(full['questions'] =='' || full['questions'] == 'NULL'){
-                                return '';
-                        }
-                        return '1';
-                    
+                    return '';
                 } ,
                 orderable: false
             },
@@ -662,7 +659,7 @@
                         return full['questions'];
                     }
                     return ''; 
-                }
+                } 
             }, 
             // {data: 'questions', name: 'questions', orderable: false, searchable: false},
             {data: 'action', name: 'action', orderable: false, searchable: false},
@@ -750,8 +747,10 @@
                 var pid = change_date_format[0];
                 $("#patient_id").val(change_date_format[0]);
                 $("#surgery_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
-                 getSurgeryPatientList(pid);
-               
+                getSurgeryPatientList(pid);
+                $("input").removeClass("is-invalid");
+                $("select").removeClass("is-invalid");
+                $('.invalid-feedback').html(''); 
               
             });
             

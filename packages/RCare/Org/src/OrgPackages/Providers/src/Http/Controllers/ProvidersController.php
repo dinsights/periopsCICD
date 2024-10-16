@@ -238,7 +238,7 @@ class ProvidersController extends Controller {
         $id = sanitizeVariable($id);
         $search = Providers::find($id);
         $phy_id  = $search->physician_id;
-        // $row = Users::find($phy_id);
+        $row = Users::find($phy_id);
         $row->status=!$row->status;
         $row->save();
         // if($row->save()) {

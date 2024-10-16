@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>PeriOps</title> 
+    <title>PeriOp</title> 
     <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,400i,600,700,800,900" rel="stylesheet">
     <link rel="stylesheet" href="{{asset('assets/styles/css/themes/lite-purple.min.css')}}">
 </head>
 <body>
-    <div class="auth-layout-wrap" style="">
+    <div class="auth-layout-wrap" style="background:#55b6d2;">
         <div class="auth-content" id="hd_login">
             <div class="card o-hidden">
                 <div class="row">

@@ -329,14 +329,14 @@ class PatientController extends Controller
             where p.status =1 and p.provider_id = '".$logged_in_id."' and  p.practice_id = '".$practice."'";
 
             // Add search filters conditionally 
-            if (($patient)!='null') { 
-                $qry .= " AND p.id = $patient ";
-            }  
+            if (($provider)!='null') {
+                $qry .= " AND p.provider_id = $provider";
+            }
             if (($surgery_date)!='null') {
-                $qry .= " AND ps1.surgery_date = '".$surgery_date."' ";
+                $qry .= " AND ps1.surgery_date = '".$surgery_date."'";
             }
             if (($que_status)!='null') {
-                $qry .= " AND p.que_status = $que_status ";
+                $qry .= " AND p.que_status = $que_status";
             }
             // Group by clause
             $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name, p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, qt.template_id, p.enrollment_consent, p.text_consent order by id desc";

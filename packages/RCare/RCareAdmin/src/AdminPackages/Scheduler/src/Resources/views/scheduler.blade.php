@@ -32,7 +32,7 @@
                                 <th>Content Template</th>
                                 <th>Questionnaire Template</th>
                                 <th>Days before Surgery date</th>               
-                                <th>Time of Execution</th> 
+                                <th>Time of Execution (CST)</th> 
                                 <th>Created by</th>
                                 <th>Comments</th> 
                                 <th>Action</th> 
@@ -76,7 +76,7 @@
                                 @text("day_before_surgery", ["id" => "day_before_surgery"])          
                         </div>
                         <div class="col-md-6 form-group mb-3">
-                            <label for="time">Time Execution</label>     
+                            <label for="time">Time Execution (CST)</label>     
                                 @timetext("time_of_execution",["id" => "time_of_execution"])  
                         </div>
                     </div>
@@ -92,7 +92,7 @@
                     <div class="mc-footer">
                         <div class="row">
                             <div class="col-lg-12 text-right">
-                                <button type="submit"  class="btn  btn-primary m-1">Add Scheduler</button>
+                                <button type="submit"  class="btn btn-primary m-1">Save</button>
                                 <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal" >Cancel</button>
                             </div>
                         </div>
@@ -124,7 +124,8 @@ var getSchedulerlisting =  function() {
             {data: 'content.content_title',name:'content.content_title'},
             {data: 'questionnaire.content_title',name:'questionnaire.content_title'},
             {data: 'day_before_surgery', name:'day_before_surgery'},
-            {data: 'time_of_execution_converted',name:'time_of_execution_converted'},
+            {data: 'time_of_execution', name:'time_of_execution'},
+            // {data: 'time_of_execution_converted',name:'time_of_execution_converted'},
             {data:'users',
              mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -150,6 +151,7 @@ var getSchedulerlisting =  function() {
 $('#addScheduler').click(function () {
     $('#add_scheduler_modal').modal('show');
     $('.modal-title').text('Add Scheduler')
+    $('.btn-primary').text('Save');
 });
 
 
@@ -158,6 +160,7 @@ $('body').on('click', '.edit_scheduler', function () {
     $("#hidden_id").val(id);
     $('#add_scheduler_modal').modal('show');
     $('.modal-title').text('Edit Scheduler');
+    $('.btn-primary').text('Update');
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -174,8 +177,8 @@ $('body').on('click', '.edit_scheduler', function () {
             var valueToSelect1 = response['edit_scheduler_form'].que_temp_id;
             $("#que_temp_id").val(valueToSelect1).change();
             $("#day_before_surgery").val(response['edit_scheduler_form'].day_before_surgery);
-            // $("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution); 
-            $("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution_converted);
+            $("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution); 
+            //$("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution_converted);
             $("#comments").val(response['edit_scheduler_form'].comments);
         }
     });

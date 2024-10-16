@@ -21,15 +21,18 @@ use Illuminate\Http\Request;
 use RCare\System\Models\PasswordReset;
 use RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations;
 use RCare\Org\OrgPackages\DomainFeatures\src\Models\DomainFeatures;
-use RCare\Org\OrgPackages\Users\src\Models\RenUserLoginHistory;
+use RCare\Org\OrgPackages\Users\src\Models\RenUserLoginHistory; 
 use RCare\RCareAdmin\AdminPackages\Users\src\Models\User;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use URL;
 use RCare\System\Models\MfaTextingLog;
 use App\Mail\MailPHP;
 
+
 class ForgotPasswordController extends Controller
 {
+    public const HASH_LENGTH = 64;
+
     /*
     |--------------------------------------------------------------------------
     | Password Reset Controller
@@ -61,12 +64,15 @@ class ForgotPasswordController extends Controller
         $base_url = URL::to('/');
         $email_address = sanitizeVariable($request->input('email'));
         $response = array();
+        $message =  array();
         $Auth_check = Users::where('email', $email_address)->first();
             if(!empty($Auth_check)){
+                $token = createHash(self::HASH_LENGTH);
+                $rcare_user = Users::where('email',$email_address)->update(['token' => $token,'token_expires_at' => Carbon::now()->addHours(24)]);  
                 $Auth = Users::where('email', $email_address)->where('status', 1)->first(); 
                 if($Auth){ 
-                   $resetRequest = PasswordReset::createRequest($Auth);
-                    $data = array(
+                //    $resetRequest = PasswordReset::createRequest($Auth);
+                     $data = array(
                         'email'=> $Auth->email,  
                         'name'=> $Auth->f_name.' '.$Auth->l_name, 
                         'url'=> $base_url.'/password/reset/'.$Auth->token,
@@ -77,12 +83,10 @@ class ForgotPasswordController extends Controller
                     'title' => 'PeriOp Reset Password',
                     'body' => $data['message'],
                     'message' =>  'A password request has been requested for this account. If you did not request a password reset, it is encouraged that you change your password in order to prevent any malicious attacks on your account.
-                     Otherwise, proceed by clicking the Reset Password below. The link will be valid for 24 hours.',
-                    'button_text' => 'Reset Password',
-                    'button_url' => strip_tags($data['url']),
+                     Otherwise, proceed by clicking the Reset Password below. The link will be valid for 24 hours. Reset Password -'.strip_tags($data['url']).'',
+                    'button_text' => 'Regards Team PeriOp',
+                    'button_url' => strip_tags($data['link']),
                     'link' => '',
-                    'message1' =>  'Regards Team PeriOp',
-                    'button_url1' => strip_tags($data['link']),
                     
                 ];
                  try {

@@ -26,9 +26,7 @@
 </head>
 
 <body>
-	
-    
-    <div class="auth-layout-wrap" style="background: #fff;">
+    <div class="auth-layout-wrap" style="background:#55b6d2;">
         <div class="auth-content" id="hd_login"> 
             <div class="card o-hidden">
                 <div class="row">

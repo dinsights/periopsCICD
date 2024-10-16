@@ -36,17 +36,17 @@ class SchedulerTest extends Command
         $patient_details = Patients::where('pid', $patientId)->where('status', 1)->first();
 
         if (!$patient_details) {
-            Log::error('Patient not found or inactive.');
+            Log::error('Patient not found or inactive - '.$patientId);
             return 'Patient not found';
         }
 
         if ($patient_details->text_consent != 1) {
-            Log::info('Patient has not given text consent.');
+            Log::info('Patient has not given text consent- '.$patientId);
             return 'Patient has not given text consent';
         }
 
         if ($patient_details->enrollment_consent != 1) {
-            Log::info('Patient has not given enrollment consent.');
+            Log::info('Patient has not given enrollment consent- '.$patientId);
             return 'Patient has not given enrollment consent';
         }
 
@@ -107,7 +107,7 @@ class SchedulerTest extends Command
             // Assuming sendTextMessage is a globally accessible function
             $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
 
-            Log::info('Message sent', ['message' => $msg]);
+            Log::info('Message sent', ['message' => $msg, 'patientId' => $patientId ]); 
             return $msg;
         }
     }

@@ -601,7 +601,7 @@ class FormServiceProvider extends ServiceProvider
                 }
 
                 $options = array_unique($options);
-                echo RCare\System\Support\Form::select("All Practices", $name, $options, $attributes, $selected);
+                echo RCare\System\Support\Form::select("All Clinics", $name, $options, $attributes, $selected);
             ?>';
             //$options    = ["0" => "All"];
         });

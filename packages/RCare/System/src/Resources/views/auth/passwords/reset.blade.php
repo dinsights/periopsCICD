@@ -5,13 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Renova HealthCare</title>
+    <title>PeriOp</title> 
     <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,400i,600,700,800,900" rel="stylesheet">
     <link rel="stylesheet" href="{{asset('assets/styles/css/themes/lite-purple.min.css')}}">
 </head>
 
 <body>
-    <div class="auth-layout-wrap" style="background-image: url({{asset('assets/images/photo-wide-4.jpg')}})">
+    <div class="auth-layout-wrap" style="background:#55b6d2;">
+        <!-- style="background-image: url({{asset('assets/images/photo-wide-4.jpg')}})"> -->
         <div class="auth-content">
             <div class="card o-hidden">
                 <div class="row">
@@ -39,7 +40,7 @@
                                             <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
                                             @error('email')
                                             <span class="invalid-feedback" role="alert">
-                                                <strong>{{ $message }}</strong>
+                                                <strong>{{ $message }}</strong> 
                                             </span>
                                             @enderror
                                         </div>
@@ -94,28 +95,37 @@
                         },
                         password: {
                             required: true,
-                            minlength: 6,
+                            minlength: 8, // At least 8 characters
+                            pwcheck: true // Custom validation rule for password complexity
                         },
-                        password_confirmation : {
-                            minlength : 6,
-                            equalTo : "#password"
+                        password_confirmation: {
+                            required: true,
+                            equalTo: "#password", // Ensure it matches the password field
                         }
                     },
                     messages: {
                         email: {
-                            required: "please Enter your E-Mail Id",
-                            email: "Your email address must be in the format of name@domain.com"
+                            required: "Please enter your email address",
+                            email: "Please enter a valid email address, e.g., name@domain.com"
                         },
                         password: {
-                            required: "please Enter your Password",
-                            minlength: "Your password must be at least 6 characters long"
+                            required: "Please enter your password",
+                            minlength: "The password must be at least 8 characters.",
+                            pwcheck: "The password must contain at least one uppercase letter, one lowercase letter, and one symbol."
                         },
                         password_confirmation: {
-                            required: "please Enter your Confirm Password",
-                            minlength: "Your password must be at Equal to Confirm Password"
-                        },
-                    },
-                });
+                            required: "Please confirm your password",
+                            equalTo: "The password confirmation does not match the password"
+                        }
+                    }
+                }); 
+
+            });
+            // Custom jQuery validator method to check password complexity
+            $.validator.addMethod("pwcheck", function(value) {
+                return /[A-Z]/.test(value) && // Uppercase letter
+                    /[a-z]/.test(value) && // Lowercase letter
+                    /[\W]/.test(value);    // Symbol
             });
 
             $("#update-password").click(function(event){
@@ -136,7 +146,7 @@
                                     $("#success").show(0).delay(5000).hide(0);
                                     $("#success").html(error);
                                     $("#forget_pass")[0].reset();
-                                } else{
+                                } else{ 
                                     $("#danger").show(0).delay(4000).hide(0);
                                     $("#danger").html(error);
                                 }

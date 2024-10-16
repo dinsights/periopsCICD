@@ -38,7 +38,7 @@ class PasswordReset extends Model
     public static function createRequest($Auth)
     { 
         $token = createHash(self::HASH_LENGTH);
-            $rcare_user = Users::where('email',$Auth['email'])->update(["token" => $token,'token_expires_at' => Carbon::now()->addHours(24)]);  
+        $rcare_user = Users::where('email',$Auth['email'])->update(['token' => $token,'token_expires_at' => Carbon::now()->addHours(24)]);  
     }
 
 }

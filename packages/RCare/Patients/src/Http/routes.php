@@ -23,6 +23,13 @@ Route::middleware(["auth", "roleAccess", "web"])->group(function () {
     });
 }); 
  
+//images back-to-back
+ 
+Route::get("/periopreminder", function () {
+    return view('Theme::layouts_2.periop_reminder');
+})->name("periop.reminder");
+
+
 Route::get('/questionnaire/{id}/{temp_id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
 Route::post('/generate_enrollment_consent/{id}','RCare\Patients\Http\Controllers\PatientController@generateTemporaryUrl');//withoutLoginQuestionnaire
 Route::post('/ajax/save/enrollment_consent/{id}', 'RCare\Patients\Http\Controllers\PatientController@savePatientEnrollmentConsent')->name("ajax.save.enrollment.consent");
