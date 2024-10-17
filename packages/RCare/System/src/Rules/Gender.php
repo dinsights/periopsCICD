@@ -25,7 +25,7 @@ class Gender implements Rule
      */
     public function passes($attribute, $value)
     {
-        return ((string) $value) == "0" || ((string) $value) == "1";
+        return ((string) $value) == "0" || ((string) $value) == "1" || ((string) $value) == "2" || ((string) $value) == "3";
     }
 
     public function validate($attribute, $value, $parameters, $validator)

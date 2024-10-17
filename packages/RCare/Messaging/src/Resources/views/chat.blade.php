@@ -34,16 +34,23 @@ Message Log
                 <form id="report_form" name="report_form" method="post" action ="">
                 @csrf
                 <div class="form-row">
-                    <!-- <div class="col-md-2 form-group mb-3">
-                        <label for="practicegrp">{{config('global.practice_group')}}</label>
-                         @selectgrppractices("practicesgrp", ["class" => "select2","id" => "practicesgrp"]) 
-                    </div> -->
-                    <div class="col-md-2 form-group mb-3">
+                    <?php if(session()->get('role')!=2){?>       
+                    <div class="col-md-3 form-group mb-6">
                         <label for="practicename">Clinic</label>
-                          @selectpractices("practices",["id" => "practices", "class" => "form-control select2"])                         
+                        @selectpracticespcp("practice", ["id" => "practices"]) 
                     </div>
+                    <div class="col-md-3 form-group mb-6">
+                        <label for="patientname">Patient</label>
+                        @selectpatient("patient", ["id" => "patient"]) 
+                    </div>
+                    <?php }else{?> 
+                    <div class="col-md-3 form-group mb-6">
+                        <label for="patientname">Patient</label>
+                        @selectpatient("patient", ["id" => "patient"]) 
+                    </div>
+                    <?php }?>
                     <input type="hidden" name="caremanager" id="caremanagerid" value="<?php echo session()->get('userid');?>">
-                    <input type="hidden" name="modules" id="modules" value="<?php echo session()->get('role');?>">
+                    <input type="hidden" name="roleid" id="roleid" value="<?php echo session()->get('role');?>">
                     <div class="col-md-2 form-group mb-3" style="display:none">
                         <label for="caremanagername">Care Manger</label>
                         @selectcaremanagerwithAll("caremanagerid", ["class" => "select2","id" => "caremanagerid", "placeholder" => "Select Users"])
@@ -115,7 +122,7 @@ Message Log
           <div class="headind_srch">
             <div class="recent_heading">
             <ul class="nav nav-tabs" id="myIconTab" role="tablist">
-                <li class="nav-item" onclick="$('#inbox_chat1').html(''); $('#inbox_chat1').hide();">
+                <li class="nav-item" onclick="$('#inbox_chat1').html(''); $('#inbox_chat1').hide(); $('#inbox_chat').show();">
                     <a class="nav-link active" id="recent-icon-tab" data-toggle="tab" href="#ccm-call" role="tab" aria-controls="ccm-call" aria-selected="true"><i class="nav-icon color-icon i-Telephone mr-1"></i>Recent</a>
                 </li>
                 <li class="nav-item" onclick="getAllUser('concent patient list')">
@@ -366,29 +373,40 @@ Message Log
         var getmnth=("0" +(date.getMonth() + 1)).slice(-2);
         var firstDayWithSlashes = date.getFullYear()+ '-' + getmnth + '-' +('0' +(firstDay.getDate())).slice(-2);
 
-        $(document).ready(function() {                
-            var role = '<?php echo session()->get('role_type') ?>';
-            if(role == 'Care Managers'){
-                $('#caremanagerid').val(<?php echo session()->get('userid'); ?>).trigger('change');
-                $('#caremanagerid').prop('disabled', 'disabled');
+        $(document).ready(function() {  
+            var role_id = $("#roleid").val();
+            if(role_id == 2){
+                var providerVal = $("#caremanagerid").val();
+                var practiceVal = null; //$("#practices").val();
+                patientChange(providerVal,practiceVal);
             }
-           //alert('<?php echo session()->get('role_type') ?>');
-            // $("#time-container").val(AppStopwatch.stopClock);	
-            $('#fromdate').val(firstDayWithSlashes);                      
-            $('#todate').val(currentdate);
-           // util.getToDoListData(0, {{getPageModuleName()}});
+            if(role_id == 1){
+                var providerVal = null;//$("#caremanagerid").val();
+                var practiceVal = null; //$("#practices").val();
+                patientChange(providerVal,practiceVal);
+            }
+                
+        //     var role = '<?php //echo session()->get('role_type') ?>';
+        //     if(role == 'Care Managers'){
+        //         $('#caremanagerid').val(<?php //echo session()->get('userid'); ?>).trigger('change');
+        //         $('#caremanagerid').prop('disabled', 'disabled');
+        //     }
+        //    //alert('<?php //echo session()->get('role_type') ?>');
+        //     // $("#time-container").val(AppStopwatch.stopClock);	
+        //     $('#fromdate').val(firstDayWithSlashes);                      
+        //     $('#todate').val(currentdate);
+        //    // util.getToDoListData(0, {{getPageModuleName()}});
             getChatUserList();
         });
 
         $('#resetbutton').click(function(){
-            $('#practicesgrp').val('').trigger('change');
+            $('#patient').val('').trigger('change');
             $('#practices').val('').trigger('change');
-
             $('#modules').val(3);
             $('#caremanagerid').val('').trigger('change');
 
-            var practicesgrp =$('#practicesgrp').val();
             var practice=$('#practices').val();
+            var patient_id = $('#patient').val();
             var caremanagerid=$('#caremanagerid').val();
             var moduleid=$('#modules').val(); 
             var fromdate1=$('#fromdate').val();
@@ -424,6 +442,7 @@ Message Log
         });
 
        function getAllUser(val){
+       $('#inbox_chat').hide();
         var id = $('#caremanagerid').val();
         if(id == ''){
                 id = null;
@@ -558,19 +577,20 @@ Message Log
         });
 
         function getChatUserList(){
-            var practicesgrp =$('#practicesgrp').val(); 
-            if(practicesgrp == ''){
-                practicesgrp = null;
+            var patient=$('#patient').val();     
+            if(patient == ''){
+                patient = null;
             }
+        
             var practice=$('#practices').val();     
-            if(practice == ''){
+            if(practice == '' || practice == undefined){
                 practice = null;
             }
             var caremanager=$('#caremanagerid').val();
             if(caremanager == ''){
                 caremanager = null;
             }
-            var moduleid=$('#modules').val();    
+            var roleid=$('#roleid').val();    
             var fromdate1=$('#fromdate').val();
             var todate1=$('#todate').val();   
             var status = $('#status').val();      
@@ -591,7 +611,7 @@ Message Log
                 $.ajax({
                     type: 'post',
                     url: '/messaging/get-message',
-                    data: 'practicesgrp=' + practicesgrp + '&practice='+practice+'&caremanager='+caremanager+'&module='+moduleid+'&fromdate='+fromdate1+'&todate='+todate1+'&status='+status+'&uid='+uid+'&read_status='+read_status,
+                    data: 'practice='+practice+'&patient='+patient+'&caremanager='+caremanager+'&roleid='+roleid+'&status='+status+'&read_status='+read_status,
                     success: function(response) {
                         $("#inbox_chat").html(response);
                        // $('#inbox_chat1').hide();
@@ -667,6 +687,36 @@ Message Log
                 },
             });
         });
+
+        $("#practices").change(function(){
+                var providerVal = null;// $("#caremanagerid").val();
+                var practiceVal = $("#practices").val();
+                patientChange(providerVal,practiceVal);
+                // Call an AJAX function or update the practices dropdown dynamically based on providerVal
+        });
+        
+        function patientChange(providerVal,practiceVal){
+            // alert(providerVal +'providerVal'+practiceVal);
+                if(providerVal ==''){
+                    providerVal = null;
+                }
+                if(practiceVal ==''){
+                    practiceVal = null;
+                }
+                $('#patient').html();
+                $.ajax({ 
+                url: '/org/get-patients/' + providerVal+'/'+practiceVal,  // The backend route to get practices based on provider
+                type: 'GET',
+                success: function(response) {
+                    // Assuming response contains the practice options (HTML <option> tags)
+                    $('#patient').html(response); // Update the practices dropdown
+                },
+                error: function(xhr) {
+                    console.error("An error occurred while fetching practices.");
+                }
+            });
+        }
+        
     </script>
     <script src="{{ asset('assets/js/timer.js?id='.filemtime(public_path('assets/js/timer.js'))) }}"></script>
 @endsection 

@@ -12,13 +12,15 @@
                                 <i class="text-muted i-Doctor"></i> :  {{$patient[0]->fname}} {{$patient[0]->lname}} {{$patient[0]->suffix}}</label><br/>
                                 <label data-toggle="tooltip" title="DOB" data-original-title="Patient DOB" for="dob">{{ date('m-d-Y', strtotime($patient[0]->dob)) }}</label>  |
                                 <label data-toggle="tooltip" title="Gender" data-original-title="Patient Gender" for="gender"> 
-                                <?php 
-                                    if($patient[0]->gender == 0) { 
-                                        echo "Male";
-                                    } else { 
-                                        echo "Female";
-                                    }
-                                ?>
+                                <?php  if ($patient[0]->gender == 0){
+                                    echo "Male";
+                                }else if($patient[0]->gender == 1){
+                                    echo "Female"; 
+                                }else if($patient[0]->gender == 2){
+                                    echo "Other";
+                                }else {
+                                    echo "Prefer Not to Say";
+                                }?>
                                 </label>
                             </div>
 

@@ -126,6 +126,8 @@ if(isset($role_type) && $role_type =="Care Managers" ) {
 @select("Gender", "gender", [
 	0 => "Male",
 	1 => "Female"
+	2 => "Other",
+	3 => "Prefer Not to Say",
 	])
 	</div>
 	</div>

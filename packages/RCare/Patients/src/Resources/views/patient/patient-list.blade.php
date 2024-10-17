@@ -162,7 +162,7 @@
     </div>
     <div class="col-md-6 form-group mb-3">
     <label><span class="error">*</span> Gender</label>
-    @select("Gender", "gender", [ 0 => "Male", 1 => "Female"], ['id' => 'gender'])
+    @select("Gender", "gender", [ 0 => "Male", 1 => "Female", 2 => "Other",3 => "Prefer Not to Say"], ['id' => 'gender'])
     </div>
     </div>
     <div class="row">
@@ -270,8 +270,8 @@
     @date("dob",["id"=>"edit-dob"])
     </div>
     <div class="col-md-6 form-group mb-3">
-    <label><span class="error">*</span> Gender</label>
-    @select("Gender", "gender", [ 0 => "Male", 1 => "Female"], ['id' => 'edit-gender'])
+    <label><span class="error">*</span> Gender</label> 
+    @select("Gender", "gender", [ 0 => "Male", 1 => "Female", 2 => "Other", 3 => "Prefer Not to Say"], ['id' => 'edit-gender'])
     </div>
     </div>
     <div class="row">
