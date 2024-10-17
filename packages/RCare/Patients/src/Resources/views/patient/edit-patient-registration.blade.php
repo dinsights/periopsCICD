@@ -155,7 +155,7 @@
 								<div class="col-4 col-md-2">
 									<div class="form-group">
 										<label>Gender<span class="error">*</span></label>
-										@select("Gender", "gender", [0 => "Male",1 => "Female"])
+										@select("Gender", "gender", [0 => "Male",1 => "Female",2 => "Other",3 => "Prefer Not to Say"])
 									</div>
 								</div>
 								<div class="col-md-3 form-group">

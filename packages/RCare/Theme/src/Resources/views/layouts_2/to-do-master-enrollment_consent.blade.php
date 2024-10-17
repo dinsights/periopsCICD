@@ -115,7 +115,15 @@
                             </tr>
                             <tr>
                                 <td class="label">Gender:</td>
-                                <td><?php echo ($patient[0]->gender == 0) ? "Male" : "Female"; ?></td> 
+                                <td><?php if ($patient[0]->gender == 0){
+                                    echo "Male";
+                                }else if($patient[0]->gender == 1){
+                                    echo "Female";
+                                }else if($patient[0]->gender == 2){
+                                    echo "Other";
+                                }else {
+                                    echo "Prefer Not to Say";
+                                }?></td> 
                             </tr>
                             <tr>
                                 <td class="label">Date of Birth:</td>

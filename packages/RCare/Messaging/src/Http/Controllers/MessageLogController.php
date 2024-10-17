@@ -163,21 +163,16 @@ class MessageLogController extends Controller
     $practices = sanitizeVariable($request->practice);
     $role_id = session()->get('role');
     $roles = Roles::where('id',$role_id)->get();
-   // $practices =null;
-    $practicesgrp = 0;//sanitizeVariable($request->practicesgrp);
+    $patients= sanitizeVariable($request->patient);
     // $module = sanitizeVariable($request->module);
-    $role_id = sanitizeVariable($request->module);
+    $role_id = sanitizeVariable($request->roleid);
     $caremanager = sanitizeVariable($request->caremanager);
     $fromdate= sanitizeVariable($request->fromdate);
     $mstatus = sanitizeVariable($request->status);
     $readstatus = sanitizeVariable($request->read_status);
     $configTZ     = config('app.timezone');
     $userTZ       = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
-      $fromdate1 =$fromdate." "."00:00:00";
-      $dt1 = DatesTimezoneConversion::userToConfigTimeStamp( $fromdate1);
-      $todate= sanitizeVariable($request->todate); 
-      $todate1 = $todate ." "."23:59:59";  
-      $dt2 = DatesTimezoneConversion::userToConfigTimeStamp( $todate1); 
+    // print_r($practices.'==='.$patients.'==='.$caremanager.'==='.$role_id.'==='.$mstatus.'===='.$readstatus);
       if($roles[0]->role_name == 'Team Lead' && $caremanager == 'null'){
         $cm = session()->get('userid');
         $query="select patientid,id,message,fname,lname,mname,
@@ -186,7 +181,7 @@ class MessageLogController extends Controller
      }else{
         $query="select patientid,id,message,fname,lname,mname,
         to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, readstatus
-        from patients.message_list($practices,null,$caremanager,$role_id,null,null,'".$mstatus."','".$readstatus."')";
+        from patients.message_list($practices,$patients,$caremanager,$role_id,'".$mstatus."','".$readstatus."')";
         // from patients.message_list($practices,null,$caremanager,null,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$readstatus."')";
       }
    
@@ -226,23 +221,28 @@ class MessageLogController extends Controller
 
   public function getUserList($value,$id){
    
-    $query = "select p.pid as id, fname, mname, mname, lname, message_date, message, mob, 
+    $role_id = session()->get('role');
+
+    $query = "select p.pid as id, fname, mname, lname, message_date, message, mob, 
     p.country_code, text_consent from patients.patient_new p
     left join (select distinct max(mm.id) mid,patient_id from ccm.message_log mm group by patient_id ) m1 on p.id = m1.patient_id 
     left join ccm.message_log m on m.id = m1.mid ";
-    $query.="left join ren_core.users u on m.updated_by = u.id where 1=1
+    $query.="left join ren_core.users u on m.updated_by = u.id where p.status = 1
     ";
     if($id == 'null'){
      
-    }else{
-      $query.=" and (u.id=$id or m.updated_by = $id)";
+    }else if($role_id != 1){
+      $query.=" and (p.provider_id=$id or m.updated_by = $id)";
     }
     
     if($value == 'concent patient list'){
       $query.="order BY fname asc";
       //$query.="(primary_cell_phone = 1 or secondary_cell_phone = 1) and consent_to_text = 1 order BY fname asc";
     }else{
-      $query.=" and (fname like '%$value%' or lname like '%$value%' or mname like '%$value%')";
+      //$query.=" and (fname like '%$value%' or lname like '%$value%' or mname like '%$value%')";
+       $query .= "AND (INITCAP(fname) LIKE INITCAP('%$value%') 
+                OR INITCAP(lname) LIKE INITCAP('%$value%') 
+                OR INITCAP(mname) LIKE INITCAP('%$value%'))";
     }
    
     $data  = DB::select($query);
