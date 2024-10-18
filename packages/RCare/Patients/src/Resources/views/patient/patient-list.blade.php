@@ -42,7 +42,7 @@
                                 @selectpatient("patient_id", ["id" => "patient"]) 
                             </div> 
                             <?php }else{ ?> 
-                            <div class="col-md-3 form-group mb-6">
+                            <div class="col-md-3 form-group mb-6">  
                                 <label for="patientname">Patient</label>
                                 @selectassignpatient("patient_id", ["id" => "patient"]) 
                             </div> 

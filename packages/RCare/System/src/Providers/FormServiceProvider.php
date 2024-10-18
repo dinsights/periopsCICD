@@ -1290,7 +1290,7 @@ class FormServiceProvider extends ServiceProvider
                $selected   = defaultParameter($params, 2, "");
                $options    = ["0" => "None"];
                foreach (RCare\Patients\Models\Patients::all() as $patient) {
-                    $options[$patient->id] = $patient->fname . " " . $patient->mname . " " . $patient->lname ;
+                    $options[$patient->pid] = $patient->fname . " " . $patient->mname . " " . $patient->lname ;
                }
                $options = array_unique($options);
                echo RCare\System\Support\Form::select("Patient", $name, $options, $attributes, $selected);
@@ -1376,18 +1376,18 @@ class FormServiceProvider extends ServiceProvider
            ?>';
         });
 
-        Blade::directive("selectassignpatient", function ($expression) {
+        Blade::directive("selectassignpatient", function ($expression) { 
             return '<?php
                $loginid = session()->get("userid");
                $options    = [];
                $params     = [' . $expression . '];
-               $name       = $params[0]; 
-               $attributes = defaultParameter($params, 1, []);
-               $selected   = defaultParameter($params, 2, "");       
-               foreach (RCare\Patients\Models\Patients::assignpatients($loginid) as $assignpatient) { 
-                    $options[$assignpatient->id] = $assignpatient->fname . " " . $assignpatient->mname . " " . $assignpatient->lname;
+               $name       = $params[0];   
+               $attributes = defaultParameter($params, 1, []); 
+               $selected   = defaultParameter($params, 2, "");         
+               foreach (RCare\Patients\Models\Patients::assignpatients($loginid) as $assignpatient) {
+                    $options[$assignpatient->pid] = $assignpatient->fname . " " . $assignpatient->mname . " " . $assignpatient->lname;
                }
-               $options = array_unique($options);
+               $options = array_unique($options); 
                echo RCare\System\Support\Form::select("Patient", $name, $options, $attributes, $selected);
             ?>';
         });

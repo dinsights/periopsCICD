@@ -289,11 +289,10 @@ class PatientController extends Controller
             left join ren_core.surgery as s on s.id = ps1.surgery_id
             left join ccm.questionnaire_templates_usage_history qt on p.pid = qt.uid and qt.step_id = 0
             where p.status =1";
-            
             // Add search filters conditionally
            // left join ccm.questionnaire_templates_usage_history qt on p.pid = qt.uid and qt.step_id = 0
             if (($patient)!='null') {
-                $qry .= " AND p.id = $patient";
+                $qry .= " AND p.pid = $patient";
             }
             if (($practice)!='null') {
                 $qry .= " AND p.practice_id= $practice";
@@ -329,8 +328,8 @@ class PatientController extends Controller
             where p.status =1 and p.provider_id = '".$logged_in_id."' and  p.practice_id = '".$practice."'";
 
             // Add search filters conditionally 
-            if (($provider)!='null') {
-                $qry .= " AND p.provider_id = $provider";
+            if (($patient)!='null') {
+                $qry .= " AND p.pid = $patient";
             }
             if (($surgery_date)!='null') {
                 $qry .= " AND ps1.surgery_date = '".$surgery_date."'";

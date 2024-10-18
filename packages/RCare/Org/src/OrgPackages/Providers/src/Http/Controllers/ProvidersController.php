@@ -337,7 +337,7 @@ class ProvidersController extends Controller {
         
             $options = '<option value="">Select Patient</option>';
             foreach($patients as $patient) {
-                $options .= '<option value="'.$patient->id.'">'.$patient->fname.' '.$patient->lname.'</option>';
+                $options .= '<option value="'.$patient->pid.'">'.$patient->fname.' '.$patient->lname.'</option>';
             }  
         }else if($providerId!='null' && $practiceId =='null'){
             $patients = Patients::with('providers','practices')//->where('provider_id', $providerId)
@@ -346,7 +346,7 @@ class ProvidersController extends Controller {
         
             $options = '<option value="">Select Patient</option>';
             foreach($patients as $patient) {
-                $options .= '<option value="'.$patient->id.'">'.$patient->fname.' '.$patient->lname.'</option>';
+                $options .= '<option value="'.$patient->pid.'">'.$patient->fname.' '.$patient->lname.'</option>';
             }
         }else if($providerId!='null' && $practiceId!='null'){
             $patients = Patients::with('providers','practices')//->where('provider_id', $providerId)
@@ -355,7 +355,7 @@ class ProvidersController extends Controller {
         
             $options = '<option value="">Select Patient</option>';
             foreach($patients as $patient) {
-                $options .= '<option value="'.$patient->id.'">'.$patient->fname.' '.$patient->lname.'</option>';
+                $options .= '<option value="'.$patient->pid.'">'.$patient->fname.' '.$patient->lname.'</option>';
             }
         }else{
              $patients = Patients::with('providers','practices')// ->where('practice_id',$practiceId)->where('provider_id',$providerId)
@@ -364,7 +364,7 @@ class ProvidersController extends Controller {
         
             $options = '<option value="">Select Patient</option>';
             foreach($patients as $patient) { 
-                $options .= '<option value="'.$patient->id.'">'.$patient->fname.' '.$patient->lname.'</option>';
+                $options .= '<option value="'.$patient->pid.'">'.$patient->fname.' '.$patient->lname.'</option>';
             }
 
         }

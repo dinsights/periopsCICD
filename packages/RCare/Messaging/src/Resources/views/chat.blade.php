@@ -46,7 +46,7 @@ Message Log
                     <?php }else{?> 
                     <div class="col-md-3 form-group mb-6">
                         <label for="patientname">Patient</label>
-                        @selectpatient("patient", ["id" => "patient"]) 
+                        @selectassignpatient("patient", ["id" => "patient"]) 
                     </div>
                     <?php }?>
                     <input type="hidden" name="caremanager" id="caremanagerid" value="<?php echo session()->get('userid');?>">
@@ -374,17 +374,17 @@ Message Log
         var firstDayWithSlashes = date.getFullYear()+ '-' + getmnth + '-' +('0' +(firstDay.getDate())).slice(-2);
 
         $(document).ready(function() {  
-            var role_id = $("#roleid").val();
-            if(role_id == 2){
-                var providerVal = $("#caremanagerid").val();
-                var practiceVal = null; //$("#practices").val();
-                patientChange(providerVal,practiceVal);
-            }
-            if(role_id == 1){
-                var providerVal = null;//$("#caremanagerid").val();
-                var practiceVal = null; //$("#practices").val();
-                patientChange(providerVal,practiceVal);
-            }
+            // var role_id = $("#roleid").val();
+            // if(role_id == 2){
+            //     var providerVal = $("#caremanagerid").val();
+            //     var practiceVal = null; //$("#practices").val();
+            //     patientChange(providerVal,practiceVal);
+            // }
+            // if(role_id == 1){
+            //     var providerVal = null;//$("#caremanagerid").val();
+            //     var practiceVal = null; //$("#practices").val();
+            //     patientChange(providerVal,practiceVal);
+            // }
                 
         //     var role = '<?php //echo session()->get('role_type') ?>';
         //     if(role == 'Care Managers'){
