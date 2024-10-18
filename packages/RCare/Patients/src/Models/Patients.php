@@ -163,13 +163,13 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     {
         $login_user =sanitizeVariable($loginid);
         // dd($login_user);
-        $patients = \DB::table('patients.patient_new as p')
+        $patients = \DB::table('patients.patient_new as p') 
         ->join('ren_core.providers as pr','pr.physician_id','=','p.provider_id')
-        ->where('p.status',1)
         ->where('p.provider_id',$login_user)
-        ->select('p.id', 'p.fname', 'p.lname','p.mname')
-        ->distinct('p.id')->get();
-
+        ->where('p.status',1)
+        ->select('p.pid', 'p.fname', 'p.lname','p.mname','p.id')
+        ->distinct('p.pid')
+        ->get();
         return $patients;
     }
 

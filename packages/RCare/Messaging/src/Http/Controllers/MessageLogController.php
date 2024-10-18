@@ -172,17 +172,25 @@ class MessageLogController extends Controller
     $readstatus = sanitizeVariable($request->read_status);
     $configTZ     = config('app.timezone');
     $userTZ       = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
+    $fromdate= date('Y-m-d');//sanitizeVariable($request->route('fromdate'));
+    $fromdate1 =$fromdate." "."00:00:00";
+    $dt1 = 'NULL';//DatesTimezoneConversion::userToConfigTimeStamp( $fromdate);
+    $todate= date('Y-m-d', strtotime($fromdate1. ' + 2 days'));//sanitizeVariable($request->route('todate')); 
+    $todate1 = $todate ." "."23:59:59";
+    $dt2 = 'NULL';//DatesTimezoneConversion::userToConfigTimeStamp( $todate1); 
+  
     // print_r($practices.'==='.$patients.'==='.$caremanager.'==='.$role_id.'==='.$mstatus.'===='.$readstatus);
-      if($roles[0]->role_name == 'Team Lead' && $caremanager == 'null'){
-        $cm = session()->get('userid');
+      if($role_id !=2){ 
         $query="select patientid,id,message,fname,lname,mname,
         to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, readstatus
-        from patients.message_list_team_lead($practices,$practicesgrp,$caremanager,$role_id,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$cm."','".$readstatus."')";
+        from patients.message_list($practices,$patients,$caremanager,$role_id,'".$mstatus."','".$readstatus."',null,null)";
+        // from patients.message_list($practices,$patients,$caremanager,$role_id,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$readstatus."')";
+    
      }else{
         $query="select patientid,id,message,fname,lname,mname,
         to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, readstatus
-        from patients.message_list($practices,$patients,$caremanager,$role_id,'".$mstatus."','".$readstatus."')";
-        // from patients.message_list($practices,null,$caremanager,null,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$readstatus."')";
+        from patients.message_list($practices,$patients,$caremanager,$role_id,'".$mstatus."','".$readstatus."',null,null)";
+        // from patients.message_list_team_lead($practices,$patients,$caremanager,$role_id,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$readstatus."')";
       }
    
 
