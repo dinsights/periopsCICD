@@ -7,7 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <!-- CSRF Token --> 
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('page-title') PeriOp</title>
+    <title>@yield('page-title') Periop Ortho</title>
     <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,400i,600,700,800,900" rel="stylesheet">
 
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico')}}">
@@ -283,21 +283,16 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
 
             setIntervalMCFunction();
 
-            $(this).keypress(function(e) {
-                localStorage.setItem("idleTime", 0);
-            });
-
             var $body = $("body");
-          
 
-            
-
+           
             CKEDITOR.replace('email_title_area');
             $('.select2').select2();
             $('.select2-container--default .select2-selection--single').attr('style', 'border-radius: 0.25rem !important');
 
-            
         });
+    
+
 
         /*********************************************************************************************************************************************** */
         var checkTimeInterval = function timerIncrement() {

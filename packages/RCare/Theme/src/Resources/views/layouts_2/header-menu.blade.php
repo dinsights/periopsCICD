@@ -16,8 +16,9 @@
         
         <div class="header-part-right">
             <!-- Full screen toggle -->
-            <a href="{{ route('message.log') }}"> <em class="nav-icon mr-2 i-Envelope" style="color:#69aac2 !important;"><mark class="message-notification">0</mark></em></a>
-            <em class="i-Full-Screen header-icon text-muted d-sm-inline-block" data-fullscreen></em>
+            <a href="{{ route('message.log') }}"> <em class="nav-icon mr-2 i-Envelope" style="color:#69aac2 !important;">
+            <mark class="message-notification">0</mark></em></a>
+            <em class="i-Full-Screen header-icon text-muted d-sm-inline-block" id="fullscreen" data-fullscreen></em>
             <!-- User avatar dropdown -->
             <div class="dropdown">
                 <div class="user col align-self-end">

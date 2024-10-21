@@ -441,7 +441,7 @@
      $('body').on('click', '.deletePatient', function () {
         var id = $(this).data('id');
         var checkstr = confirm("Are You sure want to delete this Patient record !");
-        if(checkstr == true){
+        if(checkstr == true){ 
             $.ajax({
                 type: "get",
                 url: "/patients/patient-delete/"+ id +"/patientDelete",
@@ -787,16 +787,17 @@
             var onPatientData = function (formObj, fields, response) {
                 var form_name = 'patient_registration_form';//fields.values.form_name;
                 if (response.status == 200) {
-                    $('#add_patient_modal').modal('hide');
+                    // debugger;
+                    $('#add_patient_modal').modal('hide'); 
                     var scrollPos = $(".main-content").offset().top;
                     $(window).scrollTop(scrollPos);
                     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
                                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Patient saved successfully!</strong></div>';     
+                                    '<strong> Patient data saved successfully!</strong></div>';     
                     $("#msg").html(txt);
                     $("#msg").show();
-                    // Hide the alert after 5 seconds
                     getPatientList(null,null,null,null,null);
+                   // Hide the alert after 5 seconds
                     setTimeout(function () {
                         $("#msg").fadeOut('slow', function() {
                             $(this).remove(); // Remove the alert element from the DOM

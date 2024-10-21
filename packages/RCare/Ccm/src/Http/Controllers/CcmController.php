@@ -4510,7 +4510,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
         /*DB::beginTransaction();
         try {*/
         $steps        = StageCode::where('module_id', $m_id)->where('submodule_id', $c_id)->where('id', $step_id)->get();
-        QuestionnaireTemplatesUsageHistory::where('stage_code', $step_id)->where('patient_id', $patient_id)->update(['step_id' => 1]);
+        //QuestionnaireTemplatesUsageHistory::where('stage_code', $step_id)->where('patient_id', $patient_id)->update(['step_id' => 1]);
         if ($request->que_step_id) {
             $question_step = sanitizeVariable($request->que_step_id);
             //dd($question_step);
@@ -4656,6 +4656,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
         // }
         if (isset($request->template_id)) {
             foreach ($template_id as $key => $value) {
+                QuestionnaireTemplatesUsageHistory::where('template_id', $value)->where('patient_id', $patient_id)->update(['step_id' => 1]);
                 //CallWrap::where('patient_id', $patient_id)->where('template_type', 'dt' . $value)->whereMonth('created_at', date('m'))->whereYear('created_at', date('Y'))->delete();
                 $DT_topics0 = [];
                 $dti = sanitizeMultiDimensionalArray($request['DT' . $key]);

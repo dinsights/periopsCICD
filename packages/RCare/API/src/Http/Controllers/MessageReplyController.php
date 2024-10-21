@@ -24,6 +24,7 @@ use Twilio\Rest\Client;
 use Twilio\Jwt\ClientToken;
 use Twilio\Exceptions\TwilioException;
 use Twilio\TwiML\MessagingResponse;
+use URL;
 use RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations;
 class MessageReplyController extends Controller {
     public function smsreply(Request $request){
@@ -90,15 +91,15 @@ class MessageReplyController extends Controller {
                 "status" => $newcontent1->SmsStatus,
                 "message_date" => Carbon::now(),
                 "created_by"  => 0,
-                "updated_by" => 0,
+                "updated_by" => 0, 
                 "message" => $text,
                 'read_status'=> 1
             );
-            
+             
             $insert = MessageLog::create($data);
-
+            $base_url = strtolower(URL::to('/'));
             //$patient = Patients::where('pid',$id)->get();
-            $enroll_tex = "Hello ".$patient[0]->fname." ".$patient[0]->lname.", This message is sent from the Periop Ortho Team. Please click on the following link to verify your identity and consent to our services. https://periopsdev.d-insights.global/enrollment_consent/".$id;
+            $enroll_tex = "Hello ".$patient[0]->fname." ".$patient[0]->lname.", This message is sent from the Periop Ortho Team. Please click on the following link to verify your identity and consent to our services. $base_url/enrollment_consent/".$id;
                 if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){ 
                     sendTextMessage($newcontent1->From, $enroll_tex, $id, 8, 0);
                 }
