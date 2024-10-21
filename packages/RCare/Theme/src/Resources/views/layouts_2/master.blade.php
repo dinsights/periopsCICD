@@ -6,7 +6,7 @@
         <meta http-equiv="X-UA-Compatible" content="ie=edge">
         <!-- CSRF Token -->
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>@yield('page-title') Renova Healthcare</title><!-- //Updated by -pranali on 21Oct2020 -->
+        <title>@yield('page-title') Periop Ortho</title><!-- //Updated by -pranali on 21Oct2020 -->
         <!-- <link href="https://fonts.googleapis.com/css?family=Ubuntu:300,400,400i,600,700,800,900" rel="stylesheet"> -->
         <!--  pri19thnov21 -->
         

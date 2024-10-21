@@ -669,7 +669,9 @@ class PatientController extends Controller
             $patient_data['updated_by'] = session()->get('userid');
             $patient    = Patients::createFromRequest($patient_data);
             $base_url = strtolower(URL::to('/'));
-            $patient_id = $patient->pid; 
+
+            $patient_id = $patient->pid;
+
             $phoneNumber = $country_code.''.$mob;
             $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - '.$base_url.'/privacy-policy.';
             sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
