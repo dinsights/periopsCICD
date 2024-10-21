@@ -7,7 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <!-- CSRF Token --> 
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('page-title') PeriOp</title>
+    <title>@yield('page-title') Periop Ortho</title>
     <!--  <link href="https://fonts.googleapis.com/css?family=Ubuntu:300,400,400i,600,700,800,900" rel="stylesheet"> -->
 
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico')}}">

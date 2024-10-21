@@ -12,7 +12,7 @@
 <meta http-equiv="expires" content="0" />
 <meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" /> 
 <meta http-equiv="pragma" content="no-cache" /> -->
-    <title>PeriOps</title> 
+    <title>Periop Ortho</title> 
     <!-- <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,400i,600,700,800,900" rel="stylesheet"> -->
     <link rel="stylesheet" href="{{ asset('assets/styles/external-css/fonts-googleapis.css')}}">
     <link rel="stylesheet" href="{{asset('assets/styles/css/themes/lite-purple.min.css')}}">
@@ -109,7 +109,8 @@
                                 <div class="card-footer">
                                     <div class="mc-footer">
                                         <div class="row">
-                                            <div class="col-lg-12 text-center">
+											<div class="col-lg-4 text-center"></div>
+                                            <div class="col-lg-8 ">
                                             <button type="button" id="login_btn" class="btn btn-primary">
                                                 {{ __('Login') }}
                                             </button>

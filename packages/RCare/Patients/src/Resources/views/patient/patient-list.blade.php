@@ -4,11 +4,8 @@
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
 @endsection
 
+
 @section('main-content')
-
-
-<!-- include('Rpm::patient.filter-practice-patient') -->
-
 <div class="breadcrusmb">
 
 <div class="row">
@@ -73,263 +70,264 @@
 <div class="separator-breadcrumb border-top"></div>
 <!-- include('Rpm::patient.filter-practice-patient') -->
 <div class="row mb-4">
-<div class="col-md-12 mb-4">
-<div class="card text-left">
-<div class="card-body">
-<!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
-@include('Theme::layouts.flash-message')
-<div id ="response-msg"></div>
-<div class="table-responsive">
-<table id="patient-list" class="display table table-striped table-bordered nowrap" style="width:100%">
-<thead>
-<tr>
-<th>Sr No.</th>
-<th>Patient</th>
-<th>DOB</th>
-<th>Email</th> 
-<th>Phone No. </th>
-<th>Physician</th>
-<!--th>Clinic</th>
-<th>Upcoming Surgery</th-->
-<th>Surgery Date</th>
-<th>Days to Surgery</th>
-<th>Surgeries</th>
-<th>Total Questions</th>
-<th>Pending Questions</th> 
-<!--th>Questionnaire Status</th-->
-<th>Enrollment Consent</th>
-<th>Text Consent</th>
-<th>Send Questionnaire</th>
-<th>Action</th> 
-</tr>
-</thead>
-<tbody>
-</tbody>
-</table>
+    <div class="col-md-12 mb-4">
+        <div class="card text-left">
+            <div class="card-body">
+            <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
+            @include('Theme::layouts.flash-message')
+            <div id ="response-msg"></div>
+            <div class="table-responsive">
+            <table id="patient-list" class="display table table-striped table-bordered nowrap" style="width: 100%;font-size: small;">
+            <thead>
+            <tr>
+            <th>Sr No.</th>
+            <th>Patient</th>
+            <th>DOB</th>
+            <th>Email</th> 
+            <th>Phone No. </th>
+            <th>Physician</th>
+            <!--th>Clinic</th>
+            <th>Upcoming Surgery</th-->
+            <th>Surgery Date</th>
+            <th>Days to Surgery</th>
+            <th>Surgeries</th>
+            <th>Total Questions</th>
+            <th>Pending Questions</th> 
+            <!--th>Questionnaire Status</th-->
+            <th>Enrollment Consent</th>
+            <th>Text Consent</th>
+            <th>Send Questionnaire</th>
+            <th>Action</th> 
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+            </table>
+            </div>
+            </div>
+        </div>
+    </div>
 </div>
-</div>
-</div>
-</div>
-</div>
-
+@endsection 
+    
 <!-- Add patient -->
 <div class="modal fade" id="add_patient_modal" aria-hidden="true">
-<div class="modal-dialog modal-lg">
-<div class="modal-content">
-<div class="modal-header">
-<h4 class="modal-title" id="modelHeading1">Add Patient</h4>
-<button type="button" class="close" data-dismiss="modal">&times;</button>
-</div>
-<form action="{{route('ajax.patient.registration')}}" method="POST" name ="patient_registration_form"  id="patient_registration_form">
-{{ csrf_field() }}
-<div class="modal-body">
-<div class="form-group">
-<?php //dd(session()->get('role'));?>
-<div class="row"> 
-<input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
-<?php if(session()->get('role')!=2){?>
-    <div class="col-md-6 form-group mb-3">
-    <label for="providername"><span class="error">*</span> Physician</label>
-         @selectpcpprovider("provider_id", ["id" => "provider_inside_drp"]) 
-    </div>
-  
-    <div class="col-md-6 form-group mb-3">
-    <label for="practicename"><span class="error">*</span> Clinic</label>
-        @selectpracticespcp("practice_id", ["id" => "practices_inside_drp"]) 
-    </div>
-<?php }?>
-    <div class="col-md-3 form-group mb-3" >
-    <label for="username"><span class="error">*</span> First Name</label>
-    @text("fname", ["id" => "fname", "class" => "capital-first "])
-    </div>
-    <div class="col-md-3 form-group mb-3">  
-    <label for="username"><span class="error">*</span> Last Name</label>
-    @text("lname", ["id" => "lname","class" => "capital-first"])
-    </div> 
-    <div class="col-md-3 form-group mb-3">
-    <label for="username"><span class="error"></span> Middle Name</label>
-    @text("mname", ["id" => "mname","class" => "capital-first"])
-    </div>
-    <div class="col-md-3 form-group mb-3" >
-    <label for="suffix">Suffix</label>
-    @text("suffix", ["id" => "suffix", "class" => "capital-first "])
-    </div>
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+        <div class="modal-header">
+        <h4 class="modal-title" id="modelHeading1">Add Patient</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <form action="{{route('ajax.patient.registration')}}" method="POST" name ="patient_registration_form"  id="patient_registration_form">
+        {{ csrf_field() }}
+        <div class="modal-body">
+        <div class="form-group">
+        <?php //dd(session()->get('role'));?>
+        <div class="row"> 
+        <input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
+        <?php if(session()->get('role')!=2){?>
+            <div class="col-md-6 form-group mb-3">
+            <label for="providername"><span class="error">*</span> Physician</label>
+                @selectpcpprovider("provider_id", ["id" => "provider_inside_drp"]) 
+            </div>
+        
+            <div class="col-md-6 form-group mb-3">
+            <label for="practicename"><span class="error">*</span> Clinic</label>
+                @selectpracticespcp("practice_id", ["id" => "practices_inside_drp"]) 
+            </div>
+        <?php }?>
+            <div class="col-md-3 form-group mb-3" >
+            <label for="username"><span class="error">*</span> First Name</label>
+            @text("fname", ["id" => "fname", "class" => "capital-first "])
+            </div>
+            <div class="col-md-3 form-group mb-3">  
+            <label for="username"><span class="error">*</span> Last Name</label>
+            @text("lname", ["id" => "lname","class" => "capital-first"])
+            </div> 
+            <div class="col-md-3 form-group mb-3">
+            <label for="username"><span class="error"></span> Middle Name</label>
+            @text("mname", ["id" => "mname","class" => "capital-first"])
+            </div>
+            <div class="col-md-3 form-group mb-3" >
+            <label for="suffix">Suffix</label>
+            @text("suffix", ["id" => "suffix", "class" => "capital-first "])
+            </div>
 
+            </div>
+            <div class="row">
+            <div class="col-md-6 form-group mb-3" ><label><span class="error">*</span>Date of Birth</label>
+            @date("dob",["id"=>"dob"])
+            </div>
+            <div class="col-md-6 form-group mb-3">
+            <label><span class="error">*</span> Gender</label>
+            @select("Gender", "gender", [ 0 => "Male", 1 => "Female", 2 => "Other",3 => "Prefer Not to Say"], ['id' => 'gender'])
+            </div>
+            </div>
+            <div class="row">
+            <div class="col-md-4 form-group mb-3">
+            <label>Country Code</label>
+            @selectcountrycode("country_code", ["id" => "country_code"]) 
+            </div> 
+            <div class="col-md-4 form-group mb-3">
+            <label for="password"><span class="error">*</span> Contact Number</label>
+            @phone("mob", ["id"=> "number"])
+            </div>
+            <div class="col-md-4 form-group mb-3">
+            <label for="email"> Email Address</label>
+            @email("email", ["id" => "email", "class" => "email"])
+            </div>
+            </div>
+            <div class="row" style="display:none">
+            <div class="col-12">
+            <div class="form-group">
+            <label for="addr1">Address</label>
+            @text("address", ["id" => "address"])
+            </div>
+            </div>
+            </div>    
+            <div class="row" style="display:none">
+            <div class="col-6 form-group mb-3">
+            <label for="city">City</label>
+            @text("city", ["id" => "city", "class" => "capitalize"])
+            </div>
+            <div class="col-6 form-group mb-3">
+            <label for="state">State</label>
+            @selectstate("state", request()->input("state"))
+            </div>
+            <div class="col-6 form-group mb-3">
+            <label for="zipcode">zipcode</label>
+            @text("Zipcode", ["id" => "zipcode", "class" => "capitalize"])
+            </div>
+            
+            </div>
+            
+            </div>    
+            <div class="card-footer">
+            <div class="mc-footer">
+            <div class="row">
+            <div class="col-lg-12 text-right">
+            <button type="submit"  class="btn  btn-primary m-1">Save</button>
+            <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+            </div>
+            </div>
+            </div>
+            </div>
+            </div>
+            </form>
+            </div>
     </div>
-    <div class="row">
-    <div class="col-md-6 form-group mb-3" ><label><span class="error">*</span>Date of Birth</label>
-    @date("dob",["id"=>"dob"])
-    </div>
-    <div class="col-md-6 form-group mb-3">
-    <label><span class="error">*</span> Gender</label>
-    @select("Gender", "gender", [ 0 => "Male", 1 => "Female", 2 => "Other",3 => "Prefer Not to Say"], ['id' => 'gender'])
-    </div>
-    </div>
-    <div class="row">
-    <div class="col-md-4 form-group mb-3">
-    <label>Country Code</label>
-    @selectcountrycode("country_code", ["id" => "country_code"]) 
-    </div> 
-    <div class="col-md-4 form-group mb-3">
-    <label for="password"><span class="error">*</span> Contact Number</label>
-    @phone("mob", ["id"=> "number"])
-    </div>
-    <div class="col-md-4 form-group mb-3">
-    <label for="email"> Email Address</label>
-    @email("email", ["id" => "email", "class" => "email"])
-    </div>
-    </div>
-    <div class="row" style="display:none">
-    <div class="col-12">
-    <div class="form-group">
-    <label for="addr1">Address</label>
-    @text("address", ["id" => "address"])
-    </div>
-    </div>
-    </div>    
-    <div class="row" style="display:none">
-    <div class="col-6 form-group mb-3">
-    <label for="city">City</label>
-    @text("city", ["id" => "city", "class" => "capitalize"])
-    </div>
-    <div class="col-6 form-group mb-3">
-    <label for="state">State</label>
-    @selectstate("state", request()->input("state"))
-    </div>
-    <div class="col-6 form-group mb-3">
-    <label for="zipcode">zipcode</label>
-    @text("Zipcode", ["id" => "zipcode", "class" => "capitalize"])
-    </div>
-    
-    </div>
-    
-    </div>    
-    <div class="card-footer">
-    <div class="mc-footer">
-    <div class="row">
-    <div class="col-lg-12 text-right">
-    <button type="submit"  class="btn  btn-primary m-1">Save</button>
-    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-    </form>
-    </div>
-    </div>
-    </div> 
+</div> 
     
     <!-- edit patient  -->
 <div class="modal fade" id="edit_patient_modal" aria-hidden="true">
-<div class="modal-dialog modal-lg">
-<div class="modal-content">
-<div class="modal-header">
-<h4 class="modal-title" id="modelHeading1">Edit Patient</h4>
-<button type="button" class="close" data-dismiss="modal">&times;</button>
-</div>
-<form action="{{route('ajax.patient.update')}}" method="POST" name ="patient_edit_form"  id="patient_edit_form">
-{{ csrf_field() }}
-<div class="modal-body">
-<div class="form-group">
-<?php //dd(session()->get('role'));?>
-<input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
-<div class="row"> 
-<input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
-<?php if(session()->get('role')!=2){?>
-    <div class="col-md-6 form-group mb-3">
-    <label for="providername">Physician</label>
-         @selectpcpprovider("provider_id", ["id" => "edit-provider"]) 
-    </div>
-  
-    <div class="col-md-6 form-group mb-3">
-    <label for="practicename">Clinic</label>
-        @selectpracticespcp("practice_id", ["id" => "edit-practices"]) 
-    </div>
-<?php }?>
-    <div class="col-md-3 form-group mb-3" >
-    <label for="username"><span class="error">*</span> First Name</label>
-    @text("fname", ["id" => "edit-fname", "class" => "capital-first "])
-    </div>
-    <div class="col-md-3 form-group mb-3">  
-    <label for="username"><span class="error">*</span> Last Name</label>
-    @text("lname", ["id" => "edit-lname","class" => "capital-first"])
-    </div> 
-    <div class="col-md-3 form-group mb-3">
-    <label for="username"><span class="error"></span> Middle Name</label>
-    @text("mname", ["id" => "edit-mname","class" => "capital-first"])
-    </div>
-    <div class="col-md-3 form-group mb-3" >
-    <label for="suffix">Suffix</label>
-    @text("suffix", ["id" => "edit-suffix", "class" => "capital-first "])
-    </div>
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+        <div class="modal-header">
+        <h4 class="modal-title" id="modelHeading1">Edit Patient</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <form action="{{route('ajax.patient.update')}}" method="POST" name ="patient_edit_form"  id="patient_edit_form">
+        {{ csrf_field() }}
+        <div class="modal-body">
+        <div class="form-group">
+        <?php //dd(session()->get('role'));?>
+        <input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
+        <div class="row"> 
+        <input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
+        <?php if(session()->get('role')!=2){?>
+            <div class="col-md-6 form-group mb-3">
+            <label for="providername">Physician</label>
+                @selectpcpprovider("provider_id", ["id" => "edit-provider"]) 
+            </div>
+        
+            <div class="col-md-6 form-group mb-3">
+            <label for="practicename">Clinic</label>
+                @selectpracticespcp("practice_id", ["id" => "edit-practices"]) 
+            </div>
+        <?php }?>
+            <div class="col-md-3 form-group mb-3" >
+            <label for="username"><span class="error">*</span> First Name</label>
+            @text("fname", ["id" => "edit-fname", "class" => "capital-first "])
+            </div>
+            <div class="col-md-3 form-group mb-3">  
+            <label for="username"><span class="error">*</span> Last Name</label>
+            @text("lname", ["id" => "edit-lname","class" => "capital-first"])
+            </div> 
+            <div class="col-md-3 form-group mb-3">
+            <label for="username"><span class="error"></span> Middle Name</label>
+            @text("mname", ["id" => "edit-mname","class" => "capital-first"])
+            </div>
+            <div class="col-md-3 form-group mb-3" >
+            <label for="suffix">Suffix</label>
+            @text("suffix", ["id" => "edit-suffix", "class" => "capital-first "])
+            </div>
 
-    </div>
-    <div class="row">
-    <div class="col-md-6 form-group mb-3" ><label><span class="error">*</span>Date of Birth</label>
-    @date("dob",["id"=>"edit-dob"])
-    </div>
-    <div class="col-md-6 form-group mb-3">
-    <label><span class="error">*</span> Gender</label> 
-    @select("Gender", "gender", [ 0 => "Male", 1 => "Female", 2 => "Other", 3 => "Prefer Not to Say"], ['id' => 'edit-gender'])
-    </div>
-    </div>
-    <div class="row">
-    <div class="col-md-4 form-group mb-3">
-    <label>Country Code</label>
-    @selectcountrycode("country_code", ["id" => "edit-country_code"]) 
-    </div> 
-    <div class="col-md-4 form-group mb-3">
-    <label for="password"><span class="error">*</span> Contact Number</label>
-    @phone("mob", ["id"=> "edit-number"])
-    </div>
-    <div class="col-md-4 form-group mb-3">
-    <label for="email"> Email Address</label>
-    @email("email", ["id" => "edit-email", "class" => "email"])
-    </div>
-    </div>  
-    <div class="row" style="display:none">
-    <div class="col-6 form-group mb-3">
-    <label for="addr1">Address</label>
-    @text("address", ["id" => "edit-address"])
-    </div>
-    
-    <div class="col-6 form-group mb-3">
-    <label for="city">City</label>
-    @text("city", ["id" => "edit-city", "class" => "capitalize"])
-    </div>
+            </div>
+            <div class="row">
+            <div class="col-md-6 form-group mb-3" ><label><span class="error">*</span>Date of Birth</label>
+            @date("dob",["id"=>"edit-dob"])
+            </div>
+            <div class="col-md-6 form-group mb-3">
+            <label><span class="error">*</span> Gender</label> 
+            @select("Gender", "gender", [ 0 => "Male", 1 => "Female", 2 => "Other", 3 => "Prefer Not to Say"], ['id' => 'edit-gender'])
+            </div>
+            </div>
+            <div class="row">
+            <div class="col-md-4 form-group mb-3">
+            <label>Country Code</label>
+            @selectcountrycode("country_code", ["id" => "edit-country_code"]) 
+            </div> 
+            <div class="col-md-4 form-group mb-3">
+            <label for="password"><span class="error">*</span> Contact Number</label>
+            @phone("mob", ["id"=> "edit-number"])
+            </div>
+            <div class="col-md-4 form-group mb-3">
+            <label for="email"> Email Address</label>
+            @email("email", ["id" => "edit-email", "class" => "email"])
+            </div>
+            </div>  
+            <div class="row" style="display:none">
+            <div class="col-6 form-group mb-3">
+            <label for="addr1">Address</label>
+            @text("address", ["id" => "edit-address"])
+            </div>
+            
+            <div class="col-6 form-group mb-3">
+            <label for="city">City</label>
+            @text("city", ["id" => "edit-city", "class" => "capitalize"])
+            </div>
 
-    <div class="col-6 form-group mb-3">
-    <label for="state">State</label>
-    @selectstate("state", request()->input("state"))
-    </div>
+            <div class="col-6 form-group mb-3">
+            <label for="state">State</label>
+            @selectstate("state", request()->input("state"))
+            </div>
 
-    <div class="col-6 form-group mb-3">
-    <label for="zipcode">zipcode</label>
-    @text("Zipcode", ["id" => "edit-zipcode", "class" => "capitalize"])
-    </div>
+            <div class="col-6 form-group mb-3">
+            <label for="zipcode">zipcode</label>
+            @text("Zipcode", ["id" => "edit-zipcode", "class" => "capitalize"])
+            </div>
 
+            </div>
+            
+            </div>    
+            <div class="card-footer">
+            <div class="mc-footer">
+            <div class="row">
+            <div class="col-lg-12 text-right">
+            <button type="submit"  class="btn  btn-primary m-1">Save</button>
+            <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+            </div>
+            </div>
+            </div>
+            </div>
+            </div>
+            </form>
+            </div>
     </div>
-    
-    </div>    
-    <div class="card-footer">
-    <div class="mc-footer">
-    <div class="row">
-    <div class="col-lg-12 text-right">
-    <button type="submit"  class="btn  btn-primary m-1">Save</button>
-    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-    </form>
-    </div>
-    </div>
-    </div>     
+</div>     
 
     <!-- Edit medication -->
-    <div class="modal fade" id="surgery_patient_modal" aria-hidden="true">
+<div class="modal fade" id="surgery_patient_modal" aria-hidden="true">
     <div class="modal-dialog modal-lg">
     <div class="modal-content">
     <div class="modal-header">
@@ -397,7 +395,6 @@
     </div>
     </div> 
     
-    @endsection 
     
     @section('page-js')
     <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
@@ -441,7 +438,7 @@
      $('body').on('click', '.deletePatient', function () {
         var id = $(this).data('id');
         var checkstr = confirm("Are You sure want to delete this Patient record !");
-        if(checkstr == true){
+        if(checkstr == true){ 
             $.ajax({
                 type: "get",
                 url: "/patients/patient-delete/"+ id +"/patientDelete",
@@ -787,16 +784,17 @@
             var onPatientData = function (formObj, fields, response) {
                 var form_name = 'patient_registration_form';//fields.values.form_name;
                 if (response.status == 200) {
-                    $('#add_patient_modal').modal('hide');
+                    // debugger;
+                    $('#add_patient_modal').modal('hide'); 
                     var scrollPos = $(".main-content").offset().top;
                     $(window).scrollTop(scrollPos);
                     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
                                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Patient saved successfully!</strong></div>';     
+                                    '<strong> Patient data saved successfully!</strong></div>';     
                     $("#msg").html(txt);
                     $("#msg").show();
-                    // Hide the alert after 5 seconds
                     getPatientList(null,null,null,null,null);
+                   // Hide the alert after 5 seconds
                     setTimeout(function () {
                         $("#msg").fadeOut('slow', function() {
                             $(this).remove(); // Remove the alert element from the DOM

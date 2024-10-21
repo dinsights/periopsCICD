@@ -68,10 +68,19 @@ class PatientController extends Controller
     public function fetching(Request $request){
         $patient_id   = sanitizeVariable($request->route('id'));
         $patient = Patients::with('practices')->where('pid',$patient_id)->get();
-
+        $patient_surgery =  DB::table('patients.patient_surgery as ps')
+                ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
+                ->where('ps.patient_id', $patient_id)
+                ->whereDate('ps.surgery_date', '>', DB::raw('CURRENT_DATE'))
+                ->where('ps.status', 1)
+                ->select('ps.id','s.name','ps.surgery_date')
+                ->orderBy('ps.surgery_date', 'asc')
+                ->limit(1)
+                ->first();
+            // dd($patient_surgery);
         $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
         // dd($patient[0]->practices['name']);
-        return view('Patients::patient.patient-details', compact('patient','medication'));
+        return view('Patients::patient.patient-details', compact('patient','medication','patient_surgery'));
     }
   
     public function getTemplateQuestion($patientId ,$moduleId, $componentId, $stageID, $stepId){
@@ -659,9 +668,10 @@ class PatientController extends Controller
             $patient_data['created_by'] = session()->get('userid');
             $patient_data['updated_by'] = session()->get('userid');
             $patient    = Patients::createFromRequest($patient_data);
-            $patient_id = $patient->pid;
+            $base_url = strtolower(URL::to('/'));
+            $patient_id = $patient->pid; 
             $phoneNumber = $country_code.''.$mob;
-            $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit https://www.perioportho.com/privacy-policy.';
+            $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - '.$base_url.'/privacy-policy.';
             sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
             // DB::commit();
             // // return response(['patient_id' =>$patient_id]);
