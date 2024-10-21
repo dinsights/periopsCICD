@@ -13,7 +13,7 @@ use RCare\API\Models\Webhook;
 use RCare\API\Models\WebhookAlert;
 use RCare\API\Models\WebhookMessages;
 use RCare\API\Models\WebhookOrders;
-use RCare\Messaging\Models\MessageLog;
+use RCare\Messaging\Models\MessageLog; 
 use RCare\TaskManagement\Models\UserPatients;
 use Carbon\Carbon;
 use DB;
@@ -26,9 +26,9 @@ use Twilio\Exceptions\TwilioException;
 use Twilio\TwiML\MessagingResponse;
 use URL;
 use RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations;
+use URL;
 class MessageReplyController extends Controller {
     public function smsreply(Request $request){
-
        /* $m = WebhookMessages::where('id', '6')->get();
         $val = json_decode($m[0]->content);
         //die;
@@ -95,10 +95,12 @@ class MessageReplyController extends Controller {
                 "message" => $text,
                 'read_status'=> 1
             );
+
              
             $insert = MessageLog::create($data);
             $base_url = strtolower(URL::to('/'));
             //$patient = Patients::where('pid',$id)->get();
+
             $enroll_tex = "Hello ".$patient[0]->fname." ".$patient[0]->lname.", This message is sent from the Periop Ortho Team. Please click on the following link to verify your identity and consent to our services. $base_url/enrollment_consent/".$id;
                 if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){ 
                     sendTextMessage($newcontent1->From, $enroll_tex, $id, 8, 0);

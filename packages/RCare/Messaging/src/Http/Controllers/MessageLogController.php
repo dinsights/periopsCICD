@@ -20,8 +20,7 @@ use Session;
 use RCare\System\Traits\DatesTimezoneConversion; 
 
 class MessageLogController extends Controller
-{
-
+{ 
 
   public function getMessageCount($id){
     $mh = '';
@@ -101,26 +100,26 @@ class MessageLogController extends Controller
     $data = MessageLog::where('patient_id',$id)->where('message','!=','')->orderBy('message_date','asc')->get();
     $info = Patients::where('pid',$id)->latest()->first();
     $name = $info->fname.' '.$info->mname.' '.$info->lname;
-    $enrollModule = PatientServices::where('patient_id',$id)->get();
-    $module = 'CCM';
-    $module_id = 3;
+    // $enrollModule = PatientServices::where('patient_id',$id)->get();
+    // $module = 'CCM';
+    // $module_id = 3;
     $chat = '';
-    $link = '<a href="/ccm/monthly-monitoring/'.$id.'" style="color:white">MM</a>';
-    foreach($enrollModule as $enroll){
-      $mname = Module::where('id',$enroll->module_id)->get();
-      if($mname[0]->module == 'RPM'){
-        $module = 'RPM';
-        $module_id = $enroll->module_id;
-        $link = '<a href="/rpm/monthly-monitoring/'.$id.'" style="color:white">MM</a>';
-      }
-    }
+    // $link = '<a href="/ccm/monthly-monitoring/'.$id.'" style="color:white">MM</a>';
+    // foreach($enrollModule as $enroll){
+    //   $mname = Module::where('id',$enroll->module_id)->get();
+    //   if($mname[0]->module == 'RPM'){
+    //     $module = 'RPM';
+    //     $module_id = $enroll->module_id;
+    //     $link = '<a href="/rpm/monthly-monitoring/'.$id.'" style="color:white">MM</a>';
+    //   }
+    // }
 
-    $last_time_spend_db                = CommonFunctionController::getCcmNetTime($id, $module_id);
-    $non_billabel_time_db              = CommonFunctionController::getNonBillabelTime($id, $module_id);
-    $billable_time_db                = CommonFunctionController::getCcmMonthlyNetTime($id, $module_id);        
-    $non_billabel_time = empty($non_billabel_time_db)?'00:00:00':$non_billabel_time_db;
-    $billable_time = empty($billable_time_db)?'00:00:00':$billable_time_db;
-    $last_time_spend = empty($last_time_spend_db)?'00:00:00':$last_time_spend_db;
+    // $last_time_spend_db                = CommonFunctionController::getCcmNetTime($id, $module_id);
+    // $non_billabel_time_db              = CommonFunctionController::getNonBillabelTime($id, $module_id);
+    // $billable_time_db                = CommonFunctionController::getCcmMonthlyNetTime($id, $module_id);        
+    // $non_billabel_time = empty($non_billabel_time_db)?'00:00:00':$non_billabel_time_db;
+    // $billable_time = empty($billable_time_db)?'00:00:00':$billable_time_db;
+    // $last_time_spend = empty($last_time_spend_db)?'00:00:00':$last_time_spend_db;
     foreach($data as $msg){
 
       $date = $msg->message_date;
@@ -150,12 +149,14 @@ class MessageLogController extends Controller
      
     }
 
-    return ['enrollModule'   =>$enrollModule,
+    return [
+            //'enrollModule'   =>$enrollModule,
             'chat' =>$chat,
-            'non_billabel_time'   => $non_billabel_time,
-            'billable_time' =>$billable_time,
-            'link' => $link,
-            'last_time_spend'=> $last_time_spend];
+            // 'non_billabel_time'   => $non_billabel_time,
+            // 'billable_time' =>$billable_time,
+            // 'link' => $link,
+            // 'last_time_spend'=> $last_time_spend
+          ];
   }
 
   public function  getMessage(Request $request){
@@ -185,8 +186,7 @@ class MessageLogController extends Controller
         to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, readstatus
         from patients.message_list($practices,$patients,$caremanager,$role_id,'".$mstatus."','".$readstatus."',null,null)";
         // from patients.message_list($practices,$patients,$caremanager,$role_id,timestamp '".$dt1."',timestamp '".$dt2."','".$mstatus."','".$readstatus."')";
-    
-     }else{
+      }else{
         $query="select patientid,id,message,fname,lname,mname,
         to_char(messagedate at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as messagedate, readstatus
         from patients.message_list($practices,$patients,$caremanager,$role_id,'".$mstatus."','".$readstatus."',null,null)";

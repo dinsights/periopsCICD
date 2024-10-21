@@ -6,9 +6,11 @@
         <meta http-equiv="X-UA-Compatible" content="ie=edge">
         <!-- CSRF Token -->
         <meta name="csrf-token" content="{{ csrf_token() }}">
+
         <title>Periop Ortho</title> 
           <!--  andy22nov21 --> 
            
+
        <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico')}}">
            <link rel="stylesheet" href="{{ asset('assets/styles/external-css/fonts-googleapis.css')}}">
         <link rel="stylesheet" href="{{ asset('assets/styles/external-css/select2.min.css') }}">
