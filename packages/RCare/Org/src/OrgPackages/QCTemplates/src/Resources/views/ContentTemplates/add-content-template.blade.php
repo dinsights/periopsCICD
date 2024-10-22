@@ -1,7 +1,9 @@
 @extends('Theme::layouts.master')
 @section('page-css')
     <!--script src="https://cdn.ckeditor.com/4.8.0/full-all/ckeditor.js"></script-->
-    
+    <style>
+        .content { height :150px!important};
+    </style>
 @endsection
 
 @section('main-content')
@@ -41,7 +43,7 @@
                         <strong class="user-msg"></strong><span id="text"></span>
                     </div>
                     <!-- <form class="" method="post" action="{{-- route('save-template') --}}">  -->
-                    <form class="" method="post" action="{{-- route('save-template') --}}" name="saveccmtemplate-form" id="saveccmtemplate-form"> 
+                    <form class="" method="post" action="{{-- route('save-template') --}}" name="saveccmtemplate-form" id="saveccmtemplate-form" enctype="multipart/form-data"> 
                     <!-- <form action="{{ route("save-template") }}" method="post" name="add_ccm_content_template_form"> -->
                         {{ csrf_field() }}
                         @hidden("add",["id"=>"add", "value"=>"add"])
@@ -98,12 +100,20 @@
                                     @text("subject", ["id" => "subject", "placeholder" => "Enter Subject"])
                                 </div>  
                             </div>
-                            
-                        </div>
+                        </div> 
+                        
                         <h1>Content <span class="error">*</span></h1>
-                        <textarea name="content" id="editor" cols="120" rows="15" style="height:200px!important"></textarea>
+                        <textarea name="content" id="editor" class="form-control content" cols="120" rows="15"></textarea>
                         <div id="editorError" class="invalid-feedback"></div>
                         <br>
+                        
+                        <div class="col-md-6 form-group mb-3 pro_image">
+                            <label for="upload_docs">Upload File</label>
+                            @file("file", ["id" => "file", "class" => "form-control",'onchange'=>"uploadfile('add')"])
+                            <input type="hidden" name="file_upload_path" id="file_upload_path">
+                            <span id="upload_docs"></span>
+                        </div>
+
                         <button type="button" id="save-template" class="btn btn-info btn-lg btn-block">Save</button> 
                     </form>
                 </div>
@@ -135,10 +145,6 @@
 			
 			
 			var formdata = $('#saveccmtemplate-form').serialize();
-			//console.log(formdata);
-			
-			
-			
             var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
             var pathArray = window.location.pathname.split('/');
             var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";

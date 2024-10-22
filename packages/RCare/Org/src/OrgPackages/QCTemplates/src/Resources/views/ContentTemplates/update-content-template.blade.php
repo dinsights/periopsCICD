@@ -53,7 +53,7 @@
                     }
                 ?>
                 <!--   <form class="" method="post" action="{{ route('save-template') }}"> -->
-                <form class="" method="post" action="" id="updatetemplate-form" name="updatetemplate-form"> 
+                <form class="" method="post" action="" id="updatetemplate-form" name="updatetemplate-form" enctype="multipart/form-data"> 
                     @csrf
                     @hidden("edit",["id"=>"edit", "value"=>"edit"])
                     @hidden("temp_id",["id"=>"temp_id", "value"=>"$data->id"])
@@ -102,11 +102,15 @@
                         </div>
                     </div>
                     <h1>Content</h1>
-                    <textarea name="content" id="editor" cols="120" rows="15">{{ $content->message }}</textarea>
+                    <textarea name="content" id="editor" class="form-control content" cols="120" rows="15" cols="120" rows="15">{{ $content->message }}</textarea>
                     <div id="editorError" class="invalid-feedback"></div>
-                    <br>
+                    <br> 
+                    <div class="col-md-6 form-group mb-3 pro_image"> 
+                        <label for="profile_img">Select Document</label>
+                        @file("file", ["id" => "file", "class" => "form-control"])
+                        <input type="hidden" name="hidden_file_upload_path" id="hidden_file_upload_path" value="{{ $data->file_upload_path }}">
+                    </div>
                     <button  name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
-                     
                 </form>
             </div>
         </div>
@@ -130,7 +134,7 @@
             sub_module="";
         }
         var data = $('#updatetemplate-form').serialize()+"&editorData="+editor+"&module="+module_id+"&sub_module="+sub_module;
-		// ;
+		// ; 
         // console.log("data"+data);
         $.ajax({
             type: 'post',
@@ -271,6 +275,9 @@
         var stage_code = <?php echo ($data->stage_code!='' && $data->stage_code != null) ? $data->stage_code : '0'; ?>;
         var template_type = <?php echo ($data->template_type_id!='' && $data->template_type_id != null) ? $data->template_type_id : '0'; ?>;
         var device_id = <?php echo ($data->device_id!='' && $data->device_id != null) ? $data->device_id : '0'; ?>;
+        var hidden_file_upload_path = <?php echo ($data->file_upload_path!='' && $data->file_upload_path != null) ? $data->file_upload_path : '0'; ?>;
+        alert(hidden_file_upload_path);
+
         $('#module').val(module_id);
         $('#template_type').val(template_type);
         $('#devices').val(device_id);
