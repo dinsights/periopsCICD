@@ -20,6 +20,7 @@ use RCare\Patients\Models\Patients;
 use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
 use RCare\Patients\Http\Requests\PatientAddRequest;
+use RCare\Patients\Http\Requests\PatientSurgeryAddRequest;
 use RCare\Patients\Http\Requests\PatientUpdateRequest;
 use Session;
 use Hash;
@@ -283,21 +284,28 @@ class PatientController extends Controller
             $practice = $get_details[0]->practice_id;
         }
         if ($role!= 2) {
-            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.suffix,p.email,p.mob,p.dob,pp.name as pracname, u.f_name,u.l_name,
-            p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date,qt.template_id,p.enrollment_consent,p.text_consent from patients.patient_new as p 
-            left join (SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
-                FROM patients.patient_surgery ps
-                WHERE ps.id = (
-                    SELECT MAX(ps2.id)
-                    FROM patients.patient_surgery ps2
-                    WHERE ps2.patient_id = ps.patient_id
-                )) as ps1 on ps1.patient_id=p.pid
-            left join ren_core.practices as pp on pp.id = p.practice_id
-            left join ren_core.practices as pr on pr.id = p.provider_id
-            left join ren_core.users as u on u.id = p.provider_id
-            left join ren_core.surgery as s on s.id = ps1.surgery_id
-            left join ccm.questionnaire_templates_usage_history qt on p.pid = qt.uid and qt.step_id = 0
-            where p.status =1";
+            $qry = "SELECT DISTINCT p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
+                pp.name as pracname, u.f_name, u.l_name,
+                p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, 
+                qt.template_id, p.enrollment_consent, p.text_consent
+                FROM patients.patient_new as p 
+                LEFT JOIN (
+                    SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
+                    FROM patients.patient_surgery ps
+                    WHERE ps.surgery_date = (
+                        SELECT MIN(ps2.surgery_date)
+                        FROM patients.patient_surgery ps2
+                        WHERE ps2.patient_id = ps.patient_id
+                        AND ps2.surgery_date > NOW() -- Only consider future surgeries
+                        AND ps2.status = 1
+                    )
+                ) AS ps1 ON ps1.patient_id = p.pid
+                LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+                LEFT JOIN ren_core.practices AS pr ON pr.id = p.provider_id
+                LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+                LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+                LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
+                WHERE p.status = 1";
             // Add search filters conditionally
            // left join ccm.questionnaire_templates_usage_history qt on p.pid = qt.uid and qt.step_id = 0
             if (($patient)!='null') {
@@ -320,20 +328,27 @@ class PatientController extends Controller
             $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name,p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, qt.template_id,p.enrollment_consent,p.text_consent order by id desc";
    
         }else{
-            $qry = "select distinct p.id,p.pid,p.fname,p.lname,p.mname,p.suffix,p.email,p.mob,p.dob,pp.name as pracname, u.f_name,u.l_name,
-            p.total_ques_resp,p.pending_ques_resp,s.name,ps1.surgery_date,qt.template_id,p.enrollment_consent,p.text_consent from patients.patient_new as p 
-            left join (SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
-                FROM patients.patient_surgery ps
-                WHERE ps.id = (
-                    SELECT MAX(ps2.id)
-                    FROM patients.patient_surgery ps2
-                    WHERE ps2.patient_id = ps.patient_id
-                )) as ps1 on ps1.patient_id=p.pid
-            left join ren_core.practices as pp on pp.id = p.practice_id
-            left join ren_core.practices as pr on pr.id = p.provider_id
-            left join ren_core.users as u on u.id = p.provider_id
-            left join ren_core.surgery as s on s.id = ps1.surgery_id
-            left join ccm.questionnaire_templates_usage_history qt on p.pid = qt.uid and qt.step_id = 0
+            $qry = "SELECT DISTINCT p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
+                pp.name as pracname, u.f_name, u.l_name,
+                p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, 
+                qt.template_id, p.enrollment_consent, p.text_consent
+                FROM patients.patient_new as p 
+                LEFT JOIN (
+                    SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
+                    FROM patients.patient_surgery ps
+                    WHERE ps.surgery_date = (
+                        SELECT MIN(ps2.surgery_date)
+                        FROM patients.patient_surgery ps2
+                        WHERE ps2.patient_id = ps.patient_id
+                        AND ps2.surgery_date > NOW() -- Only consider future surgeries
+                        AND ps2.status = 1
+                    )
+                ) AS ps1 ON ps1.patient_id = p.pid
+                LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+                LEFT JOIN ren_core.practices AS pr ON pr.id = p.provider_id
+                LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+                LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+                LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
             where p.status =1 and p.provider_id = '".$logged_in_id."' and  p.practice_id = '".$practice."'";
 
             // Add search filters conditionally 
@@ -392,7 +407,7 @@ class PatientController extends Controller
         return $PatientEditData;     
     }
 
-    public function savePatientSurgeryData(Request $request){
+    public function savePatientSurgeryData(PatientSurgeryAddRequest $request){
         $surgery              = sanitizeVariable($request->surgery_id);
         $surgery_date         = sanitizeVariable($request->surgery_date);
         $patient_id           = sanitizeVariable($request->patient_id);
@@ -437,6 +452,7 @@ class PatientController extends Controller
                 ->where('ps.patient_id', $patientId)//1440077723
                 ->where('ps.status', 1)
                 ->select('ps.id','s.name','ps.surgery_date')
+                ->orderby('ps.surgery_date','desc')
                 ->get();
         return Datatables::of($data)
             ->addIndexColumn()

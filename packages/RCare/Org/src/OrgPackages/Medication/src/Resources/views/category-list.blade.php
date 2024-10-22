@@ -191,25 +191,30 @@
 
         
             var onCategoryUpdate = function (formObj, fields, response) {
+              var checkstr = confirm("Are you sure you want to update this surgery category?");
+              if(checkstr == true){
                 var form_name = 'EditCategoryForm';//fields.values.form_name;
                 if (response.status == 200) {
-                    $('#edit_category_modal').modal('hide');
-                    renderCategoryTable(); 
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Category updated successfully!</strong></div>';     
-                    $("#category_success").html(txt);
-                    $("#category_success").show();
-                    // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#category_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
+                  $('#edit_category_modal').modal('hide');
+                  renderCategoryTable(); 
+                  var scrollPos = $(".main-content").offset().top;
+                  $(window).scrollTop(scrollPos);
+                  var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                  '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                  '<strong> Category updated successfully!</strong></div>';     
+                  $("#category_success").html(txt);
+                  $("#category_success").show();
+                  // Hide the alert after 5 seconds
+                  setTimeout(function () {
+                      $("#category_success").fadeOut('slow', function() {
+                          $(this).remove(); // Remove the alert element from the DOM
+                      });
+                  }, 5000);
 
                 }
+              }else{
+                return false;
+              }
             };
             
             form.ajaxForm("EditCategoryForm", onCategoryUpdate, function () {
@@ -219,14 +224,21 @@
 
             
          $('body').on('click', '.changeCategorystatus', function () {
-            var id = $(this).data("id");
-            var checkstr = confirm("Are You sure want to update !");
+            var data = $(this).data("id");
+            var parts = data.split('/'); 
+            var id = parts[0];
+            var status = parts[1];
+            if(status == 1){
+              var checkstr = confirm("Are you sure you want to deactivate this surgery category?");
+            }else{
+              var checkstr = confirm("Are you sure you want to activate this surgery category?");
+            }
             if(checkstr == true){
                 $.ajax({
                     type: "get",
                     url: "/org/changeCategorystatus"+'/'+ id,
                     success: function (data){
-                    renderCategoryTable();
+                    renderCategoryTable(); 
                     var scrollPos = $(".main-content").offset().top;
                     $(window).scrollTop(scrollPos);
                     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +

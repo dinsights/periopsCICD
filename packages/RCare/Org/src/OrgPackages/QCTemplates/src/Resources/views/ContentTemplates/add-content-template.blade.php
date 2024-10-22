@@ -106,7 +106,7 @@
                         <textarea name="content" id="editor" class="form-control content" cols="120" rows="15"></textarea>
                         <div id="editorError" class="invalid-feedback"></div>
                         <br>
-                        
+                         
                         <div class="col-md-6 form-group mb-3 pro_image">
                             <label for="upload_docs">Upload File</label>
                             @file("file", ["id" => "file", "class" => "form-control",'onchange'=>"uploadfile('add')"])
