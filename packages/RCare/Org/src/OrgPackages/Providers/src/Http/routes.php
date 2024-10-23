@@ -68,6 +68,7 @@ Route::middleware(["auth", "web"])->group(function () {
         
         Route::get('/get-patients/{providerId}/{practiceId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPatientByProviderPractice');
         Route::get('/get-practices/{providerId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPracticesByProvider');
+        Route::get('/get-provider/{practiceId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getProviderByPractice');
 
     });
 });

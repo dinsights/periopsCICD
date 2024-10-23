@@ -147,10 +147,10 @@ class Providers extends Model
     // }
 
 
-    // public function  users_physician()
-    // {
-    //     return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users', 'physician_id');
-    // }
+    public function  users_physician()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users', 'physician_id');
+    }
 
     public function  practice()
     {

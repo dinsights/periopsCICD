@@ -245,37 +245,40 @@
 
         
         $("#editSurgeryDataForm").on("submit", function (e) {
-          e.preventDefault(); // Prevent page refresh
-          var id = $("#medication_hidden_id").val();
-          $.ajax({ 
-              url: "{{ route('update_org_medication') }}",
-              type: "POST", 
-              data: $(this).serialize(), // Serialize form data
-              success: function (response) {
-                  if (response.status == 200) { 
-                      $("#edit_surgery_data_modal").modal("hide");
-                      renderSurgeryTable();
-                      // showSuccessMessage("Surgery data updated successfully!");
-                      var scrollPos = $(".main-content").offset().top;
-                      $(window).scrollTop(scrollPos);
-                      var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                      '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                      '<strong> Surgery data updated successfully!</strong></div>';     
-                      $("#surgery_success").html(txt);
-                      $("#surgery_success").show();
-                      // Hide the alert after 5 seconds
-                      setTimeout(function () {
-                          $("#surgery_success").fadeOut('slow', function() {
-                              $(this).remove(); // Remove the alert element from the DOM
-                          });
-                      }, 5000);
+            var checkstr = confirm("Are you sure you want to update this surgery?");
+            if(checkstr == true){
+              var id = $("#medication_hidden_id").val();
+              $.ajax({ 
+                  url: "{{ route('update_org_medication') }}",
+                  type: "POST", 
+                  data: $(this).serialize(), // Serialize form data
+                  success: function (response) {
+                      if (response.status == 200) { 
+                          $("#edit_surgery_data_modal").modal("hide");
+                          renderSurgeryTable();
+                          // showSuccessMessage("Surgery data updated successfully!");
+                          var scrollPos = $(".main-content").offset().top;
+                          $(window).scrollTop(scrollPos);
+                          var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                          '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                                          '<strong> Surgery data updated successfully!</strong></div>';     
+                          $("#surgery_success").html(txt);
+                          $("#surgery_success").show();
+                          // Hide the alert after 5 seconds
+                          setTimeout(function () {
+                              $("#surgery_success").fadeOut('slow', function() {
+                                  $(this).remove(); // Remove the alert element from the DOM
+                              });
+                          }, 5000);
+                      }
+                  },
+                  error: function (response) {
+                      // Handle form errors
+                      console.log("Error:", response);
                   }
-              },
-              error: function (response) {
-                  // Handle form errors
-                  console.log("Error:", response);
-              }
-          });
+              });
+            }
+            e.preventDefault(); // Prevent page refresh
         });
   
         $('body').on('click', '.editMedication', function (){
@@ -298,8 +301,15 @@
 
           
         $('body').on('click', '.change_medicationstatus', function () {
-            var id = $(this).data("id");
-            var checkstr = confirm("Are You sure want to update !");
+            var data = $(this).data("id");
+            var parts = data.split('/'); 
+            var id = parts[0];
+            var status = parts[1];
+            if(status == 1){
+              var checkstr = confirm("Are you sure you want to deactivate this surgery?");
+            }else{
+              var checkstr = confirm("Are you sure you want to activate this surgery?");
+            }
             if(checkstr == true){
                 $.ajax({
                     type: "get",

@@ -64,11 +64,11 @@ class MedicationController extends Controller {
         return Datatables::of($data)
         ->addIndexColumn()
         ->addColumn('action', function($row){
-        $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editMedication" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
+        $btn =    '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->id.'" data-original-title="Edit" class="editMedication" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
         if($row->status == 1){
-            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'"  class="change_medicationstatus" id="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
+            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
         } else {
-            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'"  class="change_medicationstatus" id="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
         }
         return $btn;
         })
@@ -85,13 +85,13 @@ class MedicationController extends Controller {
             return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($row){
-                $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
+                $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'"  data-original-title="Edit" class="editCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
                     if($row->status == 1){
-                            $btn = $btn. '<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
+                            $btn = $btn. '<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
                         }
                     else
                     {
-                        $btn = $btn.'<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                        $btn = $btn.'<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
                     }
                 return $btn;
             })
@@ -232,13 +232,13 @@ class MedicationController extends Controller {
             return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($row){
-                $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editSubCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
+                $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'"  data-original-title="Edit" class="editSubCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
                 if($row->status == 1){
-                        $btn = $btn. '<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
+                        $btn = $btn. '<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
                     }
                 else
                 {
-                    $btn = $btn.'<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                    $btn = $btn.'<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
                 }
                 return $btn;
             })

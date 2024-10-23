@@ -25,7 +25,7 @@ class PatientSurgeryAddRequest extends FormRequest
         return validationRules(True,
             [
                 'surgery_id.*' => 'required', 
-                'surgery_date.*'    => 'required',
+                'surgery_date.*'    => 'required|date|after_or_equal:today',
             ]
         );
 

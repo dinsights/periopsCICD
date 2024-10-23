@@ -127,13 +127,13 @@
         <input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
         <?php if(session()->get('role')!=2){?>
             <div class="col-md-6 form-group mb-3">
-            <label for="providername"><span class="error">*</span> Physician</label>
-                @selectpcpprovider("provider_id", ["id" => "provider_inside_drp"]) 
-            </div>
-        
-            <div class="col-md-6 form-group mb-3">
             <label for="practicename"><span class="error">*</span> Clinic</label>
                 @selectpracticespcp("practice_id", ["id" => "practices_inside_drp"]) 
+            </div>
+
+            <div class="col-md-6 form-group mb-3">
+            <label for="providername"><span class="error">*</span> Physician</label>
+                @selectpcpprovider("provider_id", ["id" => "provider_inside_drp"]) 
             </div>
         <?php }?>
             <div class="col-md-3 form-group mb-3" >
@@ -236,13 +236,13 @@
         <input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
         <?php if(session()->get('role')!=2){?>
             <div class="col-md-6 form-group mb-3">
-            <label for="providername">Physician</label>
-                @selectpcpprovider("provider_id", ["id" => "edit-provider"]) 
-            </div>
-        
-            <div class="col-md-6 form-group mb-3">
             <label for="practicename">Clinic</label>
                 @selectpracticespcp("practice_id", ["id" => "edit-practices"]) 
+            </div>
+
+            <div class="col-md-6 form-group mb-3">
+            <label for="providername">Physician</label>
+                @selectpcpprovider("provider_id", ["id" => "edit-provider"]) 
             </div>
         <?php }?>
             <div class="col-md-3 form-group mb-3" >
@@ -347,11 +347,11 @@
     </div>
     <div class="form-group">
     <div class="row">
-    <div class="col-md-6  form-group mb-3">            
+    <div class="col-md-5  form-group mb-3 pl-3">            
     <label for="name">Surgery Name</label><span class='error'>*</span>
     @selectsurgery("surgery_id[]",["id" =>"surgery_name","placeholder" => "Enter Surgery Name"])
     </div>
-    <div class="col-md-6  form-group mb-3">            
+    <div class="col-md-5  form-group mb-3">            
     <label for="description">Date<span class='error'>*</span></label>
     @date("surgery_date[]", ["placeholder" => "Enter Date","id"=>"surgery_date"])
     </div>     
@@ -428,8 +428,22 @@
             $("#edit-state").val(data.static.state).trigger('change');
             $("#edit-zipcode").val(data.static.zipcode);
             $("#edit-email").val(data.static.email); 
-            $("#edit-provider").val(data.static.provider_id).trigger('change');
             $("#edit-practices").val(data.static.practice_id).trigger('change');
+            $("#edit-provider").val(data.static.provider_id).trigger('change');
+            if(data.static.practice_id!=null){
+                var practiceVal = data.static.practice_id
+                $.ajax({
+                    url: '/org/get-provider/' + practiceVal,  // The backend route to get provider based on provider[this route in physician package]
+                    type: 'GET',
+                    success: function(response) {
+                             $('#edit-provider').html(response); 
+                             $("#edit-provider").val(data.static.provider_id).trigger('change');
+                        },
+                    error: function(xhr) {
+                        console.error("An error occurred while fetching practices.");
+                    }
+                });
+            }
         });
          
     });
@@ -437,7 +451,7 @@
     
      $('body').on('click', '.deletePatient', function () {
         var id = $(this).data('id');
-        var checkstr = confirm("Are You sure want to delete this Patient record !");
+        var checkstr = confirm("Are you sure want to delete this Patient record !");
         if(checkstr == true){ 
             $.ajax({
                 type: "get",
@@ -471,7 +485,7 @@
     function deleteFunction(id){
         var patient_id = $('#patient_id').val();
         // alert(patient_id);
-        var checkstr = confirm("Are You sure want to delete this Surgery record !");
+        var checkstr = confirm("Are you sure that you want to delete this surgery?");
         if(checkstr == true){
             $.ajax({
                 type: "get",
@@ -708,6 +722,7 @@
                 var que_status =  $('#questionstatus').val(); 
             // alert(surgery_date);
             getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status);
+            
             $("#addPatient").click(function() {
                 $("#patient_registration_form")[0].reset(),
                 $(".invalid-feedback").text(""),
@@ -759,6 +774,7 @@
                 var id = $('#patient_id').val();
                 getSurgeryPatientList(id);
                 getPatientList(null,null,null,null,null);
+                $('#append_surgeries').html('');
                 $("#surgeriesPatientForm")[0].reset();
                 var scrollPos = $(".main-content").offset().top;
                 $(window).scrollTop(scrollPos);
@@ -839,10 +855,10 @@
                     if(providerVal ==''){
                         providerVal = null;
                     }
-                    $('#practices').html(''); 
-                    $('#practices_inside_drp').html('');
+                    // $('#practices').html(''); 
+                    // $('#practices_inside_drp').html('');
                   $.ajax({
-                    url: '/org/get-practices/' + providerVal,  // The backend route to get practices based on provider
+                    url: '/org/get-practices/' + providerVal,  // The backend route to get practices based on provider [this route in physician package]
                     type: 'GET',
                     success: function(response) {
                         if(filter==1){
@@ -851,13 +867,36 @@
                         }else{
                              $('#practices_inside_drp').html(response); 
                         }
-                    }, 
+                    },  
                     error: function(xhr) {
                         console.error("An error occurred while fetching practices.");
                     }
                 });
             }
 
+            function practiceChange(practiceVal,filter){
+                    if(practiceVal ==''){
+                        practiceVal = null;
+                    }
+                    // $('#provider').html(''); 
+                    // $('#provider_inside_drp').html('');
+                  $.ajax({
+                    url: '/org/get-provider/' + practiceVal,  // The backend route to get provider based on provider[this route in physician package]
+                    type: 'GET',
+                    success: function(response) {
+                        if(filter==1){
+                            // Assuming response contains the practice options (HTML <option> tags)
+                             $('#provider').html(response); // Update the provider dropdown
+                        }else{
+                             $('#provider_inside_drp').html(response);
+                             $('#edit-provider').html(response); 
+                        }
+                    }, 
+                    error: function(xhr) {
+                        console.error("An error occurred while fetching practices.");
+                    }
+                });
+            }
             function patientChange(providerVal,practiceVal){
                 // alert(providerVal +'providerVal'+practiceVal);
                     if(providerVal ==''){
@@ -868,7 +907,7 @@
                     }
                     $('#patient').html();
                    $.ajax({ 
-                    url: '/org/get-patients/' + providerVal+'/'+practiceVal,  // The backend route to get practices based on provider
+                    url: '/org/get-patients/' + providerVal+'/'+practiceVal,  // The backend route to get practices based on provider [this route in physician package]
                     type: 'GET',
                     success: function(response) {
                         // Assuming response contains the practice options (HTML <option> tags)
@@ -902,8 +941,14 @@
                 var practiceVal = $("#practices").val();
                 patientChange(providerVal,practiceVal);
                  // Call an AJAX function or update the practices dropdown dynamically based on providerVal
-               
             });
+            $("#practices_inside_drp").change(function(){
+                var practiceVal = $("#practices_inside_drp").val();
+                var filter = 2; 
+                $('#provider_inside_drp').html('');
+                practiceChange(practiceVal,filter);
+            });
+            
     });
     </script>
     @endsection     
