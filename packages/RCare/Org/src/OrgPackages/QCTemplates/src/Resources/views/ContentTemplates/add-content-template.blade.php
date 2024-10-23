@@ -124,147 +124,66 @@
 @section('page-js')
     <script>
        // CKEDITOR.replace( 'editor');
-        $('#save-template').click(function(e){
-            // var messageLength = CKEDITOR.instances['editor'].getData().replace(/<[^>]*>/gi, '').length;
-            // if( !messageLength ) {
-            //     $(".alert").addClass('alert-danger');
-            //     $(".user-msg").text("Something went wrong, please fill form correctly!");
-            //     $(".alert").show();
-            //     break;
-            //     // $('[name="content"]').addClass("is-invalid");
-            //     // $('[name="content"]').next(".invalid-feedback").html("Content field is required");
-            //     // e.preventDefault();
-            // } 
-            // // else {
-            // //     // $('[name="content"]').removeClass("is-invalid");
-            // //     // $('[name="content"]').next(".invalid-feedback").html('');
-            // // }
-			
-			// for ( instance in CKEDITOR.instances )
-			// 	CKEDITOR.instances[instance].updateElement();
-			
-			
-			var formdata = $('#saveccmtemplate-form').serialize();
-            var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
+    $('#save-template').click(function(e) {
+            var formdata = $('#saveccmtemplate-form').serialize();
+            var editor = $("#editor").val();
             var pathArray = window.location.pathname.split('/');
             var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
-            var module_id    = '{{ getPageModuleName() }}';
+            var module_id = '{{ getPageModuleName() }}';
             var sub_module = $("#sub_module").val();
-            if(sub_module=="Select Sub Module"){
-                sub_module="";
+            
+            if(sub_module == "Select Sub Module") {
+                sub_module = "";
             }
-			
-            console.log(url);
-			//editor = editor.replace(/&#39;/g, "\\'");
-            var data = $('#saveccmtemplate-form').serialize()+"&editorData="+editor+"&module="+module_id+"&sub_module="+sub_module;
-            // console.log("data"+data);
+            
+            var data = $('#saveccmtemplate-form').serialize() + "&editorData=" + editor + "&module=" + module_id + "&sub_module=" + sub_module;
+            var csrf_token = $('meta[name="csrf-token"]').attr('content');
+            
             $.ajax({
-                type: 'post',
+                type: 'POST',
                 url: url,
-                data: data, // getting filed value in serialize form
-                success: function(response){
+                data: data,
+                headers: {
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                success: function(response) {
                     if($.trim(response) == 'success') {
-                        $(".alert").removeClass('alert-danger');
-                        $(".is-invalid").hide();
+                        $(".alert").removeClass('alert-danger').addClass('alert-success').show();
                         $(".user-msg").text("Template data added successfully!");
-                        $(".alert").addClass('alert-success');
-                        $(".alert").show();
-                        $('#editorError').css("display", "none");
-                        document.getElementById("saveccmtemplate-form").reset();
-                        //CKEDITOR.instances['editor'].setData('');
-                        var url = $(location).attr('href');
-                        var secondLevelLocation = url.split('/').reverse()[1];
-                        if(secondLevelLocation == 'rpm') {
-                            var redirect_url = "{{ route('rpm-content-template') }}";  
-                            window.location = redirect_url;
-                        } else if(secondLevelLocation == 'ccm'){
-                            var redirect_url = "{{ route('ccm-content-template') }}"; 
-                            window.location = redirect_url;
-                        } else if(secondLevelLocation == 'patients'){
-                            var redirect_url = "{{ route('patients-content-template') }}";
-                            window.location = redirect_url;
-                        } 
+                        $('#saveccmtemplate-form')[0].reset();
+                        $('#editorError').hide();
+                        
+                        // Redirect logic
+                        var redirect_url = "{{ route('ccm-content-template') }}"; // Adjust as needed
+                        window.location = redirect_url;
                     }
                 },
-                error: function (request, status, error) {
-                    console.log(request.responseJSON.errors);
-                    if(request.responseJSON.errors !== undefined) {
-                        if(request.responseJSON.errors.content_title) {
-                            $('[name="content_title"]').addClass("is-invalid");
-                            $('[name="content_title"]').next(".invalid-feedback").html(request.responseJSON.errors.content_title);
-                        } else {
-                            $('[name="content_title"]').removeClass("is-invalid");
-                            $('[name="content_title"]').next(".invalid-feedback").html('');
-                        }
+                error: function (request) {
+                    var errors = request.responseJSON.errors;
 
-                        if(request.responseJSON.errors.template_type) {
-                            $('[name="template_type"]').addClass("is-invalid");
-                            $('[name="template_type"]').next(".invalid-feedback").html(request.responseJSON.errors.template_type);
-                        } else {
-                            $('[name="template_type"]').removeClass("is-invalid");
-                            $('[name="template_type"]').next(".invalid-feedback").html('');
-                        }
+                    // General error handler for form fields
+                    $.each(errors, function(key, value) {
+                        var field = $('[name="' + key + '"]');
+                        field.addClass('is-invalid').next(".invalid-feedback").html(value[0]);
+                    });
 
-                        if(request.responseJSON.errors.module) {
-                            $('[name="module"]').addClass("is-invalid");
-                            $('[name="module"]').next(".invalid-feedback").html(request.responseJSON.errors.module);
-                        } else {
-                            $('[name="module"]').removeClass("is-invalid");
-                            $('[name="module"]').next(".invalid-feedback").html('');
-                        }
-
-                        if(request.responseJSON.errors.stages) {
-                            $('[name="stages"]').addClass("is-invalid");
-                            $('[name="stages"]').next(".invalid-feedback").html(request.responseJSON.errors.stages);
-                        } else {
-                            $('[name="stages"]').removeClass("is-invalid");
-                            $('[name="stages"]').next(".invalid-feedback").html('');
-                        }
-
-                        if(request.responseJSON.errors.from) {
-                            $('[name="from"]').addClass("is-invalid");
-                            $('[name="from"]').next(".invalid-feedback").html(request.responseJSON.errors.from);
-                        } else {
-                            $('[name="from"]').removeClass("is-invalid");
-                            $('[name="from"]').next(".invalid-feedback").html('');
-                        }
-
-                        if(request.responseJSON.errors.subject) {
-                            $('[name="subject"]').addClass("is-invalid");
-                            $('[name="subject"]').next(".invalid-feedback").html(request.responseJSON.errors.subject);
-                        } else {
-                            $('[name="subject"]').removeClass("is-invalid");
-                            $('[name="subject"]').next(".invalid-feedback").html('');
-                        }
-
-                        if(request.responseJSON.errors.sub_module) {
-                            $('[name="sub_module"]').addClass("is-invalid");
-                            $('[name="sub_module"]').next(".invalid-feedback").html(request.responseJSON.errors.sub_module);
-                        } else {
-                            $('[name="sub_module"]').removeClass("is-invalid");
-                            $('[name="sub_module"]').next(".invalid-feedback").html('');
-                        }
-
-                        if(request.responseJSON.errors.editorData) {
-                            $('#editorError').html("Content field is required");
-                            $('#editorError').show();
-                        } else {
-                            $('#editorError').hide();
-                        }
-
-                        $(".alert").addClass('alert-danger');
-                        $(".user-msg").text("Please fill all Mandatory Fields!");
-                        $(".alert").show(); 
-
-                        var scrollPos = $(".main-content").offset().top;
-                         $(window).scrollTop(scrollPos);
+                    if (errors.editorData) {
+                        $('#editorError').html("Content field is required").show();
+                    } else {
+                        $('#editorError').hide();
                     }
+
+                    $(".alert").addClass('alert-danger').show();
+                    $(".user-msg").text("Please fill all Mandatory Fields!");
+
+                    // Scroll to top
+                    $(window).scrollTop($(".main-content").offset().top);
                 }
             });
-			
-            // to prevent refreshing the whole page page
+            
             return false;
-        });
+    });
+
 
         $("[name='module']").on("change", function () {
             util.updateSubModuleList(parseInt($(this).val()), $("#sub_module"));

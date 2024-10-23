@@ -356,7 +356,7 @@
     @date("surgery_date[]", ["placeholder" => "Enter Date","id"=>"surgery_date"])
     </div>     
     </div>
-    <div class="col-md-12 pt-1" id="append_surgeries"></div>
+    <div class="col-md-12 form-group mb-3" id="append_surgeries"></div>
     <i class="plus-icons i-Add"  class="btn btn-sprimary float-left"  onclick="additionalSurgery(this)" title="Add Surgeries"></i>
     </div>
     </div>    
@@ -451,7 +451,7 @@
     
      $('body').on('click', '.deletePatient', function () {
         var id = $(this).data('id');
-        var checkstr = confirm("Are you sure want to delete this Patient record !");
+        var checkstr = confirm("Are you sure you want to delete this Patient record !");
         if(checkstr == true){ 
             $.ajax({
                 type: "get",
@@ -541,7 +541,7 @@
     function additionalSurgery(formsObj) {
         var formName = $(formsObj).closest(":has(form)").find('form').attr('name');
         surgerycount++;
-        $("form[name='" + formName + "'] #append_surgeries").append('<div class="row btn_remove mb-2" id="btn_removeSuregery_' + surgerycount + '"><div class="col-md-5">@selectsurgery("surgery_id[]",["id" =>"surgery_name_' + surgerycount + '" ,"placeholder" => "Enter Surgery Name"])<div class="invalid-feedback"></div></div><div class="col-md-5"><input type="date" class="form-control" name="surgery_date[]" id="surgerydate' + surgerycount + '"placeholder ="Enter Imaging"><div class="invalid-feedback"></div></div><i class="col-md-1 remove-icons i-Remove float-right mb-3" id="remove_imaging_' + surgerycount + '" title="Remove Surgery"></i></div>');
+        $("form[name='" + formName + "'] #append_surgeries").append('<div class="row btn_remove mb-2" id="btn_removeSuregery_' + surgerycount + '"><div class="col-md-5 form-group mb-3">@selectsurgery("surgery_id[]",["id" =>"surgery_name_' + surgerycount + '" ,"placeholder" => "Enter Surgery Name"])<div class="invalid-feedback"></div></div><div class="col-md-5 form-group mb-3"><input type="date" class="form-control" name="surgery_date[]" id="surgerydate' + surgerycount + '"placeholder ="Enter Imaging"><div class="invalid-feedback"></div></div><i class="col-md-1 remove-icons i-Remove float-right mb-3" id="remove_imaging_' + surgerycount + '" title="Remove Surgery"></i></div>');
         $("form[name='" + formName + "'] #surgery_date" + surgerycount).val('');
     }
     var getPatientList = function(patient_id = null,practice_id = null, provider_id = null,surgery_date = null, que_status = null) {

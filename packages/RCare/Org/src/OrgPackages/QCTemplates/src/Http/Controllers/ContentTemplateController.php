@@ -72,8 +72,21 @@ class ContentTemplateController extends Controller
         
     }
 
-    public function saveTemplate(SaveContentTemplateRequest $request)
+    public function saveTemplate(Request $request) //SaveContentTemplateRequest
     {
+        if ($request->hasFile('pdf_file')) {
+            $docs = $request->hasFile('pdf_file');
+            $uploadedFile    = sanitizeVariable($request->file('file'));  
+            $filename        = $uploadedFile->getClientOriginalName();
+            $original_name   = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
+            $file_extension  = $uploadedFile->getClientOriginalExtension();
+            $docs_new_name = $formattd_doc_name.'_'.$formatted_now.'.'.$file_extension;
+            $move_file_in_folder = $uploadedFile->move(public_path('practice-provider-documents'), $docs_new_name);
+
+            $pdfPath = $new_name->store('uploaded-doc-file', 'public'); // Store in 'storage/app/public/pdfs'
+            dd($pdfPath); // Save the PDF file path in the database
+        }
+
         if(sanitizeVariable($request->has('editorData'))) {
             $editorData = addslashes(sanitizeVariable($request->editorData));
         } else {
