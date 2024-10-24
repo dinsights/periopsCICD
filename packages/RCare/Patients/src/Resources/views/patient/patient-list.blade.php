@@ -485,7 +485,7 @@
     function deleteFunction(id){
         var patient_id = $('#patient_id').val();
         // alert(patient_id);
-        var checkstr = confirm("Are you sure that you want to delete this surgery?");
+        var checkstr = confirm("Are you sure you want to delete this surgery?");
         if(checkstr == true){
             $.ajax({
                 type: "get",
@@ -865,7 +865,7 @@
                             // Assuming response contains the practice options (HTML <option> tags)
                              $('#practices').html(response); // Update the practices dropdown
                         }else{
-                             $('#practices_inside_drp').html(response); 
+                            //  $('#practices_inside_drp').html(response); 
                         }
                     },  
                     error: function(xhr) {
@@ -931,21 +931,22 @@
             $("#provider_inside_drp").change(function(){
                 var providerVal = $("#provider_inside_drp").val();
                 var filter = 2; 
-                $('#practices_inside_drp').html('');
+                // $('#practices_inside_drp').html('');
                 providerChange(providerVal,filter);
             });
             
-
+ 
             $("#practices").change(function(){
                 var providerVal = $("#provider").val();
                 var practiceVal = $("#practices").val();
                 patientChange(providerVal,practiceVal);
                  // Call an AJAX function or update the practices dropdown dynamically based on providerVal
-            });
+            }); 
+
             $("#practices_inside_drp").change(function(){
                 var practiceVal = $("#practices_inside_drp").val();
                 var filter = 2; 
-                $('#provider_inside_drp').html('');
+                // $('#provider_inside_drp').html('');
                 practiceChange(practiceVal,filter);
             });
             
