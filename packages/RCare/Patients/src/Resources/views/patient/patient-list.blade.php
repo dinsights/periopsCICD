@@ -592,9 +592,9 @@
                     $("#response-msg").html(txt);
                     $("#response-msg").show();
                     $("#sendQuestionPatientForm")[0].reset();
-                    $("#send_question_modal").hide();
+                    $("#send_question_modal").modal('hide');
                     setTimeout(function () {
-                        $("#response-msg").hide();
+                        $("#response-msg").hide(); 
                     }, 5000);
                 
             }
