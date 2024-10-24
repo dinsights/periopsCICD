@@ -355,6 +355,7 @@ class PracticesController extends Controller {
         $location              = sanitizeVariable($request->location);
         $address               = sanitizeVariable($request->address);
         $phone                 = sanitizeVariable($request->phone);
+        $email                 = sanitizeVariable($request->email);
         $key_contact           = sanitizeVariable($request->key_contact);
         $outgoing_phone_number = sanitizeVariable($request->outgoing_phone_number);
         $id                    = sanitizeVariable($request->id);       
@@ -375,6 +376,7 @@ class PracticesController extends Controller {
             'name'                  => $name,
             'location'              => $location,
             'number'                => $number,
+            'email'                 => $email,
             'address'               => $address,
             'phone'                 => $phone,
             'key_contact'           => $key_contact,

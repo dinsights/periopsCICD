@@ -199,7 +199,7 @@
         
          $('body').on('click', '.updateProviderStatus', function () {
             var id = $(this).data("id");
-            var checkstr = confirm("Are You sure want to update physician details?");
+            var checkstr = confirm("Are you sure you want to update physician details?");
             if(checkstr == true){
                 $.ajax({
                     type: "get",
@@ -310,7 +310,7 @@
             
          $('body').on('click', '.changeSpecialitystatus', function () {
             var id = $(this).data("id");
-            var checkstr = confirm("Are You sure want to update Specialities?");
+            var checkstr = confirm("Are you sure you want to update Specialities?");
             if(checkstr == true){
                 $.ajax({
                     type: "get",

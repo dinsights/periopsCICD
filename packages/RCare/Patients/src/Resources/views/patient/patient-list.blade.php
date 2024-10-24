@@ -327,73 +327,113 @@
 </div>     
 
     <!-- Edit medication -->
-<div class="modal fade" id="surgery_patient_modal" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-    <div class="modal-header">
-    <h4 class="modal-title" id="modelHeading1">Surgery</h4>
-    <button type="button" class="close" data-dismiss="modal">&times;</button>
-    </div>
-    <div class="modal-body">
-    <form action="{{ route('save.patient.surgeryData') }}" method="POST" name="surgeriesPatientForm" id="surgeriesPatientForm">
-    {{ csrf_field() }} 
-    <div id ="error-msg"></div>
-    <!-- <input type="text" name="id" id="surgery_id">  -->
-    <input type="hidden" name="patient_id" id="patient_id">
-    <div class="row">
+    <div class="modal fade" id="surgery_patient_modal" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+        <div class="modal-header">
+        <h4 class="modal-title" id="modelHeading1">Surgery</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+        <form action="{{ route('save.patient.surgeryData') }}" method="POST" name="surgeriesPatientForm" id="surgeriesPatientForm">
+        {{ csrf_field() }} 
+        <div id ="error-msg"></div>
+        <!-- <input type="text" name="id" id="surgery_id">  -->
+        <input type="hidden" name="patient_id" id="patient_id">
+        <div class="row">
+            <div class="form-group">
+                <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="surgery_patient_name"></span></div>
+            </div>
+        </div>
         <div class="form-group">
-            <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="surgery_patient_name"></span></div>
-         </div>
-    </div>
-    <div class="form-group">
-    <div class="row">
-    <div class="col-md-5  form-group mb-3 pl-3">            
-    <label for="name">Surgery Name</label><span class='error'>*</span>
-    @selectsurgery("surgery_id[]",["id" =>"surgery_name","placeholder" => "Enter Surgery Name"])
-    </div>
-    <div class="col-md-5  form-group mb-3">            
-    <label for="description">Date<span class='error'>*</span></label>
-    @date("surgery_date[]", ["placeholder" => "Enter Date","id"=>"surgery_date"])
-    </div>     
-    </div>
-    <div class="col-md-12 form-group mb-3" id="append_surgeries"></div>
-    <i class="plus-icons i-Add"  class="btn btn-sprimary float-left"  onclick="additionalSurgery(this)" title="Add Surgeries"></i>
-    </div>
-    </div>    
-    <div class="card-footer"> 
-    <div class="mc-footer">
-    <div class="row">
-    <div class="col-lg-12 text-right">
-    <button type="submit" class="btn  btn-primary m-1">Save</button>
-    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-    </div>
-    </div>
-    </div>
-    </div>
-    <div class="row">
-    <div class="col-lg-12 ">
-    <div class="table-responsive" style="margin:10px;">
-    <table id="surgeries-list" class="display table table-striped table-bordered" style="width:95%">
-        <thead>
-            <tr>
-            <th>Sr No.</th>
-            <th>Surgery</th>
-            <th>Date</th>
-            <th>Action</th> 
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
-    </div>
-    </div>
-    </div>
-    </div>
-    </form>
-    </div>
-    </div>
-    </div>
+        <div class="row">
+        <div class="col-md-5  form-group mb-3 pl-3">            
+        <label for="name">Surgery Name</label><span class='error'>*</span>
+        @selectsurgery("surgery_id[]",["id" =>"surgery_name","placeholder" => "Enter Surgery Name"])
+        </div>
+        <div class="col-md-5  form-group mb-3">            
+        <label for="description">Date<span class='error'>*</span></label>
+        @date("surgery_date[]", ["placeholder" => "Enter Date","id"=>"surgery_date"])
+        </div>     
+        </div>
+        <div class="col-md-12 form-group mb-3" id="append_surgeries"></div>
+        <i class="plus-icons i-Add"  class="btn btn-sprimary float-left"  onclick="additionalSurgery(this)" title="Add Surgeries"></i>
+        </div>
+        </div>    
+        <div class="card-footer"> 
+        <div class="mc-footer">
+        <div class="row">
+        <div class="col-lg-12 text-right">
+        <button type="submit" class="btn  btn-primary m-1">Save</button>
+        <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+        </div>
+        </div>
+        </div>
+        </div>
+        <div class="row">
+        <div class="col-lg-12 ">
+        <div class="table-responsive" style="margin:10px;">
+        <table id="surgeries-list" class="display table table-striped table-bordered" style="width:95%">
+            <thead>
+                <tr>
+                <th>Sr No.</th>
+                <th>Surgery</th>
+                <th>Date</th>
+                <th>Action</th> 
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+        </div>
+        </div>
+        </div>
+        </div>
+        </form>
+        </div>
+        </div>
+        </div>
     </div> 
+    <!-- edit send Questionnaire -->
+    <div id="send_question_modal" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="modelHeading1">Questionnaire</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" name="sendQuestionPatientForm" id="sendQuestionPatientForm">
+                    <!-- action=" route('save.patient.sendQuestionData')"> -->
+                {{ csrf_field() }} 
+                <div id ="error-msg"></div>
+                <input type="hidden" name="send_QuestionpatientPatient_id" id="send_Questionpatient_id">
+                <div class="row">
+                    <div class="form-group">
+                        <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="send_question_patient_name"></span></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col-md-12  form-group mb-3 pl-3">            
+                        <label for="name">Question</label><span class='error'>*</span>
+                        @selectdesiciontitle("que_temp_id", ["id" => "que_temp_id","class" => "select2"])       
+                        <!-- selectsurgery("surgery_id[]",["id" =>"surgery_name","placeholder" => "Enter Surgery Name"]) -->
+                        </div>  
+                    </div>
+                </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onClick="sentQuestions()" class="btn  btn-primary m-1">Send</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+            </div>
+
+        </div>
+    </div>
+
     
     
     @section('page-js')
@@ -519,16 +559,40 @@
 
     
 
-    function sentQuestions($id){
+    // function sentQuestions($id){
+    //     // e.preventDefault(); // Prevent the form from submitting via the browser
+    //     $.ajax({
+    //         type: 'POST',
+    //         url: "/patients/send-questions-render/"+$id,
+    //         headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+    //         success:function(data) {
+    //             var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">� </button><strong>'+data.Message+'</strong></div>';
+    //                 $("#response-msg").html(txt);
+    //                 $("#response-msg").show();
+    //                 setTimeout(function () {
+    //                     $("#response-msg").hide();
+    //                 }, 5000);
+                
+    //         }
+    //     });
+    // }
+    
+    function sentQuestions(){
+        $id =  $("#send_Questionpatient_id").val();
         // e.preventDefault(); // Prevent the form from submitting via the browser
+          // Serialize form data
+        var formData = $("#sendQuestionPatientForm").serialize(); // Replace #your_form_id with the actual form ID
         $.ajax({
             type: 'POST',
             url: "/patients/send-questions-render/"+$id,
+            data: formData,
             headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
             success:function(data) {
                 var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">� </button><strong>'+data.Message+'</strong></div>';
                     $("#response-msg").html(txt);
                     $("#response-msg").show();
+                    $("#sendQuestionPatientForm")[0].reset();
+                    $("#send_question_modal").hide();
                     setTimeout(function () {
                         $("#response-msg").hide();
                     }, 5000);
@@ -536,6 +600,34 @@
             }
         });
     }
+
+    // var onSendQuestionPatientSaveData = function (formObj, fields, response) {
+    //     var form_name = 'sendQuestionPatientForm';//fields.values.form_name;
+    //     if (response.status == 200) {
+    //         var id = $('#send_Questionpatient_id').val();
+    //         getPatientList(null,null,null,null,null);
+    //         $("#sendQuestionPatientForm")[0].reset();
+    //         var scrollPos = $(".main-content").offset().top;
+    //         $(window).scrollTop(scrollPos);
+    //         var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+    //                         '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+    //                         '<strong> Questions send successfully!</strong></div>';     
+    //         $("#error-msg").html(txt);
+    //         $("#error-msg").show();
+    //         // Hide the alert after 5 seconds
+    //         setTimeout(function () {
+    //             $("#error-msg").fadeOut('slow', function() {
+    //                 $(this).remove(); // Remove the alert element from the DOM
+    //             });
+    //         }, 5000);
+
+    //     }
+    // };
+
+    // form.ajaxForm("sendQuestionPatientForm", onSendQuestionPatientSaveData, function () {
+    //     return true;
+    // });
+
     var surgerycount = 0;
    
     function additionalSurgery(formsObj) {
@@ -753,6 +845,7 @@
             $('body').on('click', '.surgeryPatient', function () {
                 var id = $(this).data('id');
                 $("#surgeriesPatientForm")[0].reset(),
+                $('#append_surgeries').html('');
                 $('#surgery_patient_modal').modal('show');
                 var change_date_format = id.split('/');
                 // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
@@ -760,6 +853,21 @@
                 $("#patient_id").val(change_date_format[0]);
                 $("#surgery_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
                 getSurgeryPatientList(pid);
+                $("input").removeClass("is-invalid");
+                $("select").removeClass("is-invalid");
+                $('.invalid-feedback').html(''); 
+              
+            });
+
+            
+            $('body').on('click', '.sendQuestion', function () {
+                var id = $(this).data('id');
+                $('#send_question_modal').modal('show');
+                var change_date_format = id.split('/');
+                // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
+                var pid = change_date_format[0];
+                $("#send_Questionpatient_id").val(pid);
+                $("#send_question_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
                 $("input").removeClass("is-invalid");
                 $("select").removeClass("is-invalid");
                 $('.invalid-feedback').html(''); 

@@ -25,7 +25,7 @@ class practicesAddRequest extends FormRequest
         return validationRules(True,
             [
                 'name'                  => 'required|min:2|regex:/^[a-zA-Z\d\-_().,\s]+$/i',
-                'number'                => 'required|min:6|alpha_num',
+                'number'                => 'required|max:14|phone',//'required|min:6|alpha_num',
                 'location'              => 'required|min:2|regex:/^[a-zA-Z0-9.-]*$/',
                 'phone'                 => 'required|max:14|phone', 
                 // 'key_contact'           => 'required|min:2|regex:/^[a-zA-Z0-9,.-]*$/',
@@ -36,6 +36,7 @@ class practicesAddRequest extends FormRequest
                 // 'billable'              => 'nullable|boolean',
                 // 'practice_group'        => 'nullable|integer',
                 // 'practice_type'         => 'required'
+                'email'                    =>'nullable',
             ]
         );
 

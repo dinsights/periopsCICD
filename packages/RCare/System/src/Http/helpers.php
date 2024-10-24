@@ -1670,7 +1670,7 @@
                             $que_val = trim(preg_replace('/\s+/', ' ', $queData->qs->q));
                             $content = $content . '<label for="are-you-in-pain" class="col-md-12"><input type="hidden" name="DT' . $last_key . '['.$index.'][qs][q]" value="' . $que_val . '"><b>'. $index.' '. $queData->qs->q . '</b></label>';
                             $content = $content . '<input type="hidden" name="sq[' . $value['id'] . '][0]" value="0">';
-                            $content = $content . '<div class="d-inline-flex mb-2 col-md-12">';
+                            $content = $content . '<div class="d-inline mb-2 col-md-12">';
                             if (property_exists($queData->qs, 'opt')) {
                                 $rendOption = renderTrees($queData->qs->opt, 'DT' . $last_key . '['.$index.'][qs][q]', $index, $last_key, $queData->qs->AF, 0, $value['id']);
                                 $content = $content . $rendOption;

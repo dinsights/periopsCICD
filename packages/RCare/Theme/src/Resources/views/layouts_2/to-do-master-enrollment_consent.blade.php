@@ -98,8 +98,6 @@
             @csrf <!-- Laravel CSRF Token -->
             <div class="section">
                 <h3>I consent to the use of PeriOp Ortho for my perioperative care.</h3>
-                <p>I grant permission for the utilization and disclosure of my personally identifiable protected health information (PHI) as outlined below.</p>
-                <p>This consent encompasses details regarding medical conditions, drug and/or alcohol abuse/treatment, communications with psychiatrists, or records related to sexually transmitted diseases if they are included in my medical records. I acknowledge that this authorization is voluntary. Once this information is disclosed, it may be susceptible to re-disclosure and may no longer be safeguarded by federal privacy regulations.</p>
                 <p>Persons/Organization receiving medical records: PeriOp ORTHO and ABC Hospital</p>
             </div>
 
