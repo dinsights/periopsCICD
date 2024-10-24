@@ -50,7 +50,8 @@ class Practices extends Model
         'updated_by',
         'billable', 
         'partner_id',
-        'practice_type'
+        'practice_type',
+        'email'
     ];
     
 public static function activePractices()

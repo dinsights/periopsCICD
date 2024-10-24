@@ -63,14 +63,19 @@
                                 @text("name", ["placeholder" => "Enter Clinic Name"])
                             </div>
                             <div class="col-md-6 form-group mb-3 ">
-                                <label for="clinicname">Clinic Number <span style="color:red">*</span></label>
-                                @text("number",["placeholder" => "Enter Clinic Number"])
+                                <label for="practicename">Email </label>
+                                @text("email",["placeholder" => "Enter Email"])
                             </div>
-                            <div class="col-md-6 form-group mb-3 ">
+                            
+                            <div class="col-md-4 form-group mb-3 ">
+                                <label for="clinicname">Clinic Number <span style="color:red">*</span></label>
+                                @phone("number",["placeholder" => "Enter Clinic Number"])
+                            </div>
+                            <div class="col-md-4 form-group mb-3 ">
                                 <label for="practicename">Location <span style="color:red">*</span></label>
                                 @text("location",["placeholder" => "Enter Location"])
                             </div>
-                            <div class="col-md-6 form-group mb-3 ">
+                            <div class="col-md-4 form-group mb-3 ">
                                 <label for="practicename">Phone Number <span style="color:red">*</span></label>
                                 @phone("phone",["placeholder" => "Enter Phone Number"])
                             </div>
