@@ -217,7 +217,7 @@
     <?php } else { ?>
     <div class="container">
         <h1>Enrollment consent response has been captured.</h1>
-        <p>Thank you for enrolling in PeriOps.</p>
+        <p>Thank you for choosing Periop Ortho as your care coordinator in partnership with your physician. We have received your enrollment consent successfully.</p>
     </div> 
     <?php } ?>
 
@@ -243,8 +243,8 @@
                     type: 'POST',
                     data: formData,
                     success: function (response) {
-                        // Handle success response
-                        alert('Form submitted successfully!');
+                        // Handle success response 
+                        alert('Thank you for choosing Periop Ortho as your care coordinator partner. Please save this number for future reference. You will get important reminders and information about your preoperative and postoperative care, surgery in the coming days.!');
                         // Redirect to another page after successful submission
                         window.location.href = '/enroll_question/'+pid; // Replace with your actual URL
                     },
