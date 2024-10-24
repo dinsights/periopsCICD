@@ -100,8 +100,8 @@ class MessageReplyController extends Controller {
             $insert = MessageLog::create($data);
             $base_url = strtolower(URL::to('/'));
             //$patient = Patients::where('pid',$id)->get();
+            $enroll_tex = "Hello " . $patient[0]->fname . " " . $patient[0]->lname . ", this message is from the Periop Ortho Team. Please click the link below to verify your identity and consent to our services.\n\n" . $base_url . "/enrollment_consent/" . $id;
 
-            $enroll_tex = "Hello ".$patient[0]->fname." ".$patient[0]->lname.", This message is sent from the Periop Ortho Team. Please click on the following link to verify your identity and consent to our services. $base_url/enrollment_consent/".$id;
                 if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){ 
                     sendTextMessage($newcontent1->From, $enroll_tex, $id, 8, 0);
                 }

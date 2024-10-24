@@ -108,7 +108,7 @@
     </style>
 </head>
 <body>
-    <div class="container" id="success" style="display:none"><h2 style="color: green;text-align: center;">Form submitted successfully</h2></div>
+    <div class="container" id="success" style="display:none"><h5 style="color: green;text-align: center;">Thank you for choosing Periop Ortho as your care coordinator in partnership with your physician. We have received your enrollment consent successfully. </h5></div>
     <div class="container" id="saved">
         <h1>Welcome, <?php echo $patient[0]->fname;?> <?php echo $patient[0]->lname;?> <?php echo $patient[0]->suffix;?>! 👋</h1>
         <p>Please answers the following questions.</p>
@@ -170,8 +170,9 @@
                     </div>
                     <div class="button-container">
                         <button type="button" onclick="addMedicationInput()">Add</button>
-                        <button type="button" onclick="removeMedicationInput()">Remove</button>
+                        <button type="button" onclick="removeMedicationInput()">Remove</button> <!-- This button is hidden when there's only one input -->
                     </div>
+
                 </div>
             </div>
 
@@ -194,6 +195,7 @@
             const container = document.getElementById('medications-container');
             if (isTaking) {
                 container.style.display = 'block';  // Show container if Yes is selected
+                toggleRemoveButton(); // Ensure remove button is toggled correctly
             } else {
                 container.style.display = 'none';   // Hide container if No is selected
                 clearMedications(); // Clear any inputs
@@ -208,6 +210,9 @@
             newInput.name = 'medications[]';
             newInput.placeholder = 'Enter medication name';
             inputsContainer.appendChild(newInput);
+
+            // Check and toggle the visibility of the remove button
+            toggleRemoveButton();
         }
 
         // Function to remove the last medication input field
@@ -216,6 +221,20 @@
             if (inputsContainer.children.length > 1) { // Keep at least one input field
                 inputsContainer.removeChild(inputsContainer.lastElementChild);
             }
+
+            // Check and toggle the visibility of the remove button
+            toggleRemoveButton();
+        }
+
+        // Function to toggle the remove button visibility
+        function toggleRemoveButton() {
+            const inputsContainer = document.getElementById('medication-inputs');
+            const removeButton = document.querySelector('.button-container button:nth-child(2)'); // The "Remove" button
+            if (inputsContainer.children.length > 1) {
+                removeButton.style.display = 'inline-block'; // Show "Remove" button
+            } else {
+                removeButton.style.display = 'none'; // Hide "Remove" button if only one input
+            }
         }
 
         // Function to clear all medication input fields
@@ -223,7 +242,13 @@
             const inputsContainer = document.getElementById('medication-inputs');
             inputsContainer.innerHTML = '';  // Remove all child elements
             addMedicationInput(); // Add one input back
+            toggleRemoveButton(); // Ensure remove button is toggled correctly
         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleRemoveButton(); // Call it on page load to ensure correct initial state
+        });
+
         
         $(document).ready(function () {
             $('#submit-btn').on('click', function (e) {
