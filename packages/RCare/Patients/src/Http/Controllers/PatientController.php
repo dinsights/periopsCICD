@@ -130,7 +130,7 @@ class PatientController extends Controller
             return response(['Message' =>"Please ask administrator to add the contact number with country code for Question Link."]);
         }else{
              $receiverNumber = $country_code.''.$mob;
-             $text_message = "Hello ".$patient_name.", Please fill out the following form to provide us with key medical information. By providing this information, we can better tailor and improve our services for you.".$url;
+             $text_message = "Hello ".$patient_name.", please complete the following form to share important medical information with us. This will help us better customize and enhance our services for you.\n\n" .$url;
              //"Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
              $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
              return response(['Message' =>$msg]);
@@ -190,20 +190,30 @@ class PatientController extends Controller
                 );
                 Patients::where('pid',$patient_id)->update($enrollment_question);
 
-                if(sanitizeVariable($request->any_medications)==1){
-                    PatientMedication::where('patient_id',$patient_id)->delete();
+                if (sanitizeVariable($request->any_medications) == 1) {
+                    // Delete existing records for the patient before adding new ones
+                    PatientMedication::where('patient_id', $patient_id)->delete();
+
+                    // Sanitize and get the medications input
                     $med = sanitizeVariable($request->medications);
-                        foreach($med as $medication){
-                        $medication_name = array(
-                            'patient_id'   => $patient_id,
-                            'medications'  => $medication,
-                            'created_by'   => session()->get('userid'),
-                            'updated_by'   => session()->get('userid'),
-                            'status'       => 1
-                        );
-                        PatientMedication::create($medication_name);
+
+                    // Iterate over each medication and only add if it's not null or empty
+                    foreach ($med as $medication) {
+                        // Check if the medication is not null or empty
+                        if (!empty($medication)) {
+                            $medication_name = array(
+                                'patient_id'   => $patient_id,
+                                'medications'  => $medication,
+                                'created_by'   => session()->get('userid'),
+                                'updated_by'   => session()->get('userid'),
+                                'status'       => 1
+                            );
+                            // Insert the medication into the database
+                            PatientMedication::create($medication_name);
+                        }
                     }
                 }
+
             DB::commit();
              return response(['patient_id' =>$patient_id]); 
          } catch (\Exception $ex) {
@@ -287,7 +297,8 @@ class PatientController extends Controller
             $qry = "SELECT DISTINCT p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
                 pp.name as pracname, u.f_name, u.l_name,
                 p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, 
-                qt.template_id, p.enrollment_consent, p.text_consent
+                --qt.template_id,
+                p.enrollment_consent, p.text_consent
                 FROM patients.patient_new as p 
                 LEFT JOIN (
                     SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
@@ -325,13 +336,16 @@ class PatientController extends Controller
             }
             
             // Group by clause
-            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name,p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, qt.template_id,p.enrollment_consent,p.text_consent order by id desc";
+            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name,p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date,
+            -- qt.template_id,
+             p.enrollment_consent,p.text_consent order by id desc";
    
         }else{
             $qry = "SELECT DISTINCT p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
                 pp.name as pracname, u.f_name, u.l_name,
                 p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, 
-                qt.template_id, p.enrollment_consent, p.text_consent
+                --qt.template_id,
+                p.enrollment_consent, p.text_consent
                 FROM patients.patient_new as p 
                 LEFT JOIN (
                     SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
@@ -362,7 +376,9 @@ class PatientController extends Controller
                 $qry .= " AND p.que_status = $que_status";
             }
             // Group by clause
-            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name, p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, qt.template_id, p.enrollment_consent, p.text_consent order by id desc";
+            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name, p.total_ques_resp, p.pending_ques_resp,s.name, ps1.surgery_date, 
+            --qt.template_id,
+            p.enrollment_consent, p.text_consent order by id desc";
 
         }
         // dd($qry); 
@@ -689,7 +705,7 @@ class PatientController extends Controller
             $patient_id = $patient->pid;
 
             $phoneNumber = $country_code.''.$mob;
-            $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - '.$base_url.'/privacy-policy.';
+            $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - Perioportho.com/privacy-policy';//'.$base_url.'/privacy-policy.';
             sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
             // DB::commit();
             // // return response(['patient_id' =>$patient_id]);
