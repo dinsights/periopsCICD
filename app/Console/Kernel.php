@@ -61,6 +61,7 @@ class Kernel extends ConsoleKernel
                 'ren_core.scheduler.day_before_surgery',
             ])
             ->distinct()
+            ->where('ren_core.scheduler.status',1)
             ->whereNotNull('ren_core.scheduler.content_temp_id')
             ->whereNotNull('ren_core.scheduler.day_before_surgery')
             ->get();

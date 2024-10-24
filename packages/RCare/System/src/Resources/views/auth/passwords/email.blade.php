@@ -108,6 +108,7 @@
                             $("#success").show(0).delay(5000).hide(0);
                             $("#success").html(error);
                             $("#forget_pass")[0].reset();
+                            $("#password_forget").prop('disabled',false); 
                             if(url==""){ 
                             var mob=response.data[0].mob;
                             var otp_verify=response.data[0].userid_otp;
@@ -131,7 +132,7 @@
                                 window.location.href=base_url+'password_requestform';
                            }
                         } else{
-                             $("#password_forget").prop('disabled',false); 
+                            $("#password_forget").prop('disabled',false); 
                             $("#danger").show(0).delay(4000).hide(0);
                             $("#danger").html(error);
                         }

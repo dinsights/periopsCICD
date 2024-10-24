@@ -93,10 +93,54 @@ class PatientController extends Controller
     }
 
 
+    // public function sendTreeQuestions(Request $request){
+    //     $patientId  = sanitizeVariable($request->route('id')); 
+    //     $base_url = strtolower(URL::to('/')); 
+    //     // dd($patientId);
+    //     $patient_details = Patients::where('pid',$patientId)->where('status',1)->get(); 
+
+    //     if($patient_details[0]->text_consent != 1){
+    //         return response(['Message' =>'Patient has not given consent to send text message']);
+    //     } else if($patient_details[0]->enrollment_consent != 1){
+    //         return response(['Message' =>'Patient has not given consent to Enrollment']);
+    //     }
+
+    //     $patient_name =$patient_details[0]->fname.' '.$patient_details[0]->lname.' '.$patient_details[0]->suffix;
+    //     $mob = $patient_details[0]->mob;
+    //     $country_code = $patient_details[0]->country_code;
+    //     $take_template_decision_tree =  DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
+    //                                     from ren_core.questionnaire_templates qt , patients.patient_new p , 
+    //                                     (select * from patients.patient_surgery ps where ps.patient_id ='".$patientId."'
+    //                                     and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
+    //                                     where p.pid= '".$patientId."' and p.pid = pss.patient_id
+    //                                     and p.enrollment_consent = 1 and text_consent= 1
+    //                                     and pss.surgery_id = qt.surgery  limit 1");
+    //     //dd($take_template_decision_tree);
+
+    //     if(!empty($take_template_decision_tree)){
+    //         $temp_id = $take_template_decision_tree[0]->question_id;
+    //     }else{
+    //         $temp_id = 0;
+    //         return response(['Message' => 'Please add Template for this surgery.']);
+    //     }
+       
+    //     $url = $base_url.'/questionnaire/'.$patientId.'/'.$temp_id; 
+    //     // dd($url);
+    //     if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
+    //         return response(['Message' =>"Please ask administrator to add the contact number with country code for Question Link."]);
+    //     }else{
+    //          $receiverNumber = $country_code.''.$mob;
+    //          $text_message = "Hello ".$patient_name.", please complete the following form to share important medical information with us. This will help us better customize and enhance our services for you.\n\n" .$url;
+    //          //"Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
+    //          $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
+    //          return response(['Message' =>$msg]);
+    //     }
+    // }
+    
     public function sendTreeQuestions(Request $request){
-        $patientId  = sanitizeVariable($request->route('id')); 
+        $patientId  = sanitizeVariable($request->send_QuestionpatientPatient_id); 
+        $que_temp_id = sanitizeVariable($request->que_temp_id);
         $base_url = strtolower(URL::to('/')); 
-        // dd($patientId);
         $patient_details = Patients::where('pid',$patientId)->where('status',1)->get(); 
 
         if($patient_details[0]->text_consent != 1){
@@ -108,24 +152,25 @@ class PatientController extends Controller
         $patient_name =$patient_details[0]->fname.' '.$patient_details[0]->lname.' '.$patient_details[0]->suffix;
         $mob = $patient_details[0]->mob;
         $country_code = $patient_details[0]->country_code;
-        $take_template_decision_tree =  DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
-                                        from ren_core.questionnaire_templates qt , patients.patient_new p , 
-                                        (select * from patients.patient_surgery ps where ps.patient_id ='".$patientId."'
-                                        and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
-                                        where p.pid= '".$patientId."' and p.pid = pss.patient_id
-                                        and p.enrollment_consent = 1 and text_consent= 1
-                                        and pss.surgery_id = qt.surgery  limit 1");
-        //dd($take_template_decision_tree);
+        // $take_template_decision_tree =  DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
+        //                                 from ren_core.questionnaire_templates qt , patients.patient_new p , 
+        //                                 (select * from patients.patient_surgery ps where ps.patient_id ='".$patientId."'
+        //                                 and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
+        //                                 where p.pid= '".$patientId."' and p.pid = pss.patient_id
+        //                                 and p.enrollment_consent = 1 and text_consent= 1
+        //                                 and pss.surgery_id = qt.surgery  limit 1");
+        // //dd($take_template_decision_tree);
 
-        if(!empty($take_template_decision_tree)){
-            $temp_id = $take_template_decision_tree[0]->question_id;
-        }else{
-            $temp_id = 0;
-            return response(['Message' => 'Please add Template for this surgery.']);
-        }
+        // if(!empty($take_template_decision_tree)){
+        //     $temp_id = $take_template_decision_tree[0]->question_id;
+        // }else{
+        //     $temp_id = 0;
+        //     return response(['Message' => 'Please add Template for this surgery.']);
+        // }
        
-        $url = $base_url.'/questionnaire/'.$patientId.'/'.$temp_id; 
-        // dd($url);
+        // $url = $base_url.'/questionnaire/'.$patientId.'/'.$temp_id; 
+        $url = $base_url.'/questionnaire/'.$patientId.'/'.$que_temp_id; 
+        // dd($url)
         if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
             return response(['Message' =>"Please ask administrator to add the contact number with country code for Question Link."]);
         }else{
@@ -257,6 +302,15 @@ class PatientController extends Controller
 
     public function withoutLoginQuestionnaire(Request $request) {
         $patient_id   = sanitizeVariable($request->route('id'));
+        $patient_surgery =  DB::table('patients.patient_surgery as ps')
+                ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
+                ->where('ps.patient_id', $patient_id)
+                ->whereDate('ps.surgery_date', '>', DB::raw('CURRENT_DATE'))
+                ->where('ps.status', 1)
+                ->select('ps.id','s.name','ps.surgery_date')
+                ->orderBy('ps.surgery_date', 'asc')
+                ->limit(1)
+                ->first();
         // dd($patient_id);
         $this->generateTemporaryUrl($patient_id); 
         $patient = Patients::with('practices')->where('pid',$patient_id)->get();
@@ -273,7 +327,7 @@ class PatientController extends Controller
         }else{
             $temp_id = 0;
         }
-        return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id')); 
+        return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id','patient_surgery')); 
     }
 
 
@@ -405,8 +459,9 @@ class PatientController extends Controller
                 return $btn;
             })
             ->addColumn('questions', function ($row) {
-                $btn = '<a href="javascript:void(0)" onClick="sentQuestions('.$row->pid.')" data-toggle="tooltip"  data-id="'.$row->pid.'" 
-                data-original-title="Sent Questions" class="btn btn-success btn-sm" id = "sentQuestions" title="Sent Questions">Send</a>';  
+                // $btn = '<a href="javascript:void(0)" onClick="sentQuestions('.$row->pid.')" data-toggle="tooltip"  data-id="'.$row->pid.'"
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
+                data-original-title="Sent Questions" class="sendQuestion" id = "sentQuestions" title="Send Questions"><i class="btn btn-success btn-sm">Send</i></a>';  
                 return $btn;
             })
             
@@ -486,6 +541,7 @@ class PatientController extends Controller
         $patientId   = sanitizeVariable($request->route('patient_id'));
         $moduleId    = sanitizeVariable($request->route('module_id'));
         $componentId = sanitizeVariable($request->route('sub_module_id'));
+        
         $patientRelationshipQuestionnaire = getRelationshipQuestionnaire($patientId, $moduleId, $componentId);
         return $patientRelationshipQuestionnaire;
     }
