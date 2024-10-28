@@ -73,7 +73,7 @@
                         <div class="card text-left">   
                             <div class="card-body">
                                 <div class="col-md-12">
-                                    @include('Patients::components.patient-basic-info')		
+                                    @include('Patients::components.patient-basic-info')
                                     <div class="alert alert-success general_success" id="success-alert" style="display: none;">
                                         <button type="button" class="close" data-dismiss="alert">x</button>
                                         <strong>Questionnaire saved successfully! </strong><span id="text"></span>

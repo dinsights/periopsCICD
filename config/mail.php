@@ -57,8 +57,8 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS',  'periops@d-insights.global'), // 'renova@d-insights.global'), //developer@renovahealth.care
-        'name' => env('MAIL_FROM_NAME', 'PeriOps'),
-    ], 
+        'name' => env('MAIL_FROM_NAME', 'Periop Ortho'),
+    ],  
  
     /* 
     |--------------------------------------------------------------------------

@@ -418,9 +418,12 @@
                     <div class="row">
                         <div class="col-md-12  form-group mb-3 pl-3">            
                         <label for="name">Question</label><span class='error'>*</span>
-                        @selectdesiciontitle("que_temp_id", ["id" => "que_temp_id","class" => "select2"])       
-                        <!-- selectsurgery("surgery_id[]",["id" =>"surgery_name","placeholder" => "Enter Surgery Name"]) -->
+                        @selectQuestionnaireTempWithSurgery("que_temp_id", ["id" => "que_temp_id","class" => "select2"])       
+                        <!--selectdesiciontitle  selectsurgery("surgery_id[]",["id" =>"surgery_name","placeholder" => "Enter Surgery Name"]) -->
                         </div>  
+                        <!-- <div class="col-md-12  form-group mb-3 pl-3">            
+                            <label for="name">Surgery - </label><span id='send_question_surgery_name'></span>
+                        </div> -->
                     </div>
                 </div>
                 </form>
@@ -491,7 +494,7 @@
     
      $('body').on('click', '.deletePatient', function () {
         var id = $(this).data('id');
-        var checkstr = confirm("Are you sure you want to delete this Patient record !");
+        var checkstr = confirm("Are you sure you want to delete this Patient record?");
         if(checkstr == true){ 
             $.ajax({
                 type: "get",
@@ -592,7 +595,7 @@
                     $("#response-msg").html(txt);
                     $("#response-msg").show();
                     $("#sendQuestionPatientForm")[0].reset();
-                    $("#send_question_modal").hide();
+                    $('#send_question_modal').modal('hide');
                     setTimeout(function () {
                         $("#response-msg").hide();
                     }, 5000);
@@ -982,6 +985,24 @@
                 });
             }
 
+            // function questionnaireRealtedSurgery(que_temp_id){
+            //     if(que_temp_id==''){
+            //         que_temp_id = null;
+            //     }
+            //     $.ajax({
+            //         url: '/org/get-surgery_name/' + que_temp_id,  // The backend route to get org based on QcTemplate[this route in decisionTree package]
+            //         type: 'GET',
+            //         success: function(response) { 
+            //             // console.log(response[0].surgeries.name+'Response');
+            //             $('#send_question_surgery_name').html(response[0].surgeries.name);
+            //         }, 
+            //         error: function(xhr) {
+            //             console.error("An error occurred while fetching practices.");
+            //         }
+            //     });
+
+            // }
+
             function practiceChange(practiceVal,filter){
                     if(practiceVal ==''){
                         practiceVal = null;
@@ -991,7 +1012,7 @@
                   $.ajax({
                     url: '/org/get-provider/' + practiceVal,  // The backend route to get provider based on provider[this route in physician package]
                     type: 'GET',
-                    success: function(response) {
+                    success: function(response) { 
                         if(filter==1){
                             // Assuming response contains the practice options (HTML <option> tags)
                              $('#provider').html(response); // Update the provider dropdown
@@ -1037,10 +1058,10 @@
             });
 
             $("#provider_inside_drp").change(function(){
-                var providerVal = $("#provider_inside_drp").val();
+                var providerVal = $("#provider_inside_drp").val(); 
                 var filter = 2; 
                 // $('#practices_inside_drp').html('');
-                providerChange(providerVal,filter);
+                providerChange(providerVal,filter);  
             });
             
  
@@ -1052,11 +1073,24 @@
             }); 
 
             $("#practices_inside_drp").change(function(){
+                debugger;
                 var practiceVal = $("#practices_inside_drp").val();
                 var filter = 2; 
                 // $('#provider_inside_drp').html('');
+                // providerChange(providerVal,filter);
                 practiceChange(practiceVal,filter);
             });
+            $("#edit-practices").change(function(){
+                var practiceVal = $("#edit-practices").val();
+                var filter = 2; 
+                practiceChange(practiceVal,filter);
+            });
+            
+             
+            // $("#que_temp_id").change(function(){
+            //     var que_temp_id = $("#que_temp_id").val();
+            //     questionnaireRealtedSurgery(que_temp_id);
+            // });
             
     });
     </script>

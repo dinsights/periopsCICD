@@ -73,21 +73,9 @@ class ContentTemplateController extends Controller
     }
 
     public function saveTemplate(Request $request) //SaveContentTemplateRequest
-    {
-        if ($request->hasFile('pdf_file')) {
-            $docs = $request->hasFile('pdf_file');
-            $uploadedFile    = sanitizeVariable($request->file('file'));  
-            $filename        = $uploadedFile->getClientOriginalName();
-            $original_name   = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
-            $file_extension  = $uploadedFile->getClientOriginalExtension();
-            $docs_new_name = $formattd_doc_name.'_'.$formatted_now.'.'.$file_extension;
-            $move_file_in_folder = $uploadedFile->move(public_path('practice-provider-documents'), $docs_new_name);
-
-            $pdfPath = $new_name->store('uploaded-doc-file', 'public'); // Store in 'storage/app/public/pdfs'
-            dd($pdfPath); // Save the PDF file path in the database
-        }
-
-        if(sanitizeVariable($request->has('editorData'))) {
+    { 
+        // dd($request);
+        if(sanitizeVariable($request->has('editorData'))) { 
             $editorData = addslashes(sanitizeVariable($request->editorData));
         } else {
             $editorData = '';
@@ -96,13 +84,7 @@ class ContentTemplateController extends Controller
         if(sanitizeVariable($request->has('content'))) {
             $editorData = sanitizeVariable($request->content);
         } else {
-            $editorData = '';
-        }
-        
-        if(sanitizeVariable($request->has('questionnaire_link'))) {
-            $editorData = sanitizeVariable($request->content);
-        } else {
-            $editorData = '';
+            $editorData = ''; 
         }
 
         //check for the form field
@@ -128,11 +110,11 @@ class ContentTemplateController extends Controller
 
         //check for the stage code
         if(sanitizeVariable($request->has('stage_code')) && sanitizeVariable($request->stage_code) != "" && sanitizeVariable($request->stage_code) != "Select Stage Code") {
-            $stage_code = sanitizeVariable($request->stage_code);
+            $stage_code = '0';//sanitizeVariable($request->stage_code);
         } else {
             $stage_code = '0';
         }
-        // dd($stage_code);
+
         //create content details array
         $contentDetails = array(
                                     'message' => $editorData,
@@ -142,21 +124,18 @@ class ContentTemplateController extends Controller
         $data = array(
                         'content_title'    => sanitizeVariable($request->content_title),
                         'template_type_id' => sanitizeVariable($request->template_type),
-                        'questionnaire_link'=> sanitizeVariable($request->questionnaire_link),
                         'module_id'        => sanitizeVariable($request->module),
                         'component_id'     => sanitizeVariable($request->sub_module),
-                        'stage_id'         => 0, //$stages,
-                        'stage_code'       => 0, //$stage_code,
-                        'status'           => 1,
+                        'stage_id'         => $stages,
+                        'stage_code'       => $stage_code,
+                        'status'           =>1,
                         'device_id'        => sanitizeVariable($request->devices),
                         'content'          => json_encode($contentDetails)
                     );
-      //  dd($data);
-
         //check from which form submit requested
-        if(!(sanitizeVariable($request->has('add'))) && !(sanitizeVariable($request->has('edit'))))  {
-            return('failed');
-        } else {
+        // if(!(sanitizeVariable($request->has('add'))) && !(sanitizeVariable($request->has('edit'))))  {
+        //     return('failed');
+        // } else {
             if(sanitizeVariable($request->has('add'))) {
                 $data['created_by']= session()->get('userid');
                 $addData = ContentTemplate::create($data);
@@ -168,8 +147,22 @@ class ContentTemplateController extends Controller
                 // return redirect()->route('content-template')->with('success','Template Modified successfully!');
             }
 
-            if(sanitizeVariable($request->has('edit'))) {
+            if(sanitizeVariable($request->has('edit'))) { 
+                if ($request->hasFile('pdf_file')){ 
+                    $docs = $request->hasFile('pdf_file');
+                    $formattd_doc_name = preg_replace("/\s+/", "_", $docs);
+                    $uploadedFile    = sanitizeVariable($request->file('pdf_file'));  
+                    $original_name   = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
+                    $file_extension  = $uploadedFile->getClientOriginalExtension();
+                    $formatted_now   = preg_replace("/\s+/", "_", now());
+                    $docs_new_name = $formattd_doc_name.'_'.$formatted_now.'.'.$file_extension;
+                    // dd($docs_new_name); 
+                    $move_file_in_folder = $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
+                }
+
                 $data['updated_by']= session()->get('userid');
+                $data['file_upload_path'] = $docs_new_name;
+                // dd($data);
                 $editData = ContentTemplate::where('id',sanitizeVariable($request->temp_id))->update($data);
                 if($editData) {
                     return('success');
@@ -178,7 +171,7 @@ class ContentTemplateController extends Controller
                 }
                 // return redirect()->route('content-template')->with('success','Template Modified successfully!');
             }
-        }
+        // }
     }
 
     public function UpdateTemplate($id=0){

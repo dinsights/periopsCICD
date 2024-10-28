@@ -79,7 +79,7 @@ class QuestionnaireTemplate extends Model
         return $this->belongsTo('RCare\Org\OrgPackages\StageCodes\src\Models\StageCode','stage_code');
     }
 	
-	public function surgery(){
+	public function surgeries(){
         return $this->belongsTo('RCare\Org\OrgPackages\Medication\src\Models\Medication','surgery');
     }
 
@@ -92,5 +92,18 @@ class QuestionnaireTemplate extends Model
         //echo $template_id;
         return QuestionnaireTemplate::where("template_type_id", $template_id)->get();
     }
+    public static function activeTemplate()
+    {
+        return QuestionnaireTemplate::where("template_type_id", 6)->where('status',1)->get(); 
+    }
+
+    public static function questionaireSurgeyNameTemp()
+    {
+        return self::where('template_type_id', 6)
+            ->where('questionnaire_templates.status', 1)
+            ->join('ren_core.surgery as surgeries', 'questionnaire_templates.surgery', '=', 'surgeries.id')
+            ->select('surgeries.name as surgery_name', 'questionnaire_templates.content_title', 'questionnaire_templates.id')
+            ->get();
+    } 
 
 }

@@ -63,7 +63,8 @@
                    <div class="row">
                         <div class="col-md-12 form-group mb-3">
                             <label for="content_temp_id">Content Template</label>   
-                              @selectcontenttitle("content_temp_id", ["id" => "content_temp_id","class" => "select2"])
+                              @selectQuestionnaireTempWithSurgery("content_temp_id", ["id" => "content_temp_id","class" => "select2"])
+                              <!-- selectcontenttitle -->
                             <span id="lblError" style="color: red"></span>  
                         </div>
                          <div class="col-md-12 form-group mb-3">

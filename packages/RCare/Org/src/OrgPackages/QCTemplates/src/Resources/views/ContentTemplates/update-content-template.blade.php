@@ -107,12 +107,11 @@
                     <br> 
                     <div class="col-md-6 form-group mb-3 pro_image"> 
                         <label for="profile_img">Select Document</label>
-                        <!-- @file("file", ["id" => "file", "class" => "form-control"]) -->
-                         <input type="file" name="pdf_file" id="pdf_file" accept="application/pdf" />
-
+                        <input type="file" name="pdf_file" id="pdf_file"  />
+                        <!-- accept="application/pdf" -->
                         <input type="hidden" name="hidden_file_upload_path" id="hidden_file_upload_path" value="{{ $data->file_upload_path }}">
                     </div>
-                    <button  name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
+                    <button name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
                 </form>
             </div>
         </div>
@@ -261,27 +260,30 @@
             //     $(".user-msg").text("Please fill the content field!");
             //     $(".alert").show();
             //     return false;
-            // }
+            // } 
 
-            var formData = new FormData($('#saveccmtemplate-form')[0]); // Get form data
+            var formData = new FormData($('#updatetemplate-form')[0]); // Get form data
             //formData.append('editorData', editor); // Append CKEditor content manually
 
             var pathArray = window.location.pathname.split('/');
             var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
             var module_id = '{{ getPageModuleName() }}';
             var sub_module = $("#sub_module").val();
+            var content_title = $("#content_title").val();
+            var editor = $("#editor").val();     
             if (sub_module == "Select Sub Module") {
                 sub_module = "";
             }
             formData.append('module', module_id);
             formData.append('sub_module', sub_module);
+            formData.append('content_title', content_title);
+            formData.append('content', editor);
 
             // Handle file upload
             var pdfFile = $('#pdf_file')[0].files[0]; // Assuming you have an input field with id `pdf_file`
             if (pdfFile) {
                 formData.append('pdf_file', pdfFile); // Append PDF file to formData
             }
-
             $.ajax({
                 type: 'POST',
                 url: url,
@@ -294,7 +296,7 @@
                         $(".alert").addClass('alert-success');
                         $(".user-msg").text("Template saved successfully!");
                         $(".alert").show();
-                        $('#saveccmtemplate-form')[0].reset();
+                        $('#updatetemplate-form')[0].reset();
                         CKEDITOR.instances['editor'].setData(''); // Reset CKEditor content
                         
                         var redirect_url = "{{ route('ccm-content-template') }}"; ; // Adjust based on your redirect URL
