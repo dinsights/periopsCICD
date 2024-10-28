@@ -81,7 +81,7 @@ class SchedulerController extends Controller {
                 ->get();
  
            // dd($data);
-            return Datatables::of($data)
+            return Datatables::of($data) 
             ->addIndexColumn()
             ->addColumn('action', function($row){  
                 $btn ='<a href="javascript:void(0)"data-id="'.$row->id.'" id="edit_scheduler" data-original-title="Edit" class="edit_scheduler" title="Edit"><i class=" editform i-Pen-4"></i></a>';

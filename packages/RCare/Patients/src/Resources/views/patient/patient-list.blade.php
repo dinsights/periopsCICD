@@ -111,7 +111,7 @@
 @endsection 
     
 <!-- Add patient -->
-<div class="modal fade" id="add_patient_modal" aria-hidden="true">
+<div class="modal fade" id="add_patient_modal" aria-hidden="true" style="display:none">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
         <div class="modal-header">
@@ -219,7 +219,7 @@
 </div> 
     
     <!-- edit patient  -->
-<div class="modal fade" id="edit_patient_modal" aria-hidden="true">
+<div class="modal fade" id="edit_patient_modal" aria-hidden="true" style="display:none">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
         <div class="modal-header">
@@ -327,7 +327,7 @@
 </div>     
 
     <!-- Edit medication -->
-    <div class="modal fade" id="surgery_patient_modal" aria-hidden="true">
+    <div class="modal fade" id="surgery_patient_modal" aria-hidden="true" style="display:none">
         <div class="modal-dialog modal-lg">
         <div class="modal-content">
         <div class="modal-header">
@@ -395,7 +395,7 @@
         </div>
     </div> 
     <!-- edit send Questionnaire -->
-    <div id="send_question_modal" class="modal fade" role="dialog">
+    <div id="send_question_modal" class="modal fade" role="dialog" style="display:none">
         <div class="modal-dialog">
             <!-- Modal content-->
             <div class="modal-content">

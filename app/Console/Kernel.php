@@ -48,10 +48,10 @@ class Kernel extends ConsoleKernel
         $currenttime = now()->format('H:i:s');
 
         $schedulerDataList = DB::table('ren_core.scheduler')
-            ->join('patients.patient_surgery', function ($join) {
+            ->leftjoin('patients.patient_surgery', function ($join) {
                 $join->on('ren_core.scheduler.day_before_surgery', '=', DB::raw('(date(patients.patient_surgery.surgery_date) - CURRENT_DATE)'));
             })
-			 ->join('ren_core.questionnaire_templates', function ($join) {
+			 ->leftjoin('ren_core.questionnaire_templates', function ($join) {
                 $join->on('patients.patient_surgery.surgery_id', '=', 'ren_core.questionnaire_templates.surgery');
             })
             ->select([

@@ -63,13 +63,13 @@
                    <div class="row">
                         <div class="col-md-12 form-group mb-3">
                             <label for="content_temp_id">Content Template</label>   
-                              @selectQuestionnaireTempWithSurgery("content_temp_id", ["id" => "content_temp_id","class" => "select2"])
-                              <!-- selectcontenttitle -->
+                              @selectcontenttitle("content_temp_id", ["id" => "content_temp_id","class" => "select2"])
                             <span id="lblError" style="color: red"></span>  
                         </div>
                          <div class="col-md-12 form-group mb-3">
                             <label for="content_temp_id">Question Template</label>   
-                              @selectdesiciontitle("que_temp_id", ["id" => "que_temp_id","class" => "select2"])
+                              @selectQuestionnaireTempWithSurgery("que_temp_id", ["id" => "que_temp_id","class" => "select2"])
+                              <!-- selectdesiciontitle --> 
                             <span id="queError" style="color: red"></span>  
                         </div>
                         <div class="col-md-6 form-group mb-3">
