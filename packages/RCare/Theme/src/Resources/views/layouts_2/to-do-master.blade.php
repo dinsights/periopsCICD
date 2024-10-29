@@ -138,7 +138,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                 </div>
                 <div class="modal-body">
                     <!-- <label>Do you want to logout?</label> -->
-                    <label>You are inactive on screen since few minutes. Do you really want to logout?</label>
+                    <label>You have been inactive for more than 15 minutes. Do you want to logout?</label>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary float-right" id="logout_yes" data-dismiss="modal">Yes</button>
@@ -273,7 +273,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             });
         }
 
-        $(document).ready(function() {
+        $(document).ready(function() { 
             localStorage.setItem("idleTime", 0);
             util.getSessionLogoutTimeWithPopupTime();
             var idleInterval = setInterval(checkTimeInterval, 1000); // 1 Seconds
@@ -303,6 +303,9 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             var currentDate = new Date();
             var res = Math.abs(Date.parse(currentDate) - Date.parse(systemDate)) / 1000;
             var idleTime = parseInt(sessionIdleTime) + (res % 60);
+            console.log("idleTime-"+idleTime);
+            console.log("showPopupTime-"+showPopupTime);
+            console.log("sessionTimeoutInSeconds-"+sessionTimeoutInSeconds);
             if (idleTime >= showPopupTime) {
                 var visiblemodal = $('#logout_modal').is(':visible');
                 if (visiblemodal) {

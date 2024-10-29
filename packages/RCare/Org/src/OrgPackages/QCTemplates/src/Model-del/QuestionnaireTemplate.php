@@ -43,7 +43,10 @@ class QuestionnaireTemplate extends Model
         'display_months',
         'score',
         'tags',
-        'surgery'
+        'surgery',
+        // 'template_title',
+        // 'template_prefix'
+
     ];
 
     public function template(){
@@ -87,5 +90,11 @@ class QuestionnaireTemplate extends Model
         //echo $template_id;
         return QuestionnaireTemplate::where("template_type_id", $template_id)->get();
     }
+     
+    public static function activeQuestionTemplate()
+    {   
+        return QuestionnaireTemplate::where("status", 1)->where('template_type',6)->get();  
+    } 
+    
 
-}
+} 

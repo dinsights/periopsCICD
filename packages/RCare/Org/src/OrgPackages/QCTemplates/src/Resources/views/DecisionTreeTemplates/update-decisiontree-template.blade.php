@@ -444,6 +444,16 @@ Thanks :)*/
                             <label>Surgery</label>
                             @selectsurgery("surgery", ["id" => "surgery"])
                      </div>
+                    <!-- <div class="col-md-4 form-group mb-3">
+                        <label class="">Template Title <span class="error">*</span></label>
+                        <input type="text" class="form-control " name="template_title" id="template_title" value="{{ $data->template_title }}">       
+                    </div>
+                    <div class="col-md-4 form-group mb-3">
+                        <label class="">template prefix <span class="error">*</span></label>
+                        <textarea class="form-control " name="template_prefix" id="template_prefix" value="{{ $data->template_prefix }}"></textarea>       
+                    </div> -->
+                           
+                    
 
                     <div class="col-md-2 offset-md-1" style="display:none"><label>Content Type <span class="error">*</span></label></div>
 

@@ -21,6 +21,16 @@ use Session;
 
 class QuestionnaireTemplateController extends Controller
 { 
+
+    
+    public function getSurgeryName($que_temp_id){
+        $surgery_name = [];
+        $surgery_name = QuestionnaireTemplate::with('surgeries')->where('template_type_id',6)->where('status', 1)
+        ->orderBy('content_title', 'asc')->get();
+        // dd($surgery_name[0]->surgeries['name']);
+        return response()->json($surgery_name);
+    }
+
     public function listQuestionnaireTemplates(Request $request)
     {
         if ($request->ajax()) {
@@ -119,6 +129,8 @@ class QuestionnaireTemplateController extends Controller
         $questionDetails = array('question' => sanitizeMultiDimensionalArray($request->question));
         $data = array(
                         'content_title'    => sanitizeVariable($request->content_title),
+                        // 'template_title'    => sanitizeVariable($request->template_title),
+                        // 'template_prefix'    => sanitizeVariable($request->template_prefix),
                         'template_type_id' => sanitizeVariable($request->template_type),
                         'module_id'        => $module,
                         'component_id'     => $sub_module,
@@ -290,8 +302,8 @@ class QuestionnaireTemplateController extends Controller
                 $data = DB::select("select a.id as \"DT_RowId\", content_title, a.status, a.sequence, 
                 to_char(a.updated_at at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as updated_at,
                 a.id, s.name as surgery FROM ren_core.questionnaire_templates as a 
-                inner join ren_core.users u on u.id = a.created_by
-				inner join ren_core.surgery s on a.surgery = s .id
+                left join ren_core.users u on u.id = a.created_by 
+				left join ren_core.surgery s on a.surgery = s .id
                 WHERE  a.module_id='".$module_id."' AND  template_type_id = 6  and a.status =1 and (u.id ='".$user_id."' 
                 OR (a.created_by IN (SELECT u1.id FROM ren_core.users u1 WHERE u1.role!= 2))) order by a.updated_at DESC"); //and a.status != 2
             
@@ -299,8 +311,8 @@ class QuestionnaireTemplateController extends Controller
                 $data = DB::select("select a.id as \"DT_RowId\", content_title, a.status, a.sequence,
                 to_char(a.updated_at at time zone '".$configTZ."' at time zone '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') as updated_at,
                 a.id, s.name as surgery FROM ren_core.questionnaire_templates as a 
-                inner join ren_core.users u on u.id = a.created_by
-				inner join ren_core.surgery s on a.surgery = s .id
+                left join ren_core.users u on u.id = a.created_by
+				left join ren_core.surgery s on a.surgery = s .id
                 WHERE  a.module_id='".$module_id."' AND  template_type_id = 6 and a.status =1
                 and (a.created_by IN (SELECT u1.id FROM ren_core.users u1 WHERE u1.role!= 2))  order by a.updated_at DESC"); //and a.status != 2
             }
@@ -386,6 +398,8 @@ class QuestionnaireTemplateController extends Controller
         }
         $questionDetails = array('question' => sanitizeMultiDimensionalArray($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),
+        // 'template_title'    => sanitizeVariable($request->template_title),
+        // 'template_prefix'    => sanitizeVariable($request->template_prefix),                
         'template_type_id' => sanitizeVariable($request->template_type),
         'module_id' => $module,
         'stage_id' => $stages,
@@ -478,6 +492,8 @@ class QuestionnaireTemplateController extends Controller
         }
         $questionDetails = array('question' => sanitizeVariable($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),
+        // 'template_title'    => sanitizeVariable($request->template_title),
+        // 'template_prefix'    => sanitizeVariable($request->template_prefix),                 
         'template_type_id' => sanitizeVariable($request->template_type),
         'module_id' => 8,
         'stage_id' => 0,
@@ -490,7 +506,7 @@ class QuestionnaireTemplateController extends Controller
         //'display_months' => json_encode($months),
         //'tags' => sanitizeVariable($request->tags)
         );
-        //dd($data);
+        // dd($data);
         QuestionnaireTemplate::where('id',sanitizeVariable($request->question_id))->update($data);
         $data['created_by']= session()->get('userid');
        // QuestionnaireTemplate::create($data);
@@ -520,6 +536,8 @@ class QuestionnaireTemplateController extends Controller
         $data1['id'] = $decidiondata[0]->DT_RowId;
         $data1['sequence'] = $decidiondata[0]->sequence;
         $data1['content_title'] = $decidiondata[0]->content_title;
+        // $data1['template_title'] = $decidiondata[0]->template_title;
+        // $data1['template_prefix'] = $decidiondata[0]->template_prefix;
         $data1['template_type'] = $decidiondata[0]->template_type;
         $data1['module'] = $decidiondata[0]->module;
         $data1['components'] = $decidiondata[0]->components;
@@ -543,7 +561,9 @@ class QuestionnaireTemplateController extends Controller
         {
             $template = QuestionnaireTemplate::where('id',$key)->get();
             $data = array(
-            'content_title' => $request->content_title,
+            'content_title' => $request->content_title,    
+            // 'template_title' => $request->template_title,
+            // 'template_prefix' => $request->template_prefix,
             'template_type_id' => $template[0]->template_type_id,
             'module_id' => $module_id,
             'stage_id' => $template[0]->stage_id,

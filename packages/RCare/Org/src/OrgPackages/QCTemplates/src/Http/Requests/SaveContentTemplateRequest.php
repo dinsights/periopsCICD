@@ -24,6 +24,7 @@ class SaveContentTemplateRequest extends FormRequest
         return validationRules(True,
             [
                 'content_title'   => 'required|min:3|regex:/^[a-zA-Z0-9_.\s-]*$/', 
+                'content' => 'required|min:3',
                 // 'template_type'   => 'required|integer',
                 // 'module'          => 'required|integer', 
                 // 'sub_module'      => 'required|integer',

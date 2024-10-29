@@ -101,7 +101,8 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     }
 
     public function providers(){
-        return $this->belongsTo('RCare\Org\OrgPackages\Providers\src\Models\Providers','provider_id');
+        // return $this->belongsTo('RCare\Org\OrgPackages\Providers\src\Models\Providers','provider_id');
+        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','provider_id');
     }
 
     public function medication()

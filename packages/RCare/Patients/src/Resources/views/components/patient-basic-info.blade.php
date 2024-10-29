@@ -28,16 +28,16 @@
                                 <label data-toggle="tooltip" data-placement="right" title="Contact Number" data-original-title="Patient Phone No." for="Phone No">
                                     <i class="text-muted i-Old-Telephone"></i> : <b>{{ $patient[0]->country_code}} {{$patient[0]->mob}}</b></label> 
                                     <br>
-                                <label for="CM" data-toggle="tooltip" data-placement="top" title="Email" data-original-title="Email">
+                                <label for="CM" data-toggle="tooltip" data-placement="top" title="Physician" data-original-title="Physician">
                                     <b><i class="text-muted i-Talk-Man"></i></b>
-                                     : {{ empty($patient[0]->email)? '':$patient[0]->email}}
+                                     : {{ empty($providers_name)? '':$providers_name}} 
                                 </label>
                                 <!-- <label data-toggle="tooltip" data-placement="right" id="basix-info-address" title="Address" data-original-title="Patient Address" for="Address" style="padding-right:2px;">
                                     <i class="text-muted i-Post-Sign"></i> : {{ $patient[0]->city}} {{ $patient[0]->state}} {{ $patient[0]->address}} {{ $patient[0]->zipcode}}</label>  -->
                             </div>
 
                             <div class="col-md-4 right">  
-                                <label for="Practice" data-toggle="tooltip" data-placement="top" title="Practice" data-original-title="Patient Practice">
+                                <label for="Practice" data-toggle="tooltip" data-placement="top" title="Clinic" data-original-title="Patient Clinic">
                                     <i class="text-muted i-Hospital"></i> : 
                                     {{empty($patient[0]->practices['name']) ? '' :  $patient[0]->practices['name']}}
                                 </label><br>
