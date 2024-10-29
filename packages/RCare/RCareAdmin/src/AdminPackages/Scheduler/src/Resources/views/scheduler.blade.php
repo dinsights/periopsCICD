@@ -123,7 +123,22 @@ var getSchedulerlisting =  function() {
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
             {data: 'content.content_title',name:'content.content_title'},
-            {data: 'questionnaire.content_title',name:'questionnaire.content_title'},
+            {data: 'questionnaire_with_surgery',name:'questionnaire_with_surgery'},
+            // {data:'questionnaire_title',
+            //  mRender: function(data, type, full, meta){
+            //         if(data!='' && data!='NULL' && data!=undefined){
+            //             surgery_name = data['surgery_name'];
+            //             if(data['surgery_name'] == null && data['questionnaire_title'] == null){
+            //                 surgery_name = '';
+            //                 return '';
+            //             } else {
+            //                 return data['questionnaire_title'] + ' ' + surgery_name;
+            //             }
+            //         } else { 
+            //             return ''; 
+            //         }    
+            //     },orderable: false 
+            // },
             {data: 'day_before_surgery', name:'day_before_surgery'},
             {data: 'time_of_execution', name:'time_of_execution'},
             // {data: 'time_of_execution_converted',name:'time_of_execution_converted'},

@@ -22,17 +22,23 @@ class MedicationController extends Controller {
     //     return view('Medication::medications_list');
     // }
 
-    public function changeSubcategory($categoryId){
-        // Fetch practices based on provider ID
-        $subcategory = SubCategory::with('subCategory')->where('category', $categoryId)->get();
-        // Create options for dropdown
-        $options = '<option value="">Select Sub category</option>';
-        foreach($subcategory as $values) {
-            $options .= '<option value="'.$values[0]->id.'">'.$values[0]->sub_category.'</option>';
-        }    
-        return response()->json($options);
-    }
+    public function changeSubcategory(Request $request){ 
+        // Fetch subcategory based on category
+        // dd($request->categoryId);
+        if(!empty(sanitizeVariable($request->categoryId))){
+            $subcategory = SubCategory::where('category', sanitizeVariable($request->categoryId))->where("status", 1)
+            ->get();
+            // Create options for dropdown 
+            echo '<option value="">Select Sub category</option>';
+            foreach ($subcategory as $values) {
+                echo '<option value="'.$values->id.'">'.$values->sub_category.'</option>';
+            }
+        }else{
+            echo "<option value=''>Select Sub category</option>";
+        }
 
+    }
+    
     public function addMedication(MedicationRequest $request) {
         $code = sanitizeVariable($request->code);
         $name = sanitizeVariable($request->name);
@@ -59,7 +65,7 @@ class MedicationController extends Controller {
     //showing list of roles 
     public function MedicationList(Request $request) {
         if ($request->ajax()) {
-        $data = Medication::with('users','category','subcategory')->get();
+        $data = Medication::with('users','category','subcategory')->orderBy('id', 'DESC')->get();
         // dd($data);
         return Datatables::of($data)
         ->addIndexColumn()
@@ -81,7 +87,7 @@ class MedicationController extends Controller {
 
     public function CategoryList(Request $request){
         if ($request->ajax()) { 
-            $data = Category::with('users')->get();
+            $data = Category::with('users')->orderBy('id', 'DESC')->get();
             return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function($row){
@@ -227,7 +233,7 @@ class MedicationController extends Controller {
 
     public function SubCategoryList(Request $request){
         if ($request->ajax()) {
-            $data = SubCategory::with('users','category')->get();
+            $data = SubCategory::with('users','category')->orderBy('id', 'DESC')->get();
             // dd($data);
             return Datatables::of($data)
             ->addIndexColumn()

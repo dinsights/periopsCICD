@@ -109,11 +109,8 @@
                          
                         <div class="col-md-6 form-group mb-3 pro_image">
                             <label for="upload_docs">Upload File</label>
-                            @file("file", ["id" => "file", "class" => "form-control",'onchange'=>"uploadfile('add')"])
-                            <input type="hidden" name="file_upload_path" id="file_upload_path">
-                            <span id="upload_docs"></span>
+                            <input type="file" name="pdf_file" id="pdf_file"  accept="application/pdf"/>
                         </div>
-
                         <button type="button" id="save-template" class="btn btn-info btn-lg btn-block">Save</button> 
                     </form>
                 </div>
@@ -124,30 +121,109 @@
 @section('page-js')
     <script>
        // CKEDITOR.replace( 'editor');
+    // $('#save-template').click(function(e) {
+    //         e.preventDefault(); // Prevent form submission to avoid page refresh
+    //         var formdata = $('#saveccmtemplate-form').serialize();
+    //         var editor = $("#editor").val();
+    //         var pathArray = window.location.pathname.split('/');
+    //         var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
+    //         var module_id = '{{ getPageModuleName() }}';
+    //         var sub_module = $("#sub_module").val();
+    //         var pdfFile = $('#pdf_file')[0].files[0];
+            
+    //         if(sub_module == "Select Sub Module") {
+    //             sub_module = "";
+    //         }
+    //         if (pdfFile) {
+    //             pdfFile = $('#pdf_file')[0].files[0];
+    //         }
+            
+    //         var data = $('#saveccmtemplate-form').serialize() + "&editorData=" + editor + "&module=" + module_id + "&sub_module=" + sub_module;
+    //         var csrf_token = $('meta[name="csrf-token"]').attr('content');
+            
+    //         $.ajax({
+    //             type: 'POST',
+    //             url: url,
+    //             data: data,
+    //             processData: false, // Important to tell jQuery not to process data
+    //             contentType: false, // Important to tell jQuery not to set contentType
+    //             headers: {
+    //                 'X-CSRF-TOKEN': csrf_token
+    //             },
+    //             success: function(response) {
+    //                 if($.trim(response) == 'success') {
+    //                     $(".alert").removeClass('alert-danger').addClass('alert-success').show();
+    //                     $(".user-msg").text("Template data added successfully!");
+    //                     $('#saveccmtemplate-form')[0].reset();
+    //                     $('#editorError').hide();
+    //                     // Redirect logic
+    //                     var redirect_url = "{{ route('ccm-content-template') }}"; // Adjust as needed
+    //                     window.location = redirect_url;
+    //                 }
+    //             },
+    //             error: function (request) {
+    //                 var errors = request.responseJSON.errors;
+
+    //                 // General error handler for form fields
+    //                 $.each(errors, function(key, value) {
+    //                     var field = $('[name="' + key + '"]');
+    //                     field.addClass('is-invalid').next(".invalid-feedback").html(value[0]);
+    //                 });
+
+    //                 if (errors.editorData) {
+    //                     $('#editorError').html("Content field is required").show();
+    //                 } else {
+    //                     $('#editorError').hide();
+    //                 }
+    //                     if (errors.editorData.pdf_file) {
+    //                         $('#pdfError').html(errors.editorData.pdf_file);
+    //                         $('#pdfError').show();
+    //                     } else {
+    //                         $('#pdfError').hide();
+    //                     }
+
+
+    //                 $(".alert").addClass('alert-danger').show();
+    //                 $(".user-msg").text("Please fill all Mandatory Fields!");
+
+    //                 // Scroll to top
+    //                 $(window).scrollTop($(".main-content").offset().top);
+    //             }
+    //         });
+            
+    //         return false;
+    // });
+
     $('#save-template').click(function(e) {
-            var formdata = $('#saveccmtemplate-form').serialize();
+            e.preventDefault(); // Prevent form submission to avoid page refresh
+
+            // Create a new FormData object for file upload support
+            var formData = new FormData($('#saveccmtemplate-form')[0]);
             var editor = $("#editor").val();
             var pathArray = window.location.pathname.split('/');
             var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
             var module_id = '{{ getPageModuleName() }}';
             var sub_module = $("#sub_module").val();
+
+            // Append additional data to FormData
+            formData.append("editorData", editor);
+            formData.append("module", module_id);
+            formData.append("sub_module", sub_module);
             
-            if(sub_module == "Select Sub Module") {
-                sub_module = "";
-            }
-            
-            var data = $('#saveccmtemplate-form').serialize() + "&editorData=" + editor + "&module=" + module_id + "&sub_module=" + sub_module;
+            // Ensure CSRF token is included
             var csrf_token = $('meta[name="csrf-token"]').attr('content');
-            
+
             $.ajax({
                 type: 'POST',
                 url: url,
-                data: data,
+                data: formData,
+                processData: false, // Important to tell jQuery not to process data
+                contentType: false, // Important to tell jQuery not to set contentType
                 headers: {
                     'X-CSRF-TOKEN': csrf_token
                 },
                 success: function(response) {
-                    if($.trim(response) == 'success') {
+                    if ($.trim(response) == 'success') {
                         $(".alert").removeClass('alert-danger').addClass('alert-success').show();
                         $(".user-msg").text("Template data added successfully!");
                         $('#saveccmtemplate-form')[0].reset();
@@ -168,9 +244,16 @@
                     });
 
                     if (errors.editorData) {
-                        $('#editorError').html("Content field is required").show();
+                        $('#editorError').html("field is required").show();
+                        $('#editorError').css('display', 'block');
                     } else {
                         $('#editorError').hide();
+                    }
+
+                    if (errors.pdf_file) {
+                        $('#pdfError').html(errors.pdf_file[0]).show();
+                    } else {
+                        $('#pdfError').hide();
                     }
 
                     $(".alert").addClass('alert-danger').show();
@@ -180,9 +263,10 @@
                     $(window).scrollTop($(".main-content").offset().top);
                 }
             });
-            
+
             return false;
-    });
+        });
+
 
 
         $("[name='module']").on("change", function () {

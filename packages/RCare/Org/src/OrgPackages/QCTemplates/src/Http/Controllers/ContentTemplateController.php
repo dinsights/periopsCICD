@@ -72,7 +72,7 @@ class ContentTemplateController extends Controller
         
     }
 
-    public function saveTemplate(Request $request) //SaveContentTemplateRequest
+    public function saveTemplate(SaveContentTemplateRequest $request) //
     { 
         // dd($request);
         if(sanitizeVariable($request->has('editorData'))) { 
@@ -117,7 +117,7 @@ class ContentTemplateController extends Controller
 
         //create content details array
         $contentDetails = array(
-                                    'message' => $editorData,
+                                    'message' => $editorData, 
                                     'from'    => $from, 
                                     'subject' => $subject,                               
                                 );
@@ -133,10 +133,23 @@ class ContentTemplateController extends Controller
                         'content'          => json_encode($contentDetails)
                     );
         //check from which form submit requested
-        // if(!(sanitizeVariable($request->has('add'))) && !(sanitizeVariable($request->has('edit'))))  {
-        //     return('failed');
-        // } else {
+        if(!(sanitizeVariable($request->has('add'))) && !(sanitizeVariable($request->has('edit'))))  {
+            return('failed');
+        } else {
             if(sanitizeVariable($request->has('add'))) {
+                if ($request->hasFile('pdf_file')){  
+                    $docs = $request->hasFile('pdf_file');
+                    $formattd_doc_name = preg_replace("/\s+/", "_", $docs);
+                    $uploadedFile    = sanitizeVariable($request->file('pdf_file'));  
+                    $original_name   = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
+                    $file_extension  = $uploadedFile->getClientOriginalExtension();
+                    $formatted_now   = preg_replace("/\s+/", "_", now());
+                    $docs_new_name = $formattd_doc_name.'_'.$formatted_now.'.'.$file_extension; 
+                    // dd($docs_new_name); 
+                    $move_file_in_folder = $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
+                }
+                $data['file_upload_path'] = $docs_new_name;
+                $data['updated_by']= session()->get('userid');
                 $data['created_by']= session()->get('userid');
                 $addData = ContentTemplate::create($data);
                 if($addData) {
@@ -158,6 +171,8 @@ class ContentTemplateController extends Controller
                     $docs_new_name = $formattd_doc_name.'_'.$formatted_now.'.'.$file_extension;
                     // dd($docs_new_name); 
                     $move_file_in_folder = $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
+                }else{
+                    $docs_new_name = sanitizeVariable($request->hidden_file_upload_path);
                 }
 
                 $data['updated_by']= session()->get('userid');
@@ -171,7 +186,7 @@ class ContentTemplateController extends Controller
                 }
                 // return redirect()->route('content-template')->with('success','Template Modified successfully!');
             }
-        // }
+        }
     }
 
     public function UpdateTemplate($id=0){

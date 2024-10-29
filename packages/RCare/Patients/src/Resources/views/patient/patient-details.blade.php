@@ -9,7 +9,7 @@
 @endsection
 <?php 
         if(isset($patient) && count($patient)>0){ 
-            $patient_id = $patient[0]->id;
+            $patient_id = $patient[0]->pid;
     ?>
 @section('main-content')
 
@@ -34,13 +34,28 @@
     <!-- added on 15thnov21 -->
     <script src="{{asset(mix('assets/js/laravel/patientEnrollment.js'))}}"></script>
     <script type="text/javascript">
+        function setIntervalFunction() {
+
+                var id = $("input[name='patient_id']").val();
+                $.ajax({
+                    url: "/ccm/get-message-history/" + id,
+                    type: 'GET',
+                    success: function (res) {
+                        $("#ajax-message-history").html('');
+                        $("#ajax-message-history").append(res);
+                        setTimeout(function () { setIntervalFunction(); }, 10000);
+                    }
+                });
+            }
         $(document).ready(function(){  
             // util.stepWizard('tsf-wizard-2');
+            setIntervalFunction();
             patientEnrollment.init();
+           
         });
 
     </script>
-    <script src="{{ asset('assets/js/timer.js') }}"></script>
+    <!-- <script src="{{ asset('assets/js/timer.js') }}"></script> -->
 @endsection
 
 <?php }else{ ?>

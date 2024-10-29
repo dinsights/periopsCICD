@@ -1,9 +1,8 @@
 @extends('Theme::layouts.master')
 @section('page-css')
-
-  
-<!-- <link rel="stylesheet" href="{{asset('assets/styles/vendor/quill.bubble.css')}}">
-<link rel="stylesheet" href="{{asset('assets/styles/vendor/quill.snow.css')}}"> -->
+    <style>
+        .content { height :150px!important};
+    </style>
 @endsection
 
 @section('main-content')
@@ -17,19 +16,15 @@
                     $module_name = \Request::segment(1);
                     if($module_name == 'rpm') {
                 ?>
-                        <!-- <a class="btn btn-success btn-sm" href="{{ route("rpm-content-template") }}" ><i class="i-Back1"></i></a> -->
-                        <!-- <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button> -->
-
+                        <a class="btn btn-success btn-sm" href="{{ route("rpm-content-template") }}" >Content Template</a>
                 <?php
                     } else if($module_name == 'ccm') {
                 ?>
-                      <!--   <a class="btn btn-success btn-sm " href="{{ route("ccm-content-template") }}" ><i class="i-Back1"></i></a> -->
-                        <!-- <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button> -->
+                        <a class="btn btn-success btn-sm " href="{{ route("ccm-content-template") }}" >Content Template</a>
                 <?php  
                     } else if($module_name == 'patients') {
                 ?>
-                      <!--   <a class="btn btn-success btn-sm " href="{{ route("patients-content-template") }}" ><i class="i-Back1"></i></a> -->
-                        <!-- <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button> -->
+                        <a class="btn btn-success btn-sm " href="{{ route("patients-content-template") }}" >Content Template</a>
                 <?php  
                     }
                 ?>
@@ -102,16 +97,17 @@
                         </div>
                     </div>
                     <h1>Content</h1> 
-                    <textarea name="content" id="editor" class="form-control content" cols="120" rows="15" cols="120" rows="15">{{ $content->message }}</textarea>
+                    <textarea name="content" id="editor" class="form-control content" cols="120" rows="15">{{ $content->message }}</textarea>
                     <div id="editorError" class="invalid-feedback"></div>
                     <br> 
                     <div class="col-md-6 form-group mb-3 pro_image"> 
+                        <?php $base_url = strtolower(URL::to('/'));?>
                         <label for="profile_img">Select Document</label>
-                        <input type="file" name="pdf_file" id="pdf_file"  />
-                        <!-- accept="application/pdf" -->
+                        <input type="file" name="pdf_file" id="pdf_file" accept="application/pdf"/>
+                        <a id="uploaded_pdf_name" href="{{ $base_url . $data->file_upload_path }}" target="_blank"> {{ basename($data->file_upload_path) }}</a>
                         <input type="hidden" name="hidden_file_upload_path" id="hidden_file_upload_path" value="{{ $data->file_upload_path }}">
                     </div>
-                    <button name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
+                    <button type="button" name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
                 </form>
             </div>
         </div>
@@ -357,7 +353,7 @@
         var template_type = <?php echo ($data->template_type_id!='' && $data->template_type_id != null) ? $data->template_type_id : '0'; ?>;
         var device_id = <?php echo ($data->device_id!='' && $data->device_id != null) ? $data->device_id : '0'; ?>;
         var hidden_file_upload_path = <?php echo ($data->file_upload_path!='' && $data->file_upload_path != null) ? $data->file_upload_path : '0'; ?>;
-        alert(hidden_file_upload_path);
+        // alert(hidden_file_upload_path);
 
         $('#module').val(module_id);
         $('#template_type').val(template_type);
