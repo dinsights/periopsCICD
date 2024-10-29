@@ -1449,7 +1449,7 @@ class FormServiceProvider extends ServiceProvider
                 $name          = $params[0];
                 $attributes    = defaultParameter($params, 1, []);
                 $selected      = defaultParameter($params, 2, "");
-                foreach (RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::all() as $content) {
+                foreach (RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::activeTemplate() as $content) {
                     $options[$content->id] = $content->content_title;
                 } 
                 $options = array_unique($options);

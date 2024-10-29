@@ -87,5 +87,8 @@ class QuestionnaireTemplate extends Model
         //echo $template_id;
         return QuestionnaireTemplate::where("template_type_id", $template_id)->get();
     }
-
+    public static function activeTemplate()
+    {
+        return QuestionnaireTemplate::where("status", 1)->get();
+    }
 }
