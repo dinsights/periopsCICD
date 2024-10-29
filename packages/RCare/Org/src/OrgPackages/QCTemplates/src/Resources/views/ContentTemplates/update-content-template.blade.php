@@ -106,7 +106,7 @@
                         <input type="file" name="pdf_file" id="pdf_file" accept="application/pdf"/>
                         <a id="uploaded_pdf_name" href="{{ $base_url }}/uploaded-doc-file/{{ $data->file_upload_path }}" target="_blank">
                             {{ basename($data->file_upload_path) }}
-                        </a>
+                        </a> 
 
                         <input type="hidden" name="hidden_file_upload_path" id="hidden_file_upload_path" value="{{ $data->file_upload_path }}">
                     </div>
@@ -119,13 +119,13 @@
 @endsection
 @section('page-js')
 <script>
-   // CKEDITOR.replace( 'editor');
+   CKEDITOR.replace( 'editor');
     // $('#update').click(function(){
-	// 	// for ( instance in CKEDITOR.instances )
-	// 	// 		CKEDITOR.instances[instance].updateElement();
+		// for ( instance in CKEDITOR.instances )
+		// 		CKEDITOR.instances[instance].updateElement();
 			
 			
-    //     var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
+        var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
     //     var pathArray = window.location.pathname.split('/');
     //     var module_id = {{$data->module_id}};
     //     var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
@@ -252,8 +252,8 @@
     $('#update').click(function(e){
             e.preventDefault(); // Prevent form submission to avoid page refresh
 
-            // Validate CKEditor content
-            // var editor = CKEDITOR.instances['editor'].getData();
+            Validate CKEditor content
+            var editor = CKEDITOR.instances['editor'].getData();
             // if (!editor.length) {
             //     $(".alert").addClass('alert-danger');
             //     $(".user-msg").text("Please fill the content field!");
@@ -262,7 +262,7 @@
             // } 
 
             var formData = new FormData($('#updatetemplate-form')[0]); // Get form data
-            //formData.append('editorData', editor); // Append CKEditor content manually
+            formData.append('editorData', editor); // Append CKEditor content manually
 
             var pathArray = window.location.pathname.split('/');
             var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
@@ -270,6 +270,7 @@
             var sub_module = $("#sub_module").val();
             var content_title = $("#content_title").val();
             var editor = $("#editor").val();     
+            var hidden_file_upload_path =$("#hidden_file_upload_path").val();
             if (sub_module == "Select Sub Module") {
                 sub_module = "";
             }
@@ -282,6 +283,8 @@
             var pdfFile = $('#pdf_file')[0].files[0]; // Assuming you have an input field with id `pdf_file`
             if (pdfFile) {
                 formData.append('pdf_file', pdfFile); // Append PDF file to formData
+            }else{
+                formData.append('pdfFile',hidden_file_upload_path);
             }
             $.ajax({
                 type: 'POST',
@@ -296,7 +299,7 @@
                         $(".user-msg").text("Template saved successfully!");
                         $(".alert").show();
                         $('#updatetemplate-form')[0].reset();
-                        CKEDITOR.instances['editor'].setData(''); // Reset CKEditor content
+                        // // CKEDITOR.instances['editor'].setData(''); // Reset CKEditor content
                         
                         var redirect_url = "{{ route('ccm-content-template') }}"; ; // Adjust based on your redirect URL
                         window.location = redirect_url;

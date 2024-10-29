@@ -230,13 +230,13 @@
                         $('#editorError').hide();
                         
                         // Redirect logic
-                        var redirect_url = "{{ route('ccm-content-template') }}"; // Adjust as needed
+                        var redirect_url = "{{ route('patients-content-template') }}"; // Adjust as needed
                         window.location = redirect_url;
                     }
                 },
                 error: function (request) {
                     var errors = request.responseJSON.errors;
-
+ 
                     // General error handler for form fields
                     $.each(errors, function(key, value) {
                         var field = $('[name="' + key + '"]');
