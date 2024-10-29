@@ -100,11 +100,14 @@
                     <textarea name="content" id="editor" class="form-control content" cols="120" rows="15">{{ $content->message }}</textarea>
                     <div id="editorError" class="invalid-feedback"></div>
                     <br> 
-                    <div class="col-md-6 form-group mb-3 pro_image"> 
+                    <div class="col-md-6 form-group mb-3 pro_image">  
                         <?php $base_url = strtolower(URL::to('/'));?>
                         <label for="profile_img">Select Document</label>
                         <input type="file" name="pdf_file" id="pdf_file" accept="application/pdf"/>
-                        <a id="uploaded_pdf_name" href="{{ $base_url . $data->file_upload_path }}" target="_blank"> {{ basename($data->file_upload_path) }}</a>
+                        <a id="uploaded_pdf_name" href="{{ $base_url }}/uploaded-doc-file/{{ $data->file_upload_path }}" target="_blank">
+                            {{ basename($data->file_upload_path) }}
+                        </a>
+
                         <input type="hidden" name="hidden_file_upload_path" id="hidden_file_upload_path" value="{{ $data->file_upload_path }}">
                     </div>
                     <button type="button" name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
