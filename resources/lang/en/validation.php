@@ -626,7 +626,7 @@ return [
         ],
 
         'practices' => [
-            'required' => 'Clinic Name is required .'
+            'required' => 'Clinic name is required .'
         ],
 
         'patient_id' => [
@@ -682,6 +682,9 @@ return [
         'practice_id' => [
             'required_if' => 'The Clinic field is required.'
         ],
+        'provider_id' => [
+            'required_if' => 'The physician field is required.'
+        ],
 
         // 'mob' => [
         //     'required' => 'The contact number has already used.'
@@ -705,7 +708,7 @@ return [
 
     'attributes' => [
         'practice_id'                => 'Clinic',
-        'provider_id'                => 'Provider',
+        'provider_id'                => 'Physician',
         'provider_subtype_id'        => "credential",
         'specialist_id'              => "specialist",
         'f_name'                     => 'First Name',

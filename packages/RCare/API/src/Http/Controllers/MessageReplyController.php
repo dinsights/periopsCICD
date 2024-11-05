@@ -70,13 +70,13 @@ class MessageReplyController extends Controller {
             $phoneno="(".$contact1.") ".$contact2."-".$contact3;
 
             if(trim($text) == 'stop' || trim($text) == 'unsubscribe'){
-                Patients::where('mob',  $phoneno)->update(["text_consent" => "0"]);
+                Patients::where('mob',  $phoneno)->where('status',1)->update(["text_consent" => "0"]);
              } else if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){
-                Patients::where('mob',  $phoneno)->where('status',  1)->update(["text_consent" => "1"]);
+                Patients::where('mob',  $phoneno)->where('status',1)->update(["text_consent" => "1"]);
              }
            
            //$getPid =  MessageLog::where('to_phone', $phoneno)->orWhere('to_phone', 'like', '%' . $phoneno . '%')->first();
-           $patient = Patients::where('mob',$phoneno)->get();
+           $patient = Patients::where('mob',$phoneno)->where('status',1)->get();
            //dd($dt->patient_id);
             //$pid = Patients::where('id', $getPid->patient_id)->where('mob',  $phoneno)->orWhere('home_number', $phoneno)->get();
             $id = $patient[0]->pid;

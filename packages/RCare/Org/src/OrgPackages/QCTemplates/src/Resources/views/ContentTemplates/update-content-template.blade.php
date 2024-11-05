@@ -1,9 +1,8 @@
 @extends('Theme::layouts.master')
 @section('page-css')
-
-  
-<!-- <link rel="stylesheet" href="{{asset('assets/styles/vendor/quill.bubble.css')}}">
-<link rel="stylesheet" href="{{asset('assets/styles/vendor/quill.snow.css')}}"> -->
+    <style>
+        .content { height :150px!important};
+    </style>
 @endsection
 
 @section('main-content')
@@ -17,19 +16,15 @@
                     $module_name = \Request::segment(1);
                     if($module_name == 'rpm') {
                 ?>
-                        <!-- <a class="btn btn-success btn-sm" href="{{ route("rpm-content-template") }}" ><i class="i-Back1"></i></a> -->
-                        <!-- <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button> -->
-
+                        <a class="btn btn-success btn-sm" href="{{ route("rpm-content-template") }}" >Content Template</a>
                 <?php
                     } else if($module_name == 'ccm') {
                 ?>
-                      <!--   <a class="btn btn-success btn-sm " href="{{ route("ccm-content-template") }}" ><i class="i-Back1"></i></a> -->
-                        <!-- <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button> -->
+                        <a class="btn btn-success btn-sm " href="{{ route("ccm-content-template") }}" >Content Template</a>
                 <?php  
                     } else if($module_name == 'patients') {
                 ?>
-                      <!--   <a class="btn btn-success btn-sm " href="{{ route("patients-content-template") }}" ><i class="i-Back1"></i></a> -->
-                        <!-- <button name="content_print" id="content-printpdf" class="btn btn-danger btn-lg btn-block">Print</button> -->
+                        <a class="btn btn-success btn-sm " href="{{ route("patients-content-template") }}" >Content Template</a>
                 <?php  
                     }
                 ?>
@@ -102,17 +97,19 @@
                         </div>
                     </div>
                     <h1>Content</h1> 
-                    <textarea name="content" id="editor" class="form-control content" cols="120" rows="15" cols="120" rows="15">{{ $content->message }}</textarea>
+                    <textarea name="content" id="editor" class="form-control content" cols="120" rows="15">{{ $content->message }}</textarea>
                     <div id="editorError" class="invalid-feedback"></div>
                     <br> 
-                    <div class="col-md-6 form-group mb-3 pro_image"> 
+                    <div class="col-md-6 form-group mb-3 pro_image">  
+                        <?php $base_url = strtolower(URL::to('/'));?>
                         <label for="profile_img">Select Document</label>
-                        <!-- @file("file", ["id" => "file", "class" => "form-control"]) -->
-                         <input type="file" name="pdf_file" id="pdf_file" accept="application/pdf" />
-
+                        <input type="file" name="pdf_file" id="pdf_file" accept="application/pdf"/>
+                        <a id="uploaded_pdf_name" href="{{ $base_url }}/uploaded-doc-file/{{ $data->file_upload_path }}" target="_blank">
+                            {{ basename($data->file_upload_path) }}
+                        </a> 
                         <input type="hidden" name="hidden_file_upload_path" id="hidden_file_upload_path" value="{{ $data->file_upload_path }}">
                     </div>
-                    <button  name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
+                    <button type="button" name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
                 </form>
             </div>
         </div>
@@ -121,13 +118,13 @@
 @endsection
 @section('page-js')
 <script>
-   // CKEDITOR.replace( 'editor');
+//    CKEDITOR.replace( 'editor');
     // $('#update').click(function(){
-	// 	// for ( instance in CKEDITOR.instances )
-	// 	// 		CKEDITOR.instances[instance].updateElement();
+		// for ( instance in CKEDITOR.instances )
+		// 		CKEDITOR.instances[instance].updateElement();
 			
 			
-    //     var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
+        var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
     //     var pathArray = window.location.pathname.split('/');
     //     var module_id = {{$data->module_id}};
     //     var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
@@ -245,6 +242,16 @@
     //     // to prevent refreshing the whole page page
     //     return false;
     // });
+    $('#pdf_file').change(function() {
+        // Clear the existing PDF file link and hidden file path
+        $('#uploaded_pdf_name').text('').attr('href', '#'); // Remove link text and URL
+        $('#hidden_file_upload_path').val(''); // Clear the hidden input
+
+        // Optionally display a message that the file will be removed on save
+        $(".alert").addClass('alert-info');
+        $(".user-msg").text("New file selected. Previous file will be removed on save.");
+        $(".alert").show();
+    });
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Fetch from meta tag
@@ -261,27 +268,33 @@
             //     $(".user-msg").text("Please fill the content field!");
             //     $(".alert").show();
             //     return false;
-            // }
+            // } 
 
-            var formData = new FormData($('#saveccmtemplate-form')[0]); // Get form data
-            //formData.append('editorData', editor); // Append CKEditor content manually
+            var formData = new FormData($('#updatetemplate-form')[0]); // Get form data
+            formData.append('editorData', editor); // Append CKEditor content manually
 
             var pathArray = window.location.pathname.split('/');
             var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
             var module_id = '{{ getPageModuleName() }}';
             var sub_module = $("#sub_module").val();
+            var content_title = $("#content_title").val();
+            var editor = $("#editor").val();     
+            var hidden_file_upload_path =$("#hidden_file_upload_path").val();
             if (sub_module == "Select Sub Module") {
                 sub_module = "";
             }
             formData.append('module', module_id);
             formData.append('sub_module', sub_module);
-
+            formData.append('content_title', content_title);
+            formData.append('content', editor);
+            
             // Handle file upload
             var pdfFile = $('#pdf_file')[0].files[0]; // Assuming you have an input field with id `pdf_file`
             if (pdfFile) {
                 formData.append('pdf_file', pdfFile); // Append PDF file to formData
+            }else{
+                formData.append('pdfFile',hidden_file_upload_path);
             }
-
             $.ajax({
                 type: 'POST',
                 url: url,
@@ -294,10 +307,10 @@
                         $(".alert").addClass('alert-success');
                         $(".user-msg").text("Template saved successfully!");
                         $(".alert").show();
-                        $('#saveccmtemplate-form')[0].reset();
-                        CKEDITOR.instances['editor'].setData(''); // Reset CKEditor content
+                        $('#updatetemplate-form')[0].reset();
+                        // // CKEDITOR.instances['editor'].setData(''); // Reset CKEditor content
                         
-                        var redirect_url = "{{ route('ccm-content-template') }}"; ; // Adjust based on your redirect URL
+                        var redirect_url = "{{ route('patients-content-template') }}"; ; // Adjust based on your redirect URL
                         window.location = redirect_url;
                     }
                 },
@@ -354,8 +367,8 @@
         var stage_code = <?php echo ($data->stage_code!='' && $data->stage_code != null) ? $data->stage_code : '0'; ?>;
         var template_type = <?php echo ($data->template_type_id!='' && $data->template_type_id != null) ? $data->template_type_id : '0'; ?>;
         var device_id = <?php echo ($data->device_id!='' && $data->device_id != null) ? $data->device_id : '0'; ?>;
-        var hidden_file_upload_path = <?php echo ($data->file_upload_path!='' && $data->file_upload_path != null) ? $data->file_upload_path : '0'; ?>;
-        alert(hidden_file_upload_path);
+        // var hidden_file_upload_path = <?php //echo ($data->file_upload_path!='' && $data->file_upload_path != null) ? $data->file_upload_path : 'null'; ?>; 
+        // alert(hidden_file_upload_path);
 
         $('#module').val(module_id);
         $('#template_type').val(template_type);

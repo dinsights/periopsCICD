@@ -1441,6 +1441,23 @@ class FormServiceProvider extends ServiceProvider
         });
 
         
+        Blade::directive("selectQuestionnaireTempWithSurgery", function ($expression) {
+            return '<?php
+                $params     = [' . $expression . '];
+                $name       = $params[0];
+                $attributes = defaultParameter($params, 1, []);
+                $selected   = defaultParameter($params, 2, "");
+                $options    = ["" => "None"];
+                
+                $ques_temps  = \RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::questionaireSurgeyNameTemp();
+                foreach ($ques_temps as $ques_temp) {
+                    $surgery_name = $ques_temp->surgery_name ?? ""; 
+                    $options[$ques_temp->id] = $ques_temp->content_title . " Surgery - " . $surgery_name;
+                }
+                echo RCare\System\Support\Form::select("Question", $name, $options, $attributes, $selected);
+            ?>';
+        });
+
 
         Blade::directive("selectdesiciontitle", function ($expression) {
             return '<?php
@@ -1451,7 +1468,7 @@ class FormServiceProvider extends ServiceProvider
                 $selected      = defaultParameter($params, 2, "");
                 foreach (RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::activeTemplate() as $content) {
                     $options[$content->id] = $content->content_title;
-                } 
+                }  
                 $options = array_unique($options);
                 echo RCare\System\Support\Form::select("Question Title", $name, $options, $attributes, $selected);
             ?>';

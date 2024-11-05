@@ -31,6 +31,7 @@ class SaveQuestionnaireTemplateRequest extends FormRequest
                 'question.q.*.questionTitle' => 'required',
                 //|min:3|regex:/^[a-zA-Z- ? . ,]*$/',
                 'question.q.*.answerFormat'  => 'required|integer'
+                // 'surgery' => 'required',
             ]
         );
 

@@ -22,7 +22,7 @@
             </div>
         </div>
         <div class="mb-4 ">
-            <label for="are-you-in-pain" class="col-md-12"><b>3 Are you currently taking any medications?</b></label>
+            <label for="are-you-in-pain" class="col-md-12"><b>4 Are you currently taking any medications?</b></label>
             <div class="d-inline-flex mb-2 col-md-12">
                 <span><?php if($patient[0]->any_medications == 1){ echo "Yes"; }else if($patient[0]->any_medications == '0'){ echo "No"; }else{ echo ''; } ?> </span>
             </div>

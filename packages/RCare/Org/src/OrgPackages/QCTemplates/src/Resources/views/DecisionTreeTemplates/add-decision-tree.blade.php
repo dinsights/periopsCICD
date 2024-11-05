@@ -151,8 +151,8 @@ The markup will be simple nested lists
                     <div class="row">
 
                     <div class="col-md-4 form-group mb-3">
-                            <label class="">Content Title <span class="error">*</span></label>  
-                            @text("content_title", ["id"=>"content_title"])
+                        <label class="">Content Title <span class="error">*</span></label>  
+                        @text("content_title", ["id"=>"content_title"])
                     </div>  
                     <div class="col-md-4 form-group mb-3">
                         <label class="">Sequence <span class="error">*</span></label>
@@ -162,18 +162,23 @@ The markup will be simple nested lists
                             <label>Surgery</label>
                             @selectsurgery("surgery", ["id" => "surgery"])
                      </div>
-                        
+                    <!-- <div class="col-md-4 form-group mb-3">
+                        <label class="">Template Title <span class="error">*</span></label>
+                        <input type="text" class="form-control " name="template_title" id="template_title">       
+                    </div>
+                    <div class="col-md-4 form-group mb-3">
+                        <label class="">template prefix <span class="error">*</span></label>
+                        <textarea class="form-control " name="template_prefix" id="template_prefix"></textarea>      
+                    </div> -->
+                           
                             
-                        
-                            
-                            <div class="col-md-2 offset-md-1" style="display:none"><label>Content Type <span class="error">*</span></label></div>
-                            <select class="custom-select col-md-3" name="template_type" id="template_type"  style="display:none">
-                            
-                                    <option value="{{ 6 }}">Decision Tree</option>
-                    
-                            </select>
-                            
+                    <div class="col-md-2 offset-md-1" style="display:none"><label>Content Type <span class="error">*</span></label></div>
+                        <select class="custom-select col-md-3" name="template_type" id="template_type"  style="display:none">
+                                <option value="{{ 6 }}">Decision Tree</option>
+                
+                        </select>      
                     </div>  
+
                     <div class="form-group" style="text-align: end;">  
                         <div class="col-md-2 offset-md-3"><span class="cerror" style="display:none;color:red">Content Name Requred</span></div>
                     </div>  

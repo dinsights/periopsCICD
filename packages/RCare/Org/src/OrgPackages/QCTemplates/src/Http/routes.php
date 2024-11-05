@@ -41,6 +41,8 @@ Route::middleware(["auth", "web"])->group(function () {
             $contentTemplate = ContentTemplate::getContentScripts($module_id, $submodule_id, $stage_id, $step_id, $device_id = null);
             return response()->json($contentTemplate);
         });
+        Route::get('/get-surgery_name/{que_temp_id}', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@getSurgeryName')->name('get.template.list');
+        
     });
     Route::prefix('ccm')->group(function () {
         //ccm content template routes

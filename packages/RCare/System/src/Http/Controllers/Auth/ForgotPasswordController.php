@@ -78,26 +78,19 @@ class ForgotPasswordController extends Controller
                         'url'=> $base_url.'/password/reset/'.$Auth->token,
                         'link'=> $base_url.'/login'
                     );
-                    $data['message'] = 'Hi '. $data["name"];
+                    $data['person_name'] = 'Hi '. $data["name"];
                     $mailData = [
                     'title' => 'Periop Ortho Reset Password',
-                    'body' => $data['message'],
-                    'message' => 'A password reset has been requested for the account associated with this email.
-                        Please click on the following link below in order to reset your password. This link will be active for 24 hours:
-
-                        ' . strip_tags($data['url']) . '
-
-                        If this was you, you are all set! 
-
-                        If you did not request a password reset, please contact the Periop Ortho Team immediately by replying to this email. 
-                        Please do not attempt to log in or reset your password if this was not requested by you. 
-                        Our admin team will be in touch with you via email or phone for any additional steps that need to be taken.',
-
-                    'button_text' => 'Regards Team Periop Ortho',
-                    'button_url' => strip_tags($data['link']),
-                    'link' => '',
-                    
+                    'body' => $data['person_name'],
+                    'message' => 'A password reset has been requested for the account associated with this email. Please click on the following link below to reset your password. This link will be active for 24 hours: ' . strip_tags($data['url']),
+                    'link' => $data['url'], // Ensure this is a valid URL
+                    'link_text' => 'Password Reset link',
+                    'message1' => 'If this was you, you are all set!',
+                    'message2' => 'If you did not request a password reset, please contact the Periop Ortho Team immediately by replying to this email. Please do not attempt to login or reset your password if this was not requested by you. Our admin team will be in touch with you via email or phone for any other steps need to be taken.',
+                    'button_text' => 'Team Periop Ortho',
+                    'button_url' => $data['link'], 
                 ];
+                
                  try {
                     // Send the email using the Mailable
                      Mail::to($data['email'])->send(new MailPHP($mailData));

@@ -76,12 +76,19 @@ class SchedulerController extends Controller {
             $configTZ = config('app.timezone');
             $userTZ   = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
 			//DB::enableQueryLog();
-            $data = Scheduler::with(['content', 'questionnaire'])
-                ->orderBy('id', 'DESC')
-                ->get();
- 
-           // dd($data);
-            return Datatables::of($data)
+            $data = Scheduler::with(['content', 'questionnaire','users'])
+            ->leftJoin('ren_core.questionnaire_templates as questionnaire', 'scheduler.que_temp_id', '=', 'questionnaire.id')
+            ->leftJoin('ren_core.surgery as surgeries', 'questionnaire.surgery', '=', 'surgeries.id')
+            ->leftJoin('ren_core.users as users', 'users.id', '=', 'scheduler.updated_by') // Added join for users table
+            ->select(
+                DB::raw("CONCAT(questionnaire.content_title, ' - ', surgeries.name) as questionnaire_with_surgery"),
+                'users.*',
+                'scheduler.*'
+            ) 
+            ->orderBy('scheduler.id', 'DESC')
+            ->get(); 
+        //    dd($data);
+            return Datatables::of($data) 
             ->addIndexColumn()
             ->addColumn('action', function($row){  
                 $btn ='<a href="javascript:void(0)"data-id="'.$row->id.'" id="edit_scheduler" data-original-title="Edit" class="edit_scheduler" title="Edit"><i class=" editform i-Pen-4"></i></a>';

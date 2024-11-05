@@ -390,64 +390,125 @@ $(function () {
     }); 
 
  
+    // $("#email").focusout(function(event){
+    //     // alert("This input field has lost its focus.");
+    //     event.preventDefault();
+    //     // if($("form[name='login_form']").valid()){
+    //         $("form[name='login_form']").validate({
+    //         rules: {
+    //                 email: {
+    //                     required: true,
+    //                     email: true,
+    //                 },
+    //         },
+    //         messages: {
+    //             email: {
+    //                 required: "Please Enter your E-Mail Id",
+    //                 email: "Your email address must be in the format of name@domain.com"
+    //             },
+    //         },
+    //     });
+    //         var base_url = "<?php echo url('').'/'; ?>";
+    //         // check required otp for login or not
+    //         $.ajax({
+    //             type: "POST",
+    //             url: "/login-verification",
+    //             dataType:"json",
+    //             data: $('#login_form').serialize(),
+    //             success: function(response) {
+    //                 if(response.data[0].success=='login_screen'){
+    //                     $("#login_btn").prop( "disabled", false);
+    //                     $('#otp-btn-options').hide();
+    //                     // $("#otp_code_btn").prop( "disabled", true);
+    //                 }else if(response.data[0].success=='otp_screen'){
+    //                     $('#otp-btn-options').hide();
+    //                     // $("#otp_code_btn").prop( "disabled", false );
+    //                     $("#login_btn").prop( "disabled", false );
+
+    //                 }else if(response.data[0].success=='credential empty'){
+    //                     $('#otp-btn-options').hide();
+    //                     $("#login_btn").prop( "disabled", false);
+    //                 }else{
+    //                     $("#danger").html('Invalid User.');
+    //                     $("#danger").show(0).delay(3000).hide(0);
+    //                 }
+
+    //             },
+    //             error: function (request, status, error) {
+    //                 if(request.responseJSON.status == 419) {
+	// 					 location.reload();
+	// 				} 
+    //                 if(request.responseJSON.errors !== undefined) {
+    //                     if(request.responseJSON.errors.email) {
+    //                         $("#danger").html(request.responseJSON.errors.email);
+    //                         $("#danger").show(0).delay(3000).hide(0);
+    //                     }
+    //                 }
+    //             }
+    //         });
+    //     // }
+    // });
     $("#email").focusout(function(event){
-        // alert("This input field has lost its focus.");
-        event.preventDefault();
-        // if($("form[name='login_form']").valid()){
-            $("form[name='login_form']").validate({
-            rules: {
-                    email: {
-                        required: true,
-                        email: true,
-                    },
-            },
-            messages: {
-                email: {
-                    required: "Please Enter your E-Mail Id",
-                    email: "Your email address must be in the format of name@domain.com"
-                },
-            },
-        });
-            var base_url = "<?php echo url('').'/'; ?>";
-            // check required otp for login or not
-            $.ajax({
-                type: "POST",
-                url: "/login-verification",
-                dataType:"json",
-                data: $('#login_form').serialize(),
-                success: function(response) {
-                    if(response.data[0].success=='login_screen'){
-                        $("#login_btn").prop( "disabled", false);
-                        $('#otp-btn-options').hide();
-                        // $("#otp_code_btn").prop( "disabled", true);
-                    }else if(response.data[0].success=='otp_screen'){
-                        $('#otp-btn-options').hide();
-                        // $("#otp_code_btn").prop( "disabled", false );
-                        $("#login_btn").prop( "disabled", false );
+    // Prevent the default action
+    event.preventDefault();
 
-                    }else if(response.data[0].success=='credential empty'){
-                        $('#otp-btn-options').hide();
-                        $("#login_btn").prop( "disabled", false);
-                    }else{
-                        $("#danger").html('Invalid User.');
-                        $("#danger").show(0).delay(3000).hide(0);
-                    }
+    // Convert email input to lowercase
+    var emailInput = $(this).val().trim().toLowerCase();
+    $(this).val(emailInput); // Set the input field value to lowercase
 
-                },
-                error: function (request, status, error) {
-                    if(request.responseJSON.status == 419) {
-						 location.reload();
-					} 
-                    if(request.responseJSON.errors !== undefined) {
-                        if(request.responseJSON.errors.email) {
-                            $("#danger").html(request.responseJSON.errors.email);
-                            $("#danger").show(0).delay(3000).hide(0);
-                        }
-                    }
-                }
-            });
-        // }
+    // Validate the form
+    $("form[name='login_form']").validate({
+        rules: {
+            email: {
+                required: true,
+                email: true,
+            },
+        },
+        messages: {
+            email: {
+                required: "Please Enter your E-Mail Id",
+                email: "Your email address must be in the format of name@domain.com"
+            },
+        },
     });
+
+    var base_url = "<?php echo url('').'/'; ?>";
+
+    // Check required OTP for login or not
+    $.ajax({
+        type: "POST",
+        url: "/login-verification",
+        dataType: "json",
+        data: $('#login_form').serialize(),
+        success: function(response) {
+            if (response.data[0].success == 'login_screen') {
+                $("#login_btn").prop("disabled", false);
+                $('#otp-btn-options').hide();
+            } else if (response.data[0].success == 'otp_screen') {
+                $('#otp-btn-options').hide();
+                $("#login_btn").prop("disabled", false);
+            } else if (response.data[0].success == 'credential empty') {
+                $('#otp-btn-options').hide();
+                $("#login_btn").prop("disabled", false);
+            } else {
+                $("#danger").html('Invalid User.');
+                $("#danger").show(0).delay(3000).hide(0);
+            }
+        },
+        error: function(request, status, error) {
+            if (request.responseJSON.status == 419) {
+                location.reload();
+            }
+            if (request.responseJSON.errors !== undefined) {
+                if (request.responseJSON.errors.email) {
+                    $("#danger").html(request.responseJSON.errors.email);
+                    $("#danger").show(0).delay(3000).hide(0);
+                }
+            }
+        }
+    });
+});
+
 
     // $("#otp_code_btn").click(function(event){
     //     var options_checked = $('#mfa_status:checked').val(); 
