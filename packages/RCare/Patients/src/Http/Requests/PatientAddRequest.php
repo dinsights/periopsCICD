@@ -38,9 +38,10 @@ class PatientAddRequest extends FormRequest
             "mob" => [
                 'required',
                 'phone',
-                Rule::unique('patients.patient_new', 'mob')->where(function ($query) {
+                Rule::unique('patients.patient_new', 'mob'),
+                // ->where(function ($query) {
                     // return $query->where('status', 1);  // Uniqueness applies only if patient status is 1
-                }),
+                // }),
             ],
 
             // "email" => "nullable|max:255|unique:patients.patient_new,email",
