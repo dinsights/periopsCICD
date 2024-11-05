@@ -34,10 +34,11 @@ class providersAddRequest extends FormRequest
                 // 'email'                 => 'required|email|unique:ren_core.users,email',
                 'email' => [
                     'required',
-                    'email:rfc,dns',
-                    Rule::unique('ren_core.users', 'email')->where(function ($query) {
-                        return $query->where('status', 1);
-                    }),
+                    // 'email:rfc,dns',
+                    Rule::unique('ren_core.users', 'email'),
+                    // ->where(function ($query) {
+                    //     return $query->where('status', 1);
+                    // }),
                 ],
                 'password' => [
                     'required',
@@ -50,7 +51,7 @@ class providersAddRequest extends FormRequest
                 // 'role'                  => 'required|integer',
                 'country_code'          => 'required',
                 // 'dob'                   => 'nullable',
-                'phone'                 => 'required',
+                'phone'                 => 'required',Rule::unique('ren_core.users', 'number'),
                 // 'gender'                => 'nullable',
             ]
         );

@@ -30,13 +30,14 @@ class OrgUserUpdateRequest extends FormRequest
                 // 'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email,'.$request->id,
                 'email' => [
                     'required',
-                    'email:rfc,dns',
+                    // 'email:rfc,dns',
                     Rule::unique('ren_core.users', 'email')->ignore($request->id, 'id'), // Exclude the current record from the unique check
                 ],
                 // 'role'                  => 'required|integer',
                 // 'report_to'             => 'required|integer',
                 // 'status'                => 'required|integer', 
                 'country_code'          => 'required',
+                'number'                => 'required',Rule::unique('ren_core.users', 'number')->ignore($request->id, 'id'),
                 'dob'                   => 'nullable',
                 'gender'                => 'nullable',
                /* 'practice__id'          => 'required',*/

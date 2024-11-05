@@ -102,12 +102,12 @@
                             </div>
                         </div> 
                         
-                        <h1>Content <span class="error">*</span></h1>
+                        <label><h1>Content</h1> <span class="error">*</span></label>
                         <textarea name="content" id="editor" class="form-control content" cols="120" rows="15"></textarea>
                         <div id="editorError" class="invalid-feedback"></div>
                         <br>
                          
-                        <div class="col-md-6 form-group mb-3 pro_image">
+                        <div class="col-md-6 form-group mb-3 pro_image"> 
                             <label for="upload_docs">Upload File</label>
                             <input type="file" name="pdf_file" id="pdf_file"  accept="application/pdf"/>
                         </div>
@@ -209,6 +209,10 @@
             formData.append("editorData", editor);
             formData.append("module", module_id);
             formData.append("sub_module", sub_module);
+            var pdfFile = $('#pdf_file')[0].files[0]; // Assuming you have an input field with id `pdf_file`
+            if (pdfFile) {
+                formData.append('pdf_file', pdfFile); // Append PDF file to formData
+            }
             
             // Ensure CSRF token is included
             var csrf_token = $('meta[name="csrf-token"]').attr('content');
@@ -228,7 +232,6 @@
                         $(".user-msg").text("Template data added successfully!");
                         $('#saveccmtemplate-form')[0].reset();
                         $('#editorError').hide();
-                        
                         // Redirect logic
                         var redirect_url = "{{ route('patients-content-template') }}"; // Adjust as needed
                         window.location = redirect_url;
@@ -269,7 +272,7 @@
 
 
 
-        $("[name='module']").on("change", function () {
+        $("[name='module']").on("change", function () { 
             util.updateSubModuleList(parseInt($(this).val()), $("#sub_module"));
         });
 
@@ -298,8 +301,8 @@
             $('#template_type').val(2).trigger('change');
             var module_id    = '{{ getPageModuleName() }}';
             $("#module").val(module_id);
-            util.updateSubModuleList(parseInt(module_id), $("#sub_module"));
-            util.getToDoListData(0, {{getPageModuleName()}});
+            //util.updateSubModuleList(parseInt(module_id), $("#sub_module"));
+            //util.getToDoListData(0, {{getPageModuleName()}});
         });
     </script>
 @endsection
