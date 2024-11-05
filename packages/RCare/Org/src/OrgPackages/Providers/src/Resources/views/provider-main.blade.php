@@ -125,7 +125,7 @@
                     $(window).scrollTop(scrollPos);
                     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
                                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Provider saved successfully!</strong></div>';     
+                                    '<strong> Physician saved successfully!</strong></div>';     
                     $("#provider_success").html(txt);
                     $("#provider_success").show();
                     // Hide the alert after 5 seconds
@@ -153,7 +153,7 @@
                     $(window).scrollTop(scrollPos);
                     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
                                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Provider data updated successfully!</strong></div>';     
+                                    '<strong> Physician data updated successfully!</strong></div>';     
                     $("#provider_success").html(txt);
                     $("#provider_success").show();
                     // Hide the alert after 5 seconds
@@ -179,7 +179,7 @@
                     $(window).scrollTop(scrollPos);
                     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
                                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Provider Password updated successfully!</strong></div>';     
+                                    '<strong> Physician Password updated successfully!</strong></div>';     
                     $("#provider_success").html(txt);
                     $("#provider_success").show();
                     // Hide the alert after 5 seconds
@@ -210,7 +210,7 @@
                     $(window).scrollTop(scrollPos);
                     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
                                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Provider status updated successfully!</strong></div>';     
+                                    '<strong> Physician status updated successfully!</strong></div>';     
                     $("#provider_success").html(txt);
                     $("#provider_success").show();
                     // Hide the alert after 5 seconds
