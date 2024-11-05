@@ -199,7 +199,7 @@
                                                      @email("email", ["id" => "edit-email"])
                                                 </div>
                                                 <div class="col-md-2 form-group mb-3">
-                                                    <label>Country Code</label>
+                                                    <label><span class="error">*</span>Country Code</label>
                                                     @selectcountrycode("country_code", ["id" => "edit_country_code"]) 
                                                 </div> 
                                                 <div class="col-md-2 form-group mb-3">
@@ -390,10 +390,10 @@
 </script>
 
 <script>
-    $(document).ready(function() {
+    $(document).ready(function() { 
         // $(".pro_image").hide(); 
         renderUserTable();
-        orgusers.init();
+        orgusers.init(); 
         // util.getToDoListData(0, {{getPageModuleName()}});
         $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
     });

@@ -102,12 +102,12 @@
                             </div>
                         </div> 
                         
-                        <h1>Content <span class="error">*</span></h1>
+                        <label><h1>Content</h1> <span class="error">*</span></label>
                         <textarea name="content" id="editor" class="form-control content" cols="120" rows="15"></textarea>
                         <div id="editorError" class="invalid-feedback"></div>
                         <br>
                          
-                        <div class="col-md-6 form-group mb-3 pro_image">
+                        <div class="col-md-6 form-group mb-3 pro_image"> 
                             <label for="upload_docs">Upload File</label>
                             <input type="file" name="pdf_file" id="pdf_file"  accept="application/pdf"/>
                         </div>
@@ -272,7 +272,7 @@
 
 
 
-        $("[name='module']").on("change", function () {
+        $("[name='module']").on("change", function () { 
             util.updateSubModuleList(parseInt($(this).val()), $("#sub_module"));
         });
 
@@ -301,8 +301,8 @@
             $('#template_type').val(2).trigger('change');
             var module_id    = '{{ getPageModuleName() }}';
             $("#module").val(module_id);
-            util.updateSubModuleList(parseInt(module_id), $("#sub_module"));
-            util.getToDoListData(0, {{getPageModuleName()}});
+            //util.updateSubModuleList(parseInt(module_id), $("#sub_module"));
+            //util.getToDoListData(0, {{getPageModuleName()}});
         });
     </script>
 @endsection
