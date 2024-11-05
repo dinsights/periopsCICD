@@ -137,20 +137,32 @@ class ContentTemplateController extends Controller
             return('failed');
         } else {
             if(sanitizeVariable($request->has('add'))) {
-                if ($request->hasFile('pdf_file')){  
-                    $docs = $request->hasFile('pdf_file');
-                    $formattd_doc_name = preg_replace("/\s+/", "_", $docs);
-                    $uploadedFile    = sanitizeVariable($request->file('pdf_file'));  
-                    $original_name   = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
-                    $file_extension  = $uploadedFile->getClientOriginalExtension();
-                    $formatted_now   = preg_replace("/\s+/", "_", now());
-                    $docs_new_name = $formattd_doc_name.'_'.$formatted_now.'.'.$file_extension; 
-                    // dd($docs_new_name); 
+                // if ($request->hasFile('pdf_file')){  
+                //     $docs = $request->hasFile('pdf_file');
+                //     $formattd_doc_name = preg_replace("/\s+/", "_", $docs);
+                //     $uploadedFile    = sanitizeVariable($request->file('pdf_file'));  
+                //     $original_name   = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
+                //     $file_extension  = $uploadedFile->getClientOriginalExtension();
+                //     $formatted_now   = preg_replace("/\s+/", "_", now());
+                //     $docs_new_name = $formattd_doc_name.'.'.$file_extension; 
+                //     // dd($docs_new_name); 
+                //     $move_file_in_folder = $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
+                // }
+                if ($request->hasFile('pdf_file')) { 
+                    $uploadedFile = sanitizeVariable($request->file('pdf_file'));  // Sanitize the file input
+                    $original_name = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
+                    $file_extension = $uploadedFile->getClientOriginalExtension();
+                    
+                    // Format the document name
+                    $docs_new_name = pathinfo($original_name, PATHINFO_FILENAME) . '_' . now()->format('YmdHis') . '.' . $file_extension;
+
+                    // Move the file to the public directory
                     $move_file_in_folder = $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
                 }
+                
                 $data['file_upload_path'] = $docs_new_name;
                 $data['updated_by']= session()->get('userid');
-                $data['created_by']= session()->get('userid');
+                $data['created_by']= session()->get('userid'); 
                 $addData = ContentTemplate::create($data);
                 if($addData) {
                     return('success');
@@ -161,23 +173,39 @@ class ContentTemplateController extends Controller
             }
 
             if(sanitizeVariable($request->has('edit'))) { 
-                if ($request->hasFile('pdf_file')){ 
-                    $docs = $request->hasFile('pdf_file');
-                    $formattd_doc_name = preg_replace("/\s+/", "_", $docs);
-                    $uploadedFile    = sanitizeVariable($request->file('pdf_file'));  
-                    $original_name   = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
-                    $file_extension  = $uploadedFile->getClientOriginalExtension();
-                    $formatted_now   = preg_replace("/\s+/", "_", now());
-                    $docs_new_name = $formattd_doc_name.'_'.$formatted_now.'.'.$file_extension;
-                    // dd($docs_new_name); 
+                // DD('DADADAS');
+                // if ($request->hasFile('pdf_file')){ 
+                //     $docs = $request->hasFile('pdf_file');
+                //     $formattd_doc_name = preg_replace("/\s+/", "_", $docs);
+                //     $uploadedFile    = sanitizeVariable($request->file('pdf_file'));  
+                //     $original_name   = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
+                //     $file_extension  = $uploadedFile->getClientOriginalExtension();
+                //     $formatted_now   = preg_replace("/\s+/", "_", now());
+                //     $docs_new_name = $formattd_doc_name.'.'.$file_extension;
+                //     // dd($docs_new_name); 
+                //     $move_file_in_folder = $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
+                // }else{
+                //     $docs_new_name = sanitizeVariable($request->hidden_file_upload_path);
+                // }
+                if ($request->hasFile('pdf_file')) { 
+                    $uploadedFile = sanitizeVariable($request->file('pdf_file'));  // Sanitize the file input
+                    $original_name = preg_replace("/\s+/", "_", $uploadedFile->getClientOriginalName());
+                    $file_extension = $uploadedFile->getClientOriginalExtension();
+                    
+                    // Format the document name
+                    $docs_new_name = pathinfo($original_name, PATHINFO_FILENAME) . '_' . now()->format('YmdHis') . '.' . $file_extension;
+
+                    // Move the file to the public directory
                     $move_file_in_folder = $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
-                }else{
-                    $docs_new_name = sanitizeVariable($request->hidden_file_upload_path);
+                } else {
+                    // If no file is uploaded, use the existing hidden file path (sanitized)
+                    $docs_new_name = sanitizeVariable($request->input('hidden_file_upload_path', ''));
                 }
 
+                // Proceed with using $docs_new_name as needed
+
                 $data['updated_by']= session()->get('userid');
-                $data['file_upload_path'] = $docs_new_name;
-                // dd($data);
+                $data['file_upload_path'] = $docs_new_name; 
                 $editData = ContentTemplate::where('id',sanitizeVariable($request->temp_id))->update($data);
                 if($editData) {
                     return('success');
@@ -219,7 +247,7 @@ class ContentTemplateController extends Controller
     public function viewTemplateDetails($id=0)
     {
         $id = sanitizeVariable($id);
-        $data = ContentTemplate::find($id);
+        $data = ContentTemplate::find($id); 
         $type = TemplateTypes::where("id",$data->template_type_id)->get(['template_type']);
         $module = Module::where("id",$data->module_id)->get(['module']);
         $components = ModuleComponents::where("id",$data->component_id)->get(['components']);

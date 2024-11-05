@@ -107,7 +107,6 @@
                         <a id="uploaded_pdf_name" href="{{ $base_url }}/uploaded-doc-file/{{ $data->file_upload_path }}" target="_blank">
                             {{ basename($data->file_upload_path) }}
                         </a> 
-
                         <input type="hidden" name="hidden_file_upload_path" id="hidden_file_upload_path" value="{{ $data->file_upload_path }}">
                     </div>
                     <button type="button" name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
@@ -119,7 +118,7 @@
 @endsection
 @section('page-js')
 <script>
-   CKEDITOR.replace( 'editor');
+//    CKEDITOR.replace( 'editor');
     // $('#update').click(function(){
 		// for ( instance in CKEDITOR.instances )
 		// 		CKEDITOR.instances[instance].updateElement();
@@ -243,6 +242,16 @@
     //     // to prevent refreshing the whole page page
     //     return false;
     // });
+    $('#pdf_file').change(function() {
+        // Clear the existing PDF file link and hidden file path
+        $('#uploaded_pdf_name').text('').attr('href', '#'); // Remove link text and URL
+        $('#hidden_file_upload_path').val(''); // Clear the hidden input
+
+        // Optionally display a message that the file will be removed on save
+        $(".alert").addClass('alert-info');
+        $(".user-msg").text("New file selected. Previous file will be removed on save.");
+        $(".alert").show();
+    });
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Fetch from meta tag
@@ -252,8 +261,8 @@
     $('#update').click(function(e){
             e.preventDefault(); // Prevent form submission to avoid page refresh
 
-            Validate CKEditor content
-            var editor = CKEDITOR.instances['editor'].getData();
+            // Validate CKEditor content
+            // var editor = CKEDITOR.instances['editor'].getData();
             // if (!editor.length) {
             //     $(".alert").addClass('alert-danger');
             //     $(".user-msg").text("Please fill the content field!");
@@ -278,7 +287,7 @@
             formData.append('sub_module', sub_module);
             formData.append('content_title', content_title);
             formData.append('content', editor);
-
+            
             // Handle file upload
             var pdfFile = $('#pdf_file')[0].files[0]; // Assuming you have an input field with id `pdf_file`
             if (pdfFile) {
@@ -301,7 +310,7 @@
                         $('#updatetemplate-form')[0].reset();
                         // // CKEDITOR.instances['editor'].setData(''); // Reset CKEditor content
                         
-                        var redirect_url = "{{ route('ccm-content-template') }}"; ; // Adjust based on your redirect URL
+                        var redirect_url = "{{ route('patients-content-template') }}"; ; // Adjust based on your redirect URL
                         window.location = redirect_url;
                     }
                 },
@@ -358,7 +367,7 @@
         var stage_code = <?php echo ($data->stage_code!='' && $data->stage_code != null) ? $data->stage_code : '0'; ?>;
         var template_type = <?php echo ($data->template_type_id!='' && $data->template_type_id != null) ? $data->template_type_id : '0'; ?>;
         var device_id = <?php echo ($data->device_id!='' && $data->device_id != null) ? $data->device_id : '0'; ?>;
-        var hidden_file_upload_path = <?php echo ($data->file_upload_path!='' && $data->file_upload_path != null) ? $data->file_upload_path : '0'; ?>;
+        // var hidden_file_upload_path = <?php //echo ($data->file_upload_path!='' && $data->file_upload_path != null) ? $data->file_upload_path : 'null'; ?>; 
         // alert(hidden_file_upload_path);
 
         $('#module').val(module_id);

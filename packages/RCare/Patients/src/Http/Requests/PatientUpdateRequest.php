@@ -46,11 +46,16 @@ class PatientUpdateRequest extends FormRequest
                  Rule::unique('patients.patient_new', 'mob')
                 ->ignore($patientId, 'pid')  // Ignore the current patient ID when checking for uniqueness
                 ->where(function ($query) {
-                    return $query->where('status', 1);  // Apply uniqueness only for status 1
+                    // return $query->where('status', 1);  // Apply uniqueness only for status 1
                 }),
             ],
 
-            "email" => "nullable",
+            // "email" => "nullable",
+            'email' => [
+                    'required',
+                    // 'email:rfc,dns',
+                    Rule::unique('patients.patient_new', 'email')->ignore($patientId, 'pid'), // Exclude the current record from the unique check
+                ],
             "gender" => "required|gender",
             
             // Date of birth validation

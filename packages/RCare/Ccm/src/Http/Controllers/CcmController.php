@@ -4428,46 +4428,14 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
         $uid     = sanitizeVariable($request->uid);
         $id      = sanitizeVariable($request->id);
         $scripts = ContentTemplate::where('id', $id)->where('status', 1)->get(); //
-        $patient_providers = PatientProvider::where('patient_id', $uid)->where('is_active', 1)
-            ->with('practice')->with('provider')->with('users')->where('provider_type_id', 1)->orderby('id', 'desc')->first();
-        $patient = Patients::where('id', $uid)->get();
-        $PatientDevices = PatientDevices::where('patient_id', $uid)->where('status', 1)->latest()->first();
-        $nin = array();
-
-        $usnumber ="";
-       // $assigncm = UserPatients::where('patient_id', $uid)->where('status', 1)->get();
-        // if(isset($assigncm[0]->user_id)){
-        //     $unumber = Users::where('id', $assigncm[0]->user_id)->get();
-        //     if(isset($unumber[0]->number)){
-        //         $usnumber = $unumber[0]->number;
-        //     }
-            
-        // }
-
-        if (isset($PatientDevices->vital_devices)) {
-            $dv = $PatientDevices->vital_devices;
-            $js = json_decode($dv);
-            foreach ($js as $val) {
-                if (isset($val->vid)) {
-                    array_push($nin, $val->vid);
-                }
-            }
-        }
-        // $device = Devices::whereIn('id', $nin)->pluck('device_name')->implode(', ');
-        // if (isset($PatientDevices->device_code)) {
-        //     $devicecode = $PatientDevices->device_code;
-        // } else {
-        //     $devicecode = "";
-        // }
-        
-        //$base_url = strtolower(URL::to('/'));
+        $patient = Patients::with('practices','providers')->where('pid',$uid)->get();
+        $usnumber = sanitizeVariable($request->contact_number);
+        $provider_name = $patient[0]->providers['f_name']. ' '.$patient[0]->providers['l_name'];
+        $practice_name = empty($patient[0]->practice['name']) ? '' : $patient[0]->practice['name'];
         $intro = get_object_vars(json_decode($scripts[0]->content));
-        $provider_data = (array)$patient_providers;
-        $provider_name = empty($patient_providers->provider['name']) ? '[provider]' : $patient_providers->provider['name'];
-        $practice_name = empty($patient_providers['practice']['name']) ? '' : $patient_providers['practice']['name'];
         $replace_provider = str_replace("[provider]", $provider_name, $intro['message']);
         $replace_practice_name = str_replace("[practice_name]", $practice_name, $replace_provider);
-        //$replace_questionnaire_link = $base_url.'/questionnaire/'.$uid.'/1101';
+        //$replace_questionnaire_link = $base_url.'/questionnaire/'.$uid.'/1101'; 
         $replace_user = str_replace("[users_name]", Session::get('f_name') . " " . Session::get('l_name'), $replace_practice_name);
         $replace_pt = str_replace("[patient_name]", $patient[0]->fname . ' ' . $patient[0]->lname, $replace_user);
         $replace_id = str_replace("[patientid]", $patient[0]->id, $replace_pt);
