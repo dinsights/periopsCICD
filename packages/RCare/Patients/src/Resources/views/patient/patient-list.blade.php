@@ -742,15 +742,30 @@
                 orderable: false
             },
 
-            {data: 'answer_count.total_answers', name:'answer_count.total_answers',
-                mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        return full['answer_count.total_answers'];
+            // {data: 'pending_ques_resp', name:'pending_ques_resp',
+            //     mRender: function(data, type, full, meta){
+            //         if(data!='' && data!='NULL' && data!=undefined){
+            //             return full['pending_ques_resp'];
+            //         }
+            //         return '';
+            //     } ,
+            //     orderable: false
+            // },
+            { 
+                data: 'pending_ques_resp', 
+                name: 'answered_ques_resp',
+                orderable: false,
+                mRender: function(data, type, full, meta) {
+                    if (full['total_ques_resp'] !== undefined && full['pending_ques_resp'] !== undefined) {
+                        // If total_ques_resp is available, calculate the difference
+                        const answeredQuestions = full['total_ques_resp'] - full['pending_ques_resp'];
+                        return answeredQuestions >= 0 ? answeredQuestions : '';
                     }
+                    // If total_ques_resp is missing, return blank
                     return '';
-                } ,
-                orderable: false
+                }
             },
+
             {data:'enrollment_consent',name:'enrollment_consent',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
