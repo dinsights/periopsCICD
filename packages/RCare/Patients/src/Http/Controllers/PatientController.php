@@ -302,6 +302,7 @@ class PatientController extends Controller
 
     public function withoutLoginQuestionnaire(Request $request) {
         $patient_id   = sanitizeVariable($request->route('id'));
+        $temp_id = sanitizeVariable($request->route('temp_id'));
         $patient_surgery =  DB::table('patients.patient_surgery as ps')
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
                 ->where('ps.patient_id', $patient_id)
@@ -326,7 +327,7 @@ class PatientController extends Controller
                                         and pss.surgery_id = qt.surgery  limit 1");
         // dd($take_template_decision_tree);
         if(!empty($take_template_decision_tree)){
-            $temp_id = $take_template_decision_tree[0]->question_id;
+           // $temp_id = $take_template_decision_tree[0]->question_id;
         }else{
             $temp_id = 0;
         }
@@ -383,8 +384,8 @@ class PatientController extends Controller
                         CROSS JOIN LATERAL jsonb_object_keys(qtuh.template::jsonb) AS keys
                         WHERE 
                         qtuh.patient_id = p.pid 
-                        -- AND qtuh.template_id = qt2.id 
-                        and qtuh.step_id = 1
+                        AND qtuh.template_id = qt2.id 
+                        and qtuh.step_id = 0
                     ) AS pqc ON true
                     -- LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
                     WHERE p.status = 1";
@@ -445,7 +446,7 @@ class PatientController extends Controller
                         WHERE 
                         qtuh.patient_id = p.pid 
                         AND qtuh.template_id = qt2.id 
-                        and qtuh.step_id = 1
+                        and qtuh.step_id = 0
                     ) AS pqc ON true
                     -- LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
                     WHERE p.status = 1 
