@@ -94,7 +94,7 @@ class UserController extends Controller {
     { 
         if ($request->ajax()) {
           
-            $data = Users::where('role',1)->orderby('updated_at','desc')->get();
+            $data = Users::with('users')->where('role',1)->orderby('updated_at','desc')->get();
            // dd($data);
            return Datatables::of($data)  
             ->addIndexColumn() 
