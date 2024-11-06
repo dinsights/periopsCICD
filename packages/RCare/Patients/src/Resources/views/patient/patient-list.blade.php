@@ -617,7 +617,7 @@
                     $("#sendQuestionPatientForm")[0].reset();
                     $('#send_question_modal').modal('hide');
                     setTimeout(function () {
-                        $("#response-msg").hide();
+                        $("#response-msg").hide(); 
                     }, 5000);
                 
             }

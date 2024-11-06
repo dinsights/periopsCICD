@@ -80,7 +80,7 @@ class SchedulerTest extends Command
             JOIN patients.patient_new p ON p.pid = ?
             JOIN patients.patient_surgery pss ON p.pid = pss.patient_id
             WHERE p.pid = ?
-            and pss.surgery_id = ?
+            and qt.id = ?
               AND p.enrollment_consent = 1
               and p.status = 1
               and qt.status = 1
@@ -90,8 +90,8 @@ class SchedulerTest extends Command
               AND DATE(pss.surgery_date) > CURRENT_DATE
             ORDER BY pss.surgery_date ASC
             LIMIT 1
-        ", [$patientId, $patientId, $schedulerId]);
-
+        ", [$patientId, $patientId, $que_temp_id]);
+			
         if (empty($take_template_decision_tree)) {
             return 'Please add a template for this surgery.';
         }
@@ -101,7 +101,7 @@ class SchedulerTest extends Command
         
         // Prepare your final message with the URL
         $clean_text_message = "$msg_with_name $url";
-
+		
         if (empty($country_code) || empty($mob)) {
             return 'Please add the contact number with country code for Question Link.';
         } else {

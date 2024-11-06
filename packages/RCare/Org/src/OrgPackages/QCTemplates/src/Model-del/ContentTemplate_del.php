@@ -4,7 +4,7 @@ namespace RCare\Org\OrgPackages\QCTemplates\src\Models;
 use Illuminate\Database\Eloquent\Model; 
 use RCare\System\Traits\DatesTimezoneConversion;
 
-class ContentTemplate extends Model
+class ContentTemplate_del extends Model
 {
     //
     use DatesTimezoneConversion;
