@@ -35,7 +35,7 @@ class Medication extends Model
         'description', 
         'category',
         'sub_category',
-        'duration',
+        'duration', 
         'created_by',
         'updated_by',
         'status',
@@ -67,7 +67,7 @@ class Medication extends Model
     
     public function subcategory()
     {
-        return $this->belongsTo('RCare\Org\OrgPackages\Medication\src\Models\Category','sub_category');
+        return $this->belongsTo('RCare\Org\OrgPackages\Medication\src\Models\SubCategory','sub_category');
     }
 	
 	public function questionnaireTemplates()

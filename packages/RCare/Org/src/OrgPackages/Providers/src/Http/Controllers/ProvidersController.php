@@ -307,7 +307,7 @@ class ProvidersController extends Controller {
     public function getProviderByPractice($practiceId) {
         // Fetch practices based on practice ID
         if($practiceId!='null'){
-            $providers = providers::with('users_physician')->where('practice_id', $practiceId)->where('is_active',1)->get();
+            $providers = providers::with('users_physician')->where('practice_id', $practiceId)->get();
             // dd($providers[0]->users_physician['f_name']);
             $options = '<option value="">Select Provider</option>';
             foreach($providers as $provider) {
@@ -315,7 +315,7 @@ class ProvidersController extends Controller {
             }    
             return response()->json($options);
         }else{
-            $providers = providers::where('is_active',1)->get();
+            $providers = providers::with('users_physician')->get();
             // Create options for dropdown
             $options = '<option value="">Select Provider</option>';
             foreach($providers as $provider) {
@@ -327,6 +327,7 @@ class ProvidersController extends Controller {
     
     public function getPracticesByProvider($providerId) {
         // Fetch practices based on provider ID
+        // dd($providerId);
         if($providerId!='null'){
             $practices = Providers::with('practice')->where('physician_id', $providerId)->where('is_active',1)->get();
             //Patients::with('providers','practices')->where('provider_id', $providerId)->get();
