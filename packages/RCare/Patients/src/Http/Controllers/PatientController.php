@@ -350,94 +350,126 @@ class PatientController extends Controller
             $get_details = Providers::where('physician_id',$provider)->where('is_active',1)->get();
             $practice = $get_details[0]->practice_id;
         }
-        if ($role!= 2) {
-            $qry = "SELECT DISTINCT p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
-                pp.name as pracname, u.f_name, u.l_name,
-                p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, 
-                --qt.template_id,
-                p.enrollment_consent, p.text_consent
-                FROM patients.patient_new as p 
-                LEFT JOIN (
-                    SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
-                    FROM patients.patient_surgery ps
-                    WHERE ps.surgery_date = (
-                        SELECT MIN(ps2.surgery_date)
-                        FROM patients.patient_surgery ps2
-                        WHERE ps2.patient_id = ps.patient_id
-                        AND ps2.surgery_date > NOW() -- Only consider future surgeries
-                        AND ps2.status = 1
-                    )
-                ) AS ps1 ON ps1.patient_id = p.pid
-                LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
-                LEFT JOIN ren_core.practices AS pr ON pr.id = p.provider_id
-                LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
-                LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
-                LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
-                WHERE p.status = 1";
+        if ($role != 2) {
+            $qry = "SELECT DISTINCT 
+                        p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
+                        pp.name AS pracname, u.f_name, u.l_name,
+                        qtc.total_ques_resp, 
+                        pqc.pending_ques_resp, s.name, ps1.surgery_date, 
+                        p.enrollment_consent, p.text_consent
+                    FROM patients.patient_new AS p
+                    LEFT JOIN (
+                        SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
+                        FROM patients.patient_surgery ps
+                        WHERE ps.surgery_date = (
+                            SELECT MIN(ps2.surgery_date)
+                            FROM patients.patient_surgery ps2
+                            WHERE ps2.patient_id = ps.patient_id
+                            AND ps2.surgery_date > NOW() 
+                            AND ps2.status = 1
+                        )
+                    ) AS ps1 ON ps1.patient_id = p.pid
+                    LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+                    LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+                    LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+                    LEFT JOIN ren_core.questionnaire_templates qt2 ON ps1.surgery_id = qt2.surgery
+                    LEFT JOIN LATERAL (
+                        SELECT COUNT(*) AS total_ques_resp
+                        FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
+                    ) AS qtc ON true
+                    LEFT JOIN LATERAL (
+                        SELECT COUNT(keys) AS pending_ques_resp
+                        FROM ccm.questionnaire_templates_usage_history qtuh
+                        CROSS JOIN LATERAL jsonb_object_keys(qtuh.template::jsonb) AS keys
+                        WHERE 
+                        qtuh.patient_id = p.pid 
+                        -- AND qtuh.template_id = qt2.id 
+                        and qtuh.step_id = 1
+                    ) AS pqc ON true
+                    -- LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
+                    WHERE p.status = 1";
+
             // Add search filters conditionally
-           // left join ccm.questionnaire_templates_usage_history qt on p.pid = qt.uid and qt.step_id = 0
-            if (($patient)!='null') {
+            if ($patient != 'null') {
                 $qry .= " AND p.pid = $patient";
             }
-            if (($practice)!='null') {
-                $qry .= " AND p.practice_id= $practice";
+            if ($practice != 'null') {
+                $qry .= " AND p.practice_id = $practice";
             }
-            if (($provider)!='null') {
+            if ($provider != 'null') {
                 $qry .= " AND p.provider_id = $provider";
             }
-            if (($surgery_date)!='null') {
-                $qry .= " AND ps1.surgery_date = '".$surgery_date."'";
+            if ($surgery_date != 'null') {
+                $qry .= " AND ps1.surgery_date = '" . $surgery_date . "'";
             }
-            if (($que_status)!='null') {
+            if ($que_status != 'null') {
                 $qry .= " AND p.que_status = $que_status";
             }
-            
-            // Group by clause
-            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name,p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date,
-            -- qt.template_id,
-             p.enrollment_consent,p.text_consent order by id desc";
-   
-        }else{
-            $qry = "SELECT DISTINCT p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
-                pp.name as pracname, u.f_name, u.l_name,
-                p.total_ques_resp, p.pending_ques_resp, s.name, ps1.surgery_date, 
-                --qt.template_id,
-                p.enrollment_consent, p.text_consent
-                FROM patients.patient_new as p 
-                LEFT JOIN (
-                    SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
-                    FROM patients.patient_surgery ps
-                    WHERE ps.surgery_date = (
-                        SELECT MIN(ps2.surgery_date)
-                        FROM patients.patient_surgery ps2
-                        WHERE ps2.patient_id = ps.patient_id
-                        AND ps2.surgery_date > NOW() -- Only consider future surgeries
-                        AND ps2.status = 1
-                    )
-                ) AS ps1 ON ps1.patient_id = p.pid
-                LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
-                LEFT JOIN ren_core.practices AS pr ON pr.id = p.provider_id
-                LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
-                LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
-                LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
-            where p.status =1 and p.provider_id = '".$logged_in_id."' and  p.practice_id = '".$practice."'";
 
-            // Add search filters conditionally 
-            if (($patient)!='null') {
+            // Group by clause
+            $qry .= "GROUP BY p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob,
+                            pp.name, u.f_name, u.l_name, qtc.total_ques_resp, pqc.pending_ques_resp, 
+                            s.name, ps1.surgery_date, p.enrollment_consent, p.text_consent
+                    ORDER BY id DESC";
+
+        } else {
+            $qry = "SELECT DISTINCT 
+                        p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
+                        pp.name AS pracname, u.f_name, u.l_name,
+                        qtc.total_ques_resp, pqc.pending_ques_resp, s.name, ps1.surgery_date, 
+                        p.enrollment_consent, p.text_consent
+                    FROM patients.patient_new AS p
+                    LEFT JOIN (
+                        SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
+                        FROM patients.patient_surgery ps
+                        WHERE ps.surgery_date = (
+                            SELECT MIN(ps2.surgery_date)
+                            FROM patients.patient_surgery ps2
+                            WHERE ps2.patient_id = ps.patient_id
+                            AND ps2.surgery_date > NOW() 
+                            AND ps2.status = 1
+                        )
+                    ) AS ps1 ON ps1.patient_id = p.pid
+                    LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+                    LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+                    LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+                    LEFT JOIN ren_core.questionnaire_templates qt2 ON ps1.surgery_id = qt2.surgery
+                    LEFT JOIN LATERAL (
+                        SELECT COUNT(*) AS total_ques_resp
+                        FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
+                    ) AS qtc ON true
+                    LEFT JOIN LATERAL (
+                        SELECT COUNT(keys) AS pending_ques_resp
+                        FROM ccm.questionnaire_templates_usage_history qtuh
+                        CROSS JOIN LATERAL jsonb_object_keys(qtuh.template::jsonb) AS keys
+                        WHERE 
+                        qtuh.patient_id = p.pid 
+                        AND qtuh.template_id = qt2.id 
+                        and qtuh.step_id = 1
+                    ) AS pqc ON true
+                    -- LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
+                    WHERE p.status = 1 
+                    AND p.provider_id = '" . $logged_in_id . "' 
+                    AND p.practice_id = '" . $practice . "'";
+
+            // Add search filters conditionally
+            if ($patient != 'null') {
                 $qry .= " AND p.pid = $patient";
             }
-            if (($surgery_date)!='null') {
-                $qry .= " AND ps1.surgery_date = '".$surgery_date."'";
+            if ($surgery_date != 'null') {
+                $qry .= " AND ps1.surgery_date = '" . $surgery_date . "'";
             }
-            if (($que_status)!='null') {
+            if ($que_status != 'null') {
                 $qry .= " AND p.que_status = $que_status";
             }
-            // Group by clause
-            $qry .= " GROUP BY p.id,p.pid, p.fname, p.lname, p.mname,p.suffix, p.email, p.mob, p.dob,pp.name,u.f_name,u.l_name, p.total_ques_resp, p.pending_ques_resp,s.name, ps1.surgery_date, 
-            --qt.template_id,
-            p.enrollment_consent, p.text_consent order by id desc";
 
+            // Group by clause
+            $qry .= " GROUP BY p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob,
+                            pp.name, u.f_name, u.l_name, qtc.total_ques_resp, pqc.pending_ques_resp, 
+                            s.name, ps1.surgery_date, p.enrollment_consent, p.text_consent
+                    ORDER BY id DESC";
         }
+
         // dd($qry); 
         $data = DB::select($qry);
         return Datatables::of($data)
@@ -480,31 +512,50 @@ class PatientController extends Controller
         $PatientEditData = (patients::getpatient($patientId) ? patients::getpatient($patientId)->population() : "");
         return $PatientEditData;     
     }
-
+    
+     public function getPopulatepatientSurgeryData(Request $request){    
+        $Id = sanitizeVariable($request->route('id'));
+        $PatientSurgeryEditData = (PatientSurgery::getsurgeryData($Id) ? PatientSurgery::getsurgeryData($Id)->population() : "");
+        // dd($PatientSurgeryEditData); 
+        return $PatientSurgeryEditData;     
+    }
+   
     public function savePatientSurgeryData(PatientSurgeryAddRequest $request){
         $surgery              = sanitizeVariable($request->surgery_id);
         $surgery_date         = sanitizeVariable($request->surgery_date);
         $patient_id           = sanitizeVariable($request->patient_id);
+        $hidden_edit_surgery_id = sanitizeVariable($request->hidden_edit_surgery_id);
         $value     = $surgery[0];
         $dt_img    = $surgery_date[0];
         DB::beginTransaction();
         try {
-            foreach ($surgery as $key => $values) {
-                if ($surgery_date[$key] != '') {
-                    $t = $surgery_date[$key] . ' 00:00:00';
-                } else {
-                    $t = null;
-                }
-                if ($values != '') {
-                    $surgery_data = array(
-                        'patient_id'   => $patient_id,
-                        'surgery_id'      => $values,
-                        'surgery_date' => $t,
-                        'created_by'   => session()->get('userid'),
-                        'updated_by'   => session()->get('userid'),
-                        'status'       => 1
-                    );
-                    PatientSurgery::create($surgery_data);
+            if($hidden_edit_surgery_id!=''){
+                $surgery_data = array(
+                    'patient_id'   => $patient_id,
+                    'surgery_id'      => $value,
+                    'surgery_date' => $dt_img,
+                    'updated_by'   => session()->get('userid'),
+                    'status'       => 1
+                );    
+            PatientSurgery::where('id',$hidden_edit_surgery_id)->update($surgery_data);
+            }else{
+                foreach ($surgery as $key => $values) {
+                    if ($surgery_date[$key] != '') {
+                        $t = $surgery_date[$key] . ' 00:00:00';
+                    } else {
+                        $t = null;
+                    }
+                    if ($values != '') {
+                        $surgery_data = array(
+                            'patient_id'   => $patient_id,
+                            'surgery_id'      => $values,
+                            'surgery_date' => $t,
+                            'created_by'   => session()->get('userid'),
+                            'updated_by'   => session()->get('userid'),
+                            'status'       => 1
+                        );
+                        PatientSurgery::create($surgery_data);
+                    }
                 }
             }
             DB::commit();
@@ -530,9 +581,9 @@ class PatientController extends Controller
                 ->get();
         return Datatables::of($data)
             ->addIndexColumn()
-            ->addColumn('action', function ($row) {
-            //  $btn = '<a href="javascript:void(0)" data-toggle="tooltip" onclick="editFunction('.$row->id.')" ><i class="i-Pen-4" style="color: #2cb8ea;"></i></a>';
-             $btn = '<i id="labdelid" class="i-Close" onclick="deleteFunction('.$row->id.')" title="Delete Surgery" style="color: red; cursor: pointer;"></i>';
+            ->addColumn('action', function ($row) { 
+             $btn = '<i id="editId" class="i-Pen-4" onclick="editFunction('.$row->id.')" title="Edit Surgery" style="color: #2cb8ea; cursor: pointer;"></i>';
+             $btn.= '<i id="deleteId" class="i-Close" onclick="deleteFunction('.$row->id.')" title="Delete Surgery" style="color: red; cursor: pointer;"></i>';
             return $btn;
             })
             ->rawColumns(['action'])

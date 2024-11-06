@@ -2,12 +2,12 @@
 
 namespace RCare\Patients\Models;
 
- use RCare\System\Support\DashboardFetchable;
- use RCare\System\Support\ModelMapper;
- use RCare\System\Support\GeneratedFillableModel;
+use RCare\System\Support\DashboardFetchable;
+use RCare\System\Support\ModelMapper; 
  // use Carbon\Carbon;
- use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Model;
 use RCare\System\Traits\DatesTimezoneConversion;
+use Illuminate\Support\Facades\DB;
 
 class PatientSurgery extends Model
 {
@@ -38,7 +38,7 @@ class PatientSurgery extends Model
         'status',
         'created_at', 
         'updated_at', 
-        'created_by', 
+        'created_by',  
         'updated_by',
     ];
 
@@ -47,6 +47,13 @@ class PatientSurgery extends Model
         $patient_id=sanitizeVariable($patientId);
         return self::where('patient_id', $patient_id)->orderBy('created_at', 'desc')->first();
     }
+
+    public static function getsurgeryData($Id)
+    { 
+      $Id=sanitizeVariable($Id);
+      return self::where('id',$Id)->first();
+    }
+
     public static function self($id)
     {
          $ids = sanitizeVariable($id);
