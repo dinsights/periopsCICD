@@ -42,7 +42,8 @@ class QuestionnaireTemplatesUsageHistory extends Model
         'stage_id',
         'stage_code',
         'monthly_notes',
-        'step_id'
+        'step_id',
+        'tota_ansquestion'
     ];
 
     

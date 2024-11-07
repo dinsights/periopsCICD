@@ -4629,6 +4629,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                 $DT_topics0 = [];
                 $dti = sanitizeMultiDimensionalArray($request['DT' . $key]);
                 $sqind = 0;
+                $total_question = 0;
             foreach($dti as $kin => $val){
                 $i = 0;
                 $dti = sanitizeMultiDimensionalArray($request['DT' . $key][$kin]);
@@ -4639,6 +4640,10 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                             $ins = 1;
                             foreach ($dti['qs']['opt'] as $keyin => $val) {
                                 if (isset($dti['qs'])) {
+                                    if($dti['qs']['opt'][$keyin]['val'] != ''){
+                                        $total_question++;
+                                    }
+                                    
                                     $DT_topics0[$qtn] = $dti['qs']['opt'][$keyin]['val'];
                                     for ($nextindex = 1; $nextindex <= 6; $nextindex++) {
                                         if (isset($dti['qs']['opt'][$keyin + $nextindex]['val'])) {
@@ -4715,6 +4720,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                     //'monthly_notes' => sanitizeVariable($request->monthly_notes[$key]),
                     'stage_code'    => sanitizeVariable($request->stage_code[$key]),
                     'step_id'       => 0,
+                    'tota_ansquestion' => $total_question
                 );
                 $new_sub_sequence = $new_sub_sequence + 1;
                 $monthly_notes_insert = array(
@@ -4726,12 +4732,12 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                     'patient_id'          => $patient_id,
                     'template_type'       => 'dt' . $value,
                     'sequence'            => $sequence,
-                    'sub_sequence'        => $new_sub_sequence
+                    'sub_sequence'        => $new_sub_sequence,
                 );
-                
-                if ($ins == 1) {
+                //dd();
+                //if ($ins == 1) {
                     QuestionnaireTemplatesUsageHistory::create($data);
-                }
+                //}
                 $module_id    = sanitizeVariable($moduleid[$key]);
                 $component_id = sanitizeVariable($componentid[$key]);
             }
