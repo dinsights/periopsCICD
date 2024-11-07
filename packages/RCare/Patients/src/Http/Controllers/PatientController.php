@@ -393,6 +393,7 @@ class PatientController extends Controller
             ) AS pqc ON pqc.patient_id = p.pid
             WHERE p.status = 1";
 
+
             // Add search filters conditionally
             if ($patient != 'null') {
                 $qry .= " AND p.pid = $patient";
@@ -520,77 +521,112 @@ class PatientController extends Controller
         $PatientSurgeryEditData = (PatientSurgery::getsurgeryData($Id) ? PatientSurgery::getsurgeryData($Id)->population() : "");
         // dd($PatientSurgeryEditData); 
         return $PatientSurgeryEditData;     
-    }
-   
-    public function savePatientSurgeryData(PatientSurgeryAddRequest $request){
-        $surgery              = sanitizeVariable($request->surgery_id);
-        $surgery_date         = sanitizeVariable($request->surgery_date);
-        $patient_id           = sanitizeVariable($request->patient_id);
-        $hidden_edit_surgery_id = sanitizeVariable($request->hidden_edit_surgery_id);
-        $value     = $surgery[0];
-        $dt_img    = $surgery_date[0];
+    } 
+
+    public function savePatientSurgeryData(PatientSurgeryAddRequest $request) {
+        $surgery_ids = sanitizeVariable($request->surgery_id);
+        $surgery_dates = sanitizeVariable($request->surgery_date);
+        $patient_id = sanitizeVariable($request->patient_id);
+
         DB::beginTransaction();
+
         try {
-            if($hidden_edit_surgery_id!=''){
-                $surgery_data = array(
-                    'patient_id'   => $patient_id,
-                    'surgery_id'      => $value,
-                    'surgery_date' => $dt_img,
-                    'updated_by'   => session()->get('userid'),
-                    'status'       => 1
-                );    
-            PatientSurgery::where('id',$hidden_edit_surgery_id)->update($surgery_data);
-            }else{
-                foreach ($surgery as $key => $values) {
-                    if ($surgery_date[$key] != '') {
-                        $t = $surgery_date[$key] . ' 00:00:00';
-                    } else {
-                        $t = null;
-                    }
-                    if ($values != '') {
-                        $surgery_data = array(
-                            'patient_id'   => $patient_id,
-                            'surgery_id'      => $values,
-                            'surgery_date' => $t,
-                            'created_by'   => session()->get('userid'),
-                            'updated_by'   => session()->get('userid'),
-                            'status'       => 1
-                        );
-                        PatientSurgery::create($surgery_data);
-                    }
+            $duplicateSurgeries = [];
+            $newlyAdded = false;
+
+            foreach ($surgery_ids as $key => $surgery_id) {
+                $surgery_date = $surgery_dates[$key] ? $surgery_dates[$key] . ' 00:00:00' : null;
+
+                // Check if the surgery with the same date already exists
+                $existingSurgery = PatientSurgery::with('surgeryName')->where('surgery_id', $surgery_id)
+                    ->where('surgery_date', $surgery_date)
+                    ->where('patient_id', $patient_id)
+                    ->first();
+
+                if ($existingSurgery) {
+                    // Collect the name of the existing surgery
+                    $duplicateSurgeries[] = $existingSurgery->surgeryName['name'];
+                } else {
+                    // Create the surgery data if it doesn't exist
+                    PatientSurgery::create([
+                        'patient_id'   => $patient_id,
+                        'surgery_id'   => $surgery_id,
+                        'surgery_date' => $surgery_date,
+                        'created_by'   => session()->get('userid'),
+                        'updated_by'   => session()->get('userid'),
+                        'status'       => 1
+                    ]);
+                    $newlyAdded = true;
                 }
             }
+
             DB::commit();
+
+            // Return a message based on duplicates and new entries
+            if (!empty($duplicateSurgeries)) {
+                $duplicateMsg = implode(', ', $duplicateSurgeries);
+                $message = $newlyAdded 
+                    ? 'Some surgeries were saved, but the following already exist: ' . $duplicateMsg 
+                    : 'The following surgeries already exist: ' . $duplicateMsg;
+
+                return response()->json([
+                    'html' => '<div class="alert alert-danger alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
+                                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                                    <strong>' . $message . '</strong>
+                                </div>' 
+                ]);
+            } else {
+                return response()->json([
+                    'html' => '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
+                                    <button type="button" class="close" data-dismiss="alert">&times;</button>
+                                    <strong>Surgery saved successfully!</strong>
+                                </div>'
+                ]);
+            }
         } catch (\Exception $ex) {
             DB::rollBack();
-            return $ex;
+            return response()->json([
+                'html' => '<div class="alert alert-danger alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
+                                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                                <strong>Something went wrong, please try again or contact the administrator!</strong>
+                        </div>'
+            ], 406);
         }
     }
 
-    public function getPatientSurgeryData(Request $request){
 
+    public function getPatientSurgeryData(Request $request) {
         $patientId = sanitizeVariable($request->route('id'));
-        // dd($patientId);
-        $configTZ     = config('app.timezone');
-        $userTZ       = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
+        $configTZ  = config('app.timezone');
+        $userTZ    = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
 
-        $data  =  DB::table('patients.patient_surgery as ps')
+        $data = DB::table('patients.patient_surgery as ps')
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
-                ->where('ps.patient_id', $patientId)//1440077723
+                ->where('ps.patient_id', $patientId)
                 ->where('ps.status', 1)
-                ->select('ps.id','s.name','ps.surgery_date')
-                ->orderby('ps.surgery_date','desc')
+                ->select('ps.id', 's.name', 'ps.surgery_date')
+                ->orderby('ps.surgery_date', 'desc')
                 ->get();
+
         return Datatables::of($data)
             ->addIndexColumn()
-            ->addColumn('action', function ($row) { 
-             $btn = '<i id="editId" class="i-Pen-4" onclick="editFunction('.$row->id.')" title="Edit Surgery" style="color: #2cb8ea; cursor: pointer;"></i>';
-             $btn.= '<i id="deleteId" class="i-Close" onclick="deleteFunction('.$row->id.')" title="Delete Surgery" style="color: red; cursor: pointer;"></i>';
-            return $btn;
+            ->addColumn('action', function ($row) {
+                $btn = '';
+
+                // Check if surgery date is in the future for 'edit' action icon
+                if ($row->surgery_date >= now()) {
+                    $btn .= '<i id="editId" class="i-Pen-4" onclick="editFunction('.$row->id.')" title="Edit Surgery" style="color: #2cb8ea; cursor: pointer;"></i> ';
+                }
+
+                // Always show the 'delete' action icon
+                $btn .= '<i id="deleteId" class="i-Close" onclick="deleteFunction('.$row->id.')" title="Delete Surgery" style="color: red; cursor: pointer;"></i>';
+
+                return $btn;
             })
             ->rawColumns(['action'])
             ->make(true);
     }
+
 
     public function fetchPatientRelationshipQuestionnaire(Request $request)
     {

@@ -48,6 +48,10 @@ class PatientSurgery extends Model
         return self::where('patient_id', $patient_id)->orderBy('created_at', 'desc')->first();
     }
 
+    public function surgeryName(){
+        return $this->belongsTo('RCare\Org\OrgPackages\Medication\src\Models\Medication','surgery_id');
+    }
+
     public static function getsurgeryData($Id)
     { 
       $Id=sanitizeVariable($Id);
