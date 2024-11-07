@@ -796,7 +796,7 @@
             // },
             {data: 'name', name:'questions',
                 mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
+                    if (full['surgery_date'] !== undefined && full['surgery_date'] !== undefined && full['surgery_date'] !== '' && full['surgery_date'] !== null) {
                         return full['questions'];
                     }
                     return ''; 
