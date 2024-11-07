@@ -173,7 +173,7 @@
             @phone("mob", ["id"=> "number"])
             </div>
             <div class="col-md-4 form-group mb-3">
-            <label for="email"> Email Address</label>
+            <label for="email"><span class="error">*</span> Email Address</label>
             @email("email", ["id" => "email", "class" => "email"])
             </div>
             </div>
@@ -282,7 +282,7 @@
             @phone("mob", ["id"=> "edit-number"])
             </div>
             <div class="col-md-4 form-group mb-3">
-            <label for="email"> Email Address</label>
+            <label for="email"><span class="error">*</span> Email Address</label>
             @email("email", ["id" => "edit-email", "class" => "email"])
             </div>
             </div>  
@@ -357,7 +357,7 @@
     </div>     
     </div>
     <div class="col-md-12 form-group mb-3" id="append_surgeries"></div>
-    <i class="plus-icons i-Add"  class="btn btn-sprimary float-left"  onclick="additionalSurgery(this)" title="Add Surgeries"></i>
+    <i class="plus-icons i-Add" id="plus_icon_surgery_btn" class="btn btn-sprimary float-left"  onclick="additionalSurgery(this)" title="Add Surgeries"></i>
     </div>
     </div>    
     <div class="card-footer"> 
@@ -531,7 +531,7 @@
     function editFunction(id){
         $('#append_surgeries').html('');
         $("#surgeriesPatientForm")[0].reset();
-        $('#hidden_edit_surgery_id').val(id);
+        // $('#hidden_edit_surgery_id').val(id);
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html('');  
@@ -742,10 +742,10 @@
                 orderable: false
             },
 
-            {data: 'answer_count.total_answers', name:'answer_count.total_answers',
+            {data: 'pending_ques_resp', name:'pending_ques_resp',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
-                        return full['answer_count.total_answers'];
+                        return full['pending_ques_resp'];
                     }
                     return '';
                 } ,
@@ -897,33 +897,58 @@
               
             });
             
-                     
-        var onSurgerySaveData = function (formObj, fields, response) {
-            var form_name = 'surgeriesPatientForm';//fields.values.form_name;
-            if (response.status == 200) {
-                // $('#surgery_patient_modal').modal('hide');
-                var id = $('#patient_id').val();
-                getSurgeryPatientList(id);
-                getPatientList(null,null,null,null,null);
-                $('#append_surgeries').html('');
-                $("#surgeriesPatientForm")[0].reset();
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                '<strong> Surgery data saved successfully!</strong></div>';     
-                $("#error-msg").html(txt);
-                $("#error-msg").show();
-                // Hide the alert after 5 seconds
-                setTimeout(function () {
-                    $("#error-msg").fadeOut('slow', function() {
-                        $(this).remove(); // Remove the alert element from the DOM
-                    });
-                }, 5000);
+            // var onSurgerySaveData = function (formObj, fields, response) {
+            //     var form_name = 'surgeriesPatientForm'; // fields.values.form_name;
+            //     if (response.status == 200) {
+            //         var id = $('#patient_id').val();
+            //         getSurgeryPatientList(id);
+            //         getPatientList(null, null, null, null, null);
+            //         $('#append_surgeries').html('');
+            //         $("#surgeriesPatientForm")[0].reset();
+                    
+            //         var scrollPos = $(".main-content").offset().top;
+            //         $(window).scrollTop(scrollPos);
+            //         $("#error-msg").html(response.data.html);
+            //         $("#error-msg").show();
+            //         // Hide the alert after 5 seconds
+            //         setTimeout(function () {
+            //             $("#error-msg").fadeOut('slow', function() {
+            //                 $(this).remove(); // Remove the alert element from the DOM
+            //             });
+            //         }, 5000);
+            //     }
+            // };
+             
+            var onSurgerySaveData = function (formObj, fields, response) {
+                var form_name = 'surgeriesPatientForm';
+                if (response.status == 200) {
+                    // Get the patient ID
+                    var id = $('#patient_id').val();
+                    // Refresh patient surgery list and general patient list
+                    getSurgeryPatientList(id);
+                    getPatientList(null, null, null, null, null);
+                    // Clear the form fields and reset the form
+                    $('#append_surgeries').html('');
+                    $("#" + form_name)[0].reset();
 
-            }
-        };
+                    // Scroll to the top of the main content area
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
 
+                    // Display the response message
+                    $("#error-msg").html(response.data.html);
+                    $("#error-msg").show();
+
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#error-msg").fadeOut('slow', function() {
+                            $(this).html(''); // Clear the alert content instead of removing the element
+                        });
+                    }, 5000);
+                }
+            };
+
+        
             form.ajaxForm("surgeriesPatientForm", onSurgerySaveData, function () {
                 return true;
             });
