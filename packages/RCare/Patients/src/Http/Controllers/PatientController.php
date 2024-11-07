@@ -570,7 +570,7 @@ class PatientController extends Controller
                     'html' => '<div class="alert alert-danger alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
                                     <button type="button" class="close" data-dismiss="alert">&times;</button>
                                     <strong>' . $message . '</strong>
-                                </div>'
+                                </div>' 
                 ]);
             } else {
                 return response()->json([

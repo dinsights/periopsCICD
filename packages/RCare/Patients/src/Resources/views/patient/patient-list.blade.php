@@ -945,7 +945,7 @@
                             $(this).html(''); // Clear the alert content instead of removing the element
                         });
                     }, 5000);
-                }
+                } 
             };
 
         
