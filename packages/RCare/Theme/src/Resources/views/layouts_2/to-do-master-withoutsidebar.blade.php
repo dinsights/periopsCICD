@@ -78,7 +78,8 @@
                                         <button type="button" class="close" data-dismiss="alert">x</button>
                                         <strong>Questionnaire saved successfully! </strong><span id="text"></span>
                                     </div>
-                                    <div class="col-lg-12 mb-3"> <?php //echo getDecisionTree($module_id, $patient_id, $step_id, $componentId);?>
+                                    <div class="col-lg-12 mb-3"> 
+                                        <?php //dd($temp_id);//echo getDecisionTree($module_id, $patient_id, $step_id, $componentId);?>
                                     <?php echo getDecisionTreeByQuestionId($temp_id,$module_id, $patient_id, $step_id, $componentId);?>
                                     </div>
                                 </div>
