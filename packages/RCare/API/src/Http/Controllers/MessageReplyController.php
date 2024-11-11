@@ -24,6 +24,7 @@ use Twilio\Rest\Client;
 use Twilio\Jwt\ClientToken;
 use Twilio\Exceptions\TwilioException;
 use Twilio\TwiML\MessagingResponse;
+use RCare\Patients\Models\PatientSurgery;
 use URL;
 use RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations;
 
@@ -63,7 +64,8 @@ class MessageReplyController extends Controller {
        { 
             $newcontent1 = json_decode($newcontent);
             $text = strtolower($newcontent1->Body);
-            $contactno = substr($newcontent1->From, 2);
+            //$phoneno = substr($newcontent1->From, -10);
+            $contactno = substr($newcontent1->From, -10);
             $contact1=substr($contactno,0,3);
             $contact2=substr($contactno,3,3);
             $contact3=substr($contactno,6,4);
@@ -77,7 +79,7 @@ class MessageReplyController extends Controller {
            
            //$getPid =  MessageLog::where('to_phone', $phoneno)->orWhere('to_phone', 'like', '%' . $phoneno . '%')->first();
            $patient = Patients::where('mob',$phoneno)->where('status',1)->get();
-           //dd($dt->patient_id);
+           //dd($patient);
             //$pid = Patients::where('id', $getPid->patient_id)->where('mob',  $phoneno)->orWhere('home_number', $phoneno)->get();
             $id = $patient[0]->pid;
             //$ap = UserPatients::where('patient_id', $id)->where('status', 1)->get();
@@ -103,7 +105,9 @@ class MessageReplyController extends Controller {
             $enroll_tex = "Hello " . $patient[0]->fname . " " . $patient[0]->lname . ", this message is from the Periop Ortho Team. Please click the link below to verify your identity and consent to our services.\n\n" . $base_url . "/enrollment_consent/" . $id;
 
                 if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){ 
-                    sendTextMessage($newcontent1->From, $enroll_tex, $id, 8, 0);
+                    if(PatientSurgery::where('patient_id',$id)->exists() && $patient[0]->enrollment_consent != 1){
+                        sendTextMessage($newcontent1->From, $enroll_tex, $id, 8, 0);
+                    }
                 }
             return response()->json("Data inserted successfully!");
         }

@@ -534,6 +534,15 @@ class PatientController extends Controller
             $duplicateSurgeries = [];
             $newlyAdded = false;
 
+            $patient = Patients::where('pid',$patient_id)->get();
+
+            if(PatientSurgery::where('patient_id',$patient_id)->doesntExist() && $patient[0]->enrollment_consent != 1 && $patient[0]->text_consent == 1){
+                $base_url = strtolower(URL::to('/'));
+                $enroll_tex = "Hello " . $patient[0]->fname . " " . $patient[0]->lname . ", this message is from the Periop Ortho Team. Please click the link below to verify your identity and consent to our services.\n\n" . $base_url . "/enrollment_consent/" . $patient_id;
+                $mob = $patient[0]->country_code.''.$patient[0]->mob;
+                sendTextMessage($mob, $enroll_tex, $patient_id, 8, 0);
+            }
+
             foreach ($surgery_ids as $key => $surgery_id) {
                 $surgery_date = $surgery_dates[$key] ? $surgery_dates[$key] . ' 00:00:00' : null;
 

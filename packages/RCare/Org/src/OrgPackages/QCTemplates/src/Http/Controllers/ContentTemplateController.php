@@ -158,8 +158,10 @@ class ContentTemplateController extends Controller
 
                     // Move the file to the public directory
                     $move_file_in_folder = $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
+                }else{
+                    $docs_new_name = '';
                 }
-                
+            
                 $data['file_upload_path'] = $docs_new_name;
                 $data['updated_by']= session()->get('userid');
                 $data['created_by']= session()->get('userid'); 
