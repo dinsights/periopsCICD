@@ -322,6 +322,7 @@ class PatientController extends Controller
 
     public function withoutLoginQuestionnaire(Request $request) {
         $patient_id   = sanitizeVariable($request->route('id'));
+        $temp_id = sanitizeVariable($request->route('temp_id'));
         $patient_surgery =  DB::table('patients.patient_surgery as ps')
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
                 ->where('ps.patient_id', $patient_id)
@@ -346,7 +347,7 @@ class PatientController extends Controller
                                         and pss.surgery_id = qt.surgery  limit 1");
         // dd($take_template_decision_tree);
         if(!empty($take_template_decision_tree)){
-            $temp_id = $take_template_decision_tree[0]->question_id;
+           // $temp_id = $take_template_decision_tree[0]->question_id;
         }else{
             $temp_id = 0;
         }
@@ -371,43 +372,47 @@ class PatientController extends Controller
             $practice = $get_details[0]->practice_id;
         }
         if ($role != 2) {
-            $qry = "SELECT DISTINCT 
-                        p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
-                        pp.name AS pracname, u.f_name, u.l_name,
-                        qtc.total_ques_resp, 
-                        pqc.pending_ques_resp, s.name, ps1.surgery_date, 
-                        p.enrollment_consent, p.text_consent
-                    FROM patients.patient_new AS p
-                    LEFT JOIN (
-                        SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
-                        FROM patients.patient_surgery ps
-                        WHERE ps.surgery_date = (
-                            SELECT MIN(ps2.surgery_date)
-                            FROM patients.patient_surgery ps2
-                            WHERE ps2.patient_id = ps.patient_id
-                            AND ps2.surgery_date > NOW() 
-                            AND ps2.status = 1
-                        )
-                    ) AS ps1 ON ps1.patient_id = p.pid
-                    LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
-                    LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
-                    LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
-                    LEFT JOIN ren_core.questionnaire_templates qt2 ON ps1.surgery_id = qt2.surgery
-                    LEFT JOIN LATERAL (
-                        SELECT COUNT(*) AS total_ques_resp
-                        FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
-                    ) AS qtc ON true
-                    LEFT JOIN LATERAL (
-                        SELECT COUNT(keys) AS pending_ques_resp
-                        FROM ccm.questionnaire_templates_usage_history qtuh
-                        CROSS JOIN LATERAL jsonb_object_keys(qtuh.template::jsonb) AS keys
-                        WHERE 
-                        qtuh.patient_id = p.pid 
-                        AND qtuh.template_id = qt2.id 
-                        and qtuh.step_id = 1
-                    ) AS pqc ON true
-                    -- LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
-                    WHERE p.status = 1";
+            $qry = "SELECT DISTINCT
+                p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
+                pp.name AS pracname, u.f_name, u.l_name,
+                qtc.total_ques_resp, 
+                pqc.pending_ques_resp, 
+                s.name AS surgery_name, ps1.surgery_date, 
+                p.enrollment_consent, p.text_consent
+            FROM patients.patient_new AS p
+            LEFT JOIN (
+                SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
+                FROM patients.patient_surgery ps
+                WHERE ps.surgery_date = (
+                    SELECT MIN(ps2.surgery_date)
+                    FROM patients.patient_surgery ps2
+                    WHERE ps2.patient_id = ps.patient_id
+                    AND ps2.surgery_date > NOW() 
+                    AND ps2.status = 1
+                )
+            ) AS ps1 ON ps1.patient_id = p.pid
+            LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+            LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+            LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+            LEFT JOIN (
+                SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
+                FROM ccm.questionnaire_templates_usage_history qtuh2
+                LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
+                LEFT JOIN LATERAL (
+                    SELECT COUNT(*) AS total_ques
+                    FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
+                ) AS qtc2 ON true
+                WHERE qtuh2.step_id = 0
+                GROUP BY qtuh2.patient_id
+            ) AS qtc ON qtc.patient_id = p.pid
+            LEFT JOIN (
+                SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
+                FROM ccm.questionnaire_templates_usage_history qtuh
+                WHERE qtuh.step_id = 0
+                GROUP BY qtuh.patient_id
+            ) AS pqc ON pqc.patient_id = p.pid
+            WHERE p.status = 1";
+
 
             // Add search filters conditionally
             if ($patient != 'null') {
@@ -427,48 +432,49 @@ class PatientController extends Controller
             }
 
             // Group by clause
-            $qry .= "GROUP BY p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob,
-                            pp.name, u.f_name, u.l_name, qtc.total_ques_resp, pqc.pending_ques_resp, 
-                            s.name, ps1.surgery_date, p.enrollment_consent, p.text_consent
-                    ORDER BY id DESC";
+            $qry .= "ORDER BY p.id DESC";
 
         } else {
-            $qry = "SELECT DISTINCT 
-                        p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
-                        pp.name AS pracname, u.f_name, u.l_name,
-                        qtc.total_ques_resp, pqc.pending_ques_resp, s.name, ps1.surgery_date, 
-                        p.enrollment_consent, p.text_consent
-                    FROM patients.patient_new AS p
-                    LEFT JOIN (
-                        SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
-                        FROM patients.patient_surgery ps
-                        WHERE ps.surgery_date = (
-                            SELECT MIN(ps2.surgery_date)
-                            FROM patients.patient_surgery ps2
-                            WHERE ps2.patient_id = ps.patient_id
-                            AND ps2.surgery_date > NOW() 
-                            AND ps2.status = 1
-                        )
-                    ) AS ps1 ON ps1.patient_id = p.pid
-                    LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
-                    LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
-                    LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
-                    LEFT JOIN ren_core.questionnaire_templates qt2 ON ps1.surgery_id = qt2.surgery
-                    LEFT JOIN LATERAL (
-                        SELECT COUNT(*) AS total_ques_resp
-                        FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
-                    ) AS qtc ON true
-                    LEFT JOIN LATERAL (
-                        SELECT COUNT(keys) AS pending_ques_resp
-                        FROM ccm.questionnaire_templates_usage_history qtuh
-                        CROSS JOIN LATERAL jsonb_object_keys(qtuh.template::jsonb) AS keys
-                        WHERE 
-                        qtuh.patient_id = p.pid 
-                        AND qtuh.template_id = qt2.id 
-                        and qtuh.step_id = 1
-                    ) AS pqc ON true
-                    -- LEFT JOIN ccm.questionnaire_templates_usage_history qt ON p.pid = qt.uid AND qt.step_id = 0
-                    WHERE p.status = 1 
+            $qry = "SELECT DISTINCT
+                p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
+                pp.name AS pracname, u.f_name, u.l_name,
+                qtc.total_ques_resp, 
+                pqc.pending_ques_resp, 
+                s.name AS surgery_name, ps1.surgery_date, 
+                p.enrollment_consent, p.text_consent
+            FROM patients.patient_new AS p
+            LEFT JOIN (
+                SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
+                FROM patients.patient_surgery ps
+                WHERE ps.surgery_date = (
+                    SELECT MIN(ps2.surgery_date)
+                    FROM patients.patient_surgery ps2
+                    WHERE ps2.patient_id = ps.patient_id
+                    AND ps2.surgery_date > NOW() 
+                    AND ps2.status = 1
+                )
+            ) AS ps1 ON ps1.patient_id = p.pid
+            LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+            LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+            LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+            LEFT JOIN (
+                SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
+                FROM ccm.questionnaire_templates_usage_history qtuh2
+                LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
+                LEFT JOIN LATERAL (
+                    SELECT COUNT(*) AS total_ques
+                    FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
+                ) AS qtc2 ON true
+                WHERE qtuh2.step_id = 0
+                GROUP BY qtuh2.patient_id
+            ) AS qtc ON qtc.patient_id = p.pid
+            LEFT JOIN (
+                SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
+                FROM ccm.questionnaire_templates_usage_history qtuh
+                WHERE qtuh.step_id = 0
+                GROUP BY qtuh.patient_id
+            ) AS pqc ON pqc.patient_id = p.pid
+            WHERE p.status = 1
                     AND p.provider_id = '" . $logged_in_id . "' 
                     AND p.practice_id = '" . $practice . "'";
 
@@ -484,10 +490,7 @@ class PatientController extends Controller
             }
 
             // Group by clause
-            $qry .= " GROUP BY p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob,
-                            pp.name, u.f_name, u.l_name, qtc.total_ques_resp, pqc.pending_ques_resp, 
-                            s.name, ps1.surgery_date, p.enrollment_consent, p.text_consent
-                    ORDER BY id DESC";
+            $qry .= " ORDER BY p.id DESC";
         }
 
         // dd($qry); 
@@ -551,6 +554,15 @@ class PatientController extends Controller
         try { 
             $duplicateSurgeries = [];
             $newlyAdded = false;
+
+            $patient = Patients::where('pid',$patient_id)->get();
+
+            if(PatientSurgery::where('patient_id',$patient_id)->doesntExist() && $patient[0]->enrollment_consent != 1 && $patient[0]->text_consent == 1){
+                $base_url = strtolower(URL::to('/'));
+                $enroll_tex = "Hello " . $patient[0]->fname . " " . $patient[0]->lname . ", this message is from the Periop Ortho Team. Please click the link below to verify your identity and consent to our services.\n\n" . $base_url . "/enrollment_consent/" . $patient_id;
+                $mob = $patient[0]->country_code.''.$patient[0]->mob;
+                sendTextMessage($mob, $enroll_tex, $patient_id, 8, 0);
+            }
 
             foreach ($surgery_ids as $key => $surgery_id) {
                 $surgery_date = $surgery_dates[$key] ? $surgery_dates[$key] . ' 00:00:00' : null;

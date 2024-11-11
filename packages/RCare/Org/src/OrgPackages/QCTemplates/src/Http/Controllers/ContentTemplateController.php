@@ -225,7 +225,7 @@ class ContentTemplateController extends Controller
 
     public function viewTemplateDetails($id=0)
     {
-        $id = sanitizeVariable($id);
+        $id = sanitizeVariable($id);  
         $data = ContentTemplate::find($id); 
         $type = TemplateTypes::where("id",$data->template_type_id)->get(['template_type']);
         $module = Module::where("id",$data->module_id)->get(['module']);
