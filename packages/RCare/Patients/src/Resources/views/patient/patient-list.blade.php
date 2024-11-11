@@ -228,11 +228,11 @@
         </div>
         <form action="{{route('ajax.patient.update')}}" method="POST" name ="patient_edit_form"  id="patient_edit_form">
         {{ csrf_field() }}
-        <div class="modal-body">
+        <div class="modal-body"> 
         <div class="form-group">
         <?php //dd(session()->get('role'));?>
-        <input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
-        <div class="row"> 
+        <input type="text" id="edit_hidden_patient_id" name="hidden_patient_id">
+        <div class="row">  
         <input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
         <?php if(session()->get('role')!=2){?>
             <div class="col-md-6 form-group mb-3">
@@ -451,7 +451,7 @@
         $("#edit_patient_modal").modal("show");
         $("#patient_edit_form")[0].reset();
         var id = $(this).data('id');
-        $('#edit_hidden_patient_id').val(id);
+        $('#edit_hidden_patient_id').val(id); 
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html(''); 
@@ -531,7 +531,7 @@
     function editFunction(id){
         $('#append_surgeries').html('');
         $("#surgeriesPatientForm")[0].reset();
-        // $('#hidden_edit_surgery_id').val(id);
+        $('#hidden_edit_surgery_id').val(id);
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html('');  

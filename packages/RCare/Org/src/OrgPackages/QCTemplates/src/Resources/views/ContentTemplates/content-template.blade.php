@@ -10,7 +10,7 @@
 
 <div class="breadcrusmb">
 
-  <div class="row">
+<div class="row">
                 <div class="col-md-11">
                    <h4 class="card-title mb-3">Content Template</h4>
                 </div>
@@ -20,8 +20,8 @@
               </div>
    <!-- ss -->             
 </div>
+<div id = "msg"></div>
 <div class="separator-breadcrumb border-top"></div>
-
  <div class="row mb-4">
     <div class="col-md-12 mb-4">
         <div class="card text-left">
@@ -31,12 +31,7 @@
                     <thead>
                         <tr>
                             <th>No</th>
-                            <!-- <th>Content Name</th> -->
                             <th>Type</th> 
-                            <!--th>Module</th>
-                            <th>Sub Module</th>
-                            <th>Stage</th>
-                            <th>Step</th-->
                             <th>Last Modified By</th>
                             <th>Last Modified On</th>
                             <th>Action</th>
@@ -50,11 +45,6 @@
         </div>
     </div>
 </div>
-     
-
-
-  
-
   
 @endsection
 
@@ -62,29 +52,15 @@
 <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
     <script src="{{asset('assets/js/datatables.script.js')}}"></script>
     <script type="text/javascript">
-        
-        var columns= [
+        var getTemplateList = function() {
+                var columns= [
                     {data: 'DT_RowIndex', name: 'DT_RowIndex'},
                     {data: 'content_title', name: 'content_title', render: function(data, type, full, meta){
                             var name = "<span class='capital-first'>" + data + "</span>";
                             return name
                         }
                     },
-                    // {data: 'template.template_type', name: 'template.template_type'},
-                    //{data: 'service.module', name: 'service.module'},
-                    //{data: 'subservice.components', name: 'subservice.components'},
-                    // {data: 'stage.description', name: 'stage.description',render: function(data, type, full, meta){
-                    //     if(data!='' && data!='NULL' && data!=undefined){
-                    //         return data;
-                    //     }else{return '';}
-                    //     }
-                    // },
-                    // {data: 'step.description', name: 'step.description',render: function(data, type, full, meta){
-                    //     if(data!='' && data!='NULL' && data!=undefined){
-                    //         return data;
-                    //     }else{return '';}
-                    //     }
-                    // },
+
                     {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                         if(data!='' && data!='NULL' && data!=undefined){
                             return data + ' ' + full.users.l_name;
@@ -103,8 +79,54 @@
                 } else if(secondLevelLocation == 'patients'){
                     var table = util.renderDataTable('mailList', "{{ route('patients-content-template') }}", columns, "{{ asset('') }}");  
                 } 
+        }
         $(document).ready(function() {
-            util.getToDoListData(0, {{getPageModuleName()}});
+            getTemplateList();
+            // util.getToDoListData(0, {{getPageModuleName()}});
+        });
+        $('body').on('click', '.deleteTemplate', function () {
+            var pass_data = $(this).data('id');
+            var data = pass_data.split("/");
+            var id = data[0]; 
+            var status = data[1]; 
+            if(status == 1){
+                var checkstr = confirm("Are you sure you want to deactivate this template record?");
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                        '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                        '<strong> Template deactivated successfully!</strong></div>';     
+                    
+            }else{
+                var checkstr = confirm("Are you sure you want to activate this template record?");  
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                        '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                        '<strong> Template activated successfully!</strong></div>';     
+                      
+            }
+            if(checkstr == true){ 
+                $.ajax({
+                    type: "get",
+                    url: "/patients/delete-content-template/"+ id,
+                    success: function (data){
+                    getTemplateList(); 
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    $("#msg").html(txt);
+                    $("#msg").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#msg").fadeOut('slow', function() {
+                            $(this).hide(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
+
+                    },
+                    error: function (data) {
+                        console.log('Error:', data);
+                    }
+                });
+            }else{
+                return false;
+            }
         });
     </script>
 @endsection

@@ -73,6 +73,11 @@ class ContentTemplate extends Model
 
 
     }
+    
+
+    public static function find($id){ 
+        return self::where('id',$id)->first();
+    }
     public function stage(){
         return $this->belongsTo('RCare\Org\OrgPackages\Stages\src\Models\Stage','stage_id');
     }
