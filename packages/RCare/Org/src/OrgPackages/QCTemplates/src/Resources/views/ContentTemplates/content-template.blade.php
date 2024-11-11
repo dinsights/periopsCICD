@@ -7,44 +7,21 @@
 @endsection
 
 @section('main-content')
-<div class="breadcrumbs">
-    <div class="row">
-        <div class="col-md-11">
-            <h4 class="card-title mb-3">Content Template</h4>
-        </div>
-        <div class="col-md-1">
-            <a href="add-content-template">
-                <i class="add-icons i-Split-Horizontal-2-Window" data-toggle="tooltip" data-placement="top" title="Add Content Template"></i>
-                &nbsp;
-                <i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Add Content Template"></i>
-            </a>
-        </div>
-    </div>
+
+<div class="breadcrusmb">
+
+<div class="row">
+                <div class="col-md-11">
+                   <h4 class="card-title mb-3">Content Template</h4>
+                </div>
+                <div class="col-md-1">
+                 <a class="" href="add-content-template"><i class="add-icons i-Split-Horizontal-2-Window" data-toggle="tooltip" data-placement="top" title="Add Content Template" style="margin-right:-7px"></i>&nbsp;<i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Add Content Template"></i></a> 
+                </div> 
+              </div>
+   <!-- ss -->             
 </div>
-
-<!-- Flash Message Section for Success -->
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ session('success') }}
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-@endif
-
-<!-- Flash Message Section for Errors -->
-@if($errors->any())
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        {{ $errors->first('error') }}
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-@endif
-
-
+<div id = "msg"></div>
 <div class="separator-breadcrumb border-top"></div>
-
  <div class="row mb-4">
     <div class="col-md-12 mb-4">
         <div class="card text-left">
@@ -54,12 +31,7 @@
                     <thead>
                         <tr>
                             <th>No</th>
-                            <!-- <th>Content Name</th> -->
                             <th>Type</th> 
-                            <!--th>Module</th>
-                            <th>Sub Module</th>
-                            <th>Stage</th>
-                            <th>Step</th-->
                             <th>Last Modified By</th>
                             <th>Last Modified On</th>
                             <th>Action</th>
@@ -73,22 +45,15 @@
         </div>
     </div>
 </div>
-     
-
-
-  
-
   
 @endsection
 
 @section('page-js')
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
 <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
     <script src="{{asset('assets/js/datatables.script.js')}}"></script>
     <script type="text/javascript">
-        
-        var columns= [
+        var getTemplateList = function() {
+                var columns= [
                     {data: 'DT_RowIndex', name: 'DT_RowIndex'},
                     {data: 'content_title', name: 'content_title', render: function(data, type, full, meta){
                             var name = "<span class='capital-first'>" + data + "</span>";
@@ -102,7 +67,6 @@
                         }else{return '';}
                         }
                     },
-
                     {data: 'updated_at', name: 'updated_at'},
                     {data: 'action', name: 'action', orderable: false, searchable: false},
                 ];
@@ -115,8 +79,54 @@
                 } else if(secondLevelLocation == 'patients'){
                     var table = util.renderDataTable('mailList', "{{ route('patients-content-template') }}", columns, "{{ asset('') }}");  
                 } 
+        }
         $(document).ready(function() {
-            util.getToDoListData(0, {{getPageModuleName()}});
+            getTemplateList();
+            // util.getToDoListData(0, {{getPageModuleName()}});
+        });
+        $('body').on('click', '.deleteTemplate', function () {
+            var pass_data = $(this).data('id');
+            var data = pass_data.split("/");
+            var id = data[0]; 
+            var status = data[1]; 
+            if(status == 1){
+                var checkstr = confirm("Are you sure you want to deactivate this template record?");
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                        '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                        '<strong> Template deactivated successfully!</strong></div>';     
+                    
+            }else{
+                var checkstr = confirm("Are you sure you want to activate this template record?");  
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                        '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                        '<strong> Template activated successfully!</strong></div>';     
+                      
+            }
+            if(checkstr == true){ 
+                $.ajax({
+                    type: "get",
+                    url: "/patients/delete-content-template/"+ id,
+                    success: function (data){
+                    getTemplateList(); 
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    $("#msg").html(txt);
+                    $("#msg").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#msg").fadeOut('slow', function() {
+                            $(this).hide(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
+
+                    },
+                    error: function (data) {
+                        console.log('Error:', data);
+                    }
+                });
+            }else{
+                return false;
+            }
         });
     </script>
 @endsection

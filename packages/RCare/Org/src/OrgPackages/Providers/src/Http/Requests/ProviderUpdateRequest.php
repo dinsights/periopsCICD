@@ -28,11 +28,7 @@ class ProviderUpdateRequest extends FormRequest
                 'speciality_id'        =>'nullable|integer',
                 'f_name'                => 'required|alpha_spaces|max:50',
                 'l_name'                => 'required|alpha_spaces|max:50',
-                'email' => [
-                    'required',
-                    // 'email:rfc,dns',
-                    Rule::unique('ren_core.users', 'email')->ignore($request->id, 'id'), // Exclude the current record from the unique check
-                ],
+                'email' => 'required',Rule::unique('ren_core.users', 'email')->ignore($request->id, 'id'), // Exclude the current record from the unique check
                 // 'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email,'.$request->id,
                 'country_code'          => 'required',
                 // 'dob'                   => 'required', 

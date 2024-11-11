@@ -49,11 +49,10 @@ class ContentTemplateController extends Controller
                 $btn = '<a href="update-content-template/'.$row->id.'"  data-toggle="tooltip" data-original-title="Edit"  title="Edit"><i class=" editform i-Pen-4" style="color: #2cb8ea;"></i></a>';
                 //$btn = $btn . '<a href="view-content-template/'.$row->id.'"  data-toggle="tooltip" data-original-title="View"  title="View"><i class="text-15 i-Eye" style="color: green;"></i></a>';
                 if($row->status == 1){
-                    $btn = $btn . '<a href="delete-content-template/'.$row->id.'"  data-toggle="tooltip" data-original-title="Close"  title="Close"><i class="i-Yess i-Yes" title="Active"></i></a>';
+                    $btn = $btn . '<a href="javascript:void(0)" class="deleteTemplate" data-toggle="tooltip" data-original-title="Active"  data-id="'.$row->id.'/'.$row->status.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
                 }else{
-                    $btn = $btn . '<a href="delete-content-template/'.$row->id.'"  data-toggle="tooltip" data-original-title="Close"  title="Close"><i class="i-Closee i-Close"  title="Deactive"></i></a>';
+                    $btn = $btn . '<a href="javascript:void(0)" class="deleteTemplate" data-toggle="tooltip" data-original-title="Deactive"  data-id="'.$row->id.'/'.$row->status.'"><i class="i-Closee i-Close"  title="Deactive"></i></a>';
                 }
-                
                 return $btn;
             }) 
             ->rawColumns(['action'])
@@ -202,24 +201,11 @@ class ContentTemplateController extends Controller
     //     return back()->with('success','Template Delete successfully!');
     // }
 
-    public function DeleteTemplate($id = 0)
-    {
-        $id = sanitizeVariable($id);
-        $data = ContentTemplate::where('id', $id)->first();
-
-        if ($data) {
-            $status = ($data->status == 1) ? 0 : 1;
-            $update_data = [
-                'status' => $status,
-                'updated_by' => session()->get('userid')
-            ];
-            ContentTemplate::where('id', $id)->update($update_data);
-
-            // Check if returning with `back()` and `with()`  
-            return redirect()->back()->with('success', 'Template deleted successfully!');
-        }
-
-        return redirect()->back()->withErrors(['error' => 'Template not found.']);
+    public function DeleteTemplate(Request $request){
+        $id = sanitizeVariable($request->id);  
+        $row = ContentTemplate::find($id);
+        $row->status=!$row->status;
+        $row->save(); 
     }
 
 
