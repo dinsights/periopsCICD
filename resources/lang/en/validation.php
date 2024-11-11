@@ -685,6 +685,15 @@ return [
         'provider_id' => [
             'required_if' => 'The physician field is required.'
         ],
+        'pdf_file' => [
+            'required_if' => 'The physician field is required.'
+        ], 
+        
+        'pdf_file' => [
+            'mimes' => 'Only PDF files are allowed.',
+            'max' => 'The PDF file size must not exceed 10 MB.',
+        ],
+        
 
         // 'mob' => [
         //     'required' => 'The contact number has already used.'
@@ -707,6 +716,7 @@ return [
      */
 
     'attributes' => [
+        'pdf_file'                   =>'file',
         'practice_id'                => 'Clinic',
         'provider_id'                => 'Physician',
         'provider_subtype_id'        => "credential",

@@ -91,25 +91,23 @@
                                <div class="row"> 
                                 <div class="col-md-6 mb-3" id="from">
                                     <label> From <span class="error">*</span></label>
-                                   
                                     @text("from", ["id" => "from", "placeholder" => "Enter Email Id"])
                                 </div> 
                                 <div class="col-md-6 mb-3" id="sub">
                                     <label> Subject <span class="error">*</span></label>
-                                  
                                     @text("subject", ["id" => "subject", "placeholder" => "Enter Subject"])
                                 </div>  
                             </div>
-                        </div> 
+                        </div>  
                         
-                        <label><h1>Content</h1> <span class="error">*</span></label>
+                        <label><b>Content</b><span class="error">*</span></label>
                         <textarea name="content" id="editor" class="form-control content" cols="120" rows="15"></textarea>
                         <div id="editorError" class="invalid-feedback"></div>
                         <br>
                          
                         <div class="col-md-6 form-group mb-3 pro_image"> 
-                            <label for="upload_docs">Upload File</label>
-                            <input type="file" name="pdf_file" id="pdf_file"  accept="application/pdf"/>
+                            <label for="upload_docs">Upload PDF File (Max size: 10 MB)</label>
+                             @file("pdf_file",["id" => "pdf_file"])
                         </div>
                         <button type="button" id="save-template" class="btn btn-info btn-lg btn-block">Save</button> 
                     </form>
@@ -120,83 +118,12 @@
 @endsection
 @section('page-js')
     <script>
-       // CKEDITOR.replace( 'editor');
-    // $('#save-template').click(function(e) {
-    //         e.preventDefault(); // Prevent form submission to avoid page refresh
-    //         var formdata = $('#saveccmtemplate-form').serialize();
-    //         var editor = $("#editor").val();
-    //         var pathArray = window.location.pathname.split('/');
-    //         var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
-    //         var module_id = '{{ getPageModuleName() }}';
-    //         var sub_module = $("#sub_module").val();
-    //         var pdfFile = $('#pdf_file')[0].files[0];
-            
-    //         if(sub_module == "Select Sub Module") {
-    //             sub_module = "";
-    //         }
-    //         if (pdfFile) {
-    //             pdfFile = $('#pdf_file')[0].files[0];
-    //         }
-            
-    //         var data = $('#saveccmtemplate-form').serialize() + "&editorData=" + editor + "&module=" + module_id + "&sub_module=" + sub_module;
-    //         var csrf_token = $('meta[name="csrf-token"]').attr('content');
-            
-    //         $.ajax({
-    //             type: 'POST',
-    //             url: url,
-    //             data: data,
-    //             processData: false, // Important to tell jQuery not to process data
-    //             contentType: false, // Important to tell jQuery not to set contentType
-    //             headers: {
-    //                 'X-CSRF-TOKEN': csrf_token
-    //             },
-    //             success: function(response) {
-    //                 if($.trim(response) == 'success') {
-    //                     $(".alert").removeClass('alert-danger').addClass('alert-success').show();
-    //                     $(".user-msg").text("Template data added successfully!");
-    //                     $('#saveccmtemplate-form')[0].reset();
-    //                     $('#editorError').hide();
-    //                     // Redirect logic
-    //                     var redirect_url = "{{ route('ccm-content-template') }}"; // Adjust as needed
-    //                     window.location = redirect_url;
-    //                 }
-    //             },
-    //             error: function (request) {
-    //                 var errors = request.responseJSON.errors;
-
-    //                 // General error handler for form fields
-    //                 $.each(errors, function(key, value) {
-    //                     var field = $('[name="' + key + '"]');
-    //                     field.addClass('is-invalid').next(".invalid-feedback").html(value[0]);
-    //                 });
-
-    //                 if (errors.editorData) {
-    //                     $('#editorError').html("Content field is required").show();
-    //                 } else {
-    //                     $('#editorError').hide();
-    //                 }
-    //                     if (errors.editorData.pdf_file) {
-    //                         $('#pdfError').html(errors.editorData.pdf_file);
-    //                         $('#pdfError').show();
-    //                     } else {
-    //                         $('#pdfError').hide();
-    //                     }
-
-
-    //                 $(".alert").addClass('alert-danger').show();
-    //                 $(".user-msg").text("Please fill all Mandatory Fields!");
-
-    //                 // Scroll to top
-    //                 $(window).scrollTop($(".main-content").offset().top);
-    //             }
-    //         });
-            
-    //         return false;
-    // });
-
+   
     $('#save-template').click(function(e) {
             e.preventDefault(); // Prevent form submission to avoid page refresh
-
+            $("input").removeClass("is-invalid");
+            $("select").removeClass("is-invalid");
+            $('.invalid-feedback').html(''); 
             // Create a new FormData object for file upload support
             var formData = new FormData($('#saveccmtemplate-form')[0]);
             var editor = $("#editor").val();
@@ -238,7 +165,9 @@
                     }
                 },
                 error: function (request) {
+                    console.log(request.responseJSON.errors);
                     var errors = request.responseJSON.errors;
+                    // var error = request.responseJSON.error;
  
                     // General error handler for form fields
                     $.each(errors, function(key, value) {
@@ -246,21 +175,22 @@
                         field.addClass('is-invalid').next(".invalid-feedback").html(value[0]);
                     });
 
-                    if (errors.editorData) {
-                        $('#editorError').html("field is required").show();
-                        $('#editorError').css('display', 'block');
-                    } else {
-                        $('#editorError').hide();
-                    }
+                    // // if (errors) {
+                    // //     $('#editorError').html("field is required").show();
+                    // //     $('#editorError').css('display', 'block');
+                    // // } else {
+                    // //     $('#editorError').hide();
+                    // // }
 
-                    if (errors.pdf_file) {
-                        $('#pdfError').html(errors.pdf_file[0]).show();
-                    } else {
-                        $('#pdfError').hide();
-                    }
+                    // // if (error) {
+                    // //     $('#pdfError').html(request.responseJSON.error);
+                    // //         $('#pdfError').show();
+                    // //     } else {
+                    // //         $('#pdfError').hide();
+                    // //     }
 
-                    $(".alert").addClass('alert-danger').show();
-                    $(".user-msg").text("Please fill all Mandatory Fields!");
+                    // $(".alert").addClass('alert-danger').show();
+                    // $(".user-msg").text("Please fill all Mandatory Fields!");
 
                     // Scroll to top
                     $(window).scrollTop($(".main-content").offset().top);

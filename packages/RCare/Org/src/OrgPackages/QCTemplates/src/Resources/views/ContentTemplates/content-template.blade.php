@@ -7,19 +7,42 @@
 @endsection
 
 @section('main-content')
-
-<div class="breadcrusmb">
-
-  <div class="row">
-                <div class="col-md-11">
-                   <h4 class="card-title mb-3">Content Template</h4>
-                </div>
-                <div class="col-md-1">
-                 <a class="" href="add-content-template"><i class="add-icons i-Split-Horizontal-2-Window" data-toggle="tooltip" data-placement="top" title="Add Content Template" style="margin-right:-7px"></i>&nbsp;<i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Add Content Template"></i></a> 
-                </div> 
-              </div>
-   <!-- ss -->             
+<div class="breadcrumbs">
+    <div class="row">
+        <div class="col-md-11">
+            <h4 class="card-title mb-3">Content Template</h4>
+        </div>
+        <div class="col-md-1">
+            <a href="add-content-template">
+                <i class="add-icons i-Split-Horizontal-2-Window" data-toggle="tooltip" data-placement="top" title="Add Content Template"></i>
+                &nbsp;
+                <i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Add Content Template"></i>
+            </a>
+        </div>
+    </div>
 </div>
+
+<!-- Flash Message Section for Success -->
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+@endif
+
+<!-- Flash Message Section for Errors -->
+@if($errors->any())
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ $errors->first('error') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+@endif
+
+
 <div class="separator-breadcrumb border-top"></div>
 
  <div class="row mb-4">
@@ -59,6 +82,8 @@
 @endsection
 
 @section('page-js')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
 <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
     <script src="{{asset('assets/js/datatables.script.js')}}"></script>
     <script type="text/javascript">
@@ -70,27 +95,14 @@
                             return name
                         }
                     },
-                    // {data: 'template.template_type', name: 'template.template_type'},
-                    //{data: 'service.module', name: 'service.module'},
-                    //{data: 'subservice.components', name: 'subservice.components'},
-                    // {data: 'stage.description', name: 'stage.description',render: function(data, type, full, meta){
-                    //     if(data!='' && data!='NULL' && data!=undefined){
-                    //         return data;
-                    //     }else{return '';}
-                    //     }
-                    // },
-                    // {data: 'step.description', name: 'step.description',render: function(data, type, full, meta){
-                    //     if(data!='' && data!='NULL' && data!=undefined){
-                    //         return data;
-                    //     }else{return '';}
-                    //     }
-                    // },
+
                     {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                         if(data!='' && data!='NULL' && data!=undefined){
                             return data + ' ' + full.users.l_name;
                         }else{return '';}
                         }
                     },
+
                     {data: 'updated_at', name: 'updated_at'},
                     {data: 'action', name: 'action', orderable: false, searchable: false},
                 ];

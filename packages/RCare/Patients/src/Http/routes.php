@@ -68,12 +68,16 @@ Route::middleware(["auth", "web"])->group(function () {
         //without menubar
         Route::get('/withoutLoginQuestionnaire','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');  
         Route::get('/get-master-question/{patientId}/{moduleId}/{componentId}/{stageId}/{stepId}/render', 'RCare\Patients\Http\Controllers\PatientController@getTemplateQuestion')->name('get.master.question');
+
+        // log hisotry
+        Route::get('/surgery-log-report','RCare\Patients\Http\Controllers\PatientLogController@PatientLogsReport')->name('surgeryLogs.Report');  
+        Route::get('/surgery-log-list/{action}/{fromdate}/{todate}/{userid}/search', 'RCare\Patients\Http\Controllers\PatientLogController@fetchSurgeryLogs')->name('surgeryLogs_list'); 
+        
+
     });
 });
 
 //testunscribed
-
-
 
 Route::get("/testlink", function () {
     return view('Patients::patient.testunscribed');

@@ -96,19 +96,23 @@
                             
                         </div>
                     </div>
-                    <h1>Content</h1> 
+                    
+                    <label><b>Content</b><span class="error">*</span></label>
                     <textarea name="content" id="editor" class="form-control content" cols="120" rows="15">{{ $content->message }}</textarea>
                     <div id="editorError" class="invalid-feedback"></div>
-                    <br> 
+                    <br>
+                    
                     <div class="col-md-6 form-group mb-3 pro_image">  
-                        <?php $base_url = strtolower(URL::to('/'));?>
-                        <label for="profile_img">Select Document</label>
-                        <input type="file" name="pdf_file" id="pdf_file" accept="application/pdf"/>
+                        <?php $base_url = strtolower(URL::to('/'));?> 
+                            <label for="upload_docs">Upload PDF File (Max size: 10 MB)</label>
+                             @file("pdf_file",["id" => "pdf_file"])
+                        </div>
                         <a id="uploaded_pdf_name" href="{{ $base_url }}/uploaded-doc-file/{{ $data->file_upload_path }}" target="_blank">
                             {{ basename($data->file_upload_path) }}
                         </a> 
                         <input type="hidden" name="hidden_file_upload_path" id="hidden_file_upload_path" value="{{ $data->file_upload_path }}">
                     </div>
+                    <strong class="pdfError-msg"></strong><span id="pdfError" style="color:red"></span>
                     <button type="button" name="edit" id="update" class="btn btn-info btn-lg btn-block">Update</button>
                 </form>
             </div>
@@ -117,140 +121,12 @@
 </div>             
 @endsection
 @section('page-js')
-<script>
-//    CKEDITOR.replace( 'editor');
-    // $('#update').click(function(){
-		// for ( instance in CKEDITOR.instances )
-		// 		CKEDITOR.instances[instance].updateElement();
-			
-			
-        var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
-    //     var pathArray = window.location.pathname.split('/');
-    //     var module_id = {{$data->module_id}};
-    //     var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-template";
-    //     var sub_module = $("#sub_module").val();
-    //     if(sub_module=="Select Sub Module"){
-    //         sub_module="";
-    //     }
-    //     var data = $('#updatetemplate-form').serialize()+"&editorData="+editor+"&module="+module_id+"&sub_module="+sub_module;
-	// 	// ; 
-    //     // console.log("data"+data);
-    //     $.ajax({
-    //         type: 'post',
-    //         url: url,
-    //         data: data, // getting filed value in serialize form
-    //         success: function(response){
-    //             $(".alert").removeClass('alert-danger');
-    //             console.log(response);
-    //             if($.trim(response) == 'success') {
-    //                 $(".alert").addClass('alert-success');
-    //                 $(".user-msg").text("Template data updated successfully!");
-    //                 $(".alert").show(); 
-    //                 $('#editorError').css("display", "none");
-                    
-
-    //                 var secondLevelLocation = url.split('/').reverse()[2];
-    //                 if(secondLevelLocation == 'rpm') {
-    //                     var redirect_url = "{{ route('rpm-content-template') }}";  
-    //                     window.location = redirect_url;
-    //                 } else if(secondLevelLocation == 'ccm'){
-    //                     var redirect_url = "{{ route('ccm-content-template') }}"; 
-    //                     window.location = redirect_url;
-    //                 } else if(secondLevelLocation == 'patients'){
-    //                     var redirect_url = "{{ route('patients-content-template') }}";
-    //                     window.location = redirect_url;
-    //                 }
-    //             }
-    //             // document.getElementById("updatetemplate-form").reset();
-    //         },
-    //         error: function (request, status, error) {
-    //             $(".alert").removeClass('alert-success');
-    //             console.log(request.responseJSON.errors);
-    //             if(request.responseJSON.errors !== undefined) {
-    //                 if(request.responseJSON.errors.content_title) {
-    //                     $('[name="content_title"]').addClass("is-invalid");
-    //                     $('[name="content_title"]').next(".invalid-feedback").html(request.responseJSON.errors.content_title);
-    //                 } else {
-    //                     $('[name="content_title"]').removeClass("is-invalid");
-    //                     $('[name="content_title"]').next(".invalid-feedback").html('');
-    //                 }
-
-    //                 if(request.responseJSON.errors.template_type) {
-    //                     $('[name="template_type"]').addClass("is-invalid");
-    //                     $('[name="template_type"]').next(".invalid-feedback").html(request.responseJSON.errors.template_type);
-    //                 } else {
-    //                     $('[name="template_type"]').removeClass("is-invalid");
-    //                     $('[name="template_type"]').next(".invalid-feedback").html('');
-    //                 }
-
-    //                 if(request.responseJSON.errors.module) {
-    //                     $('[name="module"]').addClass("is-invalid");
-    //                     $('[name="module"]').next(".invalid-feedback").html(request.responseJSON.errors.module);
-    //                 } else {
-    //                     $('[name="module"]').removeClass("is-invalid");
-    //                     $('[name="module"]').next(".invalid-feedback").html('');
-    //                 }
-
-    //                 if(request.responseJSON.errors.stages) {
-    //                     $('[name="stages"]').addClass("is-invalid");
-    //                     $('[name="stages"]').next(".invalid-feedback").html(request.responseJSON.errors.stages);
-    //                 } else {
-    //                     $('[name="stages"]').removeClass("is-invalid");
-    //                     $('[name="stages"]').next(".invalid-feedback").html('');
-    //                 }
-
-    //                 if(request.responseJSON.errors.from) {
-    //                     $('[name="from"]').addClass("is-invalid");
-    //                     $('[name="from"]').next(".invalid-feedback").html(request.responseJSON.errors.from);
-    //                 } else {
-    //                     $('[name="from"]').removeClass("is-invalid");
-    //                     $('[name="from"]').next(".invalid-feedback").html('');
-    //                 }
-
-    //                 if(request.responseJSON.errors.subject) {
-    //                     $('[name="subject"]').addClass("is-invalid");
-    //                     $('[name="subject"]').next(".invalid-feedback").html(request.responseJSON.errors.subject);
-    //                 } else {
-    //                     $('[name="subject"]').removeClass("is-invalid");
-    //                     $('[name="subject"]').next(".invalid-feedback").html('');
-    //                 }
-
-    //                 if(request.responseJSON.errors.sub_module) {
-    //                     $('[name="sub_module"]').addClass("is-invalid");
-    //                     $('[name="sub_module"]').next(".invalid-feedback").html(request.responseJSON.errors.sub_module);
-    //                 } else {
-    //                     $('[name="sub_module"]').removeClass("is-invalid");
-    //                     $('[name="sub_module"]').next(".invalid-feedback").html('');
-    //                 }
-
-    //                 if(request.responseJSON.errors.editorData) {
-    //                     $('#editorError').html("Content field is required");
-    //                     $('#editorError').show();
-    //                 } else {
-    //                     $('#editorError').hide();
-    //                 }
-
-    //                 $(".alert").addClass('alert-danger');
-    //                     $(".user-msg").text("Please fill all Mandatory Fields!");
-    //                     $(".alert").show(); 
-
-    //                     var scrollPos = $(".main-content").offset().top;
-    //                      $(window).scrollTop(scrollPos);
-    //             }
-    //         }
-    //     });
-    //     // to prevent refreshing the whole page page
-    //     return false;
-    // });
+<script>		
+    var editor = $("#editor").val(); //CKEDITOR.instances['editor'].getData();
     $('#pdf_file').change(function() {
         // Clear the existing PDF file link and hidden file path
         $('#uploaded_pdf_name').text('').attr('href', '#'); // Remove link text and URL
         $('#hidden_file_upload_path').val(''); // Clear the hidden input
-
-        // Optionally display a message that the file will be removed on save
-        $(".alert").addClass('alert-info');
-        $(".user-msg").text("New file selected. Previous file will be removed on save.");
-        $(".alert").show();
     });
     $.ajaxSetup({
         headers: {
@@ -260,16 +136,9 @@
 
     $('#update').click(function(e){
             e.preventDefault(); // Prevent form submission to avoid page refresh
-
-            // Validate CKEditor content
-            // var editor = CKEDITOR.instances['editor'].getData();
-            // if (!editor.length) {
-            //     $(".alert").addClass('alert-danger');
-            //     $(".user-msg").text("Please fill the content field!");
-            //     $(".alert").show();
-            //     return false;
-            // } 
-
+            $("input").removeClass("is-invalid");
+            $("select").removeClass("is-invalid");
+            $('.invalid-feedback').html(''); 
             var formData = new FormData($('#updatetemplate-form')[0]); // Get form data
             formData.append('editorData', editor); // Append CKEditor content manually
 
@@ -314,23 +183,23 @@
                         window.location = redirect_url;
                     }
                 },
-                error: function(request, status, error) {
+                error: function (request) {
                     console.log(request.responseJSON.errors);
+                    var errors = request.responseJSON.errors;
+                    // var error = request.responseJSON.error;
+ 
+                    // General error handler for form fields
+                    $.each(errors, function(key, value) {
+                        var field = $('[name="' + key + '"]');
+                        field.addClass('is-invalid').next(".invalid-feedback").html(value[0]);
+                    });
 
-                    // Handle validation errors for form fields (similar to your original code)
-                    if (request.responseJSON.errors) {
-                        if (request.responseJSON.errors.pdf_file) {
-                            $('#pdfError').html(request.responseJSON.errors.pdf_file);
-                            $('#pdfError').show();
-                        } else {
-                            $('#pdfError').hide();
-                        }
-
-                        // Handle other errors (content_title, template_type, etc.) here
-                        $(".alert").addClass('alert-danger');
-                        $(".user-msg").text("Please fill all required fields!");
-                        $(".alert").show();
-                    }
+                    // if(request.responseJSON.message){// Handle other errors (content_title, template_type, etc.) here
+                    //     $(".alert").addClass('alert-danger');
+                    //     $(".user-msg").text("Please fill all required fields!");
+                    //     $(".alert").show();
+                    // }
+    
                 }
             });
         });

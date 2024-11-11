@@ -30,7 +30,8 @@ class SaveContentTemplateRequest extends FormRequest
                 // 'sub_module'      => 'required|integer',
                 // 'stages'          => 'required',
                 // 'from'            => 'nullable|email:rfc,dns|regex:/^[a-zA-Z0-9_.-]+@[a-zA-Z.]+.[a-zA-Z]$/|required_if:template_type,1', 
-                'subject'         => 'nullable|required_if:template_type,1|min:3|regex:/^[a-zA-Z- . , ( )]*$/', 
+                // 'subject'         => 'nullable|required_if:template_type,1|min:3|regex:/^[a-zA-Z- . , ( )]*$/', 
+                'pdf_file'        => 'nullable|mimes:pdf|max:10240', // 10240 KB = 10 MB
                 //'editorData'      => 'required|min:3]*$/|regex:/^[a-z0-9_\ \-\.\,\[\]]+$/i', 
             ]
         );

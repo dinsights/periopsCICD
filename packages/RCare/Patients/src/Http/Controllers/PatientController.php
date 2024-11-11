@@ -16,9 +16,10 @@ use RCare\Org\OrgPackages\Providers\src\Models\Providers;
 use RCare\Org\OrgPackages\Practices\src\Models\Practices;
 
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
-use RCare\Patients\Models\Patients;
+use RCare\Patients\Models\Patients; 
 use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
+use RCare\Patients\Models\PatientSurgeryHistory;
 use RCare\Patients\Http\Requests\PatientAddRequest;
 use RCare\Patients\Http\Requests\PatientSurgeryAddRequest;
 use RCare\Patients\Http\Requests\PatientUpdateRequest;
@@ -192,13 +193,32 @@ class PatientController extends Controller
     } 
 
     public function changeStatusPatientSurgeryData(Request $request){
+        //surgery logs details
         $id = sanitizeVariable($request->id);  
         $row = PatientSurgery::find($id);
+        $PatientSurgery = (PatientSurgery::self($id) ? PatientSurgery::self($id)->get() : ""); 
+        $surgery_id = $PatientSurgery[0]->surgery_id;
+        $surgery_date = $PatientSurgery[0]->surgery_date;
+        $patient_id = $PatientSurgery[0]->patient_id;
+
+        $surgeryDetails = array(
+            'surgery_id' => $surgery_id,
+            'surgery_date' => $surgery_date,                             
+        );
+        $data = array(
+            'patient_id' => $patient_id,  
+            'action' => 'Delete',
+            'created_by'  => session()->get('userid'),
+            'updated_by'  => session()->get('userid'),
+            'record_date' => carbon::now(),
+            'changes'     => json_encode($surgeryDetails)
+        );
+        // Create a history record
+        PatientSurgeryHistory::create($data); 
+        // Toggle the status
         $row->status=!$row->status;
         $row->save();
-        // $PatientSurgery = (PatientSurgery::self($id) ? PatientSurgery::self($id)->population() : "");
-        // return $PatientSurgery;
-    } 
+    }  
     public function savePatientEnrollmentConsent(Request $request){ 
     $patient_id   = sanitizeVariable($request->route('id'));
        DB::beginTransaction();
@@ -524,18 +544,62 @@ class PatientController extends Controller
         $surgery_ids = sanitizeVariable($request->surgery_id);
         $surgery_dates = sanitizeVariable($request->surgery_date);
         $patient_id = sanitizeVariable($request->patient_id);
+        $hidden_edit_surgery_id = sanitizeVariable($request->hidden_edit_surgery_id);
 
         DB::beginTransaction();
 
-        try {
+        try { 
             $duplicateSurgeries = [];
             $newlyAdded = false;
 
             foreach ($surgery_ids as $key => $surgery_id) {
                 $surgery_date = $surgery_dates[$key] ? $surgery_dates[$key] . ' 00:00:00' : null;
 
+                // If `$hidden_edit_surgery_id` is present, update the first surgery record
+                if ($hidden_edit_surgery_id && $key == 0) {
+                    $existingSurgery = PatientSurgery::find($hidden_edit_surgery_id);
+
+                    if ($existingSurgery) {
+                        // Check if a surgery with the same details exists
+                        $duplicateCheck = PatientSurgery::where('surgery_id', $surgery_id)
+                            ->where('surgery_date', $surgery_date)
+                            ->where('patient_id', $patient_id)
+                            ->where('id', '!=', $hidden_edit_surgery_id)
+                            ->exists();
+
+                        if ($duplicateCheck) {
+                            $duplicateSurgeries[] = $existingSurgery->surgeryName['name'];
+                        } else {
+                            // Update the existing record
+                            $existingSurgery->update([
+                                'surgery_id' => $surgery_id,
+                                'surgery_date' => $surgery_date,
+                                'updated_by' => session()->get('userid')
+                            ]);
+                            //surgery logs details
+                            $surgeryDetails = array(
+                                'surgery_id' => $surgery_id,
+                                'surgery_date' => $surgery_date,                             
+                            );
+                            $data = array(
+                                'patient_id' => $patient_id,
+                                'action' => 'Update',
+                                'created_by'  => session()->get('userid'),
+                                'updated_by'  => session()->get('userid'),
+                                'record_date' => carbon::now(),
+                                'changes'     => json_encode($contentDetails)
+                            );
+                            PatientSurgeryHistory::create($data);
+                
+                            $newlyAdded = true;
+                        }
+                        continue; // Skip to the next iteration for subsequent insertions
+                    }
+                }
+
                 // Check if the surgery with the same date already exists
-                $existingSurgery = PatientSurgery::with('surgeryName')->where('surgery_id', $surgery_id)
+                $existingSurgery = PatientSurgery::with('surgeryName')
+                    ->where('surgery_id', $surgery_id)
                     ->where('surgery_date', $surgery_date)
                     ->where('patient_id', $patient_id)
                     ->first();
@@ -546,13 +610,27 @@ class PatientController extends Controller
                 } else {
                     // Create the surgery data if it doesn't exist
                     PatientSurgery::create([
-                        'patient_id'   => $patient_id,
-                        'surgery_id'   => $surgery_id,
+                        'patient_id' => $patient_id,
+                        'surgery_id' => $surgery_id,
                         'surgery_date' => $surgery_date,
-                        'created_by'   => session()->get('userid'),
-                        'updated_by'   => session()->get('userid'),
-                        'status'       => 1
+                        'created_by' => session()->get('userid'),
+                        'updated_by' => session()->get('userid'),
+                        'status' => 1
                     ]);
+                    //surgery logs details
+                    $surgeryDetails = array(
+                        'surgery_id' => $surgery_id,
+                        'surgery_date' => $surgery_date,                             
+                    );
+                    $data = array(
+                        'patient_id' => $patient_id,
+                        'action' => 'Insert',
+                        'created_by'  => session()->get('userid'),
+                        'updated_by'  => session()->get('userid'),
+                        'record_date' => carbon::now(),
+                        'changes'     => json_encode($contentDetails)
+                    );
+                    PatientSurgeryHistory::create($data);
                     $newlyAdded = true;
                 }
             }
@@ -562,12 +640,12 @@ class PatientController extends Controller
             // Return a message based on duplicates and new entries
             if (!empty($duplicateSurgeries)) {
                 $duplicateMsg = implode(', ', $duplicateSurgeries);
-                $message = $newlyAdded 
+                $message = $newlyAdded  
                     ? 'Some surgeries were saved, but the following already exist: ' . $duplicateMsg 
-                    : 'The following surgeries already exist: ' . $duplicateMsg;
+                    : 'The following surgeries already exist:<span style="color:red">' . $duplicateMsg.'</span>';
 
-                return response()->json([
-                    'html' => '<div class="alert alert-danger alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
+                return response()->json([ 
+                    'html' => '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
                                     <button type="button" class="close" data-dismiss="alert">&times;</button>
                                     <strong>' . $message . '</strong>
                                 </div>' 
@@ -590,7 +668,6 @@ class PatientController extends Controller
             ], 406);
         }
     }
-
 
     public function getPatientSurgeryData(Request $request) {
         $patientId = sanitizeVariable($request->route('id'));
