@@ -231,7 +231,7 @@
         <div class="modal-body"> 
         <div class="form-group">
         <?php //dd(session()->get('role'));?>
-        <input type="text" id="edit_hidden_patient_id" name="hidden_patient_id">
+        <input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
         <div class="row">  
         <input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
         <?php if(session()->get('role')!=2){?>

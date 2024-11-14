@@ -196,25 +196,6 @@ class PatientController extends Controller
         //surgery logs details
         $id = sanitizeVariable($request->id);  
         $row = PatientSurgery::find($id);
-        $PatientSurgery = (PatientSurgery::self($id) ? PatientSurgery::self($id)->get() : ""); 
-        $surgery_id = $PatientSurgery[0]->surgery_id;
-        $surgery_date = $PatientSurgery[0]->surgery_date;
-        $patient_id = $PatientSurgery[0]->patient_id;
-
-        $surgeryDetails = array(
-            'surgery_id' => $surgery_id,
-            'surgery_date' => $surgery_date,                             
-        );
-        $data = array(
-            'patient_id' => $patient_id,  
-            'action' => 'Delete',
-            'created_by'  => session()->get('userid'),
-            'updated_by'  => session()->get('userid'),
-            'record_date' => carbon::now(),
-            'changes'     => json_encode($surgeryDetails)
-        );
-        // Create a history record
-        PatientSurgeryHistory::create($data); 
         // Toggle the status
         $row->status=!$row->status;
         $row->save();
@@ -588,21 +569,7 @@ class PatientController extends Controller
                                 'surgery_date' => $surgery_date,
                                 'updated_by' => session()->get('userid')
                             ]);
-                            //surgery logs details
-                            $surgeryDetails = array(
-                                'surgery_id' => $surgery_id,
-                                'surgery_date' => $surgery_date,                             
-                            );
-                            $data = array(
-                                'patient_id' => $patient_id,
-                                'action' => 'Update',
-                                'created_by'  => session()->get('userid'),
-                                'updated_by'  => session()->get('userid'),
-                                'record_date' => carbon::now(),
-                                'changes'     => json_encode($contentDetails)
-                            );
-                            PatientSurgeryHistory::create($data);
-                
+                           
                             $newlyAdded = true;
                         }
                         continue; // Skip to the next iteration for subsequent insertions
@@ -629,20 +596,7 @@ class PatientController extends Controller
                         'updated_by' => session()->get('userid'),
                         'status' => 1
                     ]);
-                    //surgery logs details
-                    $surgeryDetails = array(
-                        'surgery_id' => $surgery_id,
-                        'surgery_date' => $surgery_date,                             
-                    );
-                    $data = array(
-                        'patient_id' => $patient_id,
-                        'action' => 'Insert',
-                        'created_by'  => session()->get('userid'),
-                        'updated_by'  => session()->get('userid'),
-                        'record_date' => carbon::now(),
-                        'changes'     => json_encode($contentDetails)
-                    );
-                    PatientSurgeryHistory::create($data);
+                    
                     $newlyAdded = true;
                 }
             }

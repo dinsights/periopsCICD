@@ -681,11 +681,12 @@ Thanks :)*/
             }   
 
                            $queDatas = json_decode($data['question']); 
+                           $number = 0;
                            foreach($queDatas->question as $key => $qdata){
                             $queData = $qdata;
                             //dd($key);
                            ?>
-<div class="tree" id="decision_tree_content">
+<div class="tree" id="decision_tree_content_<?php echo $key; ?>">
     <ul>
 		<li class="question_tree" id="question_tree_<?php echo $key; ?>" style="margin-top:50px;">
 			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question </button>
@@ -726,6 +727,11 @@ Thanks :)*/
                             <div class="row labels_container" id="labels_container_1">
                                         <label class="col-md-2">Response Content </label>
                                         <div class="col-md-1"><i id="add1" type="button" <?php if($queData->qs->AF==2 || $queData->qs->AF==5){ ?> onclick="addLabelsQue(this);" <?php }else{ ?> onclick="addLabels(this);" <?php } ?> class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
+                                        @if($number!=0)
+                                        <div>
+                                            <i class="queSubRemove i-Remove" id="<?php echo $key; ?>" onclick="nextQRemove(this)" style="color: #f44336;  font-size: 22px;"></i>
+                                        </div>
+                                        @endif
                                         <!--div class="new-text-div col-md-10"></div-->
                                     <!-- @text("label", ["id" => "label", "placeholder" => "Enter Label", "class" => "form-control col-md-3"]) -->
                                
@@ -743,8 +749,12 @@ Thanks :)*/
 	</ul>
 </div>
 
-<?php } ?>
-                           
+<?php $number++; } ?>
+<input type="hidden" value="{{$number}}" id="counter">
+<div class="tree" id="append_div">
+</div>
+<button type="button" class="btn btn-info" style="height: fit-content;" id="addNextQuestion">Add Question</button>
+
 <div class="card-footer">
     <div class="mc-footer">
         <div class="row">
@@ -950,6 +960,14 @@ function questionRemove(obj){
     }else{
         $(obj).parents( 'li#subquestion_tree'+obj.id ).remove(); 
     }
+}
+
+function nextQRemove(obj){
+    $("#decision_tree_content_"+obj.id).remove();
+}
+
+function nextRemove(obj){
+    $("#"+obj.id).parents('#decision_tree_content').remove();
 }
 
 $(document).on('click', 'i.remove', function( e ) {
@@ -1178,6 +1196,39 @@ function ValidateEmail(mail) {
         } else if (x < 1) {
             $('.multiDrop').html('Select month<i style="float:right;" class="icon ion-android-arrow-dropdown"></i>');
         }
+    });
+
+    $('#addNextQuestion').on('click', function( e ) {
+        $.ajax({
+        url: "/patients/next-question",
+        success: function (data) {  
+            template = $(data);
+            var count=parseInt($('#counter').val()) + 1;
+            $('#counter').val(count);
+
+            template.find('#decision_tree_content').attr('id', 'decision_tree_content_'+count);
+            template.find('.question_tree').attr('id', 'question_tree_'+count);
+            //template.find('.btn-info').attr('data-target', '#appendedQuestion_'+count);
+            //template.find('.appendedQuestion').attr('id', 'appendedQuestion_'+count);           
+            template.find('.qt').attr('name', "DT["+count+"][qs][q]");
+            //template.find('#question').attr('id', 'question_'+count);
+            template.find('#answerFormat').attr('name', "DT["+count+"][qs][AF]");
+            template.find('#answerFormat').attr('id', 'answerFormat'+count);
+            // $('#label').attr('name', "question[q]["+count+"][label]");
+            // $('#label').attr('id', 'label_'+count);
+
+            template.find('.labels_container').attr('id', 'labels_container_'+count);
+            template.find('.add').attr('id', 'add'+count);
+            template.find('.add').attr('id', 'add'+count);
+            template.find('.queSubRemove').attr('id', count);
+            template.find('#questionCounter').text(count);
+            // template.find('#label').attr('value', ''+count);
+            // alert((template).html());
+            $("#append_div" ).append(template);
+            $('#removeButton').show(); },
+        dataType: 'html'
+        });
+        
     });
 </script>
 @endsection
