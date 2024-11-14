@@ -31,6 +31,7 @@
                             <div class="row labels_container" id="labels_container">
                                 <label class="col-md-2">Response Content </label>
                                 <div class="col-md-1"><i id="add1" type="button" onclick="addLabels(this);" class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
+                                <i class="queSubRemove i-Remove" id="test" onclick="nextRemove(this)" style="color: #f44336;  font-size: 22px;"></i>
                             </div>   
                         </div>
                     </div>

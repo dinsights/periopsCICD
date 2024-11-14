@@ -179,8 +179,8 @@ The markup will be simple nested lists
                         </select>      
                     </div>  
 
-                    <div class="form-group" style="text-align: end;">  
-                        <div class="col-md-2 offset-md-3"><span class="cerror" style="display:none;color:red">Content Name Requred</span></div>
+                    <div class="form-group" >  
+                        <div class="col-md-2"><span class="cerror" style="display:none;color:red">Content Name Required</span></div>
                     </div>  
                     <div class="form-group" style="display:none">
                         <div class="row"><label class="col-md-2">Module <span class="error">*</span></label>
@@ -562,8 +562,8 @@ $('#addNextQuestion').on('click', function( e ) {
             template = $(data);
             var count=parseInt($('#counter').val()) + 1;
             $('#counter').val(count);
-
             template.find('.question_tree').attr('id', 'question_tree_'+count);
+            template.find('.tree').attr('id', 'decision_tree_content_'+count);
             //template.find('.btn-info').attr('data-target', '#appendedQuestion_'+count);
             //template.find('.appendedQuestion').attr('id', 'appendedQuestion_'+count);           
             template.find('.qt').attr('name', "DT["+count+"][qs][q]");
@@ -576,6 +576,7 @@ $('#addNextQuestion').on('click', function( e ) {
             template.find('.labels_container').attr('id', 'labels_container_'+count);
             template.find('.add').attr('id', 'add'+count);
             template.find('.add').attr('id', 'add'+count);
+            template.find('.queSubRemove').attr('id', count);
             template.find('#questionCounter').text(count);
             // template.find('#label').attr('value', ''+count);
             // alert((template).html());
@@ -594,6 +595,10 @@ function questionRemove(obj){
         $(obj).parents( 'li#subquestion_tree'+obj.id ).remove();
     }
     
+}
+
+function nextRemove(obj){
+    $("#"+obj.id).parents('#decision_tree_content').remove();
 }
 
 function addSubQuestion(valOfCount,labelname,lbid) {
