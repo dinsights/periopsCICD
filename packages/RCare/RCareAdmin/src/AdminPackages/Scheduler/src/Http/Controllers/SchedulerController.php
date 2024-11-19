@@ -6,9 +6,11 @@ namespace RCare\RCareAdmin\AdminPackages\Scheduler\src\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
-// use RCare\RCareAdmin\AdminPackages\Users\src\Models\User;
+// use RCare\RCareAdmin\AdminPackages\Users\src\Models\User; 
 // use RCare\RCareAdmin\AdminPackages\Users\src\Models\UserRole;
 use RCare\RCareAdmin\AdminPackages\Scheduler\src\Models\Scheduler; 
+
+use RCare\RCareAdmin\AdminPackages\Scheduler\src\Http\Requests\SchedulerAddRequest;
 
 use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate; 
 use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate; 
@@ -38,9 +40,8 @@ class SchedulerController extends Controller {
     }
     
 
-    public function saveScheduler(Request $request)
+    public function saveScheduler(SchedulerAddRequest $request)
     {
-        
       $id = sanitizeVariable($request->hidden_id);
       $content_temp_id = sanitizeVariable($request->content_temp_id);
       $que_temp_id = sanitizeVariable($request->que_temp_id);

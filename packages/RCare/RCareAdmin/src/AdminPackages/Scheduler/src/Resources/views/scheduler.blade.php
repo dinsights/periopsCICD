@@ -12,7 +12,7 @@
             <h4 class="card-title mb-3">Scheduler</h4> 
         </div>
         <div class="col-md-1"> 
-            <a class="" href="javascript:void(0)" id="addScheduler"><i class="add-icons i-Administrator" data-toggle="tooltip" data-placement="top" title=""></i><i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title=""></i></a>  
+            <a class="" href="javascript:void(0)" id="addScheduler"><i class="add-icons i-Administrator" data-toggle="tooltip" data-placement="top" title="add scheduler"></i><i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title=""></i></a>  
         </div>
     </div>
    <!-- ss -->             
@@ -62,22 +62,22 @@
                     <input type="hidden" id="hidden_id" name="hidden_id">
                    <div class="row">
                         <div class="col-md-12 form-group mb-3">
-                            <label for="content_temp_id">Content Template</label>   
-                              @selectcontenttitle("content_temp_id", ["id" => "content_temp_id","class" => "select2"])
+                            <label for="content_temp_id">Content Template <span style="color:red">*</span> </label>   
+                              @selectcontenttitle("content_temp_id", ["id" => "content_temp_id"])
                             <span id="lblError" style="color: red"></span>  
                         </div>
                          <div class="col-md-12 form-group mb-3">
                             <label for="content_temp_id">Question Template</label>   
-                              @selectQuestionnaireTempWithSurgery("que_temp_id", ["id" => "que_temp_id","class" => "select2"])
+                              @selectQuestionnaireTempWithSurgery("que_temp_id", ["id" => "que_temp_id"])
                               <!-- selectdesiciontitle --> 
                             <span id="queError" style="color: red"></span>  
                         </div>
                         <div class="col-md-6 form-group mb-3">
-                            <label>Days before Surgery date </label>
+                            <label>Days before Surgery date <span style="color:red">*</span> </label>
                                 @text("day_before_surgery", ["id" => "day_before_surgery"])          
                         </div>
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="time">Time Execution (CST)</label>     
+                        <div class="col-md-6 form-group mb-3"> 
+                            <label for="time">Execution Time (CST) <span style="color:red">*</span></label>     
                                 @timetext("time_of_execution",["id" => "time_of_execution"])  
                         </div>
                     </div>
@@ -165,9 +165,18 @@ var getSchedulerlisting =  function() {
     };
 
 $('#addScheduler').click(function () {
+    $("#hidden_id").val('');
     $('#add_scheduler_modal').modal('show');
     $('.modal-title').text('Add Scheduler')
     $('.btn-primary').text('Save');
+    $("#content_temp_id").val('').change();
+    $("#que_temp_id").val('').change();
+    $("#day_before_surgery").val('');
+    $("#time_of_execution").val(''); 
+    $("#comments").val('');
+    $("input").removeClass("is-invalid");
+    $("select").removeClass("is-invalid");
+    $('.invalid-feedback').html('');
 });
 
 
@@ -266,8 +275,31 @@ $(document).ready(function(){
                             $("#success").hide();
                         }, 5000);
             },
-            error: function(error) {
-                toastr.error('Something went wrong. Please try again later.');
+            error: function (request, status, error) {
+                     if(request.responseJSON.errors.day_before_surgery){
+                      $('[name="day_before_surgery"]').addClass("is-invalid");
+                      $('[name="day_before_surgery"]').next(".invalid-feedback").html(request.responseJSON.errors.day_before_surgery);
+                    }else{
+                      $('[name="day_before_surgery"]').removeClass("is-invalid");
+                      $('[name="day_before_surgery"]').next(".invalid-feedback").html('');
+                    }
+                    
+                    if(request.responseJSON.errors.time_of_execution){
+                      $('[name="time_of_execution"]').addClass("is-invalid");
+                      $('[name="time_of_execution"]').next(".invalid-feedback").html(request.responseJSON.errors.time_of_execution);
+                    }else{
+                      $('[name="time_of_execution"]').removeClass("is-invalid");
+                      $('[name="time_of_execution"]').next(".invalid-feedback").html('');
+                    }
+                    
+                    if(request.responseJSON.errors.content_temp_id){
+                      $('[name="content_temp_id"]').addClass("is-invalid");
+                      $('[name="content_temp_id"]').next(".invalid-feedback").html(request.responseJSON.errors.content_temp_id);
+                    }else{
+                      $('[name="content_temp_id"]').removeClass("is-invalid");
+                      $('[name="content_temp_id"]').next(".invalid-feedback").html('');
+                    }
+                    
             }
         });
     });

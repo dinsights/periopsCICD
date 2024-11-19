@@ -463,6 +463,7 @@ return [
         'time' => [ // added by pranali 30Oct2020
             'max' => 'Please enter time in HH:MM:SS format.'
         ],
+        
         'phone' => [ // added by priya 31Dec2020
             'max' => 'Please enter 10 digit Phone number.'
         ],
@@ -508,6 +509,7 @@ return [
         'time_required.*' => [
             'date_format' => 'Please enter time in HH:MM:SS format.'
         ],
+        
         'service_id' => [
             'required' => 'This module field is required.'
         ],
@@ -768,7 +770,9 @@ return [
         "emr_monthly_summary_date.*" => "date",
         "date_of_execution"          => "date",
         'surgery_id.*'               => "surgery name",
-        'surgery_date.*'             => "surgery date"
+        'surgery_date.*'             => "surgery date",
+        'time_of_execution'          => "execution time",
+        'content_temp_id'            => "content"
 
     ]
 ];
