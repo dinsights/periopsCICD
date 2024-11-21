@@ -1069,7 +1069,7 @@ var renderDataTableOrder = function (tabid, url, columnData, assetBaseUrl, copyf
 
     var copy_img = "assets/images/copy_icon.png";
     var excel_img = "assets/images/excel_icon.png";
-    var pdf_img = "assets/images/pdf_icon.png";
+    // var pdf_img = "assets/images/pdf_icon.png";
     var csv_img = "assets/images/csv_icon.png";
     var table = $('#' + tabid).DataTable({
         "dom": '<"float-right"B><"float-right"f><"float-left"r><"clearfix">t<"float-left"i><"float-right"p><"clearfix">',
