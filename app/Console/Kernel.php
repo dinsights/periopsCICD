@@ -44,6 +44,8 @@ class Kernel extends ConsoleKernel
      
    protected function schedule(Schedule $schedule)
     {
+        
+        $schedule->command('test:message')->everyFiveMinutes();
         $currentdate = now()->format('Y-m-d');
         $currenttime = now()->format('H:i:s');
 
