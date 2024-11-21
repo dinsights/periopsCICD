@@ -143,7 +143,7 @@ class MessageLogController extends Controller
        $chat.='<div class="outgoing_msg">
         <div class="sent_msg">
           <p>'.$tick.' '.$msg->message.'</p>
-          <span class="time_date">'.$date.'</span> </div>
+          <span class="time_date">'.$date.'</span>  <span class="time_date" style="text-align:right;text-transform: capitalize; margin-right:5px;margin-top:-18px">'.$msg->status.'</span></div>
       </div>';
       }
      
