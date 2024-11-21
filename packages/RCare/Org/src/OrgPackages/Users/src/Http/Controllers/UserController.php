@@ -177,11 +177,11 @@ class UserController extends Controller {
         if($status==1){
           $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
           $update_query = Users::where('id',$id)->orderBy('id', 'desc')->update($status);
-          return "Deactive";
+          return "Deactivate";
         }else{
           $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
           $update_query = Users::where('id',$id)->orderBy('id', 'desc')->update($status);
-          return "Active";
+          return "Activate";
         }
     }
     

@@ -198,6 +198,10 @@ return [
             'required_without_all' => 'Please select at least one option.',
         ],
 
+        'password' => [
+            'required' =>'The password must be at least 8 characters, at least one uppercase, at least one lowercase letter and at least one symbol.',
+        ],
+
         'newofficevisit' => [
             'required' => 'The new office Visit field is required.'
         ],
