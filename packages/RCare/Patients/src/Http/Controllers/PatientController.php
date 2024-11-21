@@ -607,7 +607,7 @@ class PatientController extends Controller
             if (!empty($duplicateSurgeries)) {
                 $duplicateMsg = implode(', ', $duplicateSurgeries);
                 $message = $newlyAdded  
-                    ? 'Some surgeries were saved, but the following already exist: ' . $duplicateMsg 
+                    ? 'Some surgeries were saved, but the following already exists: ' . $duplicateMsg 
                     : 'The following surgeries already exist:<span style="color:red">' . $duplicateMsg.'</span>';
 
                 return response()->json([ 

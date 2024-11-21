@@ -46,7 +46,7 @@
                             <?php }?>
                             <div class="col-md-3 form-group mb-3"> 
                                 <label for="surgerydate">Surgery Date</label> 
-                                @date("surgery_date", ["id" => "surgery_date","placeholder" => "Enter Date"])              
+                                @date("surgery_date", ["id" => "filtersurgery_date","placeholder" => "Enter Date"])              
                             </div>
                             <!--div class="col-md-3 form-group mb-3">
                                 <label for="questionstatus">Questionnaire Status</label> 
@@ -54,9 +54,9 @@
                                     <option value="" selected>All</option> 
                                     <option value="1">Yes</option>
                                     <option value="0">No</option>      
-                                </select>                          
+                                </select>                           
                             </div-->
-                            <div class="col-md-3 form-group mb-3">
+                            <div class="col-md-3 form-group mb-3"> 
                                 <button type="button" class="btn btn-primary mt-4" id="filters">Search</button>
                                 <button type="button" class="btn btn-primary mt-4" id="reset">Reset</button>
                             </div>
@@ -866,7 +866,7 @@
                 var patient_id = $('#patient').val();
                 var practice_id = $('#practices').val();
                 var provider_id = $('#provider').val();
-                var surgery_date = $('#surgery_date').val();
+                var surgery_date = $('#filtersurgery_date').val();
                 var que_status = $('#questionstatus').val(); 
                 getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status);
             });
@@ -875,7 +875,7 @@
                 $('#provider').val('').trigger('change');
                 $('#patient').val('').trigger('change');
                 $('#practices').val('').trigger('change');
-                $('#surgery_date').val('');
+                $('#filtersurgery_date').val('');
                 $('#questionstatus').val('').trigger('change'); 
                 getPatientList(null,null,null,null,null);
             }); 
