@@ -26,12 +26,21 @@
             <div class="d-inline-flex mb-2 col-md-12">
                 <span><?php if($patient[0]->any_medications == 1){ echo "Yes"; }else if($patient[0]->any_medications == '0'){ echo "No"; }else{ echo ''; } ?> </span>
             </div>
-            <?php if($patient[0]->any_medications == 1){
+            <?php 
+            if ($patient[0]->any_medications == 1) {
                 echo "<b>Medication Name :</b>";
-                    foreach($medication as $med){
-                        echo $med['medications'].', ';
-                    }
-                } ?>
+                
+                $medicationList = '';
+                foreach ($medication as $med) {
+                    $medicationList .= $med['medications'] . ', ';
+                }
+                
+                // Remove the trailing comma and add a period
+                $medicationList = rtrim($medicationList, ', ') . '.';
+                echo $medicationList;
+            }
+            ?>
+
         </div>
      </div>
 </div> 
