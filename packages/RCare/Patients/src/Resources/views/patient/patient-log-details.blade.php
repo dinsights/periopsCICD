@@ -5,36 +5,29 @@
 @endsection
 
 @section('main-content')
-<div class="breadcrusmb">
-
-<div class="row">
-<div class="col-md-10">
-<h4 class="card-title mb-2">Surgery Log</h4>
-</div>
+<div class="breadcrusmb"><div class="col-md-10"><h4 class="card-title mb-2">Surgery Log</h4></div>
 <div class="row mb-4">
     <div class="col-md-12 mb-4">
-        <div class="card text-left">
+        <div class="card">
             <div class="card-body">
-            <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
-            @include('Theme::layouts.flash-message')
-            <div id ="response-msg"></div>
-            <div class="table-responsive">
-            <table id="log-list" class="display table table-striped table-bordered nowrap" style="width: 100%;font-size: small;">
-            <thead>
-            <tr> 
-            <th>Sr No.</th>
-            <th>Record date</th>
-            <th>Modified by</th>
-            <th>Action</th> 
-            </tr>
-            </thead>
-            <tbody>
-            </tbody>
-            </table>
-            </div>
+                <div class="table-responsive">
+                    <table id="log-list" class="display table table-striped table-bordered nowrap" style="width: 100%;font-size: small;">
+                    <thead>
+                    <tr> 
+                    <th>Sr No.</th>
+                    <th>Record date</th>
+                    <th>Modified by</th>
+                    <th>Action</th> 
+                    </tr>
+                    </thead> 
+                    <tbody>
+                    </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
+</div>
 </div>
 @endsection 
 
