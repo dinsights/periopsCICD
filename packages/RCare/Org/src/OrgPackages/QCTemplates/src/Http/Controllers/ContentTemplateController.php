@@ -138,17 +138,19 @@ class ContentTemplateController extends Controller
             if (sanitizeVariable($request->has('add'))) {
                 if ($request->hasFile('pdf_file')) { 
                     $uploadedFile = sanitizeVariable($request->file('pdf_file'));
-                    $docs_new_name = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME) . '_' . now()->format('YmdHis') . '.pdf';
+                    $originalName = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
+                    // Replace spaces with underscores and remove special characters
+                    $cleanName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $originalName));
+                    $docs_new_name = $cleanName . '_' . now()->format('YmdHis') . '.pdf';
                     $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
                 } else {
                     $docs_new_name = sanitizeVariable($request->input('pdf_file', ''));
                 }
-
+ 
                 $data['file_upload_path'] = $docs_new_name;
                 $data['created_by'] = session()->get('userid');
                 $data['updated_by'] = session()->get('userid');
                 $addData = ContentTemplate::create($data);
-
                 return $addData ? 'success' : response()->json(['error' => 'Failed to update template.'], 500);
             }
 
@@ -156,13 +158,16 @@ class ContentTemplateController extends Controller
             if(sanitizeVariable($request->has('edit'))) { 
                 if ($request->hasFile('pdf_file')) { 
                     $uploadedFile = sanitizeVariable($request->file('pdf_file')); // Sanitize the file input
-                    $docs_new_name = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME) . '_' . now()->format('YmdHis') . '.pdf';       
-                    $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);  // Move the new file to the public directory
+                    $originalName = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
+                    // Replace spaces with underscores and remove special characters
+                    $cleanName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $originalName));
+                    $docs_new_name = $cleanName . '_' . now()->format('YmdHis') . '.pdf';
+                    $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
                 } else {
                     $docs_new_name = sanitizeVariable($request->input('hidden_file_upload_path', '')); // Use the existing file path if no new file is uploaded
                 }
 
-                // Proceed with using $docs_new_name in database update
+                // Proceed with using $docs_new_name in database update 
                 $data['updated_by'] = session()->get('userid');
                 $data['file_upload_path'] = $docs_new_name;
 

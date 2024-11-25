@@ -139,6 +139,7 @@
             $("input").removeClass("is-invalid");
             $("select").removeClass("is-invalid");
             $('.invalid-feedback').html(''); 
+            $("#preloader").show(); 
             var formData = new FormData($('#updatetemplate-form')[0]); // Get form data
             formData.append('editorData', editor); // Append CKEditor content manually
 
@@ -178,7 +179,7 @@
                         $(".alert").show();
                         $('#updatetemplate-form')[0].reset();
                         // // CKEDITOR.instances['editor'].setData(''); // Reset CKEditor content
-                        
+                        $("#preloader").hide(); 
                         var redirect_url = "{{ route('patients-content-template') }}"; ; // Adjust based on your redirect URL
                         window.location = redirect_url;
                     }
