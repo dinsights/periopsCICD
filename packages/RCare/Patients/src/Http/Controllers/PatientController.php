@@ -569,6 +569,19 @@ class PatientController extends Controller
                                 'surgery_date' => $surgery_date,
                                 'updated_by' => session()->get('userid')
                             ]);
+                            // Log the update action in `PatientSurgeryHistory`
+                            PatientSurgeryHistory::create([
+                                'patient_id' => $patient_id,
+                                'action' => 'Update',
+                                'created_by' => session()->get('userid'),
+                                'updated_by' => session()->get('userid'),
+                                'record_date' => Carbon::now(),
+                                'changes' => json_encode([
+                                'surgery_id' => $surgery_id,
+                                'surgery_date' => $surgery_date,
+                                ])
+                            ]);
+
                            
                             $newlyAdded = true;
                         }
@@ -595,6 +608,18 @@ class PatientController extends Controller
                         'created_by' => session()->get('userid'),
                         'updated_by' => session()->get('userid'),
                         'status' => 1
+                    ]);
+                    // Log the insert action in `PatientSurgeryHistory`
+                    PatientSurgeryHistory::create([
+                        'patient_id' => $patient_id,
+                        'action' => 'Insert',
+                        'created_by' => session()->get('userid'),
+                        'updated_by' => session()->get('userid'),
+                        'record_date' => Carbon::now(),
+                        'changes' => json_encode([
+                        'surgery_id' => $surgery_id,
+                        'surgery_date' => $surgery_date,
+                        ])
                     ]);
                     
                     $newlyAdded = true;
