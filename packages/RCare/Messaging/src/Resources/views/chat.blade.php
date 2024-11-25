@@ -199,7 +199,7 @@ Message Log
           </div>
           <div class="type_msg">
             <div class="input_msg_write">
-              <input type="text" class="write_msg" id="user_message" placeholder="Type a message" />
+              <input type="text" class="write_msg pr-5" id="user_message" placeholder="Type a message" />
               <input type="hidden" name="user_id" id="user_id">
               <input type="hidden" name="user_number" id="user_number">
               <input type="hidden" name="user_name" id="user_name">
@@ -210,7 +210,7 @@ Message Log
               <input type="hidden" name="regi_mnth" id="regi_mnth" value="" >
               <button class="msg_send_btn" type="button" id="msg_send_btn"><i class="i-Paper-Plane" aria-hidden="true"></i></button>
             </div>
-          </div>
+          </div> 
         </div>
       </div>
       
