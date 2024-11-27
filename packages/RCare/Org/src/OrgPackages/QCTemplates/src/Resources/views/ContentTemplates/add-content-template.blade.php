@@ -124,6 +124,7 @@
             $("input").removeClass("is-invalid");
             $("select").removeClass("is-invalid");
             $('.invalid-feedback').html(''); 
+            $("#preloader").show();
             // Create a new FormData object for file upload support
             var formData = new FormData($('#saveccmtemplate-form')[0]);
             var editor = $("#editor").val();
@@ -158,7 +159,8 @@
                         $(".alert").removeClass('alert-danger').addClass('alert-success').show();
                         $(".user-msg").text("Template data added successfully!");
                         $('#saveccmtemplate-form')[0].reset();
-                        $('#editorError').hide();
+                        $('#editorError').hide(); 
+                        $("#preloader").hide(); 
                         // Redirect logic
                         var redirect_url = "{{ route('patients-content-template') }}"; // Adjust as needed
                         window.location = redirect_url;
@@ -167,7 +169,7 @@
                 error: function (request) {
                     console.log(request.responseJSON.errors);
                     var errors = request.responseJSON.errors;
-                    // var error = request.responseJSON.error;
+                    // var error = request.responseJSON.error; 
  
                     // General error handler for form fields
                     $.each(errors, function(key, value) {

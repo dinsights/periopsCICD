@@ -53,27 +53,50 @@ class SchedulerTest extends Command
         $patient_name = $patient_details->fname . ' ' . $patient_details->lname . ' ' . $patient_details->suffix;
         $mob = $patient_details->mob ?? '(766) 652-5828';
         $country_code = $patient_details->country_code ?? '+91';
-            // Get the content template from the database
-            $take_content_template = DB::table('ren_core.content_templates')
-                ->where('id', $content_temp_id)
-                ->value('content');
+         // Get the content template from the database
+        $templateData = DB::table('ren_core.content_templates')
+            ->where('id', $content_temp_id)
+            ->select('content', 'file_upload_path')
+            ->first();
 
+        // if ($templateData) {
             // Decode the content JSON to extract the message
-            $templateData = json_decode($take_content_template, true);
+            $content = json_decode($templateData->content, true);
 
-            // Access the 'message' field and clean it up
-            $message = isset($templateData['message']) ? $templateData['message'] : '';
+            // Extract the message and clean it up
+            $message = isset($content['message']) ? $content['message'] : '';
 
             // Remove HTML tags and clean up the message
             $cleanMessage = strip_tags($message);
 
             // Remove any remaining HTML entities like &nbsp;
-            $cleanMessage = str_replace('&nbsp;', ' ', $cleanMessage);
+            $cleanMessage = str_replace('&nbsp;', ' ', $cleanMessage); 
 
             // Replace [patient_name] placeholder with actual patient name
             $msg_with_name = str_replace('[patient_name]', $patient_name, $cleanMessage);
 
+            // Get the file upload path 
+            $fileUploadPath = $templateData->file_upload_path;
 
+            // Base URL (you can customize this if needed)
+            $baseURL = url('/');
+
+          
+            // Append the encoded file upload path to the message with the base URL
+            $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
+
+            // Display or use the final message as needed
+            echo nl2br($finalMessage); // Use nl2br() to preserve line breaks in HTML 
+
+
+            // Debug or process further 
+        //     dd($finalMessage); 
+        // } else {
+        //     // Handle case where the template is not found
+        //     dd('Content template not found.');
+        // }
+
+ 
         $take_template_decision_tree = DB::select("
             SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
             FROM ren_core.questionnaire_templates qt
@@ -94,13 +117,13 @@ class SchedulerTest extends Command
 			
         if (empty($take_template_decision_tree)) {
             return 'Please add a template for this surgery.';
-        }
+        } 
 
         $temp_id = $take_template_decision_tree[0]->question_id ?? 0;
         $url = url('/questionnaire/' . $patientId . '/' . $temp_id);
-        
+         
         // Prepare your final message with the URL
-        $clean_text_message = "$msg_with_name $url";
+        $clean_text_message = "$finalMessage $url";
 
         if (empty($country_code) || empty($mob)) {
             return 'Please add the contact number with country code for Question Link.';

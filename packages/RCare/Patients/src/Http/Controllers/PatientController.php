@@ -542,9 +542,9 @@ class PatientController extends Controller
                 $base_url = strtolower(URL::to('/'));
                 $enroll_tex = "Hello " . $patient[0]->fname . " " . $patient[0]->lname . ", this message is from the Periop Ortho Team. Please click the link below to verify your identity and consent to our services.\n\n" . $base_url . "/enrollment_consent/" . $patient_id;
                 $mob = $patient[0]->country_code.''.$patient[0]->mob;
-                sendTextMessage($mob, $enroll_tex, $patient_id, 8, 0);
+                sendTextMessage($mob, $enroll_tex, $patient_id, 8, 0); 
             }
-
+ 
             foreach ($surgery_ids as $key => $surgery_id) {
                 $surgery_date = $surgery_dates[$key] ? $surgery_dates[$key] . ' 00:00:00' : null;
 
@@ -569,6 +569,19 @@ class PatientController extends Controller
                                 'surgery_date' => $surgery_date,
                                 'updated_by' => session()->get('userid')
                             ]);
+                            // Log the update action in `PatientSurgeryHistory`
+                            PatientSurgeryHistory::create([
+                                'patient_id' => $patient_id,
+                                'action' => 'Update',
+                                'created_by' => session()->get('userid'),
+                                'updated_by' => session()->get('userid'),
+                                'record_date' => Carbon::now(),
+                                'changes' => json_encode([
+                                'surgery_id' => $surgery_id,
+                                'surgery_date' => $surgery_date,
+                                ])
+                            ]);
+
                            
                             $newlyAdded = true;
                         }
@@ -595,6 +608,18 @@ class PatientController extends Controller
                         'created_by' => session()->get('userid'),
                         'updated_by' => session()->get('userid'),
                         'status' => 1
+                    ]);
+                    // Log the insert action in `PatientSurgeryHistory`
+                    PatientSurgeryHistory::create([
+                        'patient_id' => $patient_id,
+                        'action' => 'Insert',
+                        'created_by' => session()->get('userid'),
+                        'updated_by' => session()->get('userid'),
+                        'record_date' => Carbon::now(),
+                        'changes' => json_encode([
+                        'surgery_id' => $surgery_id,
+                        'surgery_date' => $surgery_date,
+                        ])
                     ]);
                     
                     $newlyAdded = true;
@@ -654,10 +679,13 @@ class PatientController extends Controller
                 $btn = '';
 
                 // Check if surgery date is in the future for 'edit' action icon
-                if ($row->surgery_date >= now()) {
-                    $btn .= '<i id="editId" class="i-Pen-4" onclick="editFunction('.$row->id.')" title="Edit Surgery" style="color: #2cb8ea; cursor: pointer;"></i> ';
+                if (!empty($row->surgery_date)) {
+                    $surgeryDate = Carbon::parse($row->surgery_date);
+                    
+                    if ($surgeryDate->isToday() || $surgeryDate->isFuture()) {
+                        $btn .= '<i id="editId" class="i-Pen-4" onclick="editFunction('.$row->id.')" title="Edit Surgery" style="color: #2cb8ea; cursor: pointer;"></i> ';
+                    }
                 }
-
                 // Always show the 'delete' action icon
                 $btn .= '<i id="deleteId" class="i-Close" onclick="deleteFunction('.$row->id.')" title="Delete Surgery" style="color: red; cursor: pointer;"></i>';
 
