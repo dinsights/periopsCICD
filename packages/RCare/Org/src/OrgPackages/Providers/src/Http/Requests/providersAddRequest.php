@@ -43,15 +43,15 @@ class providersAddRequest extends FormRequest
                 'password' => [
                     'required',
                     'confirmed',
-                    Password::min(8)
-                        ->mixedCase()
+                    Password::min(8) 
+                        ->mixedCase() 
                         ->numbers()
                         ->symbols(),
                 ],
                 // 'role'                  => 'required|integer',
                 'country_code'          => 'required',
                 // 'dob'                   => 'nullable',
-                'phone'                 => 'required',Rule::unique('ren_core.users', 'number'),
+                'phone'                 => 'required|regex:/^\(\d{3}\) \d{3}-\d{4}$/',Rule::unique('ren_core.users', 'number'),
                 // 'gender'                => 'nullable',
             ]
         );

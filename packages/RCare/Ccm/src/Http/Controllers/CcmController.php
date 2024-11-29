@@ -83,7 +83,8 @@ use Session;
 use Twilio\Rest\Client;
 use Twilio\Jwt\ClientToken;
 use Mail;
-
+use URL; 
+ 
 use Inertia\Inertia;
 
 
@@ -4424,7 +4425,8 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
     }
 
     public function getCallScriptsById(Request $request)
-    {
+    {   
+        $base_url = strtolower(URL::to('/')); 
         $uid     = sanitizeVariable($request->uid);
         $id      = sanitizeVariable($request->id);
         $scripts = ContentTemplate::where('id', $id)->where('status', 1)->get(); //
@@ -4432,10 +4434,18 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
         $usnumber = sanitizeVariable($request->contact_number);
         $provider_name = $patient[0]->providers['f_name']. ' '.$patient[0]->providers['l_name'];
         $practice_name = empty($patient[0]->practice['name']) ? '' : $patient[0]->practice['name'];
-        $intro = get_object_vars(json_decode($scripts[0]->content));
-        $replace_provider = str_replace("[provider]", $provider_name, $intro['message']);
+        
+        $replace_questionnaire_link = 'File Path - '. $base_url.'/'.$scripts[0]->file_upload_path; 
+        
+        if(!empty($scripts[0]->file_upload_path)){
+            $intro = get_object_vars(json_decode($scripts[0]->content));
+            $msg = $intro['message'] . $replace_questionnaire_link;
+        }else{
+            $intro = get_object_vars(json_decode($scripts[0]->content));
+            $msg = $intro['message'];
+        } 
+        $replace_provider = str_replace("[provider]", $provider_name, $msg);
         $replace_practice_name = str_replace("[practice_name]", $practice_name, $replace_provider);
-        //$replace_questionnaire_link = $base_url.'/questionnaire/'.$uid.'/1101'; 
         $replace_user = str_replace("[users_name]", Session::get('f_name') . " " . Session::get('l_name'), $replace_practice_name);
         $replace_pt = str_replace("[patient_name]", $patient[0]->fname . ' ' . $patient[0]->lname, $replace_user);
         $replace_id = str_replace("[patientid]", $patient[0]->id, $replace_pt);

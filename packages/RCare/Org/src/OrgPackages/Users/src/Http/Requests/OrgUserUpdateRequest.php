@@ -37,7 +37,7 @@ class OrgUserUpdateRequest extends FormRequest
                 // 'report_to'             => 'required|integer',
                 // 'status'                => 'required|integer', 
                 'country_code'          => 'required',
-                'number'                => 'required',Rule::unique('ren_core.users', 'number')->ignore($request->id, 'id'),
+                'number'                => 'required|regex:/^\(\d{3}\) \d{3}-\d{4}$/',Rule::unique('ren_core.users', 'number')->ignore($request->id, 'id'),
                 'dob'                   => 'nullable',
                 'gender'                => 'nullable',
                /* 'practice__id'          => 'required',*/

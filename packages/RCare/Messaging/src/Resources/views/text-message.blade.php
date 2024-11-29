@@ -54,6 +54,7 @@ if($consent_to_text == '1' && $assign_message == '1' && $consent_to_Enroll == '1
    <div class="col-md-12 form-group mb-3">
       <label><b>Content</b><span class="error">*</span></label>
       <textarea name="message" class="form-control" id="ccm_content_area" style="padding: 5px;width: 47em;min-height: 5em;overflow: auto;height: 87px;}"></textarea>
+      <div class="invalid-feedback"></div> 
    </div>
 </div>
 <!--div class="row">

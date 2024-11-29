@@ -23,8 +23,7 @@
             <div class="card">
                 <div class="card-body">
                     <div id="errorMsg"></div>
-                    @include('Messaging::text-message')
-                    
+                    @include('Messaging::text-message')              
                 </div>
                 <div class="card-footer">
                     <div class="mc-footer">

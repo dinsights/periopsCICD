@@ -33,6 +33,11 @@ class SchedulerTest extends Command
         $content_temp_id = $this->argument('content_temp_id');
         $que_temp_id = $this->argument('que_temp_id');
 
+
+        // Validate and handle null or empty que_temp_id
+        $que_temp_id = !empty($que_temp_id) && $que_temp_id !== 'null' ? $que_temp_id : null;
+
+
         $patient_details = Patients::where('pid', $patientId)->where('status', 1)->first();
 
         if (!$patient_details) {
@@ -77,14 +82,16 @@ class SchedulerTest extends Command
 
             // Get the file upload path 
             $fileUploadPath = $templateData->file_upload_path;
+            if(!empty($fileUploadPath)){
+                // Base URL (you can customize this if needed)
+                $baseURL = url('/');
+                // Append the encoded file upload path to the message with the base URL
+                $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
+            }else{
+                $finalMessage = $msg_with_name;
+            }
 
-            // Base URL (you can customize this if needed)
-            $baseURL = url('/');
-
-          
-            // Append the encoded file upload path to the message with the base URL
-            $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
-
+            
             // Display or use the final message as needed
             echo nl2br($finalMessage); // Use nl2br() to preserve line breaks in HTML 
 
@@ -96,37 +103,42 @@ class SchedulerTest extends Command
         //     dd('Content template not found.');
         // }
 
- 
-        $take_template_decision_tree = DB::select("
-            SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
-            FROM ren_core.questionnaire_templates qt
-            JOIN patients.patient_new p ON p.pid = ?
-            JOIN patients.patient_surgery pss ON p.pid = pss.patient_id
-            WHERE p.pid = ?
-            and qt.id = ?
-              AND p.enrollment_consent = 1
-              and p.status = 1
-              and qt.status = 1
-              and pss.status = 1
-              AND p.text_consent = 1
-              AND pss.surgery_id = qt.surgery
-              AND DATE(pss.surgery_date) > CURRENT_DATE
-            ORDER BY pss.surgery_date ASC
-            LIMIT 1
-        ", [$patientId, $patientId, $que_temp_id]);
-			
-        if (empty($take_template_decision_tree)) {
-            return 'Please add a template for this surgery.';
-        } 
+        // Query for decision tree if que_temp_id is not null
+        if (!empty($que_temp_id) && $que_temp_id!=null) {
+            $take_template_decision_tree = DB::select("
+                SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
+                FROM ren_core.questionnaire_templates qt
+                JOIN patients.patient_new p ON p.pid = ?
+                JOIN patients.patient_surgery pss ON p.pid = pss.patient_id
+                WHERE p.pid = ?
+                AND qt.id = ?
+                AND p.enrollment_consent = 1
+                AND p.status = 1
+                AND qt.status = 1
+                AND pss.status = 1
+                AND p.text_consent = 1
+                AND pss.surgery_id = qt.surgery
+                AND DATE(pss.surgery_date) > CURRENT_DATE
+                ORDER BY pss.surgery_date ASC
+                LIMIT 1
+            ", [$patientId, $patientId, $que_temp_id]);
 
-        $temp_id = $take_template_decision_tree[0]->question_id ?? 0;
-        $url = url('/questionnaire/' . $patientId . '/' . $temp_id);
-         
-        // Prepare your final message with the URL
-        $clean_text_message = "$finalMessage $url";
+            if (empty($take_template_decision_tree)) {
+                return 'Please add a template for this surgery.';
+            }
+
+            $temp_id = $take_template_decision_tree[0]->question_id ?? 0;
+            $url = url('/questionnaire/' . $patientId . '/' . $temp_id);
+            // Prepare your final message with the URL
+            $clean_text_message = "$finalMessage $url";
+        } else {
+            
+            // Prepare your final message
+            $clean_text_message = $finalMessage;
+        }         
 
         if (empty($country_code) || empty($mob)) {
-            return 'Please add the contact number with country code for Question Link.';
+            Log::info( 'Please add the contact number with country code for Questionnaire to be sent.');
         } else {
             $receiverNumber = $country_code . $mob;
             $text_message = $clean_text_message;
