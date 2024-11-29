@@ -892,6 +892,8 @@ class PatientController extends Controller
     $data     = DB::select("SELECT patients.generate_patient_uid('" . $fname . "' , '" . $dob . "', '" . $lname . "') AS id");
     $uid      = $data[0]->id; 
     $patient_id = $uid;
+    $surgery_id = sanitizeVariable($request->surgery_id);
+    $surgery_date = sanitizeVariable($request->surgery_date);
     // DB::beginTransaction();
     // try{
             $patient_data = array(
@@ -919,6 +921,29 @@ class PatientController extends Controller
             $base_url = strtolower(URL::to('/'));
 
             $patient_id = $patient->pid;
+            if(!empty($surgery_id)){ 
+                 // Create the surgery data if it doesn't exist
+                    PatientSurgery::create([
+                        'patient_id' => $patient_id,
+                        'surgery_id' => $surgery_id,
+                        'surgery_date' => $surgery_date,
+                        'created_by' => session()->get('userid'),
+                        'updated_by' => session()->get('userid'),
+                        'status' => 1
+                    ]);
+                    // Log the insert action in `PatientSurgeryHistory`
+                    PatientSurgeryHistory::create([
+                        'patient_id' => $patient_id,
+                        'action' => 'Insert',
+                        'created_by' => session()->get('userid'),
+                        'updated_by' => session()->get('userid'),
+                        'record_date' => Carbon::now(),
+                        'changes' => json_encode([
+                        'surgery_id' => $surgery_id,
+                        'surgery_date' => $surgery_date,
+                        ])
+                    ]);
+            }
 
             $phoneNumber = $country_code.''.$mob;
             $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - Perioportho.com/privacy-policy';//'.$base_url.'/privacy-policy.';

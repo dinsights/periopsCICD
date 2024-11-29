@@ -125,7 +125,7 @@
         <?php //dd(session()->get('role'));?>
         <div class="row"> 
         <input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
-        <?php if(session()->get('role')!=2){?>
+        <?php if(session()->get('role')!=1){?>
             <div class="col-md-6 form-group mb-3">
             <label for="practicename"><span class="error">*</span> Clinic</label>
                 @selectpracticespcp("practice_id", ["id" => "practices_inside_drp"]) 
@@ -177,6 +177,22 @@
             @email("email", ["id" => "email", "class" => "email"])
             </div>
             </div>
+            <?php if(session()->get('role') =='2'){?>
+            <div class="separator-breadcrumb border-top"></div>  
+            <h5>Surgery Details</h5>
+            <div class="separator-breadcrumb border-top"></div>   
+            <div class="row">
+            <div class="col-md-6 form-group mb-3">
+            <label for="surgeryname">Surgery Name</label>
+            @selectsurgery("surgery_id",["id" =>"surgery_name","placeholder" => "Enter Surgery Name"])
+            </div> 
+            <div class="col-md-6 form-group mb-3">
+            <label for="surgerydate">Surgery Date</label>
+            @date("surgery_date", ["placeholder" => "Enter Date","id"=>"surgery_date"])
+            </div> 
+
+            </div>
+            <?php }?>
             <div class="row" style="display:none">
             <div class="col-12">
             <div class="form-group">
