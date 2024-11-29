@@ -34,7 +34,7 @@ class OrgUserAddRequest extends FormRequest
                 // 'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email',
                 // 'role'                  => 'required|integer',
                 'country_code'          => 'required',
-                'number'                => 'required',Rule::unique('ren_core.users', 'number'),
+                'number'                => 'required|regex:/^\(\d{3}\) \d{3}-\d{4}$/',Rule::unique('ren_core.users', 'number'),
                 'dob'                   => 'nullable',
                 'gender'                => 'nullable',
                 'email' => [

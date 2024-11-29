@@ -1434,15 +1434,76 @@
         return $content;
     }
 
-    function getSavedQuestion($module_id, $patientId, $step_id, $componentId){
-        $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)->where('module_id', $module_id)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
+    // by distinct date
+    // function getSavedQuestion($module_id, $patientId, $step_id, $componentId){
+    //     $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)->where('module_id', $module_id)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
         
 
+    //     $distinctDates = [];
+    //     foreach ($genQuestion as $key => $value) {
+    //         $dateOnly = explode(' ', $value['created_at'])[0];
+    //         if (!in_array($dateOnly, $distinctDates)) {
+    //                     $distinctDates[] = $dateOnly;
+    //         }
+    //     }
+    //     $content = '';
+    //     //$content = "<div class='card'><div class='card-body'>";
+    //     //$content = $content . '<div class="container">';
+    //     $id = 1;
+    //     $class = '';
+    //     foreach($distinctDates as $date){
+    //         if($id == 1){
+    //             $class = 'show';
+    //         }
+    //         $content = $content . '<div  id="accordion">';
+    //         $content = $content . '<div class="card">';
+    //         $content = $content . '<div class="card-header">';
+    //         $content = $content . '<a class="card-link" data-toggle="collapse" href="#collapse'.$id.'">'.$date.'</a>';
+    //         $content = $content . '</div>';
+    //         $content = $content . '<div id="collapse'.$id.'" class="collapse '.$class.'" data-parent="#accordion">';
+    //         $content = $content . '<div class="card-body">';
+    //         foreach ($genQuestion as $key => $value) {
+    //            $dateExist =  explode(' ', $value['created_at'])[0];
+    //            if($date == $dateExist){
+    //                 $editGq = json_decode($value['template']);
+    //                 foreach($editGq as $key => $val){
+    //                     $content = $content . '<div class="mb-4 radioVal" >';
+    //                     $content = $content . '<label for="are-you-in-pain" class="col-md-12"><b>'.$key.' '.$val->qs->q.'</b></label>';
+    //                     if(property_exists($val->qs, 'opt')){
+    //                         $rendOption = renderSQ($val->qs->opt);
+    //                         $content = $content . $rendOption;
+    //                     }
+    //                     $content = $content . '</div>';
+    //                  }
+    //                  $content = $content . '<hr>';
+    //            }
+    //         }
+
+    //         $content = $content . '</div></div>';
+    //         $content = $content . '</div>';
+    //         $content = $content . '</div> ';
+    //         $id++;
+    //     }
+        
+    //     //$content = $content . '</div>';
+    //     //$content = $content . '</div></div>';
+    //     echo $content;
+    // }
+
+     function getSavedQuestion($module_id, $patientId, $step_id, $componentId){
+        $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)
+        ->where('module_id', $module_id)->where('contact_via', 'decisiontree')
+        // ->where('step_id', 0)
+        ->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))
+        ->whereYear('updated_at', date('Y'))->orderBy('id','desc')->get(); 
+        
         $distinctDates = [];
         foreach ($genQuestion as $key => $value) {
-            $dateOnly = explode(' ', $value['created_at'])[0];
-            if (!in_array($dateOnly, $distinctDates)) {
-                        $distinctDates[] = $dateOnly;
+            // $dateOnly = explode(' ', $value['created_at'])[0];
+            
+            $dateTimeOnly = $value['created_at']; 
+            if (!in_array($dateTimeOnly, $distinctDates)) {
+                        $distinctDates[] = $dateTimeOnly;
             }
         }
         $content = '';
@@ -1462,9 +1523,10 @@
             $content = $content . '<div id="collapse'.$id.'" class="collapse '.$class.'" data-parent="#accordion">';
             $content = $content . '<div class="card-body">';
             foreach ($genQuestion as $key => $value) {
-               $dateExist =  explode(' ', $value['created_at'])[0];
-               if($date == $dateExist){
-                    $editGq = json_decode($value['template']);
+            //    $dateExist =  explode(' ', $value['created_at'])[0];
+               $dateTimeExist =  $value['created_at'];
+               if($date == $dateTimeExist){ 
+                    $editGq = json_decode($value['template']);  
                     foreach($editGq as $key => $val){
                         $content = $content . '<div class="mb-4 radioVal" >';
                         $content = $content . '<label for="are-you-in-pain" class="col-md-12"><b>'.$key.' '.$val->qs->q.'</b></label>';
