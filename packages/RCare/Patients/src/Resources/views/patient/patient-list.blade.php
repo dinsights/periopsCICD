@@ -177,6 +177,22 @@
             @email("email", ["id" => "email", "class" => "email"])
             </div>
             </div>
+            <?php if(session()->get('role') =='2'){?>
+            <div class="separator-breadcrumb border-top"></div>  
+            <h5>Surgery Details</h5>
+            <div class="separator-breadcrumb border-top"></div>   
+            <div class="row">
+            <div class="col-md-6 form-group mb-3">
+            <label for="surgeryname">Surgery Name</label>
+            @selectsurgery("surgery_id",["id" =>"surgery_regi_name","placeholder" => "Enter Surgery Name"])
+            </div> 
+            <div class="col-md-6 form-group mb-3">
+            <label for="surgerydate">Surgery Date</label>
+            @date("surgery_date", ["placeholder" => "Enter Surgery Date","id"=>"surgery_regi_date"])
+            </div> 
+
+            </div>
+            <?php }?>
             <div class="row" style="display:none">
             <div class="col-12">
             <div class="form-group">
@@ -353,7 +369,7 @@
     </div>
     <div class="col-md-5  form-group mb-3">            
     <label for="description">Date<span class='error'>*</span></label>
-    @date("surgery_date[]", ["placeholder" => "Enter Date","id"=>"surgery_date"])
+    @date("surgery_date[]", ["placeholder" => "Enter Surgery Date","id"=>"surgery_date"])
     </div>     
     </div>
     <div class="col-md-12 form-group mb-3" id="append_surgeries"></div>
@@ -415,7 +431,7 @@
                     <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="send_question_patient_name"></span></div>
                 </div>
             </div>
-            <div class="form-group">
+            <div class="form-group"> 
                 <div class="row">
                     <div class="col-md-12  form-group mb-3 pl-3">            
                     <label for="name">Question</label><span class='error'>*</span>

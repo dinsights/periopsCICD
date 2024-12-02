@@ -699,6 +699,23 @@ return [
             'mimes' => 'Only PDF files are allowed.',
             'max' => 'The PDF file size must not exceed 10 MB.',
         ],
+
+        'surgery_id' =>[
+            'required_with' => 'The surgery field is required when surgery date is provided.' 
+        ],
+
+        'surgery_id' =>[
+            'not_in' => 'Please select a valid surgery.'
+        ],
+       
+        'surgery_date' =>[ 
+            'required_with' => 'Surgery date is required when surgery is selected.' 
+        ],
+
+
+        // surgery_id.required_with' => 'Surgery name is required when surgery date is provided',
+        // 'surgery_date.required_with' => 'Surgery date is required when surgery is selected',
+        // 'surgery_date.after_or_equal' => 'Surgery date must be today or a future date',
         
 
         // 'mob' => [
