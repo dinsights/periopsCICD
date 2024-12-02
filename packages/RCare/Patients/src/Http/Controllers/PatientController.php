@@ -558,6 +558,7 @@ class PatientController extends Controller
                             ->where('surgery_date', $surgery_date)
                             ->where('patient_id', $patient_id)
                             ->where('id', '!=', $hidden_edit_surgery_id)
+                            ->where('status',1)
                             ->exists();
 
                         if ($duplicateCheck) {
@@ -594,6 +595,7 @@ class PatientController extends Controller
                     ->where('surgery_id', $surgery_id)
                     ->where('surgery_date', $surgery_date)
                     ->where('patient_id', $patient_id)
+                    ->where('status',1)
                     ->first();
 
                 if ($existingSurgery) {
@@ -865,7 +867,7 @@ class PatientController extends Controller
  
  
     public function savepatientRegistration(PatientAddRequest $request) { //
-    if(session()->get('role')!=2){
+    if(session()->get('role')!=2){ 
         $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
         $practice_id = sanitizeVariable($request->practice_id);
     }else{ 
@@ -875,7 +877,7 @@ class PatientController extends Controller
         $practice_id = $get_phy_prac[0]->practice_id;
     }
     $get_practice_name =  Practices::where('id',$practice_id)->get();
-    // dd($get_practice_name);
+    
     $fname =  sanitizeVariable($request->fname);
     $lname =  sanitizeVariable($request->lname);
     $mname =  sanitizeVariable($request->mname);
@@ -894,8 +896,8 @@ class PatientController extends Controller
     $patient_id = $uid;
     $surgery_id = sanitizeVariable($request->surgery_id);
     $surgery_date = sanitizeVariable($request->surgery_date);
-    // DB::beginTransaction();
-    // try{
+    DB::beginTransaction();
+    try{
             $patient_data = array(
                 'fname'                      => $fname, 
                 'mname'                      => $mname,
@@ -943,17 +945,17 @@ class PatientController extends Controller
                         'surgery_date' => $surgery_date,
                         ])
                     ]);
-            }
+            } 
 
             $phoneNumber = $country_code.''.$mob;
             $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - Perioportho.com/privacy-policy';//'.$base_url.'/privacy-policy.';
             sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
-            // DB::commit();
-            // // return response(['patient_id' =>$patient_id]);
-        // } catch (\Exception $ex) {
-        //     DB::rollBack();
-        //     return response(['message' => 'Something went wrong, please try again or contact administrator.!!'], 406);
-        // }
+            DB::commit();
+            // return response(['patient_id' =>$patient_id]);
+        } catch (\Exception $ex) {
+            DB::rollBack(); 
+            return response(['message' => 'Something went wrong, please try again or contact administrator.!!'], 406);
+        }
 
     }
     

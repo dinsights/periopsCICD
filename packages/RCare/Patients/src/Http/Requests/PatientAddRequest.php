@@ -29,9 +29,9 @@ class PatientAddRequest extends FormRequest
             "provider_id" => "nullable|required_if:role,1",
             "practice_id" => "nullable|required_if:role,1",
             "suffix" => "nullable|min:2|regex:/^[\pL\s\- ._]+$/u",
-            "fname" => "required|max:35|regex:/^[\pL\s\- ._]+$/u",
+            "fname" => "required|max:35|regex:/^[\pL\s\- ._]+$/u", 
             "mname" => "nullable|max:35|regex:/^[\pL\s\- ._]+$/u",
-            "lname" => "required|max:35|regex:/^[\pL\s\- ._]+$/u",
+            "lname" => "required|max:35|regex:/^[\pL\s\- ._]+$/u", 
             "country_code" => "required",
 
             // Conditional uniqueness on 'mob' based on patient status
@@ -58,7 +58,13 @@ class PatientAddRequest extends FormRequest
             "city" => "nullable|max:35",
             "state" => "nullable|max:35",
             "zipcode" => "nullable|digits_between:5,10|numeric",
-        ];
+            // "surgery_id" => "required_if:surgery_date", // surgery_id is required if surgery_date is present
+            "surgery_date" => "nullable|date|after_or_equal:today", // surgery_date is required if surgery_id is present
+
+        // 'surgery_id' => 'nullable|required_with:surgery_date|not_in:0,""|exists:surgeries,id',
+        // 'surgery_date' => 'nullable|required_with:surgery_id|date|after_or_equal:today',
+        ]; 
+            
     }
 
 
