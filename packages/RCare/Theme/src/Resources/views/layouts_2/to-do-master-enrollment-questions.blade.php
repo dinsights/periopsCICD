@@ -7,7 +7,9 @@
 
     <!-- Bootstrap CSS -->
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico')}}">
+    <link rel="stylesheet" href="{{ asset('assets/styles/external-css/fonts-googleapis.css')}}">
+    
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -53,27 +55,30 @@
             margin-top: 5px;
         } */
 
-         .medications-container {
-            margin-top: 10px;
-        }
-
-        .medications-container input {
-            display: block;
-            margin-bottom: 5px;
-            padding: 5px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .medications-container .button-container {
+        .medication-input {
             display: flex;
-            justify-content: space-between;
-            margin-top: 5px;
+            align-items: center;
+            margin-bottom: 10px;
         }
 
-        .medications-container button {
-            padding: 5px 10px;
+        .medication-input input {
+            flex: 1;
+            padding: 5px;
+            margin-right: 10px;
         }
+
+        .plus-icon, .remove-icon {
+            font-size: 20px;
+            color: #007bff;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .plus-icon:hover, .remove-icon:hover {
+            color: #0056b3;
+        }
+
+
 
         .submit-btn {
             display: inline-block;
@@ -168,11 +173,12 @@
                     <div id="medication-inputs">
                         <div class="medication-input">
                             <input type="text" name="medications[]" placeholder="Enter medication name">
-                            <button type="button" onclick="removeSpecificInput(this)" class="remove-btn">Remove</button>
+                            <i class="fas fa-minus-circle remove-icon" style ="color:red" onclick="removeSpecificInput(this)" title="Remove Medication"></i>
                         </div>
+
                     </div>
                     <div class="button-container">
-                        <button type="button" onclick="addMedicationInput()">Add</button>
+                        <i class="fas fa-plus-circle plus-icon" id="plus_icon_medication_btn" onclick="addMedicationInput()" title="Add Medication"></i>
                     </div>
                 </div>
 
@@ -184,6 +190,9 @@
             </div>
         </form>
     </div>
+
+    <!-- Add this in the <head> section -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
     <!-- Bootstrap JS and dependencies (optional) -->
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
@@ -218,7 +227,7 @@
 
         newInputDiv.innerHTML = `
             <input type="text" name="medications[]" placeholder="Enter medication name">
-            <button type="button" onclick="removeSpecificInput(this)" class="remove-btn">Remove</button>
+            <i class="fas fa-minus-circle remove-icon" style ="color:red" onclick="removeSpecificInput(this)" title="Remove Medication"></i>
         `;
 
         medicationInputs.appendChild(newInputDiv);
@@ -239,7 +248,7 @@
 
     function updateRemoveButtons() {
         const medicationInputs = document.getElementById("medication-inputs");
-        const removeButtons = medicationInputs.querySelectorAll(".remove-btn");
+        const removeButtons = medicationInputs.querySelectorAll(".remove-icon");
 
         // Show "Remove" button only if there is more than one input
         removeButtons.forEach(button => {
