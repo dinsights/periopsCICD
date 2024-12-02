@@ -48,9 +48,9 @@ class Kernel extends ConsoleKernel
         $schedule->command('test:message')->everyFiveMinutes();
         $currentdate = now()->format('Y-m-d');
         $currenttime = now()->format('H:i:s');
-
+        
         $schedulerDataList = DB::table('ren_core.scheduler')
-            ->leftjoin('patients.patient_surgery', function ($join) {
+            ->join('patients.patient_surgery', function ($join) {
                 $join->on('ren_core.scheduler.day_before_surgery', '=', DB::raw('(date(patients.patient_surgery.surgery_date) - CURRENT_DATE)'));
             })
 			 ->leftjoin('ren_core.questionnaire_templates', function ($join) {
@@ -65,11 +65,14 @@ class Kernel extends ConsoleKernel
                 'ren_core.scheduler.time_of_execution',
                 'ren_core.scheduler.day_before_surgery',
             ])
-            ->distinct()
+            ->distinct() 
             ->where('ren_core.scheduler.status',1)
             ->whereNotNull('ren_core.scheduler.content_temp_id')
             ->whereNotNull('ren_core.scheduler.day_before_surgery')
+            ->whereNotNull('patients.patient_surgery.surgery_date')
+            ->whereNotNull('patients.patient_surgery.surgery_id')
             ->get();
+
         foreach ($schedulerDataList as $schedulerData) {
             $id = $schedulerData->id;
             $patient_id = $schedulerData->patient_id;
