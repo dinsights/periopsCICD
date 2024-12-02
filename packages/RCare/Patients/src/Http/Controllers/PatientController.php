@@ -681,13 +681,12 @@ class PatientController extends Controller
                 $btn = '';
 
                 // Check if surgery date is in the future for 'edit' action icon
-                if (!empty($row->surgery_date)) {
+                // if (!empty($row->surgery_date)) { 
                     $surgeryDate = Carbon::parse($row->surgery_date);
-                    
-                    if ($surgeryDate->isToday() || $surgeryDate->isFuture()) {
+                    if ($surgeryDate->isToday() || $surgeryDate->isFuture() || empty($row->surgery_date)) {
                         $btn .= '<i id="editId" class="i-Pen-4" onclick="editFunction('.$row->id.')" title="Edit Surgery" style="color: #2cb8ea; cursor: pointer;"></i> ';
                     }
-                }
+                // }
                 // Always show the 'delete' action icon
                 $btn .= '<i id="deleteId" class="i-Close" onclick="deleteFunction('.$row->id.')" title="Delete Surgery" style="color: red; cursor: pointer;"></i>';
 
@@ -923,7 +922,7 @@ class PatientController extends Controller
             $base_url = strtolower(URL::to('/'));
 
             $patient_id = $patient->pid;
-            if(!empty($surgery_id)){ 
+            // if(!empty($surgery_id)){ 
                  // Create the surgery data if it doesn't exist
                     PatientSurgery::create([
                         'patient_id' => $patient_id,
@@ -945,7 +944,7 @@ class PatientController extends Controller
                         'surgery_date' => $surgery_date,
                         ])
                     ]);
-            } 
+            // } 
 
             $phoneNumber = $country_code.''.$mob;
             $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - Perioportho.com/privacy-policy';//'.$base_url.'/privacy-policy.';

@@ -152,7 +152,7 @@
                 </div>
             </div>
             
-             <div class="question">
+            <div class="question">
                 <label>Are you currently taking any medications?</label>
                 <div class="options">
                     <label>
@@ -166,16 +166,17 @@
                 </div>
                 <div id="medications-container" class="medications-container" style="display:none;">
                     <div id="medication-inputs">
-                        <input type="text" name="medications[]" placeholder="Enter medication name">
+                        <div class="medication-input">
+                            <input type="text" name="medications[]" placeholder="Enter medication name">
+                            <button type="button" onclick="removeSpecificInput(this)" class="remove-btn">Remove</button>
+                        </div>
                     </div>
                     <div class="button-container">
                         <button type="button" onclick="addMedicationInput()">Add</button>
-                        <button type="button" onclick="removeMedicationInput()">Remove</button> <!-- This button is hidden when there's only one input -->
                     </div>
-
                 </div>
-            </div>
 
+            </div>
             </div>
 
             <div class="submit-btn-container">
@@ -190,64 +191,66 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
     <script>
-        // Function to show/hide medication input container
-        function toggleMedications(isTaking) {
-            const container = document.getElementById('medications-container');
-            if (isTaking) {
-                container.style.display = 'block';  // Show container if Yes is selected
-                toggleRemoveButton(); // Ensure remove button is toggled correctly
-            } else {
-                container.style.display = 'none';   // Hide container if No is selected
-                clearMedications(); // Clear any inputs
+
+        function toggleMedications(show) {
+        const medicationsContainer = document.getElementById("medications-container");
+        const medicationInputs = document.getElementById("medication-inputs");
+
+        if (show) {
+            medicationsContainer.style.display = "block";
+            // Ensure at least one input is present
+            if (medicationInputs.childElementCount === 0) {
+                addMedicationInput();
             }
+        } else {
+            medicationsContainer.style.display = "none";
+            // Clear all inputs if "No" is selected
+            medicationInputs.innerHTML = '';
         }
+        updateRemoveButtons(); // Update visibility of "Remove" buttons
+    }
 
-        // Function to add a new medication input field
-        function addMedicationInput() {
-            const inputsContainer = document.getElementById('medication-inputs');
-            const newInput = document.createElement('input');
-            newInput.type = 'text';
-            newInput.name = 'medications[]';
-            newInput.placeholder = 'Enter medication name';
-            inputsContainer.appendChild(newInput);
+    function addMedicationInput() {
+        const medicationInputs = document.getElementById("medication-inputs");
 
-            // Check and toggle the visibility of the remove button
-            toggleRemoveButton();
+        const newInputDiv = document.createElement("div");
+        newInputDiv.className = "medication-input";
+
+        newInputDiv.innerHTML = `
+            <input type="text" name="medications[]" placeholder="Enter medication name">
+            <button type="button" onclick="removeSpecificInput(this)" class="remove-btn">Remove</button>
+        `;
+
+        medicationInputs.appendChild(newInputDiv);
+        updateRemoveButtons(); // Update visibility of "Remove" buttons
+    }
+
+    function removeSpecificInput(button) {
+        const inputDiv = button.parentNode;
+        const medicationInputs = document.getElementById("medication-inputs");
+
+        if (medicationInputs.childElementCount > 1) {
+            medicationInputs.removeChild(inputDiv);
+        } else {
+            alert("At least one medication input is required.");
         }
+        updateRemoveButtons(); // Update visibility of "Remove" buttons
+    }
 
-        // Function to remove the last medication input field
-        function removeMedicationInput() {
-            const inputsContainer = document.getElementById('medication-inputs');
-            if (inputsContainer.children.length > 1) { // Keep at least one input field
-                inputsContainer.removeChild(inputsContainer.lastElementChild);
-            }
+    function updateRemoveButtons() {
+        const medicationInputs = document.getElementById("medication-inputs");
+        const removeButtons = medicationInputs.querySelectorAll(".remove-btn");
 
-            // Check and toggle the visibility of the remove button
-            toggleRemoveButton();
-        }
-
-        // Function to toggle the remove button visibility
-        function toggleRemoveButton() {
-            const inputsContainer = document.getElementById('medication-inputs');
-            const removeButton = document.querySelector('.button-container button:nth-child(2)'); // The "Remove" button
-            if (inputsContainer.children.length > 1) {
-                removeButton.style.display = 'inline-block'; // Show "Remove" button
-            } else {
-                removeButton.style.display = 'none'; // Hide "Remove" button if only one input
-            }
-        }
-
-        // Function to clear all medication input fields
-        function clearMedications() {
-            const inputsContainer = document.getElementById('medication-inputs');
-            inputsContainer.innerHTML = '';  // Remove all child elements
-            addMedicationInput(); // Add one input back
-            toggleRemoveButton(); // Ensure remove button is toggled correctly
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            toggleRemoveButton(); // Call it on page load to ensure correct initial state
+        // Show "Remove" button only if there is more than one input
+        removeButtons.forEach(button => {
+            button.style.display = removeButtons.length > 1 ? "inline-block" : "none";
         });
+    }
+
+    // Initialize the "Remove" button visibility on page load
+    document.addEventListener("DOMContentLoaded", () => {
+        updateRemoveButtons();
+    });
 
         
         $(document).ready(function () {
