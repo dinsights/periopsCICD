@@ -32,7 +32,7 @@ if($consent_to_text == '1' && $assign_message == '1' && $consent_to_Enroll == '1
       <div class="invalid-feedback"></div> 
 
    </div>
-   <div class="col-md-6"><label>Template Name <span class="error">*</span></label>
+   <div class="col-md-6"><label>Template Name</label>
       <?php
       if (isset($callstatus->call_action_template) && ($callstatus->call_action_template != '')) {
          $content_scripts_select = json_decode($callstatus->call_action_template);

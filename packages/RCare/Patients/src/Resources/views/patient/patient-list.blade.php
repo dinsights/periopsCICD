@@ -552,10 +552,13 @@
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html('');  
         $.get("/patients/patient-edit-surgery/"+ id +"/patientSurgeryedit", function (data) {
-            const surgeryDate = data.static.surgery_date.split(' ')[0];
             $("#surgery_name").val(data.static.surgery_id).trigger('change');
-            $("#surgery_date").val(surgeryDate); // Set the date without time
-
+            if (data.static.surgery_date && data.static.surgery_date !== 'null') {
+                const surgeryDate = data.static.surgery_date.split(' ')[0];
+                $("#surgery_date").val(surgeryDate); // Set the date without time
+            } else {
+                console.warn("Surgery date is either null or invalid.");
+            }
         });
 
     };
