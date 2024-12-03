@@ -280,6 +280,7 @@
                     success: function (response) {
                         $("#saved").hide();
                         $("#success").show();
+                        window.location.href = '/enroll_question/'+pid; 
                     },
                     error: function (xhr, status, error) {
                         // Handle error response

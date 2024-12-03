@@ -318,20 +318,21 @@ class PatientController extends Controller
         $patient = Patients::with('practices','providers')->where('pid',$patient_id)->get();
         // dd($patient);
         $providers_name = $patient[0]->providers['f_name']. ' '.$patient[0]->providers['l_name'];
-        $this->generateTemporaryUrl($patient_id); 
-        $take_template_decision_tree = DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
-                                        from ren_core.questionnaire_templates qt , patients.patient_new p , 
-                                        (select * from patients.patient_surgery ps where ps.patient_id ='".$patient_id."'
-                                        and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
-                                        where p.pid= '".$patient_id."' and p.pid = pss.patient_id 
-                                        and p.enrollment_consent = 1 and text_consent= 1
-                                        and pss.surgery_id = qt.surgery  limit 1");
-        // dd($take_template_decision_tree);
-        if(!empty($take_template_decision_tree)){
-           // $temp_id = $take_template_decision_tree[0]->question_id;
-        }else{
-            $temp_id = 0;
-        }
+        // $this->generateTemporaryUrl($patient_id); 
+        // $take_template_decision_tree = DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
+        //                                 from ren_core.questionnaire_templates qt , patients.patient_new p , 
+        //                                 (select * from patients.patient_surgery ps where ps.patient_id ='".$patient_id."'
+        //                                 and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
+        //                                 where p.pid= '".$patient_id."' and p.pid = pss.patient_id 
+        //                                 and p.enrollment_consent = 1 and text_consent= 1
+        //                                 and pss.surgery_id = qt.surgery  limit 1");
+        // // dd($take_template_decision_tree);
+        // if(!empty($take_template_decision_tree)){
+        //    // $temp_id = $take_template_decision_tree[0]->question_id;
+        // }else{
+        //     $temp_id = 0;
+        // }
+        
         return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id','patient_surgery','providers_name')); 
     }
 

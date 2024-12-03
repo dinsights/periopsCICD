@@ -37,6 +37,12 @@ Route::get('/enrollment_consent/{token}', 'RCare\Patients\Http\Controllers\Patie
 Route::get('/enroll_question/{id}', 'RCare\Patients\Http\Controllers\PatientController@getEnrollQuestion')->name('enroll.question');
 Route::post('/ajax/save/enroll_question/{id}', 'RCare\Patients\Http\Controllers\PatientController@savePatientEnrolQuestion')->name("ajax.save.enroll.question");
 
+//acknowledgement
+
+Route::get("/questionnaire_response", function () {
+    return view('Theme::layouts_2.questionnaire_response');
+})->name("questionnaire_response");
+
 // Authenticated user only routes 
 Route::middleware(["auth", "web"])->group(function () {
     Route::prefix('patients')->group(function () { 

@@ -25,7 +25,7 @@ class TextAddRequest extends FormRequest
         return validationRules(True,
             [
                 'contact_no'  => 'required', 
-                'template'    => 'required|integer', 
+                'template'    => 'nullable|integer', 
                 'message'     => 'required|min:2'//|regex:/^[a-z0-9_\ \-\.\,\[\]]+$/i',//|address', 
               
             ]
