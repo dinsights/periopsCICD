@@ -47,6 +47,7 @@ class SchedulerController extends Controller {
       $que_temp_id = sanitizeVariable($request->que_temp_id);
       $services      = sanitizeVariable($request->services);
       $day_before_surgery = sanitizeVariable($request->day_before_surgery);
+      $scheduler_type = sanitizeVariable($request->scheduler_type);
       $executiontime = sanitizeVariable($request->time_of_execution);
       $comments      = sanitizeVariable($request->comments);  
       $created_by    = session()->get('userid');
@@ -55,6 +56,7 @@ class SchedulerController extends Controller {
         'content_temp_id'      => $content_temp_id,
         'que_temp_id'          => $que_temp_id,
         'day_before_surgery'   => $day_before_surgery,
+        'scheduler_type'       => (int)$scheduler_type,
         'time_of_execution'    => $executiontime,
         'comments'             => $comments,
      );
@@ -77,15 +79,38 @@ class SchedulerController extends Controller {
             $configTZ = config('app.timezone');
             $userTZ   = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
 			//DB::enableQueryLog();
+            // $data = Scheduler::with(['content', 'questionnaire','users'])
+            // ->leftJoin('ren_core.questionnaire_templates as questionnaire', 'scheduler.que_temp_id', '=', 'questionnaire.id')
+            // ->leftJoin('ren_core.surgery as surgeries', 'questionnaire.surgery', '=', 'surgeries.id')
+            // ->leftJoin('ren_core.users as users', 'users.id', '=', 'scheduler.updated_by') // Added join for users table
+            // ->select(
+            //     DB::raw("CONCAT(questionnaire.content_title, ' - ', surgeries.name) as questionnaire_with_surgery"),
+            //     'users.*',
+            //     'scheduler.*'
+            // ) 
+            // ->orderBy('scheduler.id', 'DESC')
+            // ->get(); 
             $data = Scheduler::with(['content', 'questionnaire','users'])
             ->leftJoin('ren_core.questionnaire_templates as questionnaire', 'scheduler.que_temp_id', '=', 'questionnaire.id')
-            ->leftJoin('ren_core.surgery as surgeries', 'questionnaire.surgery', '=', 'surgeries.id')
-            ->leftJoin('ren_core.users as users', 'users.id', '=', 'scheduler.updated_by') // Added join for users table
+            ->leftJoin('ren_core.surgery as surgeries', function ($join) {
+                $join->whereRaw("surgeries.id = ANY(string_to_array(questionnaire.surgery, ',')::int[])");
+            })
+            ->leftJoin('ren_core.users as users', 'users.id', '=', 'scheduler.updated_by')
             ->select(
-                DB::raw("CONCAT(questionnaire.content_title, ' - ', surgeries.name) as questionnaire_with_surgery"),
+                DB::raw("CONCAT(questionnaire.content_title, ' - ', COALESCE(string_agg(surgeries.name, ', '), 'N/A')) as questionnaire_with_surgery"),
                 'users.*',
                 'scheduler.*'
             ) 
+            ->groupBy([
+                'questionnaire.content_title', 
+                'scheduler.id', 
+                'users.id', 
+                'users.f_name', 
+                'users.l_name', 
+                'scheduler.status', 
+                'scheduler.created_at', 
+                'scheduler.updated_at'
+            ])
             ->orderBy('scheduler.id', 'DESC')
             ->get(); 
         //    dd($data);

@@ -107,4 +107,3 @@ class Kernel extends ConsoleKernel
     }
 }
 
-
