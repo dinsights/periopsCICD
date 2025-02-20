@@ -92,12 +92,12 @@ class SchedulerController extends Controller {
             // ->get(); 
             $data = Scheduler::with(['content', 'questionnaire','users'])
             ->leftJoin('ren_core.questionnaire_templates as questionnaire', 'scheduler.que_temp_id', '=', 'questionnaire.id')
-            ->leftJoin('ren_core.surgery as surgeries', function ($join) {
-                $join->whereRaw("surgeries.id = ANY(string_to_array(questionnaire.surgery, ',')::int[])");
-            })
+            // ->leftJoin('ren_core.surgery as surgeries', function ($join) {
+            //     $join->whereRaw("surgeries.id = ANY(string_to_array(questionnaire.surgery, ',')::int[])");
+            // })
             ->leftJoin('ren_core.users as users', 'users.id', '=', 'scheduler.updated_by')
             ->select(
-                DB::raw("CONCAT(questionnaire.content_title, ' - ', COALESCE(string_agg(surgeries.name, ', '), 'N/A')) as questionnaire_with_surgery"),
+                DB::raw("questionnaire.content_title as questionnaire_with_surgery"),
                 'users.*',
                 'scheduler.*'
             ) 
