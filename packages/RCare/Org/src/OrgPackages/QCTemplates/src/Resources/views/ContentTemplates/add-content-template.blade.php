@@ -50,6 +50,21 @@
                         <div class="form-group">
                          
                             <div class="row">                                
+                                <div class="col-md-3 mb-3">
+                                    <label for="clinic_select" class=""> Clinic </label>
+                                    @selectpracticesmulti("practice_id",["id"=>"practices", "class"=>"select2","multiple"=>"multiple"]) 
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="physician_select" class=""> Physician </label>
+                                    @selectpcpprovidermulti("provider_id",["id"=>"provider", "class"=>"select2","multiple"=>"multiple"])
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="surgery_select" class=""> Surgery</label>
+                                    @selectsurgerymulti("surgery_id",["id"=>"surgery_name", "class"=>"select2","multiple"=>"multiple"])
+                                </div>   
+                            </div>
+
+                            <div class="row">                                
                                 <div class="col-md-6 mb-3">
                                     <label for="content_title" class=""> Content Title <span class="error">*</span></label>
                                          @text("content_title", ["id"=>"content_title"])
@@ -119,7 +134,7 @@
 @section('page-js')
     <script>
    
-    $('#save-template').click(function(e) {
+        $('#save-template').click(function(e) {
             e.preventDefault(); // Prevent form submission to avoid page refresh
             $("input").removeClass("is-invalid");
             $("select").removeClass("is-invalid");
@@ -137,6 +152,33 @@
             formData.append("editorData", editor);
             formData.append("module", module_id);
             formData.append("sub_module", sub_module);
+
+            var selectedPractices = [];
+            $('#practices option:selected').each(function() {
+                selectedPractices.push($(this).val());
+            });
+
+            // Check if "Select All Clinics" (value=0) is selected
+            if (selectedPractices.includes('0')) {
+                // If "Select All Clinics" is selected, set the value to 0
+                selectedPractices = ['0'];
+            }
+
+            var selectedprovider = [];
+            $('#provider option:selected').each(function() {
+                selectedprovider.push($(this).val());
+            });
+
+            var selectedsurgery = [];
+            $('#surgery_name option:selected').each(function() {
+                selectedsurgery.push($(this).val());
+            });
+
+            // Append the array to FormData
+            formData.append("practice_id", selectedPractices);
+            formData.append("provider_id", selectedprovider);
+            formData.append("surgery_id", selectedsurgery);
+
             var pdfFile = $('#pdf_file')[0].files[0]; // Assuming you have an input field with id `pdf_file`
             if (pdfFile) {
                 formData.append('pdf_file', pdfFile); // Append PDF file to formData
@@ -144,7 +186,7 @@
             
             // Ensure CSRF token is included
             var csrf_token = $('meta[name="csrf-token"]').attr('content');
-
+            console.log(formData);
             $.ajax({
                 type: 'POST',
                 url: url,
@@ -196,13 +238,12 @@
 
                     // Scroll to top
                     $(window).scrollTop($(".main-content").offset().top);
+                    $("#preloader").hide();
                 }
             });
 
             return false;
         });
-
-
 
         $("[name='module']").on("change", function () { 
             util.updateSubModuleList(parseInt($(this).val()), $("#sub_module"));
@@ -233,8 +274,56 @@
             $('#template_type').val(2).trigger('change');
             var module_id    = '{{ getPageModuleName() }}';
             $("#module").val(module_id);
-            //util.updateSubModuleList(parseInt(module_id), $("#sub_module"));
-            //util.getToDoListData(0, {{getPageModuleName()}});
+
+            $('#practices').on('change', function () {
+                var selectedPractices = $(this).val(); // Get selected practice IDs
+                $.ajax({
+                    url: "{{ url('/org/get-practices-provider') }}",
+                    type: "POST",
+                    data: {
+                        practice_ids: selectedPractices,
+                        _token: "{{ csrf_token() }}"
+                    },
+                    success: function (data) {
+                        var providerDropdown = $('#provider');
+                        providerDropdown.empty(); // Clear existing options
+
+                        providerDropdown.append('<option value="0">Select all Physicians</option>');
+
+                        $.each(data, function (index, provider) {
+                            providerDropdown.append('<option value="' + provider.users_physician.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
+                        });
+
+                        providerDropdown.trigger('change'); // Refresh select2 if needed
+                    }
+                });
+            });
+
+            $('#provider').on('change', function () {
+                var selectedProvider = $(this).val(); // Get selected practice IDs
+                if(selectedProvider){
+                $.ajax({
+                    url: "{{ url('/org/get-providers-surgery') }}",
+                    type: "POST",
+                    data: {
+                        provider_ids: selectedProvider,
+                        _token: "{{ csrf_token() }}"
+                    },
+                    success: function (data) {
+                        var surgeryDropdown = $('#surgery_name');
+                        surgeryDropdown.empty(); // Clear existing options
+
+                        surgeryDropdown.append('<option value="0">Select all Surgery</option>');
+
+                        $.each(data, function (index, surgery) {
+                            surgeryDropdown.append('<option value="' + surgery.id + '">' + surgery.name  + '</option>');
+                        });
+
+                        surgeryDropdown.trigger('change'); // Refresh select2 if needed
+                    }
+                });
+                }
+            });
         });
     </script>
 @endsection

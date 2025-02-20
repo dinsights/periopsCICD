@@ -3,6 +3,9 @@
 namespace RCare\Org\OrgPackages\QCTemplates\src\Models;
 use Illuminate\Database\Eloquent\Model;
 use RCare\System\Traits\DatesTimezoneConversion;
+use RCare\Org\OrgPackages\QCTemplates\src\Models\ClinicTemplate;
+use RCare\Org\OrgPackages\QCTemplates\src\Models\PhysicianTemplate;
+use RCare\Org\OrgPackages\QCTemplates\src\Models\SurgeryTemplate;
 
 class ContentTemplate extends Model
 {
@@ -84,6 +87,41 @@ class ContentTemplate extends Model
 
     public function step(){
         return $this->belongsTo('RCare\Org\OrgPackages\StageCodes\src\Models\StageCode','stage_code');
+    }
+
+    // public function clinicTemplates()
+    // {
+    //     return $this->hasMany(ClinicTemplate::class, 'template_id', 'id');
+    // }
+
+    // public function physicianTemplates()
+    // {
+    //     return $this->hasMany(PhysicianTemplate::class, 'template_id', 'id');
+    // }
+
+    // public function surgeryTemplates()
+    // {
+    //     return $this->hasMany(SurgeryTemplate::class, 'template_id', 'id');
+    // }
+    public function clinicTemplates()
+    {
+        return $this->hasMany(ClinicTemplate::class, 'template_id')
+        ->where('status', 1)
+        ->with('clinic');
+    }
+    
+    public function physicianTemplates()
+    {
+        return $this->hasMany(PhysicianTemplate::class, 'template_id')
+        ->where('status', 1)
+        ->with('provider.users_physician');
+    }
+    
+    public function surgeryTemplates()
+    {
+        return $this->hasMany(SurgeryTemplate::class, 'template_id')
+            ->where('status', 1)
+            ->with('surgery');
     }
 
 }
