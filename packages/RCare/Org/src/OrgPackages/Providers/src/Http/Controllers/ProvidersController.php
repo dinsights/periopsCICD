@@ -16,7 +16,8 @@ use RCare\Org\OrgPackages\Practices\src\Models\Practices;
 // use RCare\Org\OrgPackages\Providers\src\Models\ProviderType;
 // use RCare\Org\OrgPackages\Providers\src\Models\ProviderSubtype;
 use RCare\Org\OrgPackages\Providers\src\Models\Speciality;
-
+use RCare\Org\OrgPackages\Medication\src\Models\Medication;
+use RCare\Org\OrgPackages\Medication\src\Models\ClinicPhysicianSurgery;
 use RCare\Patients\Models\Patients;
 use Illuminate\Support\Facades\DB;
 // use RCare\Rpm\Models\Providers;
@@ -44,46 +45,64 @@ class ProvidersController extends Controller {
     //     return $param;
     // }
     
-   public function createprovider(providersAddRequest $request) {
-    // Prepare user data for the 'users' table
-    $userdata = array(
-        'f_name'       => sanitizeVariable($request->f_name), 
-        'l_name'       => sanitizeVariable($request->l_name),
-        'm_name'       => sanitizeVariable($request->m_name),
-        'role'         => '2',
-        'email'        => sanitizeVariable($request->email),  
-        'password'     => Hash::make(sanitizeVariable($request->input('password'))),
-        'created_by'   => session()->get('userid'),
-        'updated_by'   => session()->get('userid'),
-        'status'       => 1,
-        'number'       => str_replace(" ", "", sanitizeVariable($request->phone)),
-        'country_code' => sanitizeVariable($request->country_code),
-        'address'      => sanitizeVariable($request->address),
-        'city'         => sanitizeVariable($request->city),
-        'dob'          => sanitizeVariable($request->dob),
-        'gender'       => sanitizeVariable($request->gender),
-    ); 
-
-    // Create the user record in 'users' table
-    $user = Users::create($userdata);
-
-    // Get the user ID of the newly created user
-    $userId = $user->id;
-
-    // If the user ID is valid, create the provider record in 'providers' table
-    if ($userId) { 
-        Providers::create([
-            'physician_id'    => $userId,
-            'practice_id'     => sanitizeVariable($request->practice_id),
-            'qualification'   => sanitizeVariable($request->qualification),
-            'licenese_number' => sanitizeVariable($request->licenese_number),
-            'speciality_id'   => sanitizeVariable($request->speciality_id),
-            'created_by'      => session()->get('userid'),
-            'updated_by'      => session()->get('userid'),
-            // 'is_active'       => 1,
-        ]);
+    public function providerMain() {
+        $Medications = Medication::activeMedication();
+        return view('Providers::provider-main',compact('Medications'));
     }
-}
+    
+    public function createprovider(providersAddRequest $request) {
+        // Prepare user data for the 'users' table
+        $userdata = array(
+            'f_name'       => sanitizeVariable($request->f_name), 
+            'l_name'       => sanitizeVariable($request->l_name),
+            'm_name'       => sanitizeVariable($request->m_name),
+            'role'         => '2',
+            'email'        => sanitizeVariable($request->email),  
+            'password'     => Hash::make(sanitizeVariable($request->input('password'))),
+            'created_by'   => session()->get('userid'),
+            'updated_by'   => session()->get('userid'),
+            'status'       => 1,
+            'number'       => str_replace(" ", "", sanitizeVariable($request->phone)),
+            'country_code' => sanitizeVariable($request->country_code),
+            'address'      => sanitizeVariable($request->address),
+            'city'         => sanitizeVariable($request->city),
+            'dob'          => sanitizeVariable($request->dob),
+            'gender'       => sanitizeVariable($request->gender),
+        ); 
+
+        // Create the user record in 'users' table
+        $user = Users::create($userdata);
+
+        // Get the user ID of the newly created user
+        $userId = $user->id;
+
+        // If the user ID is valid, create the provider record in 'providers' table
+        if ($userId) { 
+            $provider = Providers::create([
+                'physician_id'    => $userId,
+                'practice_id'     => sanitizeVariable($request->practice_id),
+                'qualification'   => sanitizeVariable($request->qualification),
+                'licenese_number' => sanitizeVariable($request->licenese_number),
+                'speciality_id'   => sanitizeVariable($request->speciality_id),
+                'created_by'      => session()->get('userid'),
+                'updated_by'      => session()->get('userid'),
+                // 'is_active'       => 1,
+            ]);
+
+            foreach (sanitizeVariable($request->surgery_id) as $surgeryId) {
+                $data = array(
+                    'clinic_id'     => sanitizeVariable($request->practice_id),
+                    'physician_id'  => $user->id,
+                    'surgery_id'    => $surgeryId,
+                    'created_by'    => session()->get('userid'),
+                    'updated_by'    => session()->get('userid'),
+                    'status'        => 1
+                );
+                // dd($data);
+                ClinicPhysicianSurgery::create($data);
+            }
+        }
+    }
 
     public function createproviderspeciality(SpecialityAddRequest $request) {
         $data = [
@@ -215,7 +234,22 @@ class ProvidersController extends Controller {
                 'updated_by'          => session()->get('userid'),
                 // 'is_active'           => 1,
             );
-        Providers::where('id',$row_id)->where('physician_id',$user_id)->update($providersData);
+            Providers::where('id',$row_id)->where('physician_id',$user_id)->update($providersData);
+
+            $existingSurgeryIds = ClinicPhysicianSurgery::where('physician_id', $user_id)->where('status', 1)->update(['status' => 0]);
+            $surgeryIds = sanitizeVariable($request->surgery_id);
+            foreach ($surgeryIds as $surgeryId) {
+                $data = array(
+                    'clinic_id'     => sanitizeVariable($request->practice_id),
+                    'physician_id'  => $user_id,
+                    'surgery_id'    => $surgeryId,
+                    'created_by'    => session()->get('userid'),
+                    'updated_by'    => session()->get('userid'),
+                    'status'        => 1
+                );
+                // dd($data);
+                ClinicPhysicianSurgery::create($data);
+            }
     }
     
 
@@ -280,6 +314,12 @@ class ProvidersController extends Controller {
                 inner join ren_core.users as u on a.physician_id=u.id
                 where a.id = $id "); 
         $result['EditProviderForm'] = $provider_data;
+        $existingSurgeryIds = ClinicPhysicianSurgery::where('physician_id', $provider_data[0]->uid)
+        ->where('status',1)
+            ->pluck('surgery_id')
+            ->toArray();
+        $result['existingSurgeryIds'] = $existingSurgeryIds;
+        
         return $result;
     }
     
@@ -325,6 +365,19 @@ class ProvidersController extends Controller {
         }
     }
     
+    public function getProviderByMultiPractices(Request $request) {
+        $practiceIds = $request->input('practice_ids', []);
+    
+        if (in_array("0", $practiceIds)) {
+            $providers = providers::with('users_physician')->get();
+        } else {
+            $providers = Providers::with('users_physician')->whereIn('practice_id', $practiceIds)
+                ->where('is_active', 1)
+                ->get();
+        }
+
+        return response()->json($providers);
+    }
     public function getPracticesByProvider($providerId) {
         // Fetch practices based on provider ID
         // dd($providerId);
@@ -390,5 +443,26 @@ class ProvidersController extends Controller {
 
         }
         return response()->json($options);
+    }
+
+    
+    public function practicewiseprovider($id)
+	{
+        $id= sanitizeVariable($id);
+        $provider = [];
+        //$provider = StageCode::all()->where("stage_id", $id);//->where("status", 1);
+
+        $provider = Providers::where("practice_id", $id)->get();//->where("status", 1);
+        return response()->json($provider);
+	}
+
+    public function providerwisesurgery($id){
+        
+        $id= sanitizeVariable($id);
+        $provider = [];
+        //$provider = StageCode::all()->where("stage_id", $id);//->where("status", 1);
+
+        $provider = Providers::where("practice_id", $id)->get();//->where("status", 1);
+        return response()->json($provider);
     }
 } 

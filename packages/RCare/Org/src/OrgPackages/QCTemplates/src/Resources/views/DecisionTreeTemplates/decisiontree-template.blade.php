@@ -95,6 +95,8 @@
                             <tr>
                                 <th>No</th>
                                 <th>Questionnaire Name</th>
+                                <th>Clinic</th> 
+                                <th>Physician</th> 
                                 <th>Surgery</th>
                                 <th>Sequence</th>   
                                 <th>Last Modifed On</th>           
@@ -232,7 +234,50 @@
                             return name
                         }
                     },
-                   {data: 'surgery', name: 'surgery'},
+                    
+                    {
+                        data: 'clinic_templates',
+                        name: 'clinic_templates',
+                        render: function(data, type, full, meta) {
+                            if (data && data.length > 0) {
+                                let names = data.map(ct => 
+                                    ct.clinic?.name
+                                ).filter(name => name !== 'undefined undefined').join(', ');
+
+                                return names || '-';
+                            } 
+                            return '-';
+                        }
+                    },
+                    {
+                        data: 'physician_templates',
+                        name: 'physician_templates',
+                        render: function(data, type, full, meta) {
+                            if (data && data.length > 0) {
+                                let names = data.map(pt => 
+                                    pt.provider?.users_physician?.f_name + ' ' + pt.provider?.users_physician?.l_name
+                                ).filter(name => name !== 'undefined undefined').join(', ');
+
+                                return names || '-';
+                            } 
+                            return '-';
+                        }
+                    },
+                    {
+                        data: 'surgery_templates',
+                        name: 'surgery_templates',
+                        render: function(data, type, full, meta) {
+                            if (data && data.length > 0) {
+                                let names = data.map(st => 
+                                    st.surgery?.name
+                                ).filter(name => name !== 'undefined undefined').join(', ');
+
+                                return names || '-';
+                            } 
+                            return '-';
+                        }
+                    },
+                    // {data: 'surgery', name: 'surgery'},
                     // {data: 'module', name: 'module'},
                     // {data: 'components', name: 'components'},
                     // {data: 'stage', name: 'stage'},

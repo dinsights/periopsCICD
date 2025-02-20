@@ -17,9 +17,11 @@ Route::middleware(["auth","roleAccess", "web"])->group(function () {
     Route::prefix('org')->group(function () {
         // Route::get("/org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@index")->name("org_provider");
         //User Role CRUD
-            Route::get("/org-provider", function(){
-                    return view('Providers::provider-main');
-                })->name("org_provider");  
+            // Route::get("/org-provider", function(){
+            //         return view('Providers::provider-main');
+            //     })->name("org_provider");  
+
+            Route::get("/org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerMain")->name("org_provider");  
     });
     
     
@@ -69,6 +71,11 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/get-patients/{providerId}/{practiceId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPatientByProviderPractice');
         Route::get('/get-practices/{providerId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPracticesByProvider');
         Route::get('/get-provider/{practiceId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getProviderByPractice');
+        Route::post('/get-practices-provider', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getProviderByMultiPractices');
+
+         
+        Route::get("/ajax/practiceprovider/{id}/practicewiseprovider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@practicewiseprovider")->name("ajax.practicewiseprovider");
+        Route::get("/ajax/surgery/{id}/providerwisesurgery", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerwisesurgery")->name("ajax.providerwisesurgery");
 
     });
 });

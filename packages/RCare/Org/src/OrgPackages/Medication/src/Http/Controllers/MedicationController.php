@@ -6,6 +6,7 @@ use RCare\Org\OrgPackages\Medication\src\Http\Requests\CategoryRequest;
 use RCare\Org\OrgPackages\Medication\src\Http\Requests\SubCategoryRequest;
 use Illuminate\Http\Request;
 use RCare\Org\OrgPackages\Medication\src\Models\Medication;
+use RCare\Org\OrgPackages\Medication\src\Models\ClinicPhysicianSurgery;
 use RCare\Org\OrgPackages\Medication\src\Models\Category;
 use RCare\Org\OrgPackages\Medication\src\Models\SubCategory;
 //use RCare\Org\OrgPackages\Medication\src\Models\Providers;
@@ -284,5 +285,34 @@ class MedicationController extends Controller {
         $user = SubCategory::create($data);
     }
     
+    public function getSurgeryByMultiProviders(Request $request) {
+        $providerIds = $request->input('provider_ids', []);
+        if (in_array("0", $providerIds)) {
+            // $providers = ClinicPhysicianSurgery::with('physician_surgeries')->get();
+            $providers =  DB::select("
+            SELECT DISTINCT s.name, s.id 
+            FROM ren_core.surgery s
+            JOIN ren_core.clinic_physician_surgery cps ON s.id = cps.surgery_id
+        ");
+        } else {
+            $providers =  DB::select("
+                SELECT DISTINCT s.name, s.id 
+                FROM ren_core.surgery s
+                JOIN ren_core.clinic_physician_surgery cps ON s.id = cps.surgery_id
+                WHERE cps.physician_id IN (" . implode(',', $providerIds) . ")
+            ");
+            
+            // return $medications;
+            
+            
+            
+            
+            // Medication::whereHas('clinicPhysicianSurgeries', function ($query) use ($providerIds) {
+            //     $query->whereIn('physician_id', $providerIds);
+            // })->get();
+        }
+
+        return response()->json($providers);
+    }
 
 } 
