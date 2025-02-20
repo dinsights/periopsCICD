@@ -32,7 +32,7 @@ class SchedulerTest extends Command
         $patientId = $this->argument('patient_id');
         $content_temp_id = $this->argument('content_temp_id');
         $que_temp_id = $this->argument('que_temp_id');
-		
+
 
         // Validate and handle null or empty que_temp_id
         $que_temp_id = !empty($que_temp_id) && $que_temp_id !== 'null' ? $que_temp_id : null;
@@ -79,7 +79,6 @@ class SchedulerTest extends Command
 
             // Replace [patient_name] placeholder with actual patient name
             $msg_with_name = str_replace('[patient_name]', $patient_name, $cleanMessage);
-			
 
             // Get the file upload path 
             $fileUploadPath = $templateData->file_upload_path;
@@ -94,7 +93,7 @@ class SchedulerTest extends Command
 
             
             // Display or use the final message as needed
-            $clean_text_message =  nl2br($finalMessage); // Use nl2br() to preserve line breaks in HTML 
+            echo nl2br($finalMessage); // Use nl2br() to preserve line breaks in HTML 
 
 
             // Debug or process further 
@@ -111,9 +110,6 @@ class SchedulerTest extends Command
                 FROM ren_core.questionnaire_templates qt
                 JOIN patients.patient_new p ON p.pid = ?
                 JOIN patients.patient_surgery pss ON p.pid = pss.patient_id
-                left join ren_core.template_surgeries ts on pss.surgery_id = ts.surgery_id and qt.id = ts.template_id and ts.status = 1
-                left join ren_core.template_clinics tc on p.practice_id = tc.clinic_id and qt.id = tc.template_id and tc.status = 1
-                left join ren_core.template_physicians tp on p.provider_id = tp.physician_id and tp.status = 1 and qt.id = tp.template_id 
                 WHERE p.pid = ?
                 AND qt.id = ?
                 AND p.enrollment_consent = 1
@@ -121,12 +117,12 @@ class SchedulerTest extends Command
                 AND qt.status = 1
                 AND pss.status = 1
                 AND p.text_consent = 1
-                AND pss.surgery_id = ts.surgery_id 
+                AND pss.surgery_id = qt.surgery
                 AND DATE(pss.surgery_date) > CURRENT_DATE
                 ORDER BY pss.surgery_date ASC
                 LIMIT 1
             ", [$patientId, $patientId, $que_temp_id]);
-// dd($take_template_decision_tree);
+
             if (empty($take_template_decision_tree)) {
                 return 'Please add a template for this surgery.';
             }
@@ -135,7 +131,8 @@ class SchedulerTest extends Command
             $url = url('/questionnaire/' . $patientId . '/' . $temp_id);
             // Prepare your final message with the URL
             $clean_text_message = "$finalMessage $url";
-        } else {            
+        } else {
+            
             // Prepare your final message
             $clean_text_message = $finalMessage;
         }         
