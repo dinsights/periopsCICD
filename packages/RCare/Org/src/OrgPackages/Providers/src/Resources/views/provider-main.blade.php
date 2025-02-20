@@ -88,12 +88,12 @@
         });
         
             $('body').on('click', '.editProvider', function (){
-            var id = $(this).data('id');
-                $("input").removeClass("is-invalid");
-                $("select").removeClass("is-invalid");
-                $('.invalid-feedback').html('');
-                $('#edit_provider_modal').modal('show');
-            $.get("/org/ajax/provider_populate" +'/' + id +'/providerpopulate', function (data) {
+                var id = $(this).data('id');
+                    $("input").removeClass("is-invalid");
+                    $("select").removeClass("is-invalid");
+                    $('.invalid-feedback').html('');
+                    $('#edit_provider_modal').modal('show');
+                $.get("/org/ajax/provider_populate" +'/' + id +'/providerpopulate', function (data) {
                     // alert(data.EditProviderForm[0].speciality_id);
                     $('#id').val(id);
                     $("#phy_id").val(data.EditProviderForm[0].uid);
@@ -112,6 +112,10 @@
                     $('#country_code').val(data.EditProviderForm[0].country_code);
                     $('#phone').val(data.EditProviderForm[0].number);
                     $('#address').val(data.EditProviderForm[0].address);
+
+                    var selectedsurgery = data.existingSurgeryIds;
+                    $("#surgery_id").select2();
+                    $("#surgery_id").val(selectedsurgery).trigger('change');
                 });
             });
 

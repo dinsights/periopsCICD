@@ -7,6 +7,7 @@ use RCare\System\Support\ModelMapper;
 use RCare\System\Support\GeneratedFillableModel;
 use Carbon\Carbon;
 use RCare\System\Traits\DatesTimezoneConversion;
+use RCare\Org\OrgPackages\Medication\src\Models\Medication;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 
 
@@ -177,6 +178,19 @@ class Providers extends Model
         // ->orderBy('f_name','asc')->get();
         return Users::where('status',1)->where('role',2)->whereNotNull('f_name')->get();
     }
+
+    public function medications()
+    {
+        return $this->hasManyThrough(
+            Medication::class,
+            ClinicPhysicianSurgery::class,
+            'physician_id', 
+            'id',
+            'physician_id', 
+            'surgery_id'
+        );
+    }
+
 
     // /**
     //  * Generate some fillable attributes for the model
