@@ -27,6 +27,7 @@ class SchedulerAddRequest extends FormRequest
                 'day_before_surgery'  => 'required|integer', 
                 'time_of_execution'   => 'required|date_format:H:i:s', // Validates time in HH:mm (24-hour format)//'required', 
                 'content_temp_id'     => 'required',
+                'scheduler_type'      => 'required',
             ]
         );
 

@@ -34,6 +34,7 @@ class Scheduler extends Model
         'que_temp_id',
         'day_before_surgery',
         'time_of_execution',
+        'scheduler_type',
         'comments',
         'created_by',
         'updated_by',

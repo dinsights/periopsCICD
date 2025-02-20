@@ -33,6 +33,7 @@
                                 <th>Questionnaire Template</th>
                                 <th>Days before Surgery date</th>               
                                 <th>Time of Execution (CST)</th> 
+                                <th>Type of Scheduler</th> 
                                 <th>Created by</th>
                                 <th>Comments</th> 
                                 <th>Action</th> 
@@ -73,7 +74,7 @@
                             <span id="queError" style="color: red"></span>  
                         </div>
                         <div class="col-md-6 form-group mb-3">
-                            <label>Days before Surgery date <span style="color:red">*</span> </label>
+                            <label>Days before/after Surgery date <span style="color:red">*</span> </label>
                                 @text("day_before_surgery", ["id" => "day_before_surgery"])          
                         </div>
                         <div class="col-md-6 form-group mb-3"> 
@@ -81,8 +82,35 @@
                                 @timetext("time_of_execution",["id" => "time_of_execution"])  
                         </div>
                     </div>
-
-                   <div class="row">
+                    <div class="row">
+                        <div class="col-md-12 form-group mb-3">
+                            <label for="scheduler_type">Type of Scheduler <span style="color:red">*</span></label><br/>
+                            <label class="radio radio-primary col-md-4 float-left">
+                                <input
+                                type="radio"
+                                id="scheduler_type_pre_surgery"
+                                name="scheduler_type"
+                                value="0"
+                                formControlName="radio"
+                                />
+                                <span>Pre-Surgery</span>
+                                <span class="checkmark"></span>
+                            </label>
+                            <label class="radio radio-primary col-md-4 float-left">
+                                <input
+                                type="radio"
+                                id="scheduler_type_post_surgery"
+                                name="scheduler_type"
+                                value="1"
+                                formControlName="radio"
+                                />
+                                <span>Post-Surgery</span>
+                                <span class="checkmark"></span>
+                            </label><br/>
+                            <div class="invalid-feedback scheduler_type_error"></div>
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="col-md-12 form-group mb-3">
                             <label for="comments">Comments</label><br>
                             <textarea name="comments" class="form-control" id="comments"></textarea>    
@@ -119,7 +147,7 @@
 <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
 <script type="text/javascript">
 
-var getSchedulerlisting =  function() {
+var getSchedulerlisting =  function() { 
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
             {data: 'content.content_title',name:'content.content_title'},
@@ -141,6 +169,15 @@ var getSchedulerlisting =  function() {
             // },
             {data: 'day_before_surgery', name:'day_before_surgery'},
             {data: 'time_of_execution', name:'time_of_execution'},
+            {data: 'scheduler_type', 
+                mRender: function(data, type, full, meta){
+                    if (data !== null && data !== '' && data !== 'NULL' && data !== undefined) {
+                        return (parseInt(data) === 0) ? 'Pre-Surgery' : 'Post-Surgery';
+                    } else { 
+                        return 'N/A';  // Show 'N/A' instead of empty
+                    }  
+                }
+            },
             // {data: 'time_of_execution_converted',name:'time_of_execution_converted'},
             {data:'users',
              mRender: function(data, type, full, meta){
@@ -203,6 +240,7 @@ $('body').on('click', '.edit_scheduler', function () {
             $("#que_temp_id").val(valueToSelect1).change();
             $("#day_before_surgery").val(response['edit_scheduler_form'].day_before_surgery);
             $("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution); 
+            $("input[name='scheduler_type'][value='" + response['edit_scheduler_form'].scheduler_type + "']").prop("checked", true);
             //$("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution_converted);
             $("#comments").val(response['edit_scheduler_form'].comments);
         }
@@ -290,6 +328,16 @@ $(document).ready(function(){
                     }else{
                       $('[name="time_of_execution"]').removeClass("is-invalid");
                       $('[name="time_of_execution"]').next(".invalid-feedback").html('');
+                    }
+                    
+                    if(request.responseJSON.errors.scheduler_type){
+                      $('.scheduler_type_error').addClass("is-invalid");
+                      $('.scheduler_type_error').html(request.responseJSON.errors.scheduler_type);
+                      $('.scheduler_type_error').show();
+                    }else{
+                      $('.scheduler_type_error').removeClass("is-invalid");
+                      $('.scheduler_type_error').html('');
+                      $('.scheduler_type_error').hide();
                     }
                     
                     if(request.responseJSON.errors.content_temp_id){
