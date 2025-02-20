@@ -145,10 +145,26 @@ The markup will be simple nested lists
     <div class="col-md-12 mb-4">
         <div class="card text-left">
             <div class="card-body">
-          
-                <form class="" method="post" action="{{ route('save-dtemplate') }}"> 
-                    @csrf
+            <div class="alert" style="display: none;">
+                <button type="button" class="close" data-dismiss="alert">x</button>
+                <strong class="user-msg"></strong><span id="text"></span>
+            </div>
+                <form class="" method="post" id="template-form" action="{{ route('save-dtemplate') }}"> 
+                    @csrf        
                     <div class="row">
+                                                
+                    <div class="col-md-4 form-group mb-3">
+                        <label for="clinic_select" class=""> Clinic </label>
+                        @selectpracticesmulti("practice_id",["id"=>"practices", "class"=>"select2","multiple"=>"multiple"]) 
+                    </div>
+                    <div class="col-md-4 form-group mb-3">
+                        <label for="physician_select" class=""> Physician </label>
+                        @selectpcpprovidermulti("provider_id",["id"=>"provider", "class"=>"select2","multiple"=>"multiple"])
+                    </div>
+                    <div class="col-md-4 form-group mb-3">
+                        <label for="surgery_select" class=""> Surgery</label>
+                        @selectsurgerymulti("surgery_id",["id"=>"surgery_name", "class"=>"select2","multiple"=>"multiple"])
+                    </div>   
 
                     <div class="col-md-4 form-group mb-3">
                         <label class="">Content Title <span class="error">*</span></label>  
@@ -158,10 +174,10 @@ The markup will be simple nested lists
                         <label class="">Sequence <span class="error">*</span></label>
                         <input type="number" class="form-control " name="sequence" id="sequence">       
                     </div>
-                    <div class="col-md-4 form-group mb-3">
+                    <!-- <div class="col-md-4 form-group mb-3">
                             <label>Surgery</label>
                             @selectsurgery("surgery", ["id" => "surgery"])
-                     </div>
+                     </div> -->
                     <!-- <div class="col-md-4 form-group mb-3">
                         <label class="">Template Title <span class="error">*</span></label>
                         <input type="text" class="form-control " name="template_title" id="template_title">       
@@ -380,6 +396,74 @@ The markup will be simple nested lists
 
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery-tagsinput/1.3.6/jquery.tagsinput.min.js"></script>
 <script>
+
+    // This will handle form submission
+    $('form').submit(function (e) {
+        
+        e.preventDefault();  // Prevent the default form submission
+        var pathArray = window.location.pathname.split('/');
+        var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-dtemplate";
+        // Create a new FormData object
+        var formData = new FormData(this);
+
+        // Collect selected practices
+        var selectedPractices = [];
+        $('#practices option:selected').each(function() {
+            selectedPractices.push($(this).val());
+        });
+
+        // Check if "Select All Clinics" (value=0) is selected
+        if (selectedPractices.includes('0')) {
+            selectedPractices = ['0'];  // Reset the selectedPractices to ['0'] if Select All Clinics is selected
+        }
+
+        // Collect selected providers
+        var selectedProvider = [];
+        $('#provider option:selected').each(function() {
+            selectedProvider.push($(this).val());
+        });
+
+        // Collect selected surgeries
+        var selectedSurgery = [];
+        $('#surgery_name option:selected').each(function() {
+            selectedSurgery.push($(this).val());
+        });
+
+        // Append selected data to FormData
+        formData.append("practice_id", selectedPractices);
+        formData.append("provider_id", selectedProvider);
+        formData.append("surgery_id", selectedSurgery);
+
+        // Now, submit the form with FormData
+        e.preventDefault();  // Prevent the default form submission
+        $.ajax({
+        type: 'POST',
+            url: url,
+            data: formData,
+            processData: false, // Important to tell jQuery not to process data
+            contentType: false, // Important to tell jQuery not to set contentType
+            success: function(response) {
+                if ($.trim(response) == 'success') {
+                    $(".alert").removeClass('alert-danger');
+                    $(".alert").addClass('alert-success');
+                    $(".user-msg").text("Template saved successfully!");
+                    $(".alert").show();
+                    $('#template-form')[0].reset();
+                    // // CKEDITOR.instances['editor'].setData(''); // Reset CKEditor content
+                    $("#preloader").hide(); 
+                    var redirect_url = "{{ route('patients-decisiontree-template') }}";  // Adjust based on your redirect URL
+                    window.location = redirect_url;
+                    }
+                },
+            error: function (error) {
+                // Handle error response
+                console.log('Error:', error);
+                // Add error handling if needed (e.g., show an error message)
+                
+            }
+    });
+    });
+
     function getChild(id){
         var parentId = $(id).parents(".question_tree").attr("id");
         
@@ -677,6 +761,56 @@ function addSubQuestion(valOfCount,labelname,lbid) {
         }
 
         });
+
+        $('#practices').on('change', function () {
+                var selectedPractices = $(this).val(); // Get selected practice IDs
+                $.ajax({
+                    url: "{{ url('/org/get-practices-provider') }}",
+                    type: "POST",
+                    data: {
+                        practice_ids: selectedPractices,
+                        _token: "{{ csrf_token() }}"
+                    },
+                    success: function (data) {
+                        var providerDropdown = $('#provider');
+                        providerDropdown.empty(); // Clear existing options
+
+                        providerDropdown.append('<option value="0">Select all Physicians</option>');
+
+                        $.each(data, function (index, provider) {
+                            providerDropdown.append('<option value="' + provider.users_physician.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
+                        });
+
+                        providerDropdown.trigger('change'); // Refresh select2 if needed
+                    }
+                });
+            });
+
+            $('#provider').on('change', function () {
+                var selectedProvider = $(this).val(); // Get selected practice IDs
+                if(selectedProvider){
+                $.ajax({
+                    url: "{{ url('/org/get-providers-surgery') }}",
+                    type: "POST",
+                    data: {
+                        provider_ids: selectedProvider,
+                        _token: "{{ csrf_token() }}"
+                    },
+                    success: function (data) {
+                        var surgeryDropdown = $('#surgery_name');
+                        surgeryDropdown.empty(); // Clear existing options
+
+                        surgeryDropdown.append('<option value="0">Select all Surgery</option>');
+
+                        $.each(data, function (index, surgery) {
+                            surgeryDropdown.append('<option value="' + surgery.id + '">' + surgery.name  + '</option>');
+                        });
+
+                        surgeryDropdown.trigger('change'); // Refresh select2 if needed
+                    }
+                });
+                }
+            });
     });      
 
     function ValidateEmail(mail) {

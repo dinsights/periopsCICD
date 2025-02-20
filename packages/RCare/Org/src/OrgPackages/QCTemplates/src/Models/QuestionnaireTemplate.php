@@ -4,6 +4,7 @@ namespace RCare\Org\OrgPackages\QCTemplates\src\Models;
 use RCare\Org\OrgPackages\Medication\src\Models\Medication;
 use Illuminate\Database\Eloquent\Model;
 use Eloquent;
+use DB;
 use RCare\System\Traits\DatesTimezoneConversion;
 
 class QuestionnaireTemplate extends Model
@@ -99,11 +100,73 @@ class QuestionnaireTemplate extends Model
 
     public static function questionaireSurgeyNameTemp()
     {
-        return self::where('template_type_id', 6)
-            ->where('questionnaire_templates.status', 1)
-            ->join('ren_core.surgery as surgeries', 'questionnaire_templates.surgery', '=', 'surgeries.id')
-            ->select('surgeries.name as surgery_name', 'questionnaire_templates.content_title', 'questionnaire_templates.id')
-            ->get();
+        // return self::where('template_type_id', 6)
+        //     ->where('questionnaire_templates.status', 1)
+        //     ->join('ren_core.surgery as surgeries', 'questionnaire_templates.surgery', '=', 'surgeries.id')
+        //     ->select('surgeries.name as surgery_name', 'questionnaire_templates.content_title', 'questionnaire_templates.id')
+        //     ->get();
+
+        // return QuestionnaireTemplate::where('template_type_id', 6)
+        // ->where('questionnaire_templates.status', 1)
+        // ->join('ren_core.surgery as surgeries', function ($join) {
+        //     $join->whereRaw("surgeries.id = ANY(STRING_TO_ARRAY(questionnaire_templates.surgery, ',')::BIGINT[])");
+        // })
+        // ->select('questionnaire_templates.id', 'questionnaire_templates.content_title', 'questionnaire_templates.surgery', 'surgeries.id as surgery_id', 'surgeries.name as surgery_name')
+        // ->get();
+                    
+
+        // return QuestionnaireTemplate::where('template_type_id', 6)
+        // ->where('questionnaire_templates.status', 1)
+        // ->join('ren_core.template_surgeries ts', 'ts.template_id', '=' , 'questionnaire_templates.id')
+        // ->join('ren_core.surgery s', 's.id', '=' , 'ts.surgery_id')
+        // ->select('s.name as surgery_name', 'questionnaire_templates.content_title', 'questionnaire_templates.id')
+        // ->get();
+
+        $query  = "SELECT s.name as surgery_name , qt.content_title, qt.id
+        FROM ren_core.questionnaire_templates qt
+        JOIN ren_core.template_surgeries ts ON ts.template_id = qt.id
+        JOIN ren_core.surgery s ON s.id = ts.surgery_id
+        WHERE qt.template_type_id = 6";
+        return DB::select($query);
+
+        
     } 
+
+    
+    // public function clinicTemplates()
+    // {
+    //     return $this->hasMany(ClinicTemplate::class, 'template_id', 'id');
+    // }
+
+    // public function physicianTemplates()
+    // {
+    //     return $this->hasMany(PhysicianTemplate::class, 'template_id', 'id');
+    // }
+
+    // public function surgeryTemplates()
+    // {
+    //     return $this->hasMany(SurgeryTemplate::class, 'template_id', 'id');
+    // }
+
+    public function clinicTemplates()
+    {
+        return $this->hasMany(ClinicTemplate::class, 'template_id')
+        ->where('status', 1)
+        ->with('clinic');
+    }
+    
+    public function physicianTemplates()
+    {
+        return $this->hasMany(PhysicianTemplate::class, 'template_id')
+        ->where('status', 1)
+        ->with('provider.users_physician');
+    }
+    
+    public function surgeryTemplates()
+    {
+        return $this->hasMany(SurgeryTemplate::class, 'template_id')
+            ->where('status', 1)
+            ->with('surgery');
+    }
 
 }
