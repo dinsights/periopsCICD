@@ -49,30 +49,65 @@ class Kernel extends ConsoleKernel
         $currentdate = now()->format('Y-m-d');
         $currenttime = now()->format('H:i:s');
         
-        $schedulerDataList = DB::table('ren_core.scheduler')
-            ->join('patients.patient_surgery', function ($join) {
-                $join->on('ren_core.scheduler.day_before_surgery', '=', DB::raw('(date(patients.patient_surgery.surgery_date) - CURRENT_DATE)'));
-            })
-			 ->leftjoin('ren_core.questionnaire_templates', function ($join) {
-                $join->on('patients.patient_surgery.surgery_id', '=', 'ren_core.questionnaire_templates.surgery');
-            })
-            ->select([
-                'ren_core.scheduler.id',
-                'ren_core.scheduler.content_temp_id',
-                'ren_core.scheduler.que_temp_id',
-                'patients.patient_surgery.patient_id',
-                'patients.patient_surgery.surgery_date',
-                'ren_core.scheduler.time_of_execution',
-                'ren_core.scheduler.day_before_surgery',
-            ])
-            ->distinct() 
-            ->where('ren_core.scheduler.status',1)
-            ->whereNotNull('ren_core.scheduler.content_temp_id')
-            ->whereNotNull('ren_core.scheduler.day_before_surgery')
-            ->whereNotNull('patients.patient_surgery.surgery_date')
-            ->whereNotNull('patients.patient_surgery.surgery_id')
-            ->get();
+        // $schedulerDataList = DB::table('ren_core.scheduler')
+        //     ->join('patients.patient_surgery', function ($join) {
+        //         $join->on('ren_core.scheduler.day_before_surgery', '=', DB::raw('(date(patients.patient_surgery.surgery_date) - CURRENT_DATE)'));
+        //     })
+		// 	 ->leftjoin('ren_core.questionnaire_templates', function ($join) {
+        //         $join->on('patients.patient_surgery.surgery_id', '=', 'ren_core.questionnaire_templates.surgery');
+        //     })
+        //     ->select([
+        //         'ren_core.scheduler.id',
+        //         'ren_core.scheduler.content_temp_id',
+        //         'ren_core.scheduler.que_temp_id',
+        //         'patients.patient_surgery.patient_id',
+        //         'patients.patient_surgery.surgery_date',
+        //         'ren_core.scheduler.time_of_execution',
+        //         'ren_core.scheduler.day_before_surgery',
+        //     ])
+        //     ->distinct() 
+        //     ->where('ren_core.scheduler.status',1)
+        //     ->whereNotNull('ren_core.scheduler.content_temp_id')
+        //     ->whereNotNull('ren_core.scheduler.day_before_surgery')
+        //     ->whereNotNull('patients.patient_surgery.surgery_date')
+        //     ->whereNotNull('patients.patient_surgery.surgery_id')
+        //     ->get();
 
+        $schedulerDataList = DB::select("select * from ren_core.scheduler s inner join
+            patients.patient_surgery ps on s.status = 1
+            AND (
+                    (s.scheduler_type = 0 
+                    AND date(ps.surgery_date) = current_date - (day_before_surgery || ' days')::INTERVAL
+                    ) 
+                    OR 
+                    (s.scheduler_type = 1 
+                    AND date(ps.surgery_date) = current_date + (day_before_surgery || ' days')::INTERVAL
+                    )
+                )
+            inner join patients.patient_new p on ps.patient_id = p.id 
+            left join ren_core.template_clinics tc on tc.clinic_id = p.practice_id and  tc.status = 1 
+            left join ren_core.template_physicians tp on tp.physician_id = p.provider_id and tp.status = 1
+            left join ren_core.template_surgeries ts on ts.surgery_id = ps.surgery_id and ts.status = 1
+            WHERE (
+                (
+                    (s.content_temp_id = tc.template_id AND upper(tc.template_type::TEXT) = 'CT') 
+                    OR 
+                    (s.que_temp_id = tc.template_id AND upper(tc.template_type::TEXT) = 'DT')
+                )
+                OR 
+                (
+                    (s.content_temp_id = tp.template_id AND upper(tp.template_type::TEXT) = 'CT') 
+                    OR 
+                    (s.que_temp_id = tp.template_id AND upper(tp.template_type::TEXT) = 'DT')
+                )
+                OR 
+                (
+                    (s.content_temp_id = ts.template_id AND upper(ts.template_type::TEXT) = 'CT') 
+                    OR 
+                    (s.que_temp_id = ts.template_id AND upper(ts.template_type::TEXT) = 'DT')
+                )
+            );");
+            // dd($schedulerDataList);
         foreach ($schedulerDataList as $schedulerData) {
             $id = $schedulerData->id;
             $patient_id = $schedulerData->patient_id;
