@@ -35,6 +35,7 @@ class Scheduler extends Model
         'day_before_surgery',
         'time_of_execution',
         'scheduler_type',
+        'template_type',
         'comments',
         'created_by',
         'updated_by',

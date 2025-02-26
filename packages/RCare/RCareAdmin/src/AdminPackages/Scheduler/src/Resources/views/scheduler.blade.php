@@ -31,7 +31,7 @@
                                 <th width="50px">Sr No.</th>
                                 <th>Content Template</th>
                                 <th>Questionnaire Template</th>
-                                <th>Days before Surgery date</th>               
+                                <th>Days before/after Surgery date</th>               
                                 <th>Time of Execution (CST)</th> 
                                 <th>Type of Scheduler</th> 
                                 <th>Created by</th>
@@ -61,14 +61,42 @@
                 {{ csrf_field() }} 
                 <div class="form-group">  
                     <input type="hidden" id="hidden_id" name="hidden_id">
-                   <div class="row">
+                    <div class="row">
                         <div class="col-md-12 form-group mb-3">
+                            <label for="template_type">Template Type <span style="color:red">*</span></label><br/>
+                            <label class="radio radio-primary col-md-4 float-left">
+                                <input
+                                type="radio"
+                                id="template_type_CT"
+                                name="template_type"
+                                value="CT"
+                                formControlName="radio"
+                                />
+                                <span>Content Template</span>
+                                <span class="checkmark"></span>
+                            </label>
+                            <label class="radio radio-primary col-md-5 float-left">
+                                <input
+                                type="radio"
+                                id="template_type_DT"
+                                name="template_type"
+                                value="DT"
+                                formControlName="radio"
+                                />
+                                <span>Questionnaire Template</span>
+                                <span class="checkmark"></span>
+                            </label><br/>
+                            <div class="invalid-feedback template_type_error"></div>
+                        </div>
+                    </div>
+                   <div class="row">
+                        <div class="col-md-12 form-group mb-3" style="display:none;">
                             <label for="content_temp_id">Content Template <span style="color:red">*</span> </label>   
                               @selectcontenttitle("content_temp_id", ["id" => "content_temp_id"])
                             <span id="lblError" style="color: red"></span>  
                         </div>
-                         <div class="col-md-12 form-group mb-3">
-                            <label for="content_temp_id">Question Template</label>   
+                         <div class="col-md-12 form-group mb-3" style="display:none;">
+                            <label for="que_temp_id">Question Template <span style="color:red">*</span></label>   
                               @selectQuestionnaireTempWithSurgery("que_temp_id", ["id" => "que_temp_id"])
                               <!-- selectdesiciontitle --> 
                             <span id="queError" style="color: red"></span>  
@@ -146,7 +174,6 @@
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
 <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
 <script type="text/javascript">
-
 var getSchedulerlisting =  function() { 
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
@@ -201,20 +228,23 @@ var getSchedulerlisting =  function() {
         var table = util.renderDataTable('scheduler-list', "{{ route('scheduler.list') }}", columns, "{{ asset('') }}");  
     };
 
-$('#addScheduler').click(function () {
-    $("#hidden_id").val('');
-    $('#add_scheduler_modal').modal('show');
-    $('.modal-title').text('Add Scheduler')
-    $('.btn-primary').text('Save');
-    $("#content_temp_id").val('').change();
-    $("#que_temp_id").val('').change();
-    $("#day_before_surgery").val('');
-    $("#time_of_execution").val(''); 
-    $("#comments").val('');
-    $("input").removeClass("is-invalid");
-    $("select").removeClass("is-invalid");
-    $('.invalid-feedback').html('');
-});
+    $('#addScheduler').click(function () {
+        $("#hidden_id").val('');
+        $('#add_scheduler_modal').modal('show');
+        $('.modal-title').text('Add Scheduler')
+        $('.btn-primary').text('Save');
+        $("#content_temp_id").val('').change();
+        $("#que_temp_id").val('').change();
+        $("#day_before_surgery").val('');
+        $("#time_of_execution").val(''); 
+        $("#comments").val('');
+        $("input").removeClass("is-invalid");
+        $("select").removeClass("is-invalid");
+        $('.invalid-feedback').html('');
+        $("input[name='scheduler_type']").prop("checked", false);
+        $("input[name='template_type']").prop("checked", false);
+        toggleTemplateFields();
+    });
 
 
 $('body').on('click', '.edit_scheduler', function () {
@@ -241,6 +271,8 @@ $('body').on('click', '.edit_scheduler', function () {
             $("#day_before_surgery").val(response['edit_scheduler_form'].day_before_surgery);
             $("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution); 
             $("input[name='scheduler_type'][value='" + response['edit_scheduler_form'].scheduler_type + "']").prop("checked", true);
+            $("input[name='template_type'][value='" + response['edit_scheduler_form'].template_type + "']").prop("checked", true);
+            toggleTemplateFields();
             //$("#time_of_execution").val(response['edit_scheduler_form'].time_of_execution_converted);
             $("#comments").val(response['edit_scheduler_form'].comments);
         }
@@ -293,6 +325,27 @@ $('body').on('click', '.change_scheduler_status_active', function () {
     });
 
 $(document).ready(function(){
+
+    
+    window.toggleTemplateFields = function () {
+        if ($('#template_type_CT').is(':checked')) {
+            $("#content_temp_id").closest('.form-group').show();
+            $("#que_temp_id").closest('.form-group').hide();
+        } else if ($('#template_type_DT').is(':checked')) {
+            $("#que_temp_id").closest('.form-group').show();
+            $("#content_temp_id").closest('.form-group').hide();
+        } else {
+            $("#content_temp_id").closest('.form-group').hide();
+            $("#que_temp_id").closest('.form-group').hide();
+        }
+    }
+
+    // Bind change event to radio buttons
+    $("input[name='template_type']").change(toggleTemplateFields);
+
+    // Initialize toggle on page load
+    toggleTemplateFields();
+
     getSchedulerlisting();
     // scheduler.init();  
     $('#add_scheduler_form').on('submit', function(e) {
@@ -340,12 +393,30 @@ $(document).ready(function(){
                       $('.scheduler_type_error').hide();
                     }
                     
+                    if(request.responseJSON.errors.template_type){
+                      $('.template_type_error').addClass("is-invalid");
+                      $('.template_type_error').html(request.responseJSON.errors.template_type);
+                      $('.template_type_error').show();
+                    }else{
+                      $('.template_type_error').removeClass("is-invalid");
+                      $('.template_type_error').html('');
+                      $('.template_type_error').hide();
+                    }
+                    
                     if(request.responseJSON.errors.content_temp_id){
                       $('[name="content_temp_id"]').addClass("is-invalid");
                       $('[name="content_temp_id"]').next(".invalid-feedback").html(request.responseJSON.errors.content_temp_id);
                     }else{
                       $('[name="content_temp_id"]').removeClass("is-invalid");
                       $('[name="content_temp_id"]').next(".invalid-feedback").html('');
+                    }
+                    
+                    if(request.responseJSON.errors.que_temp_id){
+                      $('[name="que_temp_id"]').addClass("is-invalid");
+                      $('[name="que_temp_id"]').next(".invalid-feedback").html(request.responseJSON.errors.que_temp_id);
+                    }else{
+                      $('[name="que_temp_id"]').removeClass("is-invalid");
+                      $('[name="que_temp_id"]').next(".invalid-feedback").html('');
                     }
                     
             }
