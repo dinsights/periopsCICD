@@ -45,7 +45,8 @@ class QuestionnaireTemplate extends Model
         'display_months',
         'score',
         'tags',
-        'surgery'
+        'surgery',
+        'content'
     ];
 
     public function template(){
