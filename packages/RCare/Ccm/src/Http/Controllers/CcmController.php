@@ -4460,7 +4460,8 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
     }
 
     public  function generalQuestion(Request $request)
-    {
+     { 
+        // dd($request->all());
         $sequence     = 4;
         $moduleid     = sanitizeVariable($request->module_id);
         $componentid  = sanitizeVariable($request->component_id);
@@ -4470,6 +4471,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
         $form_start_time = sanitizeVariable($request->timearr['form_start_time']);
         $form_save_time = date("m-d-Y H:i:s", $_SERVER['REQUEST_TIME']);
         $patient_id   = sanitizeVariable($request->patient_id);
+        $token = sanitizeVariable($request->token);
         if (isset($request->template_id)) {
             $template_id  = sanitizeVariable($request->template_id);
         }
@@ -4485,6 +4487,8 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
         $c_id = sanitizeVariable($request->c_id);
         $module_id    = $m_id;
         $component_id = $c_id;
+
+        $token = sanitizeVariable($request->token);
         /*DB::beginTransaction();
         try {*/
         $steps        = StageCode::where('module_id', $m_id)->where('submodule_id', $c_id)->where('id', $step_id)->get();
@@ -4578,6 +4582,25 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                         CallWrap::create($notes1);
                     }
                     $insert_query = QuestionnaireTemplatesUsageHistory::create($data);
+
+                    if ($insert_query && $token) { // Check if insert was successful
+                        $checkdata = PatientQuestionnaire::where('patient_id', $patient_id)
+                            ->where('token', $token)
+                            ->where('template_id', $template_id)
+                            ->exists();
+                    
+                        if ($checkdata) {
+                            $data1 = [  // Define $data1 before using it
+                                "submit_status" => 1
+                            ];
+                    
+                            PatientQuestionnaire::where('patient_id', $patient_id)
+                                ->where('token', $token)
+                                ->where('template_id', $template_id)
+                                ->update($data1);
+                        }
+                    }
+                    
                 }
             }
         }
@@ -4746,10 +4769,28 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                 );
                 //dd();
                 //if ($ins == 1) {
-                    QuestionnaireTemplatesUsageHistory::create($data);
+                  $insert_query =  QuestionnaireTemplatesUsageHistory::create($data);
                 //}
                 $module_id    = sanitizeVariable($moduleid[$key]);
                 $component_id = sanitizeVariable($componentid[$key]);
+                
+                if ($insert_query && $token) { // Check if insert was successful
+                    $checkdata = PatientQuestionnaire::where('patient_id', $patient_id)
+                        ->where('token', $token)
+                        ->where('template_id', $template_id)
+                        ->exists();
+                    // dd($template_id);
+                    if ($checkdata) {
+                        $data1 = [  // Define $data1 before using it
+                            "submit_status" => 1
+                        ];
+                
+                        PatientQuestionnaire::where('patient_id', $patient_id)
+                            ->where('token', $token)
+                            ->where('template_id', $template_id)
+                            ->update($data1);
+                    }
+                }
             }
         }
         //record time

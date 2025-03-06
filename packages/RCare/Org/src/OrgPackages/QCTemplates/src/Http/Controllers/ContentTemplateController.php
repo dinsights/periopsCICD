@@ -103,7 +103,7 @@ class ContentTemplateController extends Controller
         
     }
 
-    public function saveTemplate(SaveContentTemplateRequest $request) //
+    public function saveTemplate(SaveContentTemplateRequest $request) 
     { 
         $editorData = sanitizeVariable($request->input('content', $request->input('editorData', '')));
         $from = sanitizeVariable($request->input('from', ''));
@@ -120,23 +120,42 @@ class ContentTemplateController extends Controller
         $practiceIds = sanitizeVariable($request->input('practice_id', []));
         $providerIds = sanitizeVariable($request->input('provider_id', []));
         $surgeryIds = sanitizeVariable($request->input('surgery_id', []));
-        
+        // dd($providerIds);
+        // dd(sanitizeVariable($request->devices));
         //create content details array
         $contentDetails = array(
                                     'message' => $editorData, 
                                     'from'    => $from, 
                                     'subject' => $subject,                               
                                 );
+        $submodule = sanitizeVariable($request->sub_module);
+        if($submodule == 'undefined'){
+            $component_id = 0;
+        }
+        // dd($component_id);
+
+        $mandatorymodule = sanitizeVariable($request->mandatory_module);
+        // dd($mandatorymodule);
+        if($mandatorymodule == 'on'){
+            $mandatory_module =  1;
+        }else if($mandatorymodule == 1){
+            $mandatory_module = 1;
+        }else{
+            $mandatory_module = 0;
+        }
+        // dd($mandatory_module);
         $data = array(
                         'content_title'    => sanitizeVariable($request->content_title),
                         'template_type_id' => sanitizeVariable($request->template_type),
                         'module_id'        => sanitizeVariable($request->module),
-                        'component_id'     => sanitizeVariable($request->sub_module),
+                        // 'component_id'     => sanitizeVariable($request->sub_module), bez give error undefined
+                        'component_id'     => $component_id,
                         'stage_id'         => $stages,
                         'stage_code'       => $stage_code,
                         'status'           => 1,
                         'device_id'        => sanitizeVariable($request->devices),
-                        'content'          => json_encode($contentDetails)
+                        'content'          => json_encode($contentDetails),
+                        'mandatory_module' => $mandatory_module
                     );
         $filterdata = array (
             'template_type' => "CT",
@@ -240,7 +259,7 @@ class ContentTemplateController extends Controller
                         'created_by' => session()->get('userid'),
                         'updated_by' => session()->get('userid'),
                     ], $ids);
-            
+             
                     $transactionModel::insert($insertData); // Bulk insert for better performance
                 }
             
@@ -251,7 +270,7 @@ class ContentTemplateController extends Controller
 
                 // Check if providerIds is not null before calling insertTransactionData
                 if ($providerIds !== null) {
-                    insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.users');
+                    insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.providers');
                 }
 
                 // Check if surgeryIds is not null before calling insertTransactionData
@@ -281,7 +300,7 @@ class ContentTemplateController extends Controller
                 $data['file_upload_path'] = $docs_new_name;
                 // dd($data);
                 
-                $templateId =  sanitizeVariable($request->temp_id);
+                $templateId =  sanitizeVariable($request->temp_id); //dd($templateId);
                 $editData = ContentTemplate::where('id', $templateId)->update($data);
                 // dd($editData);
 
@@ -390,7 +409,7 @@ class ContentTemplateController extends Controller
 
                 // Check if providerIds is not null before calling insertTransactionData
                 if ($providerIds !== null) {
-                    insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.users');
+                    insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.providers');
                 }
 
                 // Check if surgeryIds is not null before calling insertTransactionData
@@ -422,14 +441,25 @@ class ContentTemplateController extends Controller
         ->pluck('id') 
         ->toArray();
         
-        $physician = PhysicianTemplate::join('ren_core.users as p', 'p.id', '=', 'template_physicians.physician_id')
-        ->where('template_physicians.template_id', $id)
-        ->where('template_physicians.template_type', 'CT')
-        ->where('template_physicians.status',1)
-        ->select('p.id', 'p.f_name') 
+        // $physician = PhysicianTemplate::join('ren_core.users as p', 'p.id', '=', 'template_physicians.physician_id')
+        // ->where('template_physicians.template_id', $id)
+        // ->where('template_physicians.template_type', 'CT')
+        // ->where('template_physicians.status',1)
+        // ->select('p.id', 'p.f_name') 
+        // ->get()
+        // ->pluck('id') 
+        // ->toArray();
+
+        $physician = PhysicianTemplate::where('template_id', $id)
+        ->where('template_type', 'CT')
+        ->where('ren_core.template_physicians.status', 1)
+        ->join('ren_core.providers as p', 'p.id', '=', 'ren_core.template_physicians.physician_id') // Join with providers
+        ->join('ren_core.users as u', 'u.id', '=', 'p.physician_id') // Join with users
+        ->select('p.id', 'u.f_name', 'u.l_name') // Select required fields
         ->get()
-        ->pluck('id') 
+        ->pluck('id')
         ->toArray();
+        // dd($physician);
 
         $surgery = SurgeryTemplate::join('ren_core.surgery as p', 'p.id', '=', 'template_surgeries.surgery_id')
         ->where('template_surgeries.template_id', $id)

@@ -14,7 +14,7 @@ class DomainFeaturesServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->make('RCare\Org\OrgPackages\DomainFeatures\src\Http\Controllers\DomainFeaturesController');
+        $this->app->make('RCare\Org\OrgPackages\DomainFeatures\src\Http\Controllers\DomainFeatureController');
     }
 
     /**

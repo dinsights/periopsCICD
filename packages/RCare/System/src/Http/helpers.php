@@ -1240,7 +1240,54 @@
        // }
     }
 
-    function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id)
+    // function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $template_id=null, $textInToken=null)
+    // {
+    //     //$sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
+    //     //if (isset($sms->configurations)) {
+    //         //$sms_detail = json_decode($sms->configurations);
+
+    //         $sid   = "ACe170983ee6606430b241a4b93b32dedd";
+    //         $token = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
+    //         $phone = '+18442891685';
+    //         //$sid = $sms_detail->username;
+    //         //$token = $sms_detail->password;
+    //         $client = new Client($sid, $token);
+
+    //         // Use the client to do fun stuff like send text messages!
+    //         try {
+    //             $message = $client->messages->create(
+    //                 // the number you'd like to send the message to
+    //                 $phoneNumber,
+    //                 [
+    //                     // A Twilio phone number you purchased at twilio.com/console
+    //                     'from' => $phone,
+    //                     // the body of the text message you'd like to send
+    //                     'body' => $text
+    //                     //"statusCallback" => "https://demo.twilio.com/welcome/sms/reply"
+    //                 ]
+    //             );
+    //             $sid = $message->sid;
+
+    //             $message1 = $client->messages($sid)->fetch();
+    //             $record_messages  = CommonFunctionController::recordMessages($patient_id, $module_id, $stage_id, $sid, $phone, $phoneNumber, $message1->status, $text ,$template_id, $textInToken);
+    //             $messagestatus['sending'] = 'Message status is ';
+    //             $messagestatus['queued'] = 'Message has been ';
+    //             $messagestatus['sent'] = 'Message has been ';
+    //             $messagestatus['accepted'] = 'Message has been ';
+    //             $messagestatus['failed'] = 'Message has been ';
+    //             $messagestatus['delivered'] = 'Message has been ';
+    //             $messagestatus['undelivered'] = 'Message is ';
+    //             $messagestatus['receiving'] = 'Message status is ';
+    //             $messagestatus['received'] = 'Message has been ';
+    //             //print_r($messagestatus[strtolower($message1->status)]."".$message1->status);
+    //             return $messagestatus[strtolower($message1->status)] . "" . $message1->status;
+    //         } catch (TwilioException $e) {
+    //             return ($e->getCode() . ' : ' . $e->getMessage());
+    //         }
+    //     //} 
+    // }
+
+    function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $urlToken=null)
     {
         //$sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
         //if (isset($sms->configurations)) {
@@ -1270,6 +1317,7 @@
 
                 $message1 = $client->messages($sid)->fetch();
                 $record_messages  = CommonFunctionController::recordMessages($patient_id, $module_id, $stage_id, $sid, $phone, $phoneNumber, $message1->status, $text);
+                $saveDataInDB     = CommonFunctionController::saveTokenWithPatientIdAndTemplateId($urlToken);
                 $messagestatus['sending'] = 'Message status is ';
                 $messagestatus['queued'] = 'Message has been ';
                 $messagestatus['sent'] = 'Message has been ';
@@ -1662,7 +1710,7 @@
         echo $content;
     }
 
-     function getDecisionTreeByQuestionId($temp_id,$module_id, $patientId, $step_id, $componentId)
+     function getDecisionTreeByQuestionId($temp_id,$module_id, $patientId, $step_id, $componentId , $token =null)
     {   
         $enrollinRPM = 1;
         $module_id = $module_id;
@@ -1691,13 +1739,12 @@
             $stage_id = $stage_id;
             $dmodule_id = $module_id;
             $dsubmodule_id = $submodule_id;
-            $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('module_id', $module_id)->where('status', 1)->where('id',$temp_id)
-            ->where('stage_id', $stage_id)->where('stage_code', $step_id)->orderBy('sequence', 'ASC')->get();
+            $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('status', 1)->where('id',$temp_id)
+            ->orderBy('sequence', 'ASC')->get();
             // dd($decisionTree);
             $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)
             ->where('module_id', $module_id)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
         }
-
         $off = 1;
         foreach ($genQuestion as $key => $value) {
             $editGq = json_decode($value['template']);
@@ -1718,6 +1765,7 @@
         $content = $content . '<input type="hidden" name="patient_id" value="' . $patientId . '">';
         $content = $content . '<input type="hidden" name="m_id" value="' . $dmodule_id . '">';
         $content = $content . '<input type="hidden" name="c_id" value="' . $dsubmodule_id . '">';
+        $content = $content . '<input type="hidden" name="token" value="'. $token. '">';
         foreach ($decisionTree as $value) {
             $months = json_decode($value['display_months']);
             $queDatas = json_decode($value['question']);

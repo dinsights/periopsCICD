@@ -43,7 +43,8 @@ class ContentTemplate extends Model
         'status', 
         'device_id',
         'questionnaire_link',
-        'file_upload_path'
+        'file_upload_path',
+        'mandatory_module'
     ];
 
     public function template(){

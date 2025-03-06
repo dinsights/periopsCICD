@@ -157,10 +157,12 @@ The markup will be simple nested lists
                         <label for="clinic_select" class=""> Clinic </label>
                         @selectpracticesmulti("practice_id",["id"=>"practices", "class"=>"select2","multiple"=>"multiple"]) 
                     </div>
+                  
                     <div class="col-md-4 form-group mb-3">
                         <label for="physician_select" class=""> Physician </label>
-                        @selectpcpprovidermulti("provider_id",["id"=>"provider", "class"=>"select2","multiple"=>"multiple"])
+                        @selectprovidermulti("provider_id", ["id"=>"provider", "class"=>"select2", "multiple"=>"multiple"])
                     </div>
+
                     <div class="col-md-4 form-group mb-3">
                         <label for="surgery_select" class=""> Surgery</label>
                         @selectsurgerymulti("surgery_id",["id"=>"surgery_name", "class"=>"select2","multiple"=>"multiple"])
@@ -317,16 +319,19 @@ The markup will be simple nested lists
                         </div>
                     </div>  
                     <hr>
-            <!--div class="form-group">  
-                <div class="row">
-                    <div class="col-md-6 form-group mb-3">
-                        <label for="copy_from" class="">Copy Decision Tree From </label>
-                        <select class="custom-select select2" name="copy_from" id="copy_from"  >
+                    <div class="form-group">  
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="copy_from" class="">Copy Decision Tree From </label>
+                                <select class="custom-select select2" name="copy_from" id="copy_from"  >
 
-                        </select>
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div-->  
+                    <label><b>Content</b></label>
+                    <textarea name="content" id="editor" class="form-control content" cols="120" rows="15"></textarea>
+                    <div id="editorError" class="invalid-feedback"></div>
             <input type='hidden' id='counter' value='1'>
 <div class="tree" id="decision_tree_content">
     <ul>
@@ -736,6 +741,35 @@ function addSubQuestion(valOfCount,labelname,lbid) {
         
        
 }
+
+function copyform(selectedPractices, selectedProvider, selectedSurgery) { console.log("incopyfuntion");
+    $.ajax({
+        url: "{{ url('/patients/get-copy-from-options') }}", // Replace this with the actual URL for the 'copy_from' options
+        type: "POST",
+        data: {
+            practice_ids: selectedPractices, // Pass selected practices (or null)
+            provider_ids: selectedProvider, // Pass selected provider (or null)
+            surgery_id: selectedSurgery, // Pass selected surgery (or null)
+             _token: "{{ csrf_token() }}"
+        },
+        success: function (data) {
+            var copyFromDropdown = $('#copy_from');
+            copyFromDropdown.empty(); // Clear existing options
+            copyFromDropdown.append('<option value="0">Select Copy Decision Tree From</option>');
+
+            $.each(data, function (index, option) {
+                // console.log(option);  // Log the entire object to see if content_title exists
+                if (option.content_title) {
+                    copyFromDropdown.append('<option value="' + option.id + '">' + option.content_title + '</option>');
+                } else {
+                    console.log('Missing content_title for id: ' + option.id);  // Log missing titles
+                }
+            });
+
+            copyFromDropdown.trigger('change'); // Refresh select2 if needed
+        }
+    });
+}
     $(document).ready(function(){        
         var module_id    = '{{ getPageModuleName() }}';
         $("#module").val(module_id);
@@ -764,6 +798,13 @@ function addSubQuestion(valOfCount,labelname,lbid) {
 
         $('#practices').on('change', function () {
                 var selectedPractices = $(this).val(); // Get selected practice IDs
+
+                var selectedSurgery = $('#surgery_name').val() || null; 
+                var selectedPracticesifnull = $(this).val() || null; 
+                var selectedProvider =$('#provider').val() || null; 
+
+                copyform(selectedPracticesifnull, selectedProvider, selectedSurgery);
+
                 $.ajax({
                     url: "{{ url('/org/get-practices-provider') }}",
                     type: "POST",
@@ -772,22 +813,36 @@ function addSubQuestion(valOfCount,labelname,lbid) {
                         _token: "{{ csrf_token() }}"
                     },
                     success: function (data) {
+                        console.log(data);
                         var providerDropdown = $('#provider');
                         providerDropdown.empty(); // Clear existing options
 
                         providerDropdown.append('<option value="0">Select all Physicians</option>');
 
+                        
                         $.each(data, function (index, provider) {
-                            providerDropdown.append('<option value="' + provider.users_physician.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
+                            if (provider.users_physician === null) {
+                                console.log("Skipping provider due to null users_physician:", provider);
+                                return true; // Continue to the next iteration
+                            }
+
+                            console.log("Adding provider:", provider);  
+                            providerDropdown.append('<option value="' + provider.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
                         });
 
                         providerDropdown.trigger('change'); // Refresh select2 if needed
                     }
                 });
-            });
+        });
 
-            $('#provider').on('change', function () {
+        $('#provider').on('change', function () {
                 var selectedProvider = $(this).val(); // Get selected practice IDs
+
+                var selectedSurgery = $('#surgery_name').val() || null; 
+                var selectedPractices = $('#practices').val() || null; 
+                var selectedProviderifnull =$(this).val() || null; 
+
+                copyform(selectedPractices, selectedProviderifnull, selectedSurgery);
                 if(selectedProvider){
                 $.ajax({
                     url: "{{ url('/org/get-providers-surgery') }}",
@@ -811,6 +866,15 @@ function addSubQuestion(valOfCount,labelname,lbid) {
                 });
                 }
             });
+
+             
+        $('#surgery_name').on('change', function () {
+            var selectedSurgery = $(this).val() || null; 
+            var selectedPractices = $('#practices').val() || null; 
+            var selectedProvider = $('#provider').val() || null; 
+
+            copyform(selectedPractices, selectedProvider, selectedSurgery);
+        });
     });      
 
     function ValidateEmail(mail) {
@@ -835,8 +899,13 @@ function addSubQuestion(valOfCount,labelname,lbid) {
         util.updateStageCodeList(parseInt($(this).val()), $("#stage_code"));
     });
 
-    $("[name='copy_from']").on("change", function () {
+    $("[name='copy_from']").on("change", function () { 
         var templateid = parseInt($(this).val());
+        console.log(templateid);
+        if (templateid === 0) {
+            return; // Do not run the AJAX request for id=0
+        }
+
         var templatetype = $("#template_type").val();
         $('#decision_tree_content').html('');
         var url = '/ccm/render-template';

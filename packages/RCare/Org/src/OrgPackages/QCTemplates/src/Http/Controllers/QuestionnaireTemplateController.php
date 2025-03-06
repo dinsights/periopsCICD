@@ -36,6 +36,91 @@ class QuestionnaireTemplateController extends Controller
         return response()->json($surgery_name);
     }
 
+    public function getcopyfromold(Request $request){ //dd($request->all());
+        $providerIds = $request->input('provider_ids', []);
+        $practiceIds = $request->input('practice_ids', []);
+        $surgeryIds = $request->input('surgery_id', []);
+    
+        $module_name = sanitizeVariable(\Request::segment(1));
+        $check_module_name = DB::select("SELECT * FROM ren_core.modules WHERE LOWER(module) ='".strtolower($module_name)."'");
+        $module_id = $check_module_name[0]->id;
+
+        $data = DB::table('ren_core.questionnaire_templates as qt')
+        ->leftJoin('ren_core.template_clinics as tc', function($join) {
+            $join->on('qt.id', '=', 'tc.template_id')
+                ->where('tc.template_type', '=', 'DT');
+        })
+        ->leftJoin('ren_core.template_physicians as tp', function($join) {
+            $join->on('qt.id', '=', 'tp.template_id')
+                ->where('tp.template_type', '=', 'DT');
+        })
+        ->leftJoin('ren_core.template_surgeries as ts', function($join) {
+            $join->on('qt.id', '=', 'ts.template_id')
+                ->where('ts.template_type', '=', 'DT');
+        })
+        // ->select('qt.*', 'tc.*', 'tp.*', 'ts.*')
+        ->where('qt.status', '=', 1)
+        ->select('qt.id', 'qt.content_title')
+        ->get();
+
+    //   dd($data);
+        return response()->json($data);
+    }
+
+    public function getcopyfrom(Request $request) {
+        // Get inputs from the request
+        $providerIds = $request->input('provider_ids', []);
+        $practiceIds = $request->input('practice_ids', []);
+        $surgeryIds = $request->input('surgery_id', []);
+        
+        // Sanitize module name and fetch module_id
+        $module_name = sanitizeVariable(\Request::segment(1));
+        $check_module_name = DB::select("SELECT * FROM ren_core.modules WHERE LOWER(module) = '".strtolower($module_name)."'");
+        $module_id = $check_module_name[0]->id;
+        
+        // Start building the query
+        $data = DB::table('ren_core.questionnaire_templates as qt')
+            ->leftJoin('ren_core.template_clinics as tc', function($join) {
+                $join->on('qt.id', '=', 'tc.template_id')
+                     ->where('tc.template_type', '=', 'DT');
+            })
+            ->leftJoin('ren_core.template_physicians as tp', function($join) {
+                $join->on('qt.id', '=', 'tp.template_id')
+                     ->where('tp.template_type', '=', 'DT');
+            })
+            ->leftJoin('ren_core.template_surgeries as ts', function($join) {
+                $join->on('qt.id', '=', 'ts.template_id')
+                     ->where('ts.template_type', '=', 'DT');
+            })
+            ->where('qt.status', '=', 1)
+            ->select('qt.id', 'qt.content_title');
+        
+        // Apply dynamic filtering based on the conditions
+    
+        // Check if providerIds is not empty or contains 0
+        if (!empty($providerIds) && !in_array(0, $providerIds, true)) {
+            $data->whereIn('tp.physician_id', $providerIds);
+        }
+    
+        // Check if practiceIds is not empty or contains 0
+        if (!empty($practiceIds) && !in_array(0, $practiceIds, true)) {
+            $data->whereIn('tc.clinic_id', $practiceIds);
+        }
+    
+        // Check if surgeryIds is not empty or contains 0
+        if (!empty($surgeryIds) && !in_array(0, $surgeryIds, true)) {
+            $data->whereIn('ts.surgery_id', $surgeryIds);
+        }
+        
+        // Execute the query and get the results
+        $results = $data->get();
+        
+        // Return the results as a JSON response
+        return response()->json($results);
+    }
+    
+
+
     public function listQuestionnaireTemplates(Request $request)
     {
         if ($request->ajax()) {
@@ -401,6 +486,7 @@ class QuestionnaireTemplateController extends Controller
                 ->orderBy('updated_at','desc')
                 ->get();
             }
+            // dd($data);
             //$data = QuestionnaireTemplate::where('module_id',$module_id)->where('template_type_id',6)->with('module','components','template','users','stage','step')->where('status',1)->get();
             // $data = QuestionnaireTemplate::with('module','components')->get();
             return Datatables::of($data)
@@ -489,7 +575,7 @@ class QuestionnaireTemplateController extends Controller
         $module = sanitizeVariable($request->input('module', '0'));
         $stages = sanitizeVariable($request->input('stages', '0'));
         $stage_code = sanitizeVariable($request->input('stage_code', '0'));
-
+        $content = json_encode(sanitizeVariable($request->input('content', '')));
         $practiceIds = sanitizeVariable($request->input('practice_id', []));
         $providerIds = sanitizeVariable($request->input('provider_id', []));
         $surgeryIds = sanitizeVariable($request->input('surgery_id', []));
@@ -524,6 +610,7 @@ class QuestionnaireTemplateController extends Controller
         'status'   => 1,
         'sequence' => sanitizeVariable($request->sequence),
         'surgery' => $surgeryString,
+        'content' => $content,
         //'display_months' => json_encode($months),
        // 'tags' => sanitizeVariable($request->tags)
         );
@@ -621,7 +708,8 @@ class QuestionnaireTemplateController extends Controller
 
             // Check if providerIds is not null before calling insertTransactionData
             if ($providerIds !== null) {
-                insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.users');
+                print_r($providerIds);
+                insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.providers');
             }
 
             // Check if surgeryIds is not null before calling insertTransactionData
@@ -659,13 +747,23 @@ class QuestionnaireTemplateController extends Controller
         ->pluck('id') 
         ->toArray();
         
-        $physician = PhysicianTemplate::join('ren_core.users as p', 'p.id', '=', 'template_physicians.physician_id')
-        ->where('template_physicians.template_id', $id)
-        ->where('template_physicians.template_type', 'DT')
-        ->where('template_physicians.status',1)
-        ->select('p.id', 'p.f_name') 
+        // $physician = PhysicianTemplate::join('ren_core.users as p', 'p.id', '=', 'template_physicians.physician_id')
+        // ->where('template_physicians.template_id', $id)
+        // ->where('template_physicians.template_type', 'DT')
+        // ->where('template_physicians.status',1)
+        // ->select('p.id', 'p.f_name') 
+        // ->get()
+        // ->pluck('id') 
+        // ->toArray();
+
+        $physician = PhysicianTemplate::where('template_id', $id)
+        ->where('template_type', 'DT')
+        ->where('ren_core.template_physicians.status', 1)
+        ->join('ren_core.providers as p', 'p.id', '=', 'ren_core.template_physicians.physician_id') // Join with providers
+        ->join('ren_core.users as u', 'u.id', '=', 'p.physician_id') // Join with users
+        ->select('p.id', 'u.f_name', 'u.l_name') // Select required fields
         ->get()
-        ->pluck('id') 
+        ->pluck('id')
         ->toArray();
 
         $surgery = SurgeryTemplate::join('ren_core.surgery as p', 'p.id', '=', 'template_surgeries.surgery_id')
@@ -868,7 +966,7 @@ class QuestionnaireTemplateController extends Controller
 
         // Check if providerIds is not null before calling insertTransactionData
         if ($providerIds !== null) {
-            insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.users');
+            insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.providers');
         }
 
         // Check if surgeryIds is not null before calling insertTransactionData

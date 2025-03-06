@@ -151,5 +151,6 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('update-decision-tree-inline', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@UpdateDecisionTreeInline')->name('update.decision.tree.inline');
         Route::get('print-decisiontree-template/{id}', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@printDecisionTreeTemplate')->name('print.decisiontree.template');
         Route::post('/ajax/uploadDTImage', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@DecisionTreeimage');
+        Route::post('/get-copy-from-options', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@getcopyfrom');
     });
 });

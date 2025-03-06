@@ -41,28 +41,49 @@ class ClinicPhysicianSurgery extends Model
         'status',
     ];
 
-    public static function activeClinicPhysicianSurgery()
-    {
-        return ClinicPhysicianSurgery::where("status", 1)->orderBy('name','asc')->distinct('name')->get();
-    }
+    // public static function activeClinicPhysicianSurgery()
+    // {
+    //     return ClinicPhysicianSurgery::where("status", 1)->orderBy('name','asc')->distinct('name')->get();
+    // }
 	
-    public function users()
-    {
-         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
-    }
+    // public function users()
+    // {
+    //      return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
+    // }
     
-    public function  physician_surgeries() 
+    // public function  physician_surgeries() 
+    // {
+    //     return $this->belongsTo('RCare\Org\OrgPackages\Providers\src\Models\Providers', 'surgery_id');
+    // }
+
+    // public function provider()
+    // {
+    //     return $this->belongsTo(Provider::class, 'physician_id', 'physician_id');
+    // }
+
+    // public function medication() // Rename from surgery to medication
+    // {
+    //     return $this->belongsTo(Medication::class, 'surgery_id', 'id');
+    // }
+
+    public function clinic()
     {
-        return $this->belongsTo('RCare\Org\OrgPackages\Providers\src\Models\Providers', 'surgery_id');
+        return $this->belongsTo(Practice::class, 'clinic_id');
     }
 
-    public function provider()
+    /**
+     * Relationship to the Physician (User) model.
+     */
+    public function physician()
     {
-        return $this->belongsTo(Provider::class, 'physician_id', 'physician_id');
+        return $this->belongsTo(Provider::class, 'physician_id');
     }
 
-    public function medication() // Rename from surgery to medication
+    /**
+     * Relationship to the Surgery model.
+     */
+    public function surgery()
     {
-        return $this->belongsTo(Medication::class, 'surgery_id', 'id');
+        return $this->belongsTo(Medication::class, 'surgery_id');
     }
 }

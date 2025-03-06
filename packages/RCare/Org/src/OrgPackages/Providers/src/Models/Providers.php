@@ -150,7 +150,7 @@ class Providers extends Model
 
     public function  users_physician() 
     {
-        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users', 'physician_id');
+        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users', 'physician_id')->where('status',1);
     }
 
     public function  practice()
@@ -170,8 +170,74 @@ class Providers extends Model
     {
          return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
     }
-    
+
+    public function user()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users'::class, 'physician_id');
+    }
+
     public static function activePCPProvider()
+    {
+        return self::where('is_active', 1)
+            ->whereHas('user', function($query) {
+                $query->where('status', 1)
+                    ->where('role', 2)
+                    ->whereNotNull('f_name');
+            })
+            ->with('user')
+            ->orderByRaw('(SELECT f_name FROM ren_core.users WHERE ren_core.users.id = ren_core.providers.physician_id) ASC')
+            ->get();
+        
+    }
+
+    public static function activeProvider()
+    {
+        $providers = self::where('is_active', 1)
+            ->whereHas('user', function ($query) {
+                $query->where('status', 1)
+                      ->where('role', 2)
+                      ->whereNotNull('f_name');
+            })
+            ->with('user') // Eager load 'user' relationship
+            ->orderByRaw('(SELECT f_name FROM ren_core.users WHERE ren_core.users.id = ren_core.providers.physician_id) ASC')
+            ->get();
+    
+    //         $a = ["0" => "Select All Physician"];
+    //         foreach ($providers as $provider) {
+    //             if ($provider->user) {
+    //                 $a[$provider->user->f_name] = $provider->user->f_name;  // Debugging output for the first provider's user f_name
+    //             }
+    //         } // Debugging output
+    // dd($a);
+    //     return $providers;
+    
+
+        // Initialize options array
+        $options = ["0" => "Select All Physician"];
+
+        // Loop through providers and build the options array
+        foreach ($providers as $provider) {
+            // Check if the 'user' relationship is loaded and valid
+            if ($provider->user && is_object($provider->user)) {
+                // Store the provider's id as the key and their full name as the value
+                $options[$provider->id] = $provider->user->f_name . " " . $provider->user->l_name;
+            } else {
+                // If no valid user relationship, handle the case gracefully (optional)
+                $options[$provider->id] = "Unknown Name";
+            }
+        }
+
+        // Remove any duplicate values
+        $options = array_unique($options);
+
+        // Return the formatted options array
+        return $options;
+
+    }
+
+
+    
+    public static function activePCPProviderold()
     {
         // return Providers::with('users')->where("is_active", 1)
         // // ->where("name","!=","null")
@@ -204,4 +270,9 @@ class Providers extends Model
     // {
     //     return [];
     // }
+
+    public function physician()
+    {
+        return $this->belongsTo(Users::class);
+    }
 }
