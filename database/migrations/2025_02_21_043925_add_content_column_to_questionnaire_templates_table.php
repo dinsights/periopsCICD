@@ -12,7 +12,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('ren_core.questionnaire_templates', function (Blueprint $table) {
-            $table->json('content')->nullable()->after('question');
+            $table->text('content')->nullable()->after('question');
         });
     }
 

@@ -404,7 +404,8 @@ class ProvidersController extends Controller {
         // Fetch practices based on provider ID
         // dd($providerId);
         if($providerId!='null'){
-            $practices = Providers::with('practice')->where('physician_id', $providerId)->where('is_active',1)->get();
+            $physician_id = Providers::where('id', $providerId)->value('physician_id');
+            $practices = Providers::with('practice')->where('physician_id', $physician_id)->where('is_active',1)->get();
             //Patients::with('providers','practices')->where('provider_id', $providerId)->get();
             // Create options for dropdown
             // dd($practices);
