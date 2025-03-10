@@ -48,6 +48,7 @@ class SchedulerController extends Controller {
       $services      = sanitizeVariable($request->services);
       $day_before_surgery = sanitizeVariable($request->day_before_surgery);
       $scheduler_type = sanitizeVariable($request->scheduler_type);
+      $template_type = sanitizeVariable($request->template_type);
       $executiontime = sanitizeVariable($request->time_of_execution);
       $comments      = sanitizeVariable($request->comments);  
       $created_by    = session()->get('userid');
@@ -57,6 +58,7 @@ class SchedulerController extends Controller {
         'que_temp_id'          => $que_temp_id,
         'day_before_surgery'   => $day_before_surgery,
         'scheduler_type'       => (int)$scheduler_type,
+        'template_type'        => $template_type,
         'time_of_execution'    => $executiontime,
         'comments'             => $comments,
      );

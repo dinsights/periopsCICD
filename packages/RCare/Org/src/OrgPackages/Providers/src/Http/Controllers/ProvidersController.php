@@ -88,11 +88,11 @@ class ProvidersController extends Controller {
                 'updated_by'      => session()->get('userid'),
                 // 'is_active'       => 1,
             ]);
-
+            $provider_id = $provider->id;
             foreach (sanitizeVariable($request->surgery_id) as $surgeryId) {
                 $data = array(
                     'clinic_id'     => sanitizeVariable($request->practice_id),
-                    'physician_id'  => $user->id,
+                    'physician_id'  => $provider_id,//$user->id,
                     'surgery_id'    => $surgeryId,
                     'created_by'    => session()->get('userid'),
                     'updated_by'    => session()->get('userid'),
@@ -236,12 +236,12 @@ class ProvidersController extends Controller {
             );
             Providers::where('id',$row_id)->where('physician_id',$user_id)->update($providersData);
 
-            $existingSurgeryIds = ClinicPhysicianSurgery::where('physician_id', $user_id)->where('status', 1)->update(['status' => 0]);
+            $existingSurgeryIds = ClinicPhysicianSurgery::where('physician_id', $row_id)->where('status', 1)->update(['status' => 0]);
             $surgeryIds = sanitizeVariable($request->surgery_id);
             foreach ($surgeryIds as $surgeryId) {
                 $data = array(
                     'clinic_id'     => sanitizeVariable($request->practice_id),
-                    'physician_id'  => $user_id,
+                    'physician_id'  => $row_id,
                     'surgery_id'    => $surgeryId,
                     'created_by'    => session()->get('userid'),
                     'updated_by'    => session()->get('userid'),
@@ -314,7 +314,7 @@ class ProvidersController extends Controller {
                 inner join ren_core.users as u on a.physician_id=u.id
                 where a.id = $id "); 
         $result['EditProviderForm'] = $provider_data;
-        $existingSurgeryIds = ClinicPhysicianSurgery::where('physician_id', $provider_data[0]->uid)
+        $existingSurgeryIds = ClinicPhysicianSurgery::where('physician_id', $provider_data[0]->id)
         ->where('status',1)
             ->pluck('surgery_id')
             ->toArray();
@@ -365,24 +365,47 @@ class ProvidersController extends Controller {
         }
     }
     
-    public function getProviderByMultiPractices(Request $request) {
-        $practiceIds = $request->input('practice_ids', []);
+    // public function getProviderByMultiPractices(Request $request) {
+    //     $practiceIds = $request->input('practice_ids', []);
     
-        if (in_array("0", $practiceIds)) {
-            $providers = providers::with('users_physician')->get();
+    //     if (in_array("0", $practiceIds)) {
+    //         $providers = providers::with('users_physician')->get();
+    //     } else {
+    //         $providers = Providers::with('users_physician')->whereIn('practice_id', $practiceIds)
+    //             ->where('is_active', 1)
+    //             ->get();
+    //     }
+
+    //     return response()->json($providers);
+    // }
+
+    public function getProviderByMultiPractices(Request $request)
+    {
+        $practiceIds = $request->input('practice_ids', []);
+
+        // "0" means "Select All" practices
+        if (in_array("0", $practiceIds) || in_array(0, $practiceIds)) {
+            $providers = Providers::with('users_physician')
+                            ->where('is_active', 1)
+                            ->get();
+            
         } else {
-            $providers = Providers::with('users_physician')->whereIn('practice_id', $practiceIds)
-                ->where('is_active', 1)
-                ->get();
+            $providers = Providers::with('users_physician')
+                            ->whereIn('practice_id', $practiceIds)
+                            ->where('is_active', 1)
+                            ->get();
         }
+        // dd($providers);
 
         return response()->json($providers);
     }
+
     public function getPracticesByProvider($providerId) {
         // Fetch practices based on provider ID
         // dd($providerId);
         if($providerId!='null'){
-            $practices = Providers::with('practice')->where('physician_id', $providerId)->where('is_active',1)->get();
+            $physician_id = Providers::where('id', $providerId)->value('physician_id');
+            $practices = Providers::with('practice')->where('physician_id', $physician_id)->where('is_active',1)->get();
             //Patients::with('providers','practices')->where('provider_id', $providerId)->get();
             // Create options for dropdown
             // dd($practices);

@@ -438,7 +438,7 @@ Thanks :)*/
                <div class="row">
                     <div class="col-md-4 form-group mb-3">
                         <label for="clinic_select" class=""> Clinic </label>
-                        <select id="practices" class="select2" multiple="multiple">
+                        <select id="practices" name="practices" class="select2" multiple="multiple">
                             <option value="0">Select All Clinic</option>
                             <!-- Dynamically populate the rest of the options -->
                             @foreach($practices as $practice)
@@ -448,7 +448,7 @@ Thanks :)*/
                     </div>
                     <div class="col-md-4 form-group mb-3">
                         <label for="physician_select" class=""> Physician </label>
-                        <select id="provider" class="select2" multiple="multiple">
+                        <select id="provider" name="provider" class="select2" multiple="multiple">
                             <option value="0">Select All Physician</option>
                             <!-- Dynamically populate the rest of the options -->
                             @foreach($Providers as $Provider)
@@ -458,7 +458,7 @@ Thanks :)*/
                     </div>
                     <div class="col-md-4 form-group mb-3">
                         <label for="surgery_select" class=""> Surgery</label>
-                        <select id="surgery_name" class="select2" multiple="multiple">
+                        <select id="surgery_name" name="surgery_name" class="select2" multiple="multiple">
                             <option value="0">Select All Surgery</option>
                             <!-- Dynamically populate the rest of the options -->
                             @foreach($Medications as $Medication)
@@ -486,15 +486,24 @@ Thanks :)*/
                         <label class="">template prefix <span class="error">*</span></label>
                         <textarea class="form-control " name="template_prefix" id="template_prefix" value="{{ $data->template_prefix }}"></textarea>       
                     </div> -->
-                           
-                    
-
                     <div class="col-md-2 offset-md-1" style="display:none"><label>Content Type <span class="error">*</span></label></div>
 
                     <select class="custom-select col-md-3" name="template_type" id="template_type" style="display:none">
                          <option value="{{ 6 }}">Decision Tree</option>
                     </select>
                     
+               </div>
+            </div>
+            <div class="form-group">
+               <div class="row col-md-12 form-group mb-3">
+               <label><b>Content</b></label>
+                    <?php
+                    $dataContent = $data->content;  // This should be your JSON string
+                    $decodedData = json_decode($dataContent, true);
+                    $cleanedMessage = trim($decodedData, '"');
+                    ?>
+                    <textarea name="content" id="editor" class="form-control content" cols="120" rows="15"><?php echo isset($cleanedMessage)?$cleanedMessage:'';?></textarea>
+                    <div id="editorError" class="invalid-feedback"></div>
                </div>
             </div>
             <div class="form-group" style="display:none">
@@ -1175,8 +1184,9 @@ function base64ToBlob(base64, mime)
 } 
 
 
+   // }
 
-function fetchProviders(selectedPractices) {
+   function fetchProviders(selectedPractices) {
         return new $.Deferred(function(defer) {
             $.ajax({
                 url: "{{ url('/org/get-practices-provider') }}",
@@ -1186,8 +1196,11 @@ function fetchProviders(selectedPractices) {
                     _token: "{{ csrf_token() }}",
                 },
                 success: function (data) { 
-
                     var providerDropdown = $('#provider');
+
+                    // Store previously selected values
+                    var previouslySelected = providerDropdown.val() || [];
+
                     providerDropdown.empty();
                     providerDropdown.append('<option value="0">Select all Physicians</option>');
 
@@ -1197,9 +1210,13 @@ function fetchProviders(selectedPractices) {
                             return true; // Continue to the next iteration
                         }
 
-                        console.log("Adding provider:", provider);  
-                        providerDropdown.append('<option value="' + provider.users_physician.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
+                        providerDropdown.append(
+                            '<option value="' + provider.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>'
+                        );
                     });
+
+                    // Reapply previous selections
+                    providerDropdown.val(previouslySelected);
 
                     providerDropdown.select2();
                     providerDropdown.trigger('change');
@@ -1212,7 +1229,6 @@ function fetchProviders(selectedPractices) {
             });
         }).promise();  
     }
-
     function fetchSurgery(selectedProvider) {
         return new $.Deferred(function(defer) {
             $.ajax({
@@ -1254,7 +1270,8 @@ function fetchProviders(selectedPractices) {
         }).promise();
     }
 
-$(document).ready(function(){
+
+$(document).ready(function(){ //debugger;
     var selectedPractices = <?php echo json_encode($clinc); ?>;
     var selectedProvider = <?php echo json_encode($physician); ?>;
     var selectedSurgery = <?php echo json_encode($surgery); ?>;
@@ -1277,8 +1294,33 @@ $(document).ready(function(){
     }
     $("#provider").select2();
 
-	
-	$('#decision_tree_content').on( 'change keyup keydown paste cut', 'textarea', function (){
+    $('#practices').on('change', function () {
+            var selectedPractices = $(this).val(); 
+            if (selectedPractices.length > 0) {
+                fetchProviders(selectedPractices).then(function() {
+                    console.log("Providers fetched successfully.");
+                }).catch(function(error) {
+                    console.error("Error fetching providers:", error);
+                });
+            }
+    });
+
+    $('#provider').on('change', function () { //debugger;
+            var selectedProvider = $(this).val(); 
+            console.log("Selected Provider:", selectedProvider);  
+            if (selectedProvider && selectedProvider.length > 0) {
+                fetchSurgery(selectedProvider).then(function() {
+                    console.log("Surgeries fetched successfully.");
+                    // $("#surgery_name").val(null).trigger('change');
+                    $("#surgery_name").val(selectedSurgery).trigger('change');  
+
+                }).catch(function(error) {
+                    console.error("Error fetching surgeries:", error);
+                });
+            }
+    });
+    
+    $('#decision_tree_content').on( 'change keyup keydown paste cut', 'textarea', function (){
         $(this).height(0).height(this.scrollHeight);
     }).find( 'textarea' ).change();
 
@@ -1428,84 +1470,6 @@ $(document).ready(function(){
         
 
         
-    // $('#practices').on('change', function () {
-    //     var selectedPractices = $(this).val(); // Get selected practice IDs
-    //     $.ajax({
-    //         url: "{{ url('/org/get-practices-provider') }}",
-    //         type: "POST",
-    //         data: {
-    //             practice_ids: selectedPractices,
-    //             _token: "{{ csrf_token() }}"
-    //         },
-    //         success: function (data) {
-    //             var providerDropdown = $('#provider');
-    //             providerDropdown.empty(); // Clear existing options
-
-    //             providerDropdown.append('<option value="0">Select all Physicians</option>');
-
-    //             $.each(data, function (index, provider) {
-    //                 providerDropdown.append('<option value="' + provider.users_physician.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
-    //             });
-
-    //             providerDropdown.trigger('change'); // Refresh select2 if needed
-    //         }
-    //     });
-    // });
-
-    // $('#provider').on('change', function () {
-    //     var selectedProvider = $(this).val(); // Get selected practice IDs
-    //     if(selectedProvider){
-    //         $.ajax({
-    //             url: "{{ url('/org/get-providers-surgery') }}",
-    //             type: "POST",
-    //             data: {
-    //                 provider_ids: selectedProvider,
-    //                 _token: "{{ csrf_token() }}"
-    //             },
-    //             success: function (data) {
-    //                 var surgeryDropdown = $('#surgery_name');
-    //                 surgeryDropdown.empty(); // Clear existing options
-
-    //                 surgeryDropdown.append('<option value="0">Select all Surgery</option>');
-
-    //                 $.each(data, function (index, surgery) {
-    //                     surgeryDropdown.append('<option value="' + surgery.id + '">' + surgery.name  + '</option>');
-    //                 });
-
-    //                 surgeryDropdown.trigger('change'); // Refresh select2 if needed
-    //             }
-    //         });
-    //     }
-    // });
-
-    $('#practices').on('change', function () {
-            var selectedPractices = $(this).val(); 
-            if (selectedPractices.length > 0) {
-                fetchProviders(selectedPractices).then(function() {
-                    console.log("Providers fetched successfully.");
-                    // Reset the provider dropdown and trigger change for surgeries
-                    $("#provider").val(null).trigger('change');
-                    $("#surgery_name").val(null).trigger('change');  // Reset surgery dropdown
-                }).catch(function(error) {
-                    console.error("Error fetching providers:", error);
-                });
-            }
-    });
-
-    $('#provider').on('change', function () {
-            var selectedProvider = $(this).val(); 
-            console.log("Selected Provider:", selectedProvider);  
-            if (selectedProvider && selectedProvider.length > 0) {
-                fetchSurgery(selectedProvider).then(function() {
-                    console.log("Surgeries fetched successfully.");
-                    // $("#surgery_name").val(null).trigger('change');
-                    $("#surgery_name").val(selectedSurgery).trigger('change');  
-
-                }).catch(function(error) {
-                    console.error("Error fetching surgeries:", error);
-                });
-            }
-    });
 });
 </script>
 @endsection

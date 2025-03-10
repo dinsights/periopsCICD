@@ -14,7 +14,7 @@ class DomainFeaturesServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->make('RCare\Org\OrgPackages\DomainFeatures\src\Http\Controllers\DomainFeaturesController');
+        $this->app->make('RCare\Org\OrgPackages\DomainFeatures\src\Http\Controllers\DomainFeatureController');
     }
 
     /**
@@ -24,13 +24,7 @@ class DomainFeaturesServiceProvider extends ServiceProvider
      */
     public function boot(Router $router)
     {
-        // include __DIR__.'/../Http/routes.php';
         $this->loadRoutesFrom(__DIR__ . '/../Http/routes.php');
-
-        // $this->publishes([
-        //     __DIR__ . '/../../publishable/assets' => public_path('themes/default/assets'),
-        // ], 'public');
-
         $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'DomainFeatures'); 
         $this->loadViewsFrom(__DIR__ . '/../../../../../Theme/src/Resources/views', 'Theme');
     }

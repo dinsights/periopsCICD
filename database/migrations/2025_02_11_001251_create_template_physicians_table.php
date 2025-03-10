@@ -23,7 +23,7 @@ return new class extends Migration
 
             // Foreign Keys
             // $table->foreign('template_id')->references('id')->on('ren_core.content_templates')->onDelete('set null');
-            $table->foreign('physician_id')->references('id')->on('ren_core.users')->onDelete('set null');
+            $table->foreign('physician_id')->references('id')->on('ren_core.providers')->onDelete('set null');
             $table->foreign('created_by')->references('id')->on('ren_core.users')->onDelete('set null');
             $table->foreign('updated_by')->references('id')->on('ren_core.users')->onDelete('set null');
         });

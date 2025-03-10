@@ -3,6 +3,13 @@
     <!--script src="https://cdn.ckeditor.com/4.8.0/full-all/ckeditor.js"></script-->
     <style>
         .content { height :150px!important};
+
+        input#mandatory_module {
+            width: 32px !important;
+            height: 32px !important;
+            border: 1px solid #ced4da !important;
+            color: #777 !important;
+        };
     </style>
 @endsection
 
@@ -54,9 +61,9 @@
                                     <label for="clinic_select" class=""> Clinic </label>
                                     @selectpracticesmulti("practice_id",["id"=>"practices", "class"=>"select2","multiple"=>"multiple"]) 
                                 </div>
-                                <div class="col-md-3 mb-3">
+                                <div class="col-md-4 form-group mb-3">
                                     <label for="physician_select" class=""> Physician </label>
-                                    @selectpcpprovidermulti("provider_id",["id"=>"provider", "class"=>"select2","multiple"=>"multiple"])
+                                    @selectprovidermulti("provider_id", ["id"=>"provider", "class"=>"select2", "multiple"=>"multiple"])
                                 </div>
                                 <div class="col-md-3 mb-3">
                                     <label for="surgery_select" class=""> Surgery</label>
@@ -70,49 +77,18 @@
                                          @text("content_title", ["id"=>"content_title"])
                                 </div> 
 
+                                <div class="col-md-6 mb-3">
+                                    <label for="mandorty_module" class=""> Mandatory Module </label> <br>
+                                    <input type="checkbox" id="mandatory_module" name="mandatory_module">
+                                </div> 
+
                                 <div class="col-md-6 mb-3" style="display:none">
                                     <label class=""> Content Type <span class="error">*</span></label>
                                         @selectContentType("template_type",["id"=>"template_type"])
                                      </div>  
                                 </div>
                                 
-                               <div class="row" style="display:none">  
-                                <div class="col-md-6 mb-3">
-                                    <label for="questionnaire_link" class=""> Questionnaire Link <span class="error">*</span></label>
-                                         @text("questionnaire_link", ["id"=>"questionnaire_link"])
-                                </div> 
-
-                                <div class="col-md-6 mb-3">
-                                    <label for="loginuser" class="">Module <span class="error">*</span></label>
-                                    @selectMasterModule("module",["id"=>"module", "disabled"=>"disabled"])  
-                                     </div> 
-                                
-                                <div class="col-md-6 mb-3">
-                                    <label for="loginuser" class=""> Sub Module <span class="error">*</span></label>
-                                    @select("Sub Module", "sub_module", [], ["id" => "sub_module",])
-                                     </div> 
-                                    </div>
-                               <div class="row" style="display:none"> 
-                                <div class="col-md-6 mb-3">
-                                    <label>Stage</label>                                 
-                                    @select("Stage", "stages", [], ["id" => "stages","value" =>"0"])
-                                </div>  
-                                
-                                <div class="col-md-6 mb-3">
-                                    <label>Step</label>                                    
-                                    @select("Step", "stage_code", [], ["id" => "stage_code","value" =>"0"])
-                                 </div>
-                                </div>
-                               <div class="row"> 
-                                <div class="col-md-6 mb-3" id="from">
-                                    <label> From <span class="error">*</span></label>
-                                    @text("from", ["id" => "from", "placeholder" => "Enter Email Id"])
-                                </div> 
-                                <div class="col-md-6 mb-3" id="sub">
-                                    <label> Subject <span class="error">*</span></label>
-                                    @text("subject", ["id" => "subject", "placeholder" => "Enter Subject"])
-                                </div>  
-                            </div>
+                               
                         </div>  
                         
                         <label><b>Content</b><span class="error">*</span></label>
@@ -285,16 +261,24 @@
                         _token: "{{ csrf_token() }}"
                     },
                     success: function (data) {
+                       console.log(data);
                         var providerDropdown = $('#provider');
                         providerDropdown.empty(); // Clear existing options
 
                         providerDropdown.append('<option value="0">Select all Physicians</option>');
 
+                        
                         $.each(data, function (index, provider) {
-                            providerDropdown.append('<option value="' + provider.users_physician.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
+                            if (provider.users_physician === null) {
+                                console.log("Skipping provider due to null users_physician:", provider);
+                                return true; // Continue to the next iteration
+                            }
+
+                            console.log("Adding provider:", provider);  
+                            providerDropdown.append('<option value="' + provider.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
                         });
 
-                        providerDropdown.trigger('change'); // Refresh select2 if needed
+                        providerDropdown.trigger('change');// Refresh select2 if needed
                     }
                 });
             });

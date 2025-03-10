@@ -22,7 +22,7 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
             // Foreign Keys
             $table->foreign('clinic_id')->references('id')->on('ren_core.practices')->onDelete('set null');
-            $table->foreign('physician_id')->references('id')->on('ren_core.users')->onDelete('set null');
+            $table->foreign('physician_id')->references('id')->on('ren_core.providers')->onDelete('set null');
             $table->foreign('surgery_id')->references('id')->on('ren_core.surgery')->onDelete('set null');
             $table->foreign('created_by')->references('id')->on('ren_core.users')->onDelete('set null');
             $table->foreign('updated_by')->references('id')->on('ren_core.users')->onDelete('set null');

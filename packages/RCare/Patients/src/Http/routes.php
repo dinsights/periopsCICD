@@ -30,8 +30,9 @@ Route::get("/periopreminder", function () {
 })->name("periop.reminder");
 
 
-// Route::get('/questionnaire/{id}/{temp_id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
+Route::get('/questionnaire/{id}/{temp_id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
 Route::get('/questionnaire/{token}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
+
 Route::post('/generate_enrollment_consent/{id}','RCare\Patients\Http\Controllers\PatientController@generateTemporaryUrl');//withoutLoginQuestionnaire
 Route::post('/ajax/save/enrollment_consent/{id}', 'RCare\Patients\Http\Controllers\PatientController@savePatientEnrollmentConsent')->name("ajax.save.enrollment.consent");
 Route::get('/enrollment_consent/{token}', 'RCare\Patients\Http\Controllers\PatientController@getTemporaryUrl')->name('temporary.access');
@@ -56,6 +57,8 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::post('/patient-surgery', 'RCare\Patients\Http\Controllers\PatientController@savePatientSurgeryData')->name("save.patient.surgeryData");
         Route::get('/patient-delete-surgery/{id}/patientSurgerydelete', 'RCare\Patients\Http\Controllers\PatientController@changeStatusPatientSurgeryData')->name("delete.patient.surgeryData");
         Route::get('/patient-edit-surgery/{id}/patientSurgeryedit', 'RCare\Patients\Http\Controllers\PatientController@getPopulatepatientSurgeryData')->name('edit.patient.surgeryData');
+		
+		Route::get('/schedulerfunction', 'RCare\Patients\Http\Controllers\PatientController@schedulerfunction')->name('schedulerfunction');
        
         
         // Route::post('/patient-send-question', 'RCare\Patients\Http\Controllers\PatientController@sendTreeQuestions')->name("save.patient.sendQuestionData");

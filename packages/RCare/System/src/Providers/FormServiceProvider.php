@@ -632,6 +632,8 @@ class FormServiceProvider extends ServiceProvider
                echo RCare\System\Support\Form::select("", $name, $options, $attributes, $selected);
            ?>';
         });
+
+
         
 
         Blade::directive("selectpracticespcp", function ($expression) {
@@ -1274,7 +1276,7 @@ class FormServiceProvider extends ServiceProvider
                 $attributes = defaultParameter($params, 1, []);
                 $selected   = defaultParameter($params, 2, "");
                 $options = [];   
-                foreach (RCare\Org\OrgPackages\Providers\src\Models\Providers::activePCPProvider() as $providers) {
+                foreach (RCare\Org\OrgPackages\Providers\src\Models\Providers::activePCPProviderold() as $providers) {
                     $options[$providers->id] = $providers->f_name. "  " . $providers->l_name ;
                 }
                 $options = array_unique($options);  
@@ -1294,9 +1296,57 @@ class FormServiceProvider extends ServiceProvider
                     $options[$providers->id] = $providers->f_name. "  " . $providers->l_name ;
                 }
                $options = array_unique($options);
-        
+
                echo RCare\System\Support\Form::select("", $name, $options, $attributes, $selected);
+
            ?>';
+        });
+
+        
+        // Blade::directive("selectprovidermulti", function ($expression) {
+        //     return '<?php
+        //         $params     = [' . $expression . '];
+        //         $name       = $params[0];
+        //         $attributes = defaultParameter($params, 1, []);
+        //         $selected   = defaultParameter($params, 2, "");
+        //         $options    = ["0" => "Select All Physician"];   
+        
+        //         // Loop through the providers and populate options
+        //         foreach (RCare\Org\OrgPackages\Providers\src\Models\Providers::activeProvider() as $provider) {
+        //             if ($provider->user) {  // Check if the user relationship is loaded
+        //                 $options[$provider->id] = $provider->user->f_name . " " . $provider->user->l_name;
+        //             }
+        //         }
+        
+        //         // Remove duplicates from the options array
+        //         $options = array_unique($options);
+        
+        //         // Render the select input without the default "Select" option
+        //         echo RCare\System\Support\Form::select("", $name, $options, $attributes, $selected);
+       
+        
+
+
+        Blade::directive("selectprovidermulti", function ($expression) {
+            return '<?php
+                // Get parameters from the directive expression
+                $params     = [' . $expression . '];
+                $name       = $params[0];
+                $attributes = defaultParameter($params, 1, []);
+                $selected   = defaultParameter($params, 2, "");
+                
+                // Get the options directly from the activeProvider method
+                $options = RCare\Org\OrgPackages\Providers\src\Models\Providers::activeProvider();
+                
+                // Ensure the options array has the correct format
+                if (is_array($options) && count($options) > 0) {
+                    // Render the select input without the default "Select" option
+                    echo RCare\System\Support\Form::select("", $name, $options, $attributes, $selected);
+                } else {
+                    // Fallback if options are invalid
+                    echo "No providers available.";
+                }
+            ?>';
         });
         
        
