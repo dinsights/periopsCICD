@@ -35,7 +35,7 @@
                                 <th>Time of Execution (CST)</th> 
                                 <th>Type of Scheduler</th> 
                                 <th>Created by</th>
-                                <th>Comments</th> 
+                                <th style="max-width: 15%;">Comments</th> 
                                 <th>Action</th> 
                             </tr>
                             </thead>
@@ -141,7 +141,8 @@
                     <div class="row">
                         <div class="col-md-12 form-group mb-3">
                             <label for="comments">Comments</label><br>
-                            <textarea name="comments" class="form-control" id="comments"></textarea>    
+                            <textarea name="comments" class="form-control" id="comments"></textarea>  
+                            <div class="invalid-feedback comments_error"></div>  
                         </div>   
                    </div>  
                 </div> 
@@ -238,6 +239,7 @@ var getSchedulerlisting =  function() {
         $("#day_before_surgery").val('');
         $("#time_of_execution").val(''); 
         $("#comments").val('');
+        $("#comments").css("height", "50px");
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html('');
@@ -253,6 +255,10 @@ $('body').on('click', '.edit_scheduler', function () {
     $('#add_scheduler_modal').modal('show');
     $('.modal-title').text('Edit Scheduler');
     $('.btn-primary').text('Update');
+    $("input").removeClass("is-invalid");
+    $("select").removeClass("is-invalid");
+    $('.invalid-feedback').html('');
+    $("#comments").css("height", "50px");
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -391,6 +397,16 @@ $(document).ready(function(){
                       $('.scheduler_type_error').removeClass("is-invalid");
                       $('.scheduler_type_error').html('');
                       $('.scheduler_type_error').hide();
+                    }
+                    
+                    if(request.responseJSON.errors.comments){
+                      $('.comments_error').addClass("is-invalid");
+                      $('.comments_error').html(request.responseJSON.errors.comments);
+                      $('.comments_error').show();
+                    }else{
+                      $('.comments_error').removeClass("is-invalid");
+                      $('.comments_error').html('');
+                      $('.comments_error').hide();
                     }
                     
                     if(request.responseJSON.errors.template_type){

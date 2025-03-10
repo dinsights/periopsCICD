@@ -127,7 +127,7 @@ class QuestionnaireTemplate extends Model
         FROM ren_core.questionnaire_templates qt
         JOIN ren_core.template_surgeries ts ON ts.template_id = qt.id
         JOIN ren_core.surgery s ON s.id = ts.surgery_id
-        WHERE qt.template_type_id = 6";
+        WHERE qt.template_type_id = 6 and qt.status = 1";
         return DB::select($query);
 
         

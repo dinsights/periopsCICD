@@ -68,6 +68,13 @@ class ContentTemplate extends Model
         return ContentTemplate::where("template_type_id", $template_id)->where("status", 1)->orderBy('id','DESC')->get();
     }
 
+    public static function getActiveContentScripts() 
+    {
+        return ContentTemplate::where('status', 1)
+        ->whereNotNull('content_title')
+        ->orderBy('content_title','ASC')->get();
+    }
+    
     public static function getContentScripts($module_id, $submodule_id, $stage_id, $step_id,$device_id) 
     {
         
@@ -77,7 +84,6 @@ class ContentTemplate extends Model
 
 
     }
-    
 
     public static function find($id){ 
         return self::where('id',$id)->first();
