@@ -708,7 +708,7 @@ class QuestionnaireTemplateController extends Controller
 
             // Check if providerIds is not null before calling insertTransactionData
             if ($providerIds !== null) {
-                print_r($providerIds);
+                // print_r($providerIds);
                 insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.providers');
             }
 
@@ -841,7 +841,7 @@ class QuestionnaireTemplateController extends Controller
             }
             // dd($surgeryIds);
             if (in_array('0', $surgeryIds)) { // If "Select All" is chosen, fetch all IDs
-                $ids = Practices::where('status', 1)->pluck('id')->toArray();
+                $ids = Practices::where('is_active', 1)->pluck('id')->toArray();
             } else {
                 $ids = $surgeryIds;
                 //dd($ids);
@@ -865,7 +865,7 @@ class QuestionnaireTemplateController extends Controller
         'question' => json_encode($questionDetails),
         'status'   => 1,
         'sequence' => sanitizeVariable($request->sequence),
-        'surgery' => $surgeryString,
+        // 'surgery' => $surgeryString,
         //'display_months' => json_encode($months),
         //'tags' => sanitizeVariable($request->tags)
         );

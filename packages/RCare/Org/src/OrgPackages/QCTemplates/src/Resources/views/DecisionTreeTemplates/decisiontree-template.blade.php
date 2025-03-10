@@ -7,7 +7,7 @@
 <div class="breadcrusmb">
     <div class="row">
         <div class="col-md-11">
-            <h4 class="card-title mb-3">Decision Tree Templat</h4>
+            <h4 class="card-title mb-3">Decision Tree Template</h4>
         </div>
         <div class="col-md-1">
             <a class="" href="add-decisiontree-template"><i class="add-icons i-Blinklist" data-toggle="tooltip" data-placement="top" title="Add DecisionTree Template" style="margin-right: -7px"></i>&nbsp;<i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Add DecisionTree Template"></i></a> 
