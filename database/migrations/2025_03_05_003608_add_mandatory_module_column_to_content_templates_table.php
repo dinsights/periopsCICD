@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('ren_core.content_templates', function (Blueprint $table) {
-            //
+            $table->smallInteger('mandatory_module')->nullable();
         });
     }
 
