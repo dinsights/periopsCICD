@@ -7,7 +7,7 @@
 <div class="breadcrusmb">
     <div class="row">
         <div class="col-md-11">
-            <h4 class="card-title mb-3">Decision Tree Templat</h4>
+            <h4 class="card-title mb-3">Decision Tree Template</h4>
         </div>
         <div class="col-md-1">
             <a class="" href="add-decisiontree-template"><i class="add-icons i-Blinklist" data-toggle="tooltip" data-placement="top" title="Add DecisionTree Template" style="margin-right: -7px"></i>&nbsp;<i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Add DecisionTree Template"></i></a> 
@@ -123,68 +123,122 @@
         //         return false;
         //     }
         // });
-    // $('body').on('click', '.change_status_decision_template_active', function () {
-    //     var id = $(this).data('id');
-    //     if(confirm("Are you sure you want to Deactivate this Decision Tree Template")){
-    //         $.ajaxSetup({
-    //             headers: {
-    //                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    //             }
-    //         });
-    //         var url = $(location).attr('href');
-    //         var secondLevelLocation = url.split('/').reverse()[1];
-                
-    //             if(secondLevelLocation == 'rpm') {
-    //                 var url = '/rpm/delete-questionnaire-template/'+id;  
-    //             } else if(secondLevelLocation == 'ccm'){
-    //                 var url = '/ccm/delete-questionnaire-template/'+id;  
-    //             } else if(secondLevelLocation == 'patients'){
-    //                 var url = '/patients/delete-questionnaire-template/'+id;  
-    //             }
-    //         $.ajax({
-    //             type   : 'get',
-    //             url    : url,
-    //            // data: {"_token": "{{ csrf_token() }}","id": id},
-    //             data   :  {"id": id},
-    //             success: function(response) {
-    //                 getDecisionTreeTable();
-    //                 var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Decision Tree Template Deactivated Successfully!</strong></div>';
-    //                 $("#success").html(txt);
-    //             }
-    //         });
-    //     }else{ return false;}
-    // });
-    // $('body').on('click', '.change_status_decision_template_deactive', function () {
-    //     var id = $(this).data('id');
+        $('body').on('click', '.copyform', function () {
+    var id = $(this).data('id');
+    
+    if (confirm("Are you sure you want to Copy this Decision Tree Template?")) {
+        // Set up CSRF token
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
 
-    //     if(confirm("Are you sure you want to Activate this Decision Tree Template")){
-    //         $.ajaxSetup({
-    //             headers: {
-    //                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    //             }
-    //         });
-    //         var url = $(location).attr('href');
-    //         var secondLevelLocation = url.split('/').reverse()[1];
+        // Build the URL dynamically
+        var currentUrl = $(location).attr('href');
+        var secondLevelLocation = currentUrl.split('/').reverse()[1];
+
+        var url = ''; // Default value for URL
+
+        // Assign URL based on the second level location
+        if (secondLevelLocation === 'rpm') {
+            url = '/rpm/copy-decisiontree-template/' + id;
+        } else if (secondLevelLocation === 'ccm') {
+            url = '/ccm/copy-decisiontree-template/' + id;
+        } else if (secondLevelLocation === 'patients') {
+            url = '/patients/copy-decisiontree-template/' + id;
+        }
+
+        // Make the AJAX request
+        $.ajax({
+            type: 'GET',  // GET method to fetch data
+            url: url,
+            data: { id: id },  // Send the ID in the data
+            success: function(response) {
+                // Reload the table after success
+                getDecisionTreeTable();
+
+                // Display success message
+                var successMsg = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                 '<button type="button" class="close" data-dismiss="alert">× </button>' +
+                                 '<strong>Decision Tree Template Copied Successfully!</strong></div>';
+                $("#success").html(successMsg);
+            },
+            error: function(xhr, status, error) {
+                // Handle errors if needed
+                var errorMsg = '<div class="alert alert-danger alert-block " style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                                '<button type="button" class="close" data-dismiss="alert">× </button>' +
+                                '<strong>Error: ' + error + '</strong></div>';
+                $("#success").html(errorMsg);
+            }
+        });
+    } else {
+        return false; // User canceled the action
+    }
+});
+
+    $('body').on('click', '.change_status_decision_template_active', function () {
+        var id = $(this).data('id');
+        if(confirm("Are you sure you want to Deactivate this Decision Tree Template")){
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+            var url = $(location).attr('href');
+            var secondLevelLocation = url.split('/').reverse()[1];
                 
-    //             if(secondLevelLocation == 'rpm') {
-    //                 var url = '/rpm/delete-questionnaire-template/'+id;  
-    //             } else if(secondLevelLocation == 'ccm'){
-    //                 var url = '/ccm/delete-questionnaire-template/'+id;  
-    //             } else if(secondLevelLocation == 'patients'){
-    //                 var url = '/patients/delete-questionnaire-template/'+id;  
-    //             }
-    //         $.ajax({
-    //             type   : 'get',
-    //             url    : url,
-    //            // data: {"_token": "{{ csrf_token() }}","id": id},
-    //             data   :  {"id": id},
-    //             success: function(response) {
-    //                 getDecisionTreeTable();
-    //                 var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Decision Tree Template Activated Successfully!</strong></div>';
-    //                 $("#success").html(txt);
-    //             }
-    //         });
-    //     }else{ return false;}
-    // });
+                if(secondLevelLocation == 'rpm') {
+                    var url = '/rpm/delete-questionnaire-template/'+id;  
+                } else if(secondLevelLocation == 'ccm'){
+                    var url = '/ccm/delete-questionnaire-template/'+id;  
+                } else if(secondLevelLocation == 'patients'){
+                    var url = '/patients/delete-questionnaire-template/'+id;  
+                }
+            $.ajax({
+                type   : 'get',
+                url    : url,
+               // data: {"_token": "{{ csrf_token() }}","id": id},
+                data   :  {"id": id},
+                success: function(response) {
+                    getDecisionTreeTable();
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Decision Tree Template Deactivated Successfully!</strong></div>';
+                    $("#success").html(txt);
+                }
+            });
+        }else{ return false;}
+    });
+    $('body').on('click', '.change_status_decision_template_deactive', function () {
+        var id = $(this).data('id');
+
+        if(confirm("Are you sure you want to Activate this Decision Tree Template")){
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+            var url = $(location).attr('href');
+            var secondLevelLocation = url.split('/').reverse()[1];
+                
+                if(secondLevelLocation == 'rpm') {
+                    var url = '/rpm/delete-questionnaire-template/'+id;  
+                } else if(secondLevelLocation == 'ccm'){
+                    var url = '/ccm/delete-questionnaire-template/'+id;  
+                } else if(secondLevelLocation == 'patients'){
+                    var url = '/patients/delete-questionnaire-template/'+id;  
+                }
+            $.ajax({
+                type   : 'get',
+                url    : url,
+               // data: {"_token": "{{ csrf_token() }}","id": id},
+                data   :  {"id": id},
+                success: function(response) {
+                    getDecisionTreeTable();
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Decision Tree Template Activated Successfully!</strong></div>';
+                    $("#success").html(txt);
+                }
+            });
+        }else{ return false;}
+    });
     </script>
 @endsection

@@ -93,6 +93,7 @@ class QuestionnaireTemplateController extends Controller
                      ->where('ts.template_type', '=', 'DT');
             })
             ->where('qt.status', '=', 1)
+            ->distinct() 
             ->select('qt.id', 'qt.content_title');
         
         // Apply dynamic filtering based on the conditions
@@ -114,7 +115,7 @@ class QuestionnaireTemplateController extends Controller
         
         // Execute the query and get the results
         $results = $data->get();
-        
+        // dd($results);
         // Return the results as a JSON response
         return response()->json($results);
     }
@@ -130,7 +131,7 @@ class QuestionnaireTemplateController extends Controller
             $data = QuestionnaireTemplate::where('module_id',$module_id)->where('template_type_id',5)
             ->where('status', '!=' , 2)->with('module','components','template','users','stage','step', 'surgery')
             ->orderBy('updated_at','desc')->get();
-			dd($data);
+			// dd($data);
             // $data = QuestionnaireTemplate::with('module','components')->where('status',1)->get();
             return Datatables::of($data)
             ->addIndexColumn()
@@ -451,7 +452,7 @@ class QuestionnaireTemplateController extends Controller
         
                 $data = QuestionnaireTemplate::where('module_id', $module_id)
                 ->where('template_type_id', 6)
-                ->where('status', 1)
+                // ->where('status', 1)
                 ->where(function ($query) use ($user_id) {
                     $query->where('created_by', $user_id)
                         ->orWhereIn('created_by', function ($subquery) {
@@ -481,7 +482,7 @@ class QuestionnaireTemplateController extends Controller
 
                 $data = QuestionnaireTemplate::where('module_id',$module_id)
                 ->where('template_type_id',6)
-                ->where('status',1)
+                // ->where('status',1)
                 ->with('template','users', 'clinicTemplates.clinic', 'physicianTemplates.provider.users_physician', 'surgeryTemplates.surgery')
                 ->orderBy('updated_at','desc')
                 ->get();
@@ -493,16 +494,17 @@ class QuestionnaireTemplateController extends Controller
             ->addIndexColumn()
             ->addColumn('action', function($row){
                 $btn = '<a href="update-decisiontree-template/'.$row->id.'" data-toggle="tooltip" data-original-title="Edit"  title="Edit" ><i class=" editform i-Pen-4" style="color: #2cb8ea;"></i></a>';
+                $btn =  $btn.'<a href="copy-decisiontree-template/'.$row->id.'" data-toggle="tooltip" data-original-title="Copy"  title="Copy" ><i class="copyform i-Pen-4" style="color: #2cb8ea;"></i></a>';
                 if($row->status == 2){
-                    $btn = '<a href="view-decisiontree-template/'.$row->id.'" data-toggle="tooltip" data-original-title="View"  title="View"><i class="text-15 i-Eye" style="color: green;"></i></a>';
+                    $btn = $btn.'<a href="view-decisiontree-template/'.$row->id.'" data-toggle="tooltip" data-original-title="View"  title="View"><i class="text-15 i-Eye" style="color: green;"></i></a>';
                 } 
                 // $btn = $btn . '<a href="delete-questionnaire-template/'.$row->id.'"><i class=" i-Close" style="color: #2cb8ea;"></i></a>';
                 else if($row->status == 1){
-                  //$btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'" data-toggle="tooltip" data-original-title="Active"  title="Active" class="change_status_decision_template_active" id="active"><i class="i-Yess i-Yes" title="Active"></i></a>';
+                  $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'" data-toggle="tooltip" data-original-title="Active"  title="Active" class="change_status_decision_template_active" id="active"><i class="i-Yess i-Yes" title="Active"></i></a>';
                 }
                 else
                 {
-                    //$btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive" class="change_status_decision_template_deactive" id="deactive"><i class="i-Closee i-Close"  title="Deactive"></i></a>';
+                    $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive" class="change_status_decision_template_deactive" id="deactive"><i class="i-Closee i-Close"  title="Deactive"></i></a>';
                 }
                 return $btn; 
             })
@@ -513,6 +515,21 @@ class QuestionnaireTemplateController extends Controller
     }
 
     
+    public function copydecisiontree(Request $request) {
+        $originalData = QuestionnaireTemplate::find($request->id);
+        if (!$originalData) {
+            return response()->json(['error' => 'Record not found'], 404);
+        }
+        $newData = $originalData->replicate();
+        $newData->content_title = $originalData->content_title . ' copy';
+        $newData->created_at = now();
+        $newData->created_by = Session::get('userid');
+        $newData->updated_at = now();
+        $newData->updated_by = Session::get('userid');
+        $newData->save();
+        // return response()->json(['message' => 'Decision tree copied successfully', 'data' => $newData], 200);
+return;
+    }
 
     public function addDecision(){
         $data = TemplateTypes::all();
@@ -533,7 +550,6 @@ class QuestionnaireTemplateController extends Controller
     public function saveDTemplate(Request $request)
     {
 
-       // dd($request->months); 
        
         // $months = array();
         // if($request->months != null || $request->months != ''){
@@ -841,7 +857,8 @@ class QuestionnaireTemplateController extends Controller
             }
             // dd($surgeryIds);
             if (in_array('0', $surgeryIds)) { // If "Select All" is chosen, fetch all IDs
-                $ids = Practices::where('status', 1)->pluck('id')->toArray();
+                // $ids = Practices::where('status', 1)->pluck('id')->toArray();
+                $ids = Practices::where('is_active', 1)->pluck('id')->toArray();
             } else {
                 $ids = $surgeryIds;
                 //dd($ids);
