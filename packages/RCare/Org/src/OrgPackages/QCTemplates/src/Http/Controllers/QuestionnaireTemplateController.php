@@ -724,7 +724,7 @@ return;
 
             // Check if providerIds is not null before calling insertTransactionData
             if ($providerIds !== null) {
-                print_r($providerIds);
+                // print_r($providerIds);
                 insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.providers');
             }
 
@@ -857,7 +857,10 @@ return;
             }
             // dd($surgeryIds);
             if (in_array('0', $surgeryIds)) { // If "Select All" is chosen, fetch all IDs
+<<<<<<< HEAD
                 // $ids = Practices::where('status', 1)->pluck('id')->toArray();
+=======
+>>>>>>> a9c5ba3febcad1bc3d1da4faad77577f4b55df06
                 $ids = Practices::where('is_active', 1)->pluck('id')->toArray();
             } else {
                 $ids = $surgeryIds;
@@ -882,7 +885,7 @@ return;
         'question' => json_encode($questionDetails),
         'status'   => 1,
         'sequence' => sanitizeVariable($request->sequence),
-        'surgery' => $surgeryString,
+        // 'surgery' => $surgeryString,
         //'display_months' => json_encode($months),
         //'tags' => sanitizeVariable($request->tags)
         );
