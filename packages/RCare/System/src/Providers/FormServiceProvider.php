@@ -1600,7 +1600,7 @@ class FormServiceProvider extends ServiceProvider
                 $attributes    = defaultParameter($params, 1, []);
                 $selected      = defaultParameter($params, 2, "");
                 foreach (RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate::getActiveContentScripts() as $content) {
-                    $options[$content->id] = $content->content_title.($content->status);
+                    $options[$content->id] = $content->content_title;
                 } 
                 $options = array_unique($options);
                 echo RCare\System\Support\Form::select("Template Title", $name, $options, $attributes, $selected);
