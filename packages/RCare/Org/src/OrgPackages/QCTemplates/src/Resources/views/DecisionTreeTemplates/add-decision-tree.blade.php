@@ -171,10 +171,14 @@ The markup will be simple nested lists
                     <div class="col-md-4 form-group mb-3">
                         <label class="">Content Title <span class="error">*</span></label>  
                         @text("content_title", ["id"=>"content_title"])
+                        
+                        <div><span class="cerror" style="display:none;color:red">Content Name Required</span></div>
                     </div>  
                     <div class="col-md-4 form-group mb-3">
                         <label class="">Sequence <span class="error">*</span></label>
-                        <input type="number" class="form-control " name="sequence" id="sequence">       
+                        <input type="number" class="form-control " name="sequence" id="sequence">  
+                        
+                        <div><span class="cerror1" style="display:none;color:red">Sequence Required</span></div>     
                     </div>
                     <!-- <div class="col-md-4 form-group mb-3">
                             <label>Surgery</label>
@@ -197,9 +201,9 @@ The markup will be simple nested lists
                         </select>      
                     </div>  
 
-                    <div class="form-group" >  
+                    <!-- <div class="form-group" >  
                         <div class="col-md-2"><span class="cerror" style="display:none;color:red">Content Name Required</span></div>
-                    </div>  
+                    </div>   -->
                     <div class="form-group" style="display:none">
                         <div class="row"><label class="col-md-2">Module <span class="error">*</span></label>
                         <select class="custom-select col-md-3" name="module" id="module" >
@@ -377,6 +381,50 @@ The markup will be simple nested lists
 	</ul>
 </div>
 
+<!-- <div class="tree" id="decision_tree_content_hidden"  class="tree" hidden>
+    <ul>
+		<li class="question_tree" id="question_tree_1">
+			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question </button>
+            <div class="question_div" id="demo">
+                        <div class="form-group" id = "question">
+                            <div class="row">
+                            <input type="hidden" value="0" id="lbcount">    
+                            <input type="hidden" value="0" id="count">
+                            <input type="hidden" value="0" id="subcounter">
+                                    <label class="col-md-2">Question 1 <span class="error">*</span></label>
+                                    <textarea name="DT[1][qs][q]" class="form-control col-md-3 qt" placeholder="Enter Question"></textarea>
+                            </div>   
+                            <div class="row"><span id="error" class="col-md-9" style="display:none;color:red">Please enter question</span></div>
+                        </div>
+                        <div class="form-group" id="dropdown">
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <label>Answer Format <span class="error">*</span></label>
+                                </div>
+                                <select class="custom-select col-md-3" name="DT[1][qs][AF]" id="answerFormat" onchange="getChild(this)"> 
+                                    <option value="{{ 3 }}">Radio</option>
+                                    <option value="{{ 2 }}">Textbox</option>
+                                    <option value="{{ 5 }}">Textarea</option>
+                                    <option value="{{ 1 }}">Checkbox</option>
+                                </select>
+                            </div> 
+                        </div>
+
+                        <div class="form-group" id="labels">
+                            <div class="row labels_container" id="labels_container_1">
+                                <label class="col-md-2">Response Content </label>
+                                <div class="col-md-1"><i id="add1" type="button" onclick="addLabels(this);" class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
+                            </div>   
+                        </div>
+                    </div>
+                    </a>   
+			<ul  class="new-text-div">
+                
+			</ul>
+		</li>
+	</ul>
+</div> -->
+
 <div class="tree" id="append_div">
 </div>
 
@@ -408,6 +456,7 @@ The markup will be simple nested lists
         e.preventDefault();  // Prevent the default form submission
         var pathArray = window.location.pathname.split('/');
         var url = window.location.protocol + "//" + window.location.host + "/" + pathArray[1] + "/save-dtemplate";
+        console.log(url);
         // Create a new FormData object
         var formData = new FormData(this);
 
@@ -562,6 +611,12 @@ function empty(){
     }else{
         $('.cerror').hide();
     }
+    if($("#sequence").val()=='' || $("#sequence").val()==' '){
+       $('.cerror1').show();
+        return false;
+    }else{
+        $('.cerror1').hide();
+    }
     // if($('#module').val()==0){
     //     $('.merror').show();
     //     return false;
@@ -588,6 +643,7 @@ function empty(){
             valid = false;
         }else{  $("#"+parentId).find("#error").hide();}
    })
+
    $("form input[type='textbox']").each(function(){
         var pId = $(this).parents("li").attr("class");
        if(this.value==''){
@@ -649,7 +705,15 @@ $('#addNextQuestion').on('click', function( e ) {
         url: "next-question",
         success: function (data) {  
             template = $(data);
-            var count=parseInt($('#counter').val()) + 1;
+            var count1=parseInt($('#counter').val()) + 1;
+            //for copy decision tree 
+            var count2=parseInt($('#counter1').val()) + 1;
+
+            var count = count2 > 1 ? count2 : count1;
+            // console.log(count1);
+            // console.log(count2);
+            // console.log(count);
+            
             $('#counter').val(count);
             template.find('.question_tree').attr('id', 'question_tree_'+count);
             template.find('.tree').attr('id', 'decision_tree_content_'+count);
@@ -742,7 +806,8 @@ function addSubQuestion(valOfCount,labelname,lbid) {
        
 }
 
-function copyform(selectedPractices, selectedProvider, selectedSurgery) { console.log("incopyfuntion");
+function copyform(selectedPractices, selectedProvider, selectedSurgery) {
+    console.log("incopyfuntion123");
     $.ajax({
         url: "{{ url('/patients/get-copy-from-options') }}", // Replace this with the actual URL for the 'copy_from' options
         type: "POST",
@@ -750,26 +815,42 @@ function copyform(selectedPractices, selectedProvider, selectedSurgery) { consol
             practice_ids: selectedPractices, // Pass selected practices (or null)
             provider_ids: selectedProvider, // Pass selected provider (or null)
             surgery_id: selectedSurgery, // Pass selected surgery (or null)
-             _token: "{{ csrf_token() }}"
+            _token: "{{ csrf_token() }}"
         },
         success: function (data) {
             var copyFromDropdown = $('#copy_from');
+            var selectedOption = copyFromDropdown.val(); // Get the currently selected option value before clearing
+            
             copyFromDropdown.empty(); // Clear existing options
             copyFromDropdown.append('<option value="0">Select Copy Decision Tree From</option>');
 
+            var newSelectedOption = null;
+
             $.each(data, function (index, option) {
-                // console.log(option);  // Log the entire object to see if content_title exists
+                // Append the new option to the dropdown
                 if (option.content_title) {
                     copyFromDropdown.append('<option value="' + option.id + '">' + option.content_title + '</option>');
+                    
+                    // Check if the previously selected option exists in the new options
+                    if (option.id == selectedOption) {
+                        newSelectedOption = option.id; // Mark it as the new selected option if found
+                    }
                 } else {
                     console.log('Missing content_title for id: ' + option.id);  // Log missing titles
                 }
             });
 
+            // If the previously selected option exists in the new options, set it as selected
+            if (newSelectedOption) {
+                copyFromDropdown.val(newSelectedOption); // Set the selected option
+            }
+
             copyFromDropdown.trigger('change'); // Refresh select2 if needed
         }
     });
 }
+
+
     $(document).ready(function(){        
         var module_id    = '{{ getPageModuleName() }}';
         $("#module").val(module_id);
@@ -803,7 +884,7 @@ function copyform(selectedPractices, selectedProvider, selectedSurgery) { consol
                 var selectedPracticesifnull = $(this).val() || null; 
                 var selectedProvider =$('#provider').val() || null; 
 
-                copyform(selectedPracticesifnull, selectedProvider, selectedSurgery);
+                // copyform(selectedPracticesifnull, selectedProvider, selectedSurgery);
 
                 $.ajax({
                     url: "{{ url('/org/get-practices-provider') }}",
@@ -842,7 +923,7 @@ function copyform(selectedPractices, selectedProvider, selectedSurgery) { consol
                 var selectedPractices = $('#practices').val() || null; 
                 var selectedProviderifnull =$(this).val() || null; 
 
-                copyform(selectedPractices, selectedProviderifnull, selectedSurgery);
+                // copyform(selectedPractices, selectedProviderifnull, selectedSurgery);
                 if(selectedProvider){
                 $.ajax({
                     url: "{{ url('/org/get-providers-surgery') }}",
@@ -899,12 +980,15 @@ function copyform(selectedPractices, selectedProvider, selectedSurgery) { consol
         util.updateStageCodeList(parseInt($(this).val()), $("#stage_code"));
     });
 
-    $("[name='copy_from']").on("change", function () { 
+    $("[name='copy_from']").on("change", function () {  console.log("inonchangefuntion");
+        // var originalDecisionTreeContent = $('#decision_tree_content_hidden').html();
+        
         var templateid = parseInt($(this).val());
         console.log(templateid);
-        if (templateid === 0) {
-            return; // Do not run the AJAX request for id=0
-        }
+        // if (templateid === 0) { 
+            // $('#decision_tree_content').html(originalDecisionTreeContent);
+            // return; // Do not run the AJAX request for id=0
+        // }
 
         var templatetype = $("#template_type").val();
         $('#decision_tree_content').html('');

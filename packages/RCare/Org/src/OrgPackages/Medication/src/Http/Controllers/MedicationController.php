@@ -124,7 +124,7 @@ class MedicationController extends Controller {
     }
 
     // edit users
-    public function updateMedication(Request $request)
+    public function updateMedication(MedicationRequest $request)
 {
     // Sanitize input data
     $id = sanitizeVariable($request->id);
@@ -208,7 +208,7 @@ class MedicationController extends Controller {
        
     }
     
-    public function updateCategory(Request $request) {
+    public function updateCategory(CategoryRequest $request) {
       $id = sanitizeVariable($request->id);
         $data = [
             'category' =>sanitizeVariable($request->category),

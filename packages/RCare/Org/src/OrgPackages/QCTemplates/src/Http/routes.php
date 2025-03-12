@@ -147,6 +147,7 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::view('next-question', 'QCTemplates::DecisionTreeTemplates.nextQuestion');
         Route::get('view-decisiontree-template/{id}', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@disableviewdecisiontree');
         Route::get('update-decisiontree-template/{id}', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@viewdecisiontree');
+        Route::get('copy-decisiontree-template/{id}', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@copydecisiontree');
         Route::post('EditDecisionTree', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@EditDecision')->name('edit-Decision-Tree');
         Route::get('update-decision-tree-inline', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@UpdateDecisionTreeInline')->name('update.decision.tree.inline');
         Route::get('print-decisiontree-template/{id}', 'RCare\Org\OrgPackages\QCTemplates\src\Http\Controllers\QuestionnaireTemplateController@printDecisionTreeTemplate')->name('print.decisiontree.template');

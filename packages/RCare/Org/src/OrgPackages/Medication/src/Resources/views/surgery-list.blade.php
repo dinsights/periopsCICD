@@ -364,6 +364,21 @@
                       }
                   },
                   error: function (response) {
+                      if (response.status === 422) {
+                      // Clear previous validation errors
+                      $(".invalid-feedback").text("").hide();
+                      $(".is-invalid").removeClass("is-invalid");
+
+                      var errors = response.responseJSON.errors;
+
+                      $.each(errors, function (field, messages) {
+                          var inputField = $("[name='" + field + "']");
+                          inputField.addClass("is-invalid");
+                          inputField.next(".invalid-feedback").text(messages[0]).show();
+                      });
+                  } else {
+                      console.log("Error:", response);
+                  }
                       // Handle form errors
                       console.log("Error:", response);
                   }

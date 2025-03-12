@@ -494,7 +494,7 @@ class QuestionnaireTemplateController extends Controller
             ->addIndexColumn()
             ->addColumn('action', function($row){
                 $btn = '<a href="update-decisiontree-template/'.$row->id.'" data-toggle="tooltip" data-original-title="Edit"  title="Edit" ><i class=" editform i-Pen-4" style="color: #2cb8ea;"></i></a>';
-                $btn =  $btn.'<a href="copy-decisiontree-template/'.$row->id.'" data-toggle="tooltip" data-original-title="Copy"  title="Copy" ><i class="copyform i-Pen-4" style="color: #2cb8ea;"></i></a>';
+                $btn =  $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" data-toggle="tooltip" data-original-title="Copy" title="Copy" class="copyform"><i class="i-Data-Copy" style="color: #2cb8ea;"></i></a>';
                 if($row->status == 2){
                     $btn = $btn.'<a href="view-decisiontree-template/'.$row->id.'" data-toggle="tooltip" data-original-title="View"  title="View"><i class="text-15 i-Eye" style="color: green;"></i></a>';
                 } 
@@ -857,10 +857,6 @@ return;
             }
             // dd($surgeryIds);
             if (in_array('0', $surgeryIds)) { // If "Select All" is chosen, fetch all IDs
-<<<<<<< HEAD
-                // $ids = Practices::where('status', 1)->pluck('id')->toArray();
-=======
->>>>>>> a9c5ba3febcad1bc3d1da4faad77577f4b55df06
                 $ids = Practices::where('is_active', 1)->pluck('id')->toArray();
             } else {
                 $ids = $surgeryIds;
