@@ -527,9 +527,28 @@ class QuestionnaireTemplateController extends Controller
         $newData->updated_at = now();
         $newData->updated_by = Session::get('userid');
         $newData->save();
+
+        $tables = ['ren_core.template_physicians', 'ren_core.template_clinics', 'ren_core.template_surgeries'];
+        // Copy related data dynamically
+        foreach ($tables as $table) {
+            $this->copyRelatedData($table, $originalData->id, $newData->id);
+        }
         // return response()->json(['message' => 'Decision tree copied successfully', 'data' => $newData], 200);
-return;
+        return;
     }
+
+    private function copyRelatedData($table, $originalId, $newId) {
+        DB::table($table)
+            ->where('template_id', $originalId)
+            ->get()
+            ->each(function ($record) use ($table, $newId) {
+                $newRecord = (array) $record;
+                unset($newRecord['id']); // Remove auto-increment ID
+                $newRecord['template_id'] = $newId;
+                DB::table($table)->insert($newRecord);
+            });
+    }
+    
 
     public function addDecision(){
         $data = TemplateTypes::all();
