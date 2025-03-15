@@ -45,5 +45,6 @@ Route::prefix('org')->group(function () {
       //
         Route::get('/get-subcategory/{categoryId}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeSubcategory');
         Route::post('/get-providers-surgery', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@getSurgeryByMultiProviders');
+        Route::post('get-clinic-physician-surgery-by-template-id', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@getClinicPhysicianSurgeryByTemplateId')->name('clinic-physician-surgery-by-template-id');
     });
 });

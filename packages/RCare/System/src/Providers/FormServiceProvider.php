@@ -1566,10 +1566,9 @@ class FormServiceProvider extends ServiceProvider
                 $selected   = defaultParameter($params, 2, "");
                 $options    = ["" => "None"];
                 
-                $ques_temps  = \RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::questionaireSurgeyNameTemp();
+                $ques_temps  = \RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::activeTemplate();
                 foreach ($ques_temps as $ques_temp) {
-                    $surgery_name = $ques_temp->surgery_name ?? ""; 
-                    $options[$ques_temp->id] = $ques_temp->content_title . " Surgery - " . $surgery_name;
+                    $options[$ques_temp->id] = $ques_temp->content_title;
                 }
                 echo RCare\System\Support\Form::select("Question", $name, $options, $attributes, $selected);
             ?>';
@@ -1600,7 +1599,7 @@ class FormServiceProvider extends ServiceProvider
                 $attributes    = defaultParameter($params, 1, []);
                 $selected      = defaultParameter($params, 2, "");
                 foreach (RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate::getActiveContentScripts() as $content) {
-                    $options[$content->id] = $content->content_title.($content->status);
+                    $options[$content->id] = $content->content_title;
                 } 
                 $options = array_unique($options);
                 echo RCare\System\Support\Form::select("Template Title", $name, $options, $attributes, $selected);

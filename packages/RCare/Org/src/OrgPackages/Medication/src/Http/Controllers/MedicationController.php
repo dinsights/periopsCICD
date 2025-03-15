@@ -344,31 +344,87 @@ class MedicationController extends Controller {
     // }
 
     public function getSurgeryByMultiProviders(Request $request)
-{
-    // Retrieve provider IDs from request
-    $providerIds = $request->input('provider_ids', []);
+    {
+        // Retrieve provider IDs from request
+        $providerIds = $request->input('provider_ids', []);
 
-    // If no providers are selected, return an empty response
-    if (empty($providerIds)) {
-        return response()->json([]);
+        // If no providers are selected, return an empty response
+        if (empty($providerIds)) {
+            return response()->json([]);
+        }
+
+        // Query to fetch distinct surgeries
+        $query = DB::table('ren_core.surgery as s')
+            ->distinct()
+            ->select('s.name', 's.id')
+            ->join('ren_core.clinic_physician_surgery as cps', 's.id', '=', 'cps.surgery_id');
+
+        // If "Select All" (0) is NOT selected, filter by physician_id
+        if (!in_array("0", $providerIds) && !in_array(0, $providerIds)) {
+            $query->whereIn('cps.physician_id', $providerIds);
+        }
+
+        $surgeries = $query->get();
+
+        return response()->json($surgeries);
     }
 
-    // Query to fetch distinct surgeries
-    $query = DB::table('ren_core.surgery as s')
-        ->distinct()
-        ->select('s.name', 's.id')
-        ->join('ren_core.clinic_physician_surgery as cps', 's.id', '=', 'cps.surgery_id');
-
-    // If "Select All" (0) is NOT selected, filter by physician_id
-    if (!in_array("0", $providerIds) && !in_array(0, $providerIds)) {
-        $query->whereIn('cps.physician_id', $providerIds);
+    public function getClinicPhysicianSurgeryByTemplateId(Request $request) {
+        $templateId = $request->template_id;
+    
+        if (!$templateId) {
+            return response()->json(['error' => 'Missing template ID'], 400);
+        }
+    
+        // Define table names
+        $tables = [
+            'clinic' => [
+                'table' => 'ren_core.template_clinics',
+                'master' => 'ren_core.practices', // Fetch from practices instead of clinic_master
+                'foreign_key' => 'clinic_id',
+                'name_column' => 'name' // Assuming practice_name holds clinic names
+            ],
+            'physician' => [
+                'table' => 'ren_core.template_physicians',
+                'master' => 'ren_core.providers', // Fetch from providers
+                'foreign_key' => 'physician_id',
+                'user_table' => 'ren_core.users', // To get provider name
+                'provider_foreign_key' => 'physician_id',
+                'f_name' => 'f_name',  // 👈 Add this (assuming the column name)
+                'l_name' => 'l_name'  // Assuming 'name' field in ren_core.users
+            ],
+            'surgeries' => [
+                'table' => 'ren_core.template_surgeries',
+                'master' => 'ren_core.surgery', // Fetch from surgeries instead of surgeries_master
+                'foreign_key' => 'surgery_id',
+                'name_column' => 'name' // Assuming surgery_name holds surgery names
+            ],
+        ];
+    
+        // Fetch data dynamically for each table with proper joins
+        $data = collect($tables)->mapWithKeys(function ($table, $key) use ($templateId) {
+            if ($key === 'physician') {
+                // Special join case for physicians (joining with providers and users)
+                return [$key => DB::table($table['table'])
+                    ->join($table['master'], "{$table['table']}.{$table['foreign_key']}", '=', "{$table['master']}.id")
+                    ->join($table['user_table'], "{$table['master']}.{$table['provider_foreign_key']}", '=', "{$table['user_table']}.id")
+                    ->where("{$table['table']}.template_id", $templateId)
+                    ->where("{$table['table']}.status", 1)
+                    ->select("{$table['table']}.*", 
+                    DB::raw("CONCAT({$table['user_table']}.{$table['f_name']}, ' ', {$table['user_table']}.{$table['l_name']}) AS name"))
+                    ->get()];
+            } else {
+                // Standard join for clinic and surgeries
+                return [$key => DB::table($table['table'])
+                    ->join($table['master'], "{$table['table']}.{$table['foreign_key']}", '=', "{$table['master']}.id")
+                    ->where("{$table['table']}.template_id", $templateId)
+                    ->where("{$table['table']}.status", 1)
+                    ->select("{$table['table']}.*", "{$table['master']}.{$table['name_column']} as name")
+                    ->get()];
+            }
+        });
+    
+        return response()->json($data, 200);
     }
-
-    $surgeries = $query->get();
-
-    return response()->json($surgeries);
-}
-
-
-
+    
 } 

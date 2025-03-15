@@ -123,12 +123,18 @@ class QuestionnaireTemplate extends Model
         // ->select('s.name as surgery_name', 'questionnaire_templates.content_title', 'questionnaire_templates.id')
         // ->get();
 
-        $query  = "SELECT s.name as surgery_name , qt.content_title, qt.id
-        FROM ren_core.questionnaire_templates qt
-        JOIN ren_core.template_surgeries ts ON ts.template_id = qt.id
-        JOIN ren_core.surgery s ON s.id = ts.surgery_id
-        WHERE qt.template_type_id = 6 and qt.status = 1";
-        return DB::select($query);
+        // $query  = "SELECT s.name as surgery_name , qt.content_title, qt.id
+        // FROM ren_core.questionnaire_templates qt
+        // JOIN ren_core.template_surgeries ts ON ts.template_id = qt.id
+        // JOIN ren_core.surgery s ON s.id = ts.surgery_id
+        // WHERE qt.template_type_id = 6 and qt.status = 1";
+
+        $query  = QuestionnaireTemplate::where('template_type_id', 6)
+        ->where('questionnaire_templates.status', 1)
+        ->select('questionnaire_templates.content_title', 'questionnaire_templates.id')
+        ->get();
+        return $query;
+        // return DB::select($query);
 
         
     } 

@@ -1,8 +1,20 @@
 @extends('Theme::layouts.master')
 @section('page-css')
-
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
-
+<style>
+    #clinic_physician_surgeries {
+        width: 100%;
+        max-height: 120px; /* Adjust height as needed */
+        overflow-y: auto; /* Enable vertical scrolling */
+        border: 1px solid #ccc;
+        padding: 8px;
+        background: #f9f9f9;
+        font-size: 14px;
+        white-space: normal; /* Allow text wrapping */
+        word-wrap: break-word; /* Ensure long words wrap */
+        display: none; /* Hide initially */
+    }
+</style>
 @endsection 
 
 @section('main-content')
@@ -101,6 +113,13 @@
                               <!-- selectdesiciontitle --> 
                             <span id="queError" style="color: red"></span>  
                         </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group mb-3">
+                            <div id="clinic_physician_surgeries"></div>
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="col-md-6 form-group mb-3">
                             <label>Days before/after Surgery date <span style="color:red">*</span> </label>
                                 @text("day_before_surgery", ["id" => "day_before_surgery"])          
@@ -161,16 +180,9 @@
         </div>
     </div>
 </div> 
-
-
-
-
 @endsection
 
 @section('page-js')
-  
-
-
 <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
 <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
@@ -285,7 +297,6 @@ $('body').on('click', '.edit_scheduler', function () {
     });
 });
 
-
 $('body').on('click', '.change_scheduler_status_active', function () {
         var id = $(this).data('id');
         if(confirm("Are you sure you want to Deactive scheduler")){
@@ -332,7 +343,6 @@ $('body').on('click', '.change_scheduler_status_active', function () {
 
 $(document).ready(function(){
 
-    
     window.toggleTemplateFields = function () {
         if ($('#template_type_CT').is(':checked')) {
             $("#content_temp_id").closest('.form-group').show();
@@ -437,6 +447,52 @@ $(document).ready(function(){
                     
             }
         });
+    });
+
+    $('#content_temp_id, #que_temp_id').on('change', function(e){
+        var template_id = $(this).val();
+        var template_type =  $('input[name="template_type"]:checked').val(); //$(this).attr("name");
+        if(template_type && template_id){
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+            $.ajax({
+                type   : 'post',
+                url    : '/org/get-clinic-physician-surgery-by-template-id',
+                // data: {"_token": "{{ csrf_token() }}","id": id},
+                data   :  {"template_id": template_id, "template_type":template_type},
+                success: function(response) {
+                    let clinicNames = response.clinic.map(item => item.name).join(", ");
+                    let physicianNames = response.physician.map(item => item.name).join(", ");
+                    let surgeryNames = response.surgeries.map(item => item.name).join(", ");
+
+                    let output = "";
+
+                    if (clinicNames) {
+                        output += `<span><strong>Clinics:</strong> ${clinicNames}</span><br/>`;
+                    }
+                    if (physicianNames) {
+                        output += `<span><strong>Physicians:</strong> ${physicianNames}</span><br/>`;
+                    }
+                    if (surgeryNames) {
+                        output += `<span><strong>Surgeries:</strong> ${surgeryNames}</span><br/>`;
+                    }
+                    if (output) {
+                        $("#clinic_physician_surgeries").html(output).show(); // Show when data exists
+                    } else {
+                        $("#clinic_physician_surgeries").hide(); // Hide if empty
+                    }
+
+                    // $("#clinic_physician_surgeries").html(output || "<span>No data available</span>").show();
+                },
+                error: function(xhr, status, error) {
+                    $("#clinic_physician_surgeries").html("<p>Error fetching data</p>");
+                    console.error("AJAX Error:", error);
+                }
+            });
+        }
     });
 });   
 
