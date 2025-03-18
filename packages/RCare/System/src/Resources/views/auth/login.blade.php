@@ -109,8 +109,8 @@
                                 <div class="card-footer">
                                     <div class="mc-footer">
                                         <div class="row">
-											<div class="col-lg-4 text-center"></div>
-                                            <div class="col-lg-8 ">
+											<div class="col-lg-4 text-center col-md-2"></div>
+                                            <div class="col-lg-8 col-md-10">
                                             <button type="button" id="login_btn" class="btn btn-primary">
                                                 {{ __('Login') }}
                                             </button>
