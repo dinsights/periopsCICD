@@ -185,6 +185,7 @@
                     }
                 },
                 error: function (request) {
+                    $("#preloader").hide(); 
                     console.log(request.responseJSON.errors);
                     var errors = request.responseJSON.errors;
                     // var error = request.responseJSON.error;

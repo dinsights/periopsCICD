@@ -21,6 +21,14 @@ class MedicationController extends Controller {
     // public function index1() {
     //     return view('Medication::medications_list');
     // }
+    
+    public function activeCategory(Request $request){
+        return Category::where("status", 1)->orderBy('category','asc')->distinct('category')->get();
+    }
+
+    public function activeSubCategory(Request $request){
+        return SubCategory::where("status", 1)->orderBy('sub_category','asc')->distinct('sub_category')->get();
+    }
 
     public function changeSubcategory(Request $request){ 
         // Fetch subcategory based on category

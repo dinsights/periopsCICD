@@ -98,7 +98,7 @@
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
                 <label for="physicianame">Category<span style="color:red">*</span></label>
-                @selectsurgerycategory("category",["id"=>"category"])
+                @selectsurgerycategory("category",["id"=>"subcategory-category"])
               </div>
               <div class='invalid-feedback'></div>
               <div class="col-md-12  form-group mb-3 ">
@@ -147,6 +147,29 @@
         var table = util.renderDataTable('SubCategoryList', "{{ route('org_medication_subcategory_list') }}", columns, "{{ asset('') }}");   
     };
 
+    
+    function refreshSurgeryCategoryDropdown(dropdownIds) {  
+      console.log(dropdownIds);
+        $.ajax({
+            url: '/org/getSurgeryCategories', // Replace with your actual route
+            type: 'GET',
+            success: function (data) { 
+              console.log(data);
+              var $dropdown = $('#' + dropdownIds);
+                $dropdown.empty(); // Clear existing options
+                $dropdown.append('<option value="">Select  Category</option>'); // Default option
+
+                $.each(data, function (index, category) {
+                    console.log(category); // Debugging each object
+                    $dropdown.append('<option value="' + category.id + '">' + category.category + '</option>');
+                });
+            },
+            error: function () {
+                console.error("Error fetching updated categories.");
+            }
+        });
+    }
+
   $(document).ready(function() {
    renderSubcategoryTable();
     
@@ -154,6 +177,7 @@
             $("#AddSubcategoryForm")[0].reset(),
             $(".invalid-feedback").text(""),
             $(".form-control").removeClass("is-invalid"),
+            refreshSurgeryCategoryDropdown('subcategory-category');
             $("#add_subcategory_modal").modal("show");
         });
         
@@ -170,13 +194,15 @@
                                   '<strong> Sub Category saved successfully!</strong></div>';     
                   $("#subcategory_success").html(txt);
                   $("#subcategory_success").show();
+                  
                   // Hide the alert after 5 seconds
-                  setTimeout(function () {
-                      $("#subcategory_success").fadeOut('slow', function() {
-                          $(this).remove(); // Remove the alert element from the DOM
-                      });
-                  }, 5000);
-
+                  // setTimeout(function () {
+                  //     $("#subcategory_success").fadeOut('slow', function() {
+                  //         $(this).remove(); // Remove the alert element from the DOM
+                  //     });
+                  // }, 5000);
+                
+                setTimeout(function () { $("#subcategory_success").hide(); }, 5000);
               }
         };
         
@@ -185,10 +211,11 @@
         });
        
         $('body').on('click', '.editSubCategory', function (){
-            var id = $(this).data('id');
+            var id = $(this).data('id'); 
                 $("input").removeClass("is-invalid");
                 $("select").removeClass("is-invalid");
                 $('.invalid-feedback').html('');
+                refreshSurgeryCategoryDropdown('subcategory-category-edit');
                 $('#edit_subcategory_modal').modal('show');
                 $.get("/org/ajax/populateSubCategory" +'/' + id +'/subcategorypopulate', function (data) {
                     // alert(data.editSubCategoryForm.static.category);
@@ -216,12 +243,12 @@
                     $("#subcategory_success").html(txt);
                     $("#subcategory_success").show();
                     // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#subcategory_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
-
+                    // setTimeout(function () {
+                    //     $("#subcategory_success").fadeOut('slow', function() {
+                    //       $(this).find('.alert').remove(); // Remove the alert element from the DOM
+                    //     });
+                    // }, 5000);
+                    setTimeout(function () { $("#subcategory_success").hide(); }, 5000);
                 }
               }else{
                   return false;
@@ -258,12 +285,14 @@
                     $("#subcategory_success").html(txt);
                     $("#subcategory_success").show();
                     // Hide the alert after 5 seconds
+                    // setTimeout(function () {
+                    //     $("#subcategory_success").fadeOut('slow', function() {
+                    //       $(this).find('.alert').remove(); // Remove the alert element from the DOM
+                    //     });
+                    // }, 5000);
                     setTimeout(function () {
-                        $("#subcategory_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
+                          $("#subcategory_success").hide();
                     }, 5000);
-
                     },
                     error: function (data) {
                         console.log('Error:', data);

@@ -170,7 +170,7 @@
                     console.log(request.responseJSON.errors);
                     var errors = request.responseJSON.errors;
                     // var error = request.responseJSON.error; 
- 
+                    $("#preloader").hide(); 
                     // General error handler for form fields
                     $.each(errors, function(key, value) {
                         var field = $('[name="' + key + '"]');
@@ -198,7 +198,7 @@
                     $(window).scrollTop($(".main-content").offset().top);
                 }
             });
-
+           // $("#preloader").hide(); 
             return false;
         });
 

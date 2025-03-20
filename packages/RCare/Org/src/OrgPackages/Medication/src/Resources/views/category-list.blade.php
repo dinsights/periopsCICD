@@ -163,12 +163,13 @@
                 $("#category_success").html(txt);
                 $("#category_success").show();
                 // Hide the alert after 5 seconds
-                setTimeout(function () {
-                    $("#category_success").fadeOut('slow', function() {
-                        $(this).remove(); // Remove the alert element from the DOM
-                    });
-                }, 5000);
-
+                // setTimeout(function () {
+                //     $("#category_success").fadeOut('slow', function() {
+                //         $(this).remove(); // Remove the alert element from the DOM
+                //     });
+                // }, 5000);
+               setTimeout(function () { $("#category_success").hide(); }, 5000);
+                
             }
         };
         
@@ -205,11 +206,12 @@
                   $("#category_success").html(txt);
                   $("#category_success").show();
                   // Hide the alert after 5 seconds
-                  setTimeout(function () {
-                      $("#category_success").fadeOut('slow', function() {
-                          $(this).remove(); // Remove the alert element from the DOM
-                      });
-                  }, 5000);
+                  // setTimeout(function () {
+                  //     $("#category_success").fadeOut('slow', function() {
+                  //       $(this).find('.alert').remove(); // Remove the alert element from the DOM
+                  //     });
+                  // }, 5000);
+                  setTimeout(function () { $("#category_success").hide(); }, 5000);
 
                 }
               }else{
@@ -247,12 +249,14 @@
                     $("#category_success").html(txt);
                     $("#category_success").show();
                     // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#category_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
+                    // setTimeout(function () {
+                    //     $("#category_success").fadeOut('slow', function() {
+                    //       $(this).find('.alert').remove(); // Remove the alert element from the DOM
+                    //     });
+                    // }, 5000);
+                      setTimeout(function () {
+                        $("#category_success").hide();
                     }, 5000);
-
                     },
                     error: function (data) {
                         console.log('Error:', data);

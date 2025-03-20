@@ -4435,7 +4435,7 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
         $provider_name = $patient[0]->providers['f_name']. ' '.$patient[0]->providers['l_name'];
         $practice_name = empty($patient[0]->practice['name']) ? '' : $patient[0]->practice['name'];
         
-        $replace_questionnaire_link = 'File Path - '. $base_url.'/'.$scripts[0]->file_upload_path; 
+        $replace_questionnaire_link = 'File Path - '. $base_url.'/uploaded-doc-file/'.$scripts[0]->file_upload_path; 
         
         if(!empty($scripts[0]->file_upload_path)){
             $intro = get_object_vars(json_decode($scripts[0]->content));

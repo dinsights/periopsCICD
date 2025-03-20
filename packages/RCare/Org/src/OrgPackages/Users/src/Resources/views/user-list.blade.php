@@ -15,7 +15,7 @@
 		</div>
 		 <div class="col-md-1">	
 			@feature(9,7,'c')
-			<a class="" href="javascript:void(0)" id="addUser"><i class="add-icons i-Administrator" data-toggle="tooltip" data-placement="top" title="Add User"></i><i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Add User"></i></a>  
+			<a class="" href="javascript:void(0)" id="addUser"><i class="add-icons i-Administrator add_user_modal" data-toggle="tooltip" data-placement="top" title="Add User"></i><i class="plus-icons i-Add" data-toggle="tooltip" data-placement="top" title="Add User"></i></a>  
 			@endfeature		 
 		</div>
     </div>
@@ -146,7 +146,7 @@
     </div>
 </div> 
 
-<div class="modal fade bd-example-modal-lg " id="edit_user_modal" aria-hidden="true">
+<div class="modal fade bd-example-modal-lg" id="edit_user_modal" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">  
              <div class="modal-header">
