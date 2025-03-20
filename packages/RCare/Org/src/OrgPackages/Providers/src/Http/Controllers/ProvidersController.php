@@ -197,7 +197,7 @@ class ProvidersController extends Controller {
             'role'         => '2',//=> sanitizeVariable($request->role),
             'email'        => sanitizeVariable($request->email), 
             'updated_by'   => session()->get('userid'),
-            'status'       => 1,
+            // 'status'       => 1,
             'number'       => str_replace(" ", "", sanitizeVariable($request->phone)),
             'country_code' => sanitizeVariable($request->country_code),
             'address'      => sanitizeVariable($request->address),

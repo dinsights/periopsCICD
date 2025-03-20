@@ -76,6 +76,27 @@
         var table = util.renderDataTable('SpecialityList', "{{ route('org_providers_speciality_list') }}", columns, "{{ asset('') }}");   
     };
 
+    function refreshProviderDropdown(dropdownIds) {  console.log(dropdownIds); 
+        $.ajax({
+            url: '/org/get-specialities', // Replace with your actual route
+            type: 'GET',
+            success: function (data) { 
+              var $dropdown = $('#' + dropdownIds);
+                $dropdown.empty(); // Clear existing options
+                $dropdown.append('<option value="">Select  Speciality</option>'); // Default option
+
+                $.each(data, function (index, soeciality) {
+                    console.log(soeciality); // Debugging each object
+                    $dropdown.append('<option value="' + soeciality.id + '">' + soeciality.speciality + '</option>');
+                });
+            },
+            error: function () {
+                console.error("Error fetching updated Speciality.");
+            }
+        });
+    }
+
+
 
     $(document).ready(function() {
         $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
@@ -84,7 +105,9 @@
             $("#AddProviderForm")[0].reset(),
             $(".invalid-feedback").text(""),
             $(".form-control").removeClass("is-invalid"),
-            $("#add_provider_modal").modal("show")
+            refreshProviderDropdown('speciality_add');
+            $("#add_provider_modal").modal("show");
+            
         });
         
             $('body').on('click', '.editProvider', function (){
@@ -92,6 +115,7 @@
                 $("input").removeClass("is-invalid");
                 $("select").removeClass("is-invalid");
                 $('.invalid-feedback').html('');
+                refreshProviderDropdown('speciality_id');
                 $('#edit_provider_modal').modal('show');
             $.get("/org/ajax/provider_populate" +'/' + id +'/providerpopulate', function (data) {
                     // alert(data.EditProviderForm[0].speciality_id);
@@ -128,12 +152,13 @@
                                     '<strong> Physician saved successfully!</strong></div>';     
                     $("#provider_success").html(txt);
                     $("#provider_success").show();
+                    setTimeout(function () { $("#provider_success").hide(); }, 5000);
                     // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#provider_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
+                    // setTimeout(function () {
+                    //     $("#provider_success").fadeOut('slow', function() {
+                    //         $(this).remove(); // Remove the alert element from the DOM
+                    //     });
+                    // }, 5000);
 
                 }
             };
@@ -157,11 +182,13 @@
                     $("#provider_success").html(txt);
                     $("#provider_success").show();
                     // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#provider_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
+                    // setTimeout(function () {
+                    //     $("#provider_success").fadeOut('slow', function() {
+                    //         $(this).remove(); // Remove the alert element from the DOM
+                    //     });
+                    // }, 5000);
+                    setTimeout(function () { $("#provider_success").hide(); }, 5000);
+
 
                 }
             };
@@ -182,12 +209,13 @@
                                     '<strong> Physician Password updated successfully!</strong></div>';     
                     $("#provider_success").html(txt);
                     $("#provider_success").show();
+                    setTimeout(function () { $("#provider_success").hide(); }, 5000);
                     // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#provider_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
+                    // setTimeout(function () {
+                    //     $("#provider_success").fadeOut('slow', function() {
+                    //         $(this).remove(); // Remove the alert element from the DOM
+                    //     });
+                    // }, 5000);
 
                 }
             };
@@ -214,12 +242,14 @@
                     $("#provider_success").html(txt);
                     $("#provider_success").show();
                     // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#provider_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
-
+                    // setTimeout(function () {
+                    //     $("#provider_success").fadeOut('slow', function() {
+                    //         $(this).remove(); // Remove the alert element from the DOM
+                    //     });
+                    // }, 5000);
+                        setTimeout(function () {
+                            $("#provider_success").hide();
+                        }, 5000);
                     },
                     error: function (data) {
                         console.log('Error:', data);
@@ -253,11 +283,13 @@
                 $("#provider_speciality_success").html(txt);
                 $("#provider_speciality_success").show();
                 // Hide the alert after 5 seconds
-                setTimeout(function () {
-                    $("#provider_speciality_success").fadeOut('slow', function() {
-                        $(this).remove(); // Remove the alert element from the DOM
-                    });
-                }, 5000);
+                // setTimeout(function () {
+                //     $("#provider_speciality_success").fadeOut('slow', function() {
+                //         $(this).remove(); // Remove the alert element from the DOM
+                //     });
+                // }, 5000);
+                setTimeout(function () { $("#provider_speciality_success").hide(); }, 5000);
+
 
             }
         };
@@ -293,11 +325,13 @@
                     $("#provider_speciality_success").html(txt);
                     $("#provider_speciality_success").show();
                     // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#provider_speciality_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
+                    // setTimeout(function () {
+                    //     $("#provider_speciality_success").fadeOut('slow', function() {
+                    //         $(this).remove(); // Remove the alert element from the DOM
+                    //     });
+                    // }, 5000);
+                    setTimeout(function () { $("#provider_speciality_success").hide(); }, 5000);
+
 
                 }
             };
@@ -325,10 +359,13 @@
                     $("#provider_speciality_success").html(txt);
                     $("#provider_speciality_success").show();
                     // Hide the alert after 5 seconds
+                    // setTimeout(function () {
+                    //     $("#provider_speciality_success").fadeOut('slow', function() {
+                    //         $(this).remove(); // Remove the alert element from the DOM
+                    //     });
+                    // }, 5000);
                     setTimeout(function () {
-                        $("#provider_speciality_success").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
+                        $("#provider_speciality_success").hide();
                     }, 5000);
 
                     },

@@ -154,7 +154,6 @@ var onUserUpdatePassword = function (formObj, fields, response) {
         renderUserTable();
         var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>User password updated successfully!</strong></div>';
         $("#edit-user-password-msg").html(txt);
-		setTimeout(function () { $("#edit-user-password-msg").hide();}, 5000);
         // notify.success("User password updated successfully!");
     } else {
         console.error(response);
@@ -164,21 +163,21 @@ var onUserUpdatePassword = function (formObj, fields, response) {
 /**
  * Set an user's practice link
  */
-// var onUserLinkPractice = function (formObj, fields, response) {
-//     if (response.status == 200) {
-//         // console.log(response.data);
-//         data[response.data.id] = response.data;
-//         renderPracticeTable(response.data.user_id);
-//         renderUserTable();
-//         // alert("User practice linked successfully!");
-//         var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>User practice updated successfully!</strong></div>';
-//         $("#edit-user-practice-msg").html(txt);
-//         // notify.success("User practice linked successfully!");
-//     } else {
-//         console.error(response);
-//         notify.danger("An error occurred while linking the user's practice!");
-//     }
-// };
+var onUserLinkPractice = function (formObj, fields, response) {
+    if (response.status == 200) {
+        // console.log(response.data);
+        data[response.data.id] = response.data;
+        renderPracticeTable(response.data.user_id);
+        renderUserTable();
+        // alert("User practice linked successfully!");
+        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>User practice updated successfully!</strong></div>';
+        $("#edit-user-practice-msg").html(txt);
+        // notify.success("User practice linked successfully!");
+    } else {
+        console.error(response);
+        notify.danger("An error occurred while linking the user's practice!");
+    }
+};
 
 // var listData = function () {
 //     var columns = [
@@ -223,13 +222,13 @@ var onUpdateUser = function (formObj, fields, response) {
         $(window).scrollTop(scrollPos);
         setTimeout(function () { $("#success").hide(); }, 5000);
     } else {
-        // if (response.data.errors.gender) {
-        //     $("#edit-gender").addClass("is-invalid");
-        //     $("#edit-gender").next(".invalid-feedback").html(response.data.errors.gender);
-        // } else {
-        //     $("#edit-gender").removeClass("is-invalid");
-        //     $("#edit-gender").next(".invalid-feedback").html('');
-        // }
+        if (response.data.errors.gender) {
+            $("#edit-gender").addClass("is-invalid");
+            $("#edit-gender").next(".invalid-feedback").html(response.data.errors.gender);
+        } else {
+            $("#edit-gender").removeClass("is-invalid");
+            $("#edit-gender").next(".invalid-feedback").html('');
+        }
         if (response.data.errors.f_name) {
             $("#edit-f-name").addClass("is-invalid");
             $("#edit-f-name").next(".invalid-feedback").html(response.data.errors.f_name);
@@ -290,7 +289,7 @@ var init = function () {
 
     // form.ajaxForm("user_details", onUserDetailsUpdate);
     form.ajaxForm("change_password", onUserUpdatePassword);
-    // form.ajaxForm("edit_practice", onUserLinkPractice);
+    form.ajaxForm("edit_practice", onUserLinkPractice);
 
     form.ajaxForm("user_form", onAddUser, function () {
         //  form.ajaxForm("user_details", onUpdateUser, function(){});
@@ -301,37 +300,37 @@ var init = function () {
         form.ajaxSubmit("user_details", onUpdateUser, function () { });
     });
 
-    // $("#roles").change(function () {
-    //     // console.log($(this).val());
-    //     var role_id = $(this).val();
-    //     $.get(URL_REPORT_TO,
-    //         { role_id: role_id },
-    //         function (data) {
-    //             var model = $('#reports');
-    //             model.empty();
-    //             model.append("<option>Select Report To</option>");
-    //             $.each(data, function (index, element) {
-    //                 model.append("<option value='" + element.id + "'>" + element.f_name + " " + element.l_name + "</option>");
-    //             });
-    //         }
-    //     );
-    // });
+    $("#roles").change(function () {
+        // console.log($(this).val());
+        var role_id = $(this).val();
+        $.get(URL_REPORT_TO,
+            { role_id: role_id },
+            function (data) {
+                var model = $('#reports');
+                model.empty();
+                model.append("<option>Select Report To</option>");
+                $.each(data, function (index, element) {
+                    model.append("<option value='" + element.id + "'>" + element.f_name + " " + element.l_name + "</option>");
+                });
+            }
+        );
+    });
 
-    // $("#edit-roles").change(function () {
-    //     // console.log($(this).val());
-    //     var role_id = $(this).val();
-    //     $.get(URL_REPORT_TO,
-    //         { role_id: role_id },
-    //         function (data) {
-    //             var model = $('#edit-reports');
-    //             model.empty();
-    //             model.append("<option>Select Report To</option>");
-    //             $.each(data, function (index, element) {
-    //                 model.append("<option value='" + element.id + "'>" + element.f_name + " " + element.l_name + "</option>");
-    //             });
-    //         }
-    //     );
-    // });
+    $("#edit-roles").change(function () {
+        // console.log($(this).val());
+        var role_id = $(this).val();
+        $.get(URL_REPORT_TO,
+            { role_id: role_id },
+            function (data) {
+                var model = $('#edit-reports');
+                model.empty();
+                model.append("<option>Select Report To</option>");
+                $.each(data, function (index, element) {
+                    model.append("<option value='" + element.id + "'>" + element.f_name + " " + element.l_name + "</option>");
+                });
+            }
+        );
+    });
 
     $('#addUser').click(function () {
         $("#user_form").attr("action", URL_SAVE);

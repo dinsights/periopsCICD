@@ -26,7 +26,7 @@
 </head>
 
 <body>
-    <div class="auth-layout-wrap" style="background:#55b6d2;">
+    <div class="auth-layout-login" style="background:#55b6d2;">
         <div class="auth-content" id="hd_login"> 
             <div class="card o-hidden">
                 <div class="row">
@@ -93,7 +93,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="form-group row">
+                                    <div class="form-group row" style="display:none">
                                         <div class="col-md-6 offset-md-4">
                                             <div class="">
                                                 <label class=" checkbox checkbox-primary" for="remember">
