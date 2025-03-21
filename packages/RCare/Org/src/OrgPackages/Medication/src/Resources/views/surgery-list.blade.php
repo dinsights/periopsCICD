@@ -214,6 +214,7 @@
         refreshSurgeryCategoryDropdown('category');
         refreshSurgerySubCategoryDropdown('sub_category');
         $("#add_medication_modal").modal("show");
+        
     });
     
     $('body').on('click', '.editMedication', function (){
@@ -235,7 +236,9 @@
             }); 
     });
 
-    function refreshSurgeryCategoryDropdown(dropdownIds) {  console.log(dropdownIds);
+      
+    function refreshSurgeryCategoryDropdown(dropdownIds) {  
+      console.log(dropdownIds);
         $.ajax({
             url: '/org/getSurgeryCategories', // Replace with your actual route
             type: 'GET',

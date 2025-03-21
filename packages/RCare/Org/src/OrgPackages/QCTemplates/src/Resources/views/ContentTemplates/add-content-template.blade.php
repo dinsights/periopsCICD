@@ -189,7 +189,8 @@
                     $("#preloader").hide(); 
                     console.log(request.responseJSON.errors);
                     var errors = request.responseJSON.errors;
-                    // var error = request.responseJSON.error; \
+                    // var error = request.responseJSON.error; 
+                    $("#preloader").hide(); 
                     // General error handler for form fields
                     $.each(errors, function(key, value) {
                         var field = $('[name="' + key + '"]');
@@ -219,7 +220,7 @@
                     $("#preloader").hide();
                 }
             });
-
+           // $("#preloader").hide(); 
             return false;
         });
 

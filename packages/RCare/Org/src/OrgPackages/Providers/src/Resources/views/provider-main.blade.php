@@ -105,16 +105,17 @@
             $(".form-control").removeClass("is-invalid"),
             refreshProviderDropdown('speciality_add');
             $("#add_provider_modal").modal("show");
+            
         });
         
             $('body').on('click', '.editProvider', function (){
-                var id = $(this).data('id');
-                    $("input").removeClass("is-invalid");
-                    $("select").removeClass("is-invalid");
-                    $('.invalid-feedback').html('');
-                    refreshProviderDropdown('speciality_id');
-                    $('#edit_provider_modal').modal('show');
-                $.get("/org/ajax/provider_populate" +'/' + id +'/providerpopulate', function (data) {
+            var id = $(this).data('id');
+                $("input").removeClass("is-invalid");
+                $("select").removeClass("is-invalid");
+                $('.invalid-feedback').html('');
+                refreshProviderDropdown('speciality_id');
+                $('#edit_provider_modal').modal('show');
+            $.get("/org/ajax/provider_populate" +'/' + id +'/providerpopulate', function (data) {
                     // alert(data.EditProviderForm[0].speciality_id);
                     $('#id').val(id);
                     $("#phy_id").val(data.EditProviderForm[0].uid);

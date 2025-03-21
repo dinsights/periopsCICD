@@ -99,8 +99,8 @@ class UserController extends Controller {
            return Datatables::of($data)  
             ->addIndexColumn() 
             ->addColumn('action', function($row){  
-            $cid = session()->get('userid');
-            $usersdetails = Users::where('id',$cid)->get();
+            $cid = session()->get('userid'); 
+            $usersdetails = Users::where('id',$cid)->get(); 
             $roleid = $usersdetails[0]->role ; 
             $btn =   '<a href="javascript:void(0)" class="edit" data-toggle="tooltip" data-id="'.$row->id.'" data-original-title="Edit"  title="Edit">
             <i class=" editform i-Pen-4"></i></a>'; 

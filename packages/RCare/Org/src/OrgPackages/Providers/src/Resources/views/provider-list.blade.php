@@ -64,10 +64,13 @@
                       <form action="{{ route('update_org_provider') }}" method="POST" id="EditProviderForm" name="EditProviderForm" class="form-horizontal">
                           {{ csrf_field() }}
                           <!--begin::form-->
+                          
+                        <div class="card mb-4">
+                          <div class="card-header">Edit Physician Details</div>
                           <div id="edit-user-msg"></div>
                           <input type="hidden" name="id" id="id">
                           <input type="hidden" name="uid" id="uid">
-                          <div class="modal-body">
+                          <div class="card-body">
                             <div class="form-group">
                               <div class="row">
                                 <div class="col-md-6  form-group mb-3 ">
@@ -99,8 +102,8 @@
                                     @select("Gender", "gender", [ 0 => "Male", 1 => "Female"], ['id' => 'gender'])
                                 </div> -->
                                 <div class="col-md-12  form-group mb-3 ">
-                                <label for="physicianname">Email <span class='error'>*</span></label>
-                                @email('email',["id" => "email"])
+                                  <label for="physicianname">Email <span class='error'>*</span></label>
+                                  @email('email',["id" => "email"])
                                 </div> 
                                 <!-- <div class="col-6 form-group mb-3">
                                     <label for="city">City</label>
@@ -111,8 +114,8 @@
                                   @selectcountrycode("country_code", ["id" => "country_code"]) 
                                 </div>
                                 <div class="col-md-6  form-group mb-3 ">
-                                <label for="name">Phone Number<span class='error'>*</span></label>
-                                @phone('phone',["id"=>"phone"])
+                                  <label for="name">Phone Number<span class='error'>*</span></label>
+                                  @phone('phone',["id"=>"phone"])
                                 </div> 
                                 <!-- <div class="col-md-12  form-group mb-3 ">
                                 <label for="physicianname">Address<span class='error'>*</span></label>
@@ -127,32 +130,22 @@
                                     <label for="extn">Qualification</label>
                                     @text("qualification", ["id" =>"qualification"])
                                 </div>
-                                <div class="col-md-12 mb-3">
-                                    <label for="surgery_select" class=""> Surgery</label>
-                                    <select name="surgery_id" id="surgery_id" class="select2" multiple="multiple">
-                                        <option value="0">Select All Surgery</option>
-                                        <!-- Dynamically populate the rest of the options -->
-                                        @foreach($Medications as $Medication)
-                                            <option value="{{ $Medication->id }}"> {{ $Medication->name }} </option>
-                                        @endforeach
-                                    </select>
-                                </div>    
-                                
-                              </div>
-                            </div> 
-                            <div class="card-footer">
-                              <div class="mc-footer">
-                                <div class="row">
-                                  <div class="col-lg-12 text-right">
-                                    <button type="submit"  class="btn  btn-primary m-1">Update</button>
-                                    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+                              </div> 
+                              <div class="card-footer">
+                                <div class="mc-footer">
+                                  <div class="row">
+                                    <div class="col-lg-12 text-right">
+                                      <button type="submit"  class="btn  btn-primary m-1">Update</button>
+                                      <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
                           </div>
-                          <!-- end::form -->    
-                      </form>     
+                          <!-- end::form -->   
+                        </div> 
+                      </form> 
                   </div>
                     <div class="tab-pane fade" id="managePassword" role="tabpanel" aria-labelledby="manage-password-tab-tab">
                       <div class="card mb-4">
@@ -165,7 +158,8 @@
                           {{ csrf_field() }}
                           <input type="hidden" name="phy_id" id="phy_id">
                               <div class="card-body">
-                                  <div class="form-row ">
+                                <div class="form-group">
+                                    <div class="row">
                                       <div class="col-md-6 form-group mb-3">
                                           <label for="password"><span class="error">*</span> Password</label>
                                           @password("password", ["id" => "edit-password",  "placeholder" => "Enter Password"])
@@ -174,13 +168,15 @@
                                           <label for="repassword"><span class="error">*</span> Confirm Password</label>
                                           @password("password_confirmation", ["id" => "edit-password_confirmation",  "placeholder" => "Confirm password"])
                                       </div>
+                                    </div>
                                   </div>
-                              </div>
+                                </div>
                               <div class="card-footer">
                                   <div class="mc-footer">
                                       <div class="row">
                                           <div class="col-lg-12 text-right">
                                               <button type="submit" class="btn  btn-primary m-1" id="edit-password-btn">Update Changes</button>
+                                              <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
                                           </div>
                                       </div>
                                   </div>
@@ -197,7 +193,7 @@
               <div class="row">
                   <div class="col-lg-12 text-right">
                       <span id="button_div"></span>
-                      <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+                       <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
                   </div>
               </div>
           </div>
@@ -225,7 +221,7 @@
               </div>
                <div class="col-md-6  form-group mb-3" >
                 <label for="speciality">Select Speciality</label>
-                @selectspeciality("speciality_id",[ "id" => "speciality_add" , "placeholder" => "Select Speciality" ])
+                @selectspeciality("speciality_id",["id" =>"speciality_add","placeholder" => "Select Speciality" ])
               </div>
               <div class="col-md-4 form-group mb-3" >
                   <label for="username"><span class="error">*</span> First Name</label>

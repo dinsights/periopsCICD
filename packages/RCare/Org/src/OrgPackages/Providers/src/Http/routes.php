@@ -1,4 +1,6 @@
 <?php
+use RCare\Org\OrgPackages\Providers\src\Models\Speciality;
+use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,8 +27,6 @@ Route::middleware(["auth","roleAccess", "web"])->group(function () {
 
             Route::get("/org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerMain")->name("org_provider");  
     });
-    
-    
 });
 
 
@@ -39,11 +39,9 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::post('/changeProviderstatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeProviderstatus');
         Route::get('/ajax/provider_populate/{id}/providerpopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerpopulate')->name('ajax.provider.populate');
         Route::post('/ajax/update-provider-password','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updatePassword')->name('ajax.provider.password.update');
-       
         Route::get('/get-specialities', function () {
             return response()->json(Speciality::activeSpeciality());
         });
-        
         // // provider type
         // Route::get("/org-providers-type-list", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerTypeList")->name("org_providers_type_list");
         // Route::post("create-org-providertype", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@createprovidertype")->name("create_org_providertype");

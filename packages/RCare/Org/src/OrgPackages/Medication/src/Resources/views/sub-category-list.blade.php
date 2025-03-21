@@ -98,7 +98,7 @@
             <div class="row">
               <div class="col-md-12  form-group mb-3 ">
                 <label for="physicianame">Category<span style="color:red">*</span></label>
-                @selectsurgerycategory("category",["id"=>"category"])
+                @selectsurgerycategory("category",["id"=>"subcategory-category"])
               </div>
               <div class='invalid-feedback'></div>
               <div class="col-md-12  form-group mb-3 ">
@@ -147,7 +147,9 @@
         var table = util.renderDataTable('SubCategoryList', "{{ route('org_medication_subcategory_list') }}", columns, "{{ asset('') }}");   
     };
 
-    function refreshSurgeryCategoryDropdown(dropdownIds) {  console.log(dropdownIds);
+    
+    function refreshSurgeryCategoryDropdown(dropdownIds) {  
+      console.log(dropdownIds);
         $.ajax({
             url: '/org/getSurgeryCategories', // Replace with your actual route
             type: 'GET',
@@ -175,7 +177,7 @@
             $("#AddSubcategoryForm")[0].reset(),
             $(".invalid-feedback").text(""),
             $(".form-control").removeClass("is-invalid"),
-            refreshSurgeryCategoryDropdown('category');
+            refreshSurgeryCategoryDropdown('subcategory-category');
             $("#add_subcategory_modal").modal("show");
         });
         
@@ -217,7 +219,7 @@
         });
        
         $('body').on('click', '.editSubCategory', function (){
-            var id = $(this).data('id');
+            var id = $(this).data('id'); 
                 $("input").removeClass("is-invalid");
                 $("select").removeClass("is-invalid");
                 $('.invalid-feedback').html('');
