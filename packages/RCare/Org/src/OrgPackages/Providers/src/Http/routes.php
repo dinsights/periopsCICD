@@ -10,6 +10,8 @@
 | contains the "web" middleware group. Now create something great!
 |
 */
+use RCare\Org\OrgPackages\Providers\src\Models\Speciality;
+use Illuminate\Http\Request; 
 
 // Authenticated user only routes
 Route::middleware(["auth","roleAccess", "web"])->group(function () {
@@ -34,10 +36,14 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get("/org-providers-list", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerList")->name("org_providers_list");
         Route::post("create-org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@createprovider")->name("create_org_provider");
         Route::post('update-org-provider','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updateprovider')->name('update_org_provider');
-        Route::get('/changeProviderstatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeProviderstatus');
+        Route::post('/changeProviderstatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeProviderstatus');
         Route::get('/ajax/provider_populate/{id}/providerpopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerpopulate')->name('ajax.provider.populate');
         Route::post('/ajax/update-provider-password','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updatePassword')->name('ajax.provider.password.update');
        
+        Route::get('/get-specialities', function () {
+            return response()->json(Speciality::activeSpeciality());
+        });
+        
         // // provider type
         // Route::get("/org-providers-type-list", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerTypeList")->name("org_providers_type_list");
         // Route::post("create-org-providertype", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@createprovidertype")->name("create_org_providertype");
@@ -59,7 +65,7 @@ Route::middleware(["auth", "web"])->group(function () {
         
         Route::get('/ajax/provider_speciality_populate/{id}/specialitypopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@specialitypopulate')->name('ajax.speciality.populate');
         
-        Route::get('/changeSpecialitystatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeSpecialitystatus');
+        Route::post('/changeSpecialitystatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeSpecialitystatus');
         
         // Route::get('ajax/provider/list/{practice_id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getActivePracticeProvidersList')->name("ajax.provider.list");
         

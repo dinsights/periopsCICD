@@ -163,6 +163,13 @@
                                  '<button type="button" class="close" data-dismiss="alert">× </button>' +
                                  '<strong>Decision Tree Template Copied Successfully!</strong></div>';
                 $("#success").html(successMsg);
+                $("#success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#success").fadeOut('slow', function() {
+                            $(this).hide(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
             },
             error: function(xhr, status, error) {
                 // Handle errors if needed
@@ -170,6 +177,13 @@
                                 '<button type="button" class="close" data-dismiss="alert">× </button>' +
                                 '<strong>Error: ' + error + '</strong></div>';
                 $("#success").html(errorMsg);
+                $("#success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#success").fadeOut('slow', function() {
+                            $(this).hide(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
             }
         });
     } else {
@@ -177,7 +191,7 @@
     }
 });
 
-    $('body').on('click', '.change_status_decision_template_active', function () {
+    $('body').on('click', '.change_status_decision_template_active', function () { 
         var id = $(this).data('id');
         if(confirm("Are you sure you want to Deactivate this Decision Tree Template")){
             $.ajaxSetup({
@@ -204,11 +218,19 @@
                     getDecisionTreeTable();
                     var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Decision Tree Template Deactivated Successfully!</strong></div>';
                     $("#success").html(txt);
+
+                    $("#success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#success").fadeOut('slow', function() {
+                            $(this).hide(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
                 }
             });
         }else{ return false;}
     });
-    $('body').on('click', '.change_status_decision_template_deactive', function () {
+    $('body').on('click', '.change_status_decision_template_deactive', function () {  
         var id = $(this).data('id');
 
         if(confirm("Are you sure you want to Activate this Decision Tree Template")){
@@ -236,6 +258,13 @@
                     getDecisionTreeTable();
                     var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Decision Tree Template Activated Successfully!</strong></div>';
                     $("#success").html(txt);
+                    $("#success").show();
+                    // Hide the alert after 5 seconds
+                    setTimeout(function () {
+                        $("#success").fadeOut('slow', function() {
+                            $(this).hide(); // Remove the alert element from the DOM
+                        });
+                    }, 5000);
                 }
             });
         }else{ return false;}

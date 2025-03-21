@@ -190,8 +190,22 @@
 var getSchedulerlisting =  function() { 
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {data: 'content.content_title',name:'content.content_title'},
-            {data: 'questionnaire_with_surgery',name:'questionnaire_with_surgery'},
+            {
+                data: 'content.content_title',
+                name: 'content.content_title',
+                render: function (data, type, row) {
+                    return row.template_type === "DT" ? "" : data;  // Blank if DT, else show content_title
+                }
+            },
+            {
+                data: 'questionnaire_with_surgery',
+                name: 'questionnaire_with_surgery',
+                render: function (data, type, row) {
+                    return row.template_type === "CT" ? null : data; // Null if CT, else show questionnaire_with_surgery
+                }
+            },
+            // {data: 'content.content_title',name:'content.content_title'},
+            // {data: 'questionnaire_with_surgery',name:'questionnaire_with_surgery'},
             // {data:'questionnaire_title',
             //  mRender: function(data, type, full, meta){
             //         if(data!='' && data!='NULL' && data!=undefined){
@@ -313,7 +327,12 @@ $('body').on('click', '.change_scheduler_status_active', function () {
                 success: function(response) {
                     getSchedulerlisting();
                     var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>  Deactivated Successfully!</strong></div>';
+                    // $("#success").html(txt);
                     $("#success").html(txt);
+                    $("#success").show();
+                    setTimeout(function () {
+                        $("#success").hide();
+                    }, 5000);
                 }
             });
         }else{ return false;}
@@ -335,7 +354,12 @@ $('body').on('click', '.change_scheduler_status_active', function () {
                 success: function(response) {
                     getSchedulerlisting();
                     var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>  Activated Successfully!</strong></div>';
+                    // $("#success").html(txt);
                     $("#success").html(txt);
+                    $("#success").show();
+                    setTimeout(function () {
+                        $("#success").hide();
+                    }, 5000);
                 }
             });
         }else{ return false;}
@@ -375,7 +399,7 @@ $(document).ready(function(){
             success: function(response) { 
                     $('#add_scheduler_modal').modal('hide');
                     getSchedulerlisting();// Reload the DataTable to reflect new data
-                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">� </button><strong> Data saved successfully!</strong></div>';
+                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">×  </button><strong> Data saved successfully!</strong></div>';
                         $("#success").html(txt);
                         $("#success").show();
                         setTimeout(function () {

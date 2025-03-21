@@ -468,11 +468,15 @@ Thanks :)*/
                     </div>                 
                     <div class="col-md-4 form-group mb-3">
                         <label class="">Content Title <span class="error">*</span></label>  
-                        <input type="text" class="form-control" name="content_title" value="{{ $data->content_title }}">
+                        <input type="text" class="form-control" id="content_title" name="content_title" value="{{ $data->content_title }}">
+
+                        <div><span class="cerror" style="display:none;color:red">Content Name Required</span></div>
                     </div>  
                     <div class="col-md-4 form-group mb-3">
                         <label class="">Sequence <span class="error">*</span></label>
-                        <input type="number" class="form-control " name="sequence" id="sequence" value="{{ $data->sequence }}">       
+                        <input type="number" class="form-control " name="sequence1" id="sequence" value="{{ $data->sequence }}">   
+                        
+                        <div><span class="cerror1" style="display:none;color:red">Sequence Required</span></div>      
                     </div>
                     <!-- <div class="col-md-4 form-group mb-3">
                             <label>Surgery</label>
@@ -748,7 +752,8 @@ Thanks :)*/
                             <input type="hidden" value="0" id="subcounter">
                                     <label class="col-md-2">Question  <span class="error">*</span></label>
                                     <textarea name="DT[{{$key}}][qs][q]" class="form-control col-md-3 qt" >{{$queData->qs->q}}</textarea>
-                            </div>   
+                            </div>  
+                            <div class="row"><span id="error" class="col-md-9" style="color: red;display:none">Please enter question</span></div>
                         </div>
 
                         <div class="form-group" id="dropdown">
@@ -796,7 +801,11 @@ Thanks :)*/
 <input type="hidden" value="{{$number}}" id="counter">
 <div class="tree" id="append_div">
 </div>
-<button type="button" class="btn btn-info" style="height: fit-content;" id="addNextQuestion">Add Question</button>
+<button type="button" class="btn btn-info" style="height: fit-content;" id="addNextQuestion">Add Question</button><br>
+<div class="alert" style="display: none;">
+    <button type="button" class="close" data-dismiss="alert">x</button>
+    <strong class="user-msg"></strong><span id="text"></span>
+</div>
 
 <div class="card-footer">
     <div class="mc-footer">
@@ -869,7 +878,7 @@ $('form').submit(function (e) {
                 if ($.trim(response) == 'success') {
                     $(".alert").removeClass('alert-danger');
                     $(".alert").addClass('alert-success');
-                    $(".user-msg").text("Template saved successfully!");
+                    $(".user-msg").text("Template Update successfully!");
                     $(".alert").show();
                     $('#updatetemplate-form')[0].reset();
                     // // CKEDITOR.instances['editor'].setData(''); // Reset CKEditor content
@@ -998,6 +1007,12 @@ function empty(){
         return false;
     }else{
         $('.cerror').hide();
+    }
+    if($("#sequence").val()=='' || $("#sequence").val()==' '){
+       $('.cerror1').show();
+        return false;
+    }else{
+        $('.cerror1').hide();
     }
     // if($('#module').val()==0){
     //     $('.merror').show();

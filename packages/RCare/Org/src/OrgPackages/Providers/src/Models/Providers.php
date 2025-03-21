@@ -245,12 +245,13 @@ class Providers extends Model
         // return Users::where('status',1)->where('role',2)->whereNotNull('f_name')->get();
 
         $providers = Providers::leftJoin('ren_core.users', 'ren_core.providers.physician_id', '=', 'ren_core.users.id')
-    ->where('ren_core.providers.is_active', 1)
-    ->whereNotNull('ren_core.users.f_name')
-    ->orderBy('ren_core.users.f_name','asc')
-    ->select('ren_core.providers.id', 'ren_core.users.f_name', 'ren_core.users.l_name')
-    ->get();
-return $providers;
+        ->where('ren_core.providers.is_active', 1)
+        ->where('ren_core.users.status',1)
+        ->whereNotNull('ren_core.users.f_name')
+        ->orderBy('ren_core.users.f_name','asc')
+        ->select('ren_core.providers.id', 'ren_core.users.f_name', 'ren_core.users.l_name')
+        ->get();
+    return $providers;
     }
 
     public function medications()

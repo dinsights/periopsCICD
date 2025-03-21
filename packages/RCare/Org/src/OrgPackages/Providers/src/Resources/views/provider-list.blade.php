@@ -225,7 +225,7 @@
               </div>
                <div class="col-md-6  form-group mb-3" >
                 <label for="speciality">Select Speciality</label>
-                @selectspeciality("speciality_id",["placeholder" => "Select Speciality" ])
+                @selectspeciality("speciality_id",[ "id" => "speciality_add" , "placeholder" => "Select Speciality" ])
               </div>
               <div class="col-md-4 form-group mb-3" >
                   <label for="username"><span class="error">*</span> First Name</label>
@@ -312,4 +312,5 @@
         // $("#surgery_name").select2();
         // $("#surgery_name").val(selectedsurgery).trigger('change');
       });
+    
 </script>

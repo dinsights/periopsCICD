@@ -23,6 +23,14 @@ class MedicationController extends Controller {
     //     return view('Medication::medications_list');
     // }
 
+    public function activeCategory(Request $request){
+        return Category::where("status", 1)->orderBy('category','asc')->distinct('category')->get();
+    }
+
+    public function activeSubCategory(Request $request){
+        return SubCategory::where("status", 1)->orderBy('sub_category','asc')->distinct('sub_category')->get();
+    }
+
     public function changeSubcategory(Request $request){ 
         // Fetch subcategory based on category
         // dd($request->categoryId);
@@ -72,10 +80,15 @@ class MedicationController extends Controller {
         ->addIndexColumn()
         ->addColumn('action', function($row){
         $btn =    '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->id.'" data-original-title="Edit" class="editMedication" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
+        // if($row->status == 1){
+        //     $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
+        // } else {
+        //     $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+        // }
         if($row->status == 1){
-            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
-        } else {
-            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+            $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+        }else {
+            $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
         }
         return $btn;
         })
@@ -93,12 +106,17 @@ class MedicationController extends Controller {
             ->addIndexColumn()
             ->addColumn('action', function($row){
                 $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'"  data-original-title="Edit" class="editCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
+                    // if($row->status == 1){
+                    //         $btn = $btn. '<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
+                    //     }
+                    // else
+                    // {
+                    //     $btn = $btn.'<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                    // }
                     if($row->status == 1){
-                            $btn = $btn. '<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
-                        }
-                    else
-                    {
-                        $btn = $btn.'<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                        $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeCategorystatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+                    }else {
+                        $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeCategorystatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
                     }
                 return $btn;
             })
@@ -110,10 +128,23 @@ class MedicationController extends Controller {
 
     
     public function changeCategorystatus($id) {
-        $id = sanitizeVariable($id);
-        $row = Category::find($id);
-        $row->status=!$row->status;
-        $row->save();
+        // $id = sanitizeVariable($id);
+        // $row = Category::find($id);
+        // $row->status=!$row->status;
+        // $row->save();
+
+        $id = sanitizeVariable($id);  
+        $data = Category::where('id',$id)->get(); 
+        $status =$data[0]->status;
+        if($status==1){
+          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $update_query = Category::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Deactivate";
+        }else{
+          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = Category::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Activate";
+        }
     }
 
     public function populateMedication(Request $request) {   
@@ -179,10 +210,24 @@ class MedicationController extends Controller {
 }
 
     public function changeMedicationStatus(Request $request) {
-        $id = sanitizeVariable($request->id);
-        $row = Medication::find($id);
-        $row->status=!$row->status;
-        $row->save();
+        // $id = sanitizeVariable($request->id);
+        // $row = Medication::find($id);
+        // $row->status=!$row->status;
+        // $row->save();
+
+
+        $id = sanitizeVariable($request->id);  
+        $data = Medication::where('id',$id)->get(); 
+        $status =$data[0]->status;
+        if($status==1){
+          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $update_query = Medication::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Deactivate";
+        }else{
+          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = Medication::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Activate";
+        }
     }
  
     // public function getActiveMedicationList() {
@@ -226,10 +271,23 @@ class MedicationController extends Controller {
     }
     
     public function changeSubCategorystatus($id) {
-        $id = sanitizeVariable($id);
-        $row = SubCategory::find($id);
-        $row->status=!$row->status;
-        $row->save();
+        // $id = sanitizeVariable($id);
+        // $row = SubCategory::find($id);
+        // $row->status=!$row->status;
+        // $row->save();
+
+        $id = sanitizeVariable($id);  
+        $data = SubCategory::where('id',$id)->get(); 
+        $status =$data[0]->status;
+        if($status==1){
+          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $update_query = SubCategory::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Deactivate";
+        }else{
+          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = SubCategory::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Activate";
+        }
     }
 
     public function SubCategoryList(Request $request){
@@ -240,12 +298,17 @@ class MedicationController extends Controller {
             ->addIndexColumn()
             ->addColumn('action', function($row){
                 $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'"  data-original-title="Edit" class="editSubCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
+                // if($row->status == 1){
+                //         $btn = $btn. '<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
+                //     }
+                // else
+                // {
+                //     $btn = $btn.'<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                // }
                 if($row->status == 1){
-                        $btn = $btn. '<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
-                    }
-                else
-                {
-                    $btn = $btn.'<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                    $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeSubCategorystatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+                }else {
+                    $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeSubCategorystatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
                 }
                 return $btn;
             })

@@ -23,7 +23,7 @@ Route::prefix('org')->group(function () {
         Route::post("create-org-medication", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@addMedication")->name("create_org_medication");
         Route::post('update-org-medication','RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@updateMedication')->name('update_org_medication');
         Route::get('/ajax/medication_populate/{id}/populate', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@populateMedication')->name("ajax.medication.populate");
-        Route::get('/change_medicationstatus/{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeMedicationStatus');
+        Route::post('/change_medicationstatus/{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeMedicationStatus');
         // Route::post('/ajax/rCare/deleteRole/{id}/delete','RCare\Org\OrgPackages\Practices\src\Http\Controllers\PracticesController@deleteRole');
         // Route::get('ajax/medication/list', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@getActiveMedicationList')->name("ajax.medication.list");
         // Route::get('ajax/medication/list', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@getMedicationName')->name("ajax.medication.exist");
@@ -34,14 +34,16 @@ Route::prefix('org')->group(function () {
         Route::post("create-org-category", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@createCategory")->name("create_org_category");
         Route::post('update-org-category','RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@updatecategory')->name('update_org_category');
         Route::get('/ajax/populateCategory/{id}/categorypopulate','RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@populateCategory')->name('ajax.category.populate');
-        Route::get('/changeCategorystatus/{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeCategorystatus');
+        Route::post('/changeCategorystatus/{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeCategorystatus');
+        Route::get('/getSurgeryCategories', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@activeCategory');
+        Route::get('/getsubSurgeryCategories', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@activeSubCategory');
       
         // subcategory
         Route::get("/org-medication-subcategory-list", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@SubCategoryList")->name("org_medication_subcategory_list");
         Route::post("create-org-subcategory", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@createSubCategory")->name("create_org_subcategory");
         Route::post('update-org-subcategory','RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@updateSubcategory')->name('update_org_subcategory');
         Route::get('/ajax/populateSubCategory/{id}/subcategorypopulate','RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@populateSubCategory')->name('ajax.Subcategory.populate');
-        Route::get('/changeSubCategorystatus/{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeSubCategorystatus');
+        Route::post('/changeSubCategorystatus/{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeSubCategorystatus');
       //
         Route::get('/get-subcategory/{categoryId}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@changeSubcategory');
         Route::post('/get-providers-surgery', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@getSurgeryByMultiProviders');

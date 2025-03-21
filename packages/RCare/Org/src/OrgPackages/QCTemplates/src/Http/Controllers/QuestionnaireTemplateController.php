@@ -846,7 +846,7 @@ class QuestionnaireTemplateController extends Controller
     }
 
     public function EditDecision(Request $request){ //dd($request->input('practice_id'), $request->input('provider_id'), $request->input('surgery_id'));
-
+//dd($request->all());
 
         // $months = array();
         // if($request->months != null || $request->months != ''){
@@ -899,7 +899,7 @@ class QuestionnaireTemplateController extends Controller
         'component_id' => 0,
         'question' => json_encode($questionDetails),
         'status'   => 1,
-        'sequence' => sanitizeVariable($request->sequence),
+        'sequence' => sanitizeVariable($request->sequence1),
         // 'surgery' => $surgeryString,
         //'display_months' => json_encode($months),
         //'tags' => sanitizeVariable($request->tags)

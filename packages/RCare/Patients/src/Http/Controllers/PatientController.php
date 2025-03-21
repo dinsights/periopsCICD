@@ -73,7 +73,7 @@ class PatientController extends Controller
 
     public function fetching(Request $request){
         $patient_id   = sanitizeVariable($request->route('id'));
-        $patient = Patients::with('practices','providers')->where('pid',$patient_id)->get();
+        $patient = Patients::with('practices','providers1')->where('pid',$patient_id)->get(); 
         $patient_surgery =  DB::table('patients.patient_surgery as ps')
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
                 ->where('ps.patient_id', $patient_id)
@@ -83,7 +83,9 @@ class PatientController extends Controller
                 ->orderBy('ps.surgery_date', 'asc')
                 ->limit(1)
                 ->first();
-        $providers_name = $patient[0]->providers['f_name']. ' '.$patient[0]->providers['l_name'];
+
+                // $update_query = Users::where('id',$phy_id)->orderBy('id', 'desc')->update($status);
+        $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
         $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
         // dd($patient[0]->practices['name']);
         return view('Patients::patient.patient-details', compact('patient','medication','patient_surgery','providers_name'));
@@ -493,10 +495,15 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 ->orderBy('ps.surgery_date', 'asc')
                 ->limit(1)
                 ->first();
-    
-            $patient = Patients::with('practices', 'providers')->where('pid', $patient_id)->get();
-            $providers_name = $patient[0]->providers['f_name'] . ' ' . $patient[0]->providers['l_name'];
-    
+            $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
+
+           $providers_name = 'No Provider Assigned'; 
+
+            if (!empty($patient[0]->providers)) {
+                $f_name = $patient[0]->providers['f_name'] ?? '';
+                $l_name = $patient[0]->providers['l_name'] ?? '';
+                $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
+            }
             return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token'));
         } else {
             return redirect()->route('questionnaire_response');
@@ -839,6 +846,8 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
                 ->where('ps.patient_id', $patientId)
                 ->where('ps.status', 1)
+                ->whereNotNull('s.name')  // Ensure s.name is not null
+                ->whereNotNull('ps.surgery_date')
                 ->select('ps.id', 's.name', 'ps.surgery_date')
                 ->orderby('ps.surgery_date', 'desc')
                 ->get();
@@ -1082,6 +1091,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 'country_code'               => $country_code,
                 'zipcode'                    => $zipcode,
                 'status'                     => 1,
+                'suffix'                     => $suffix,
             ); 
             // dd($patient_data);
             $patient_data['created_by'] = session()->get('userid');
@@ -1126,7 +1136,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
 
     }
     
-    public function updatePatientDetails(PatientUpdateRequest $request) { //
+    public function updatePatientDetails(PatientUpdateRequest $request) { //dd($request->all());
          $patient_Id = sanitizeVariable($request->hidden_patient_id);
         if(session()->get('role')!=2){
             $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
@@ -1165,6 +1175,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             'state'                      => $state,
             'address'                    => $address,
             'zipcode'                    => $zipcode,
+            'suffix'                     => $suffix,
         ); 
         // dd($patient_data);
         Patients::where('pid',$patient_Id)->update($patient_data);

@@ -83,7 +83,13 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/surgery-log-report','RCare\Patients\Http\Controllers\PatientLogController@PatientLogsReport')->name('surgeryLogs.Report');  
         Route::get('/surgery-log-list/{action}/{fromdate}/{todate}/{userid}/search', 'RCare\Patients\Http\Controllers\PatientLogController@fetchSurgeryLogs')->name('surgeryLogs_list'); 
         
+        Route::get('/get-all-patient', function () {
+            return response()->json(Patients::all());
+        });
 
+        Route::get('/get-assignpatients', function () {
+            return response()->json(Patients::assignpatients());
+        });
     });
 });
 

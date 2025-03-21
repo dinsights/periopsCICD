@@ -325,7 +325,7 @@ The markup will be simple nested lists
                     <hr>
                     <div class="form-group">  
                         <div class="row">
-                            <div class="col-md-6 form-group mb-3">
+                            <div class="col-md-6 form-group mb-3" style="display: none;">
                                 <label for="copy_from" class="">Copy Decision Tree From </label>
                                 <select class="custom-select select2" name="copy_from" id="copy_from"  >
 
@@ -428,7 +428,11 @@ The markup will be simple nested lists
 <div class="tree" id="append_div">
 </div>
 
-<button type="button" class="btn btn-info" style="height: fit-content;" id="addNextQuestion">Add Question</button>
+<button type="button" class="btn btn-info" style="height: fit-content;" id="addNextQuestion">Add Question</button><br>
+<div class="alert" style="display: none;">
+    <button type="button" class="close" data-dismiss="alert">x</button>
+    <strong class="user-msg"></strong><span id="text"></span>
+</div>
 <div class="card-footer">
     <div class="mc-footer">
         <div class="row">

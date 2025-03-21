@@ -36,6 +36,7 @@ class ProviderUpdateRequest extends FormRequest
                 // 'number'                => 'required',
                 // 'address'          => 'required',
                  'phone'                => 'required|regex:/^\(\d{3}\) \d{3}-\d{4}$/',Rule::unique('ren_core.users', 'number')->ignore($request->id, 'id'),
+                 'licenese_number'  => 'required|string|regex:/^[A-Z0-9\-]+$/|min:6|max:15',
                
             ]
         );

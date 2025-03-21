@@ -70,6 +70,7 @@ class SchedulerController extends Controller {
        
      }else{
         $data['created_by'] =  $created_by;
+        $data['updated_by'] = $created_by; 
         $data['status'] =  1;
         Scheduler::create($data);
      }

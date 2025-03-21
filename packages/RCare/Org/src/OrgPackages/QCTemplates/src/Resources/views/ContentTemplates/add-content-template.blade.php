@@ -185,15 +185,17 @@
                     }
                 },
                 error: function (request) {
+                    
+                    $("#preloader").hide(); 
                     console.log(request.responseJSON.errors);
                     var errors = request.responseJSON.errors;
-                    // var error = request.responseJSON.error; 
- 
+                    // var error = request.responseJSON.error; \
                     // General error handler for form fields
                     $.each(errors, function(key, value) {
                         var field = $('[name="' + key + '"]');
                         field.addClass('is-invalid').next(".invalid-feedback").html(value[0]);
                     });
+                    
 
                     // // if (errors) {
                     // //     $('#editorError').html("field is required").show();

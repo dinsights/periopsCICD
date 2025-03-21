@@ -501,9 +501,24 @@ class ContentTemplateController extends Controller
 
     public function DeleteTemplate(Request $request){
         $id = sanitizeVariable($request->id);  
-        $row = ContentTemplate::find($id);
-        $row->status=!$row->status;
-        $row->save(); 
+        // $row = ContentTemplate::find($id);
+        // $row->status=!$row->status;
+        // $row->save(); 
+
+        // $id = sanitizeVariable($id);
+        $data = ContentTemplate::where('id',$id)->get();
+        $status =$data[0]->status;
+        if($status==1){
+          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $update_query = ContentTemplate::where('id',$id)->orderBy('id', 'desc')->update($status);
+        }else{
+          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = ContentTemplate::where('id',$id)->orderBy('id', 'desc')->update($status);
+        }
+        // $module_name = \Request::segment(1);
+         //print_r($module_name);
+        // return redirect()->route($module_name.'-questionnaire-template');
+        
     }
 
 

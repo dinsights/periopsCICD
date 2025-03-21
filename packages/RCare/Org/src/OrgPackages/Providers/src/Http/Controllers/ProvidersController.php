@@ -166,12 +166,17 @@ class ProvidersController extends Controller {
         ->addIndexColumn()
         ->addColumn('action', function($row){
             $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editProvider" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
+            // if($row->status == 1){
+            //     $btn = $btn. '<a href="javascript:void(0)" class="updateProviderStatus" id ="changeProviderstatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
+            // } 
+            // else
+            // {
+            //     $btn = $btn.'<a href="javascript:void(0)" class="updateProviderStatus" id ="changeProviderstatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+            // }
             if($row->status == 1){
-                $btn = $btn. '<a href="javascript:void(0)" class="updateProviderStatus" id ="changeProviderstatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
-            } 
-            else
-            {
-                $btn = $btn.'<a href="javascript:void(0)" class="updateProviderStatus" id ="changeProviderstatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="updateProviderStatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+            }else {
+                $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="updateProviderStatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
             }
             return $btn;
         })
@@ -190,12 +195,17 @@ class ProvidersController extends Controller {
         ->addIndexColumn()
         ->addColumn('action', function($row){
             $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editSpeciality" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
+            // if($row->status == 1){
+            //     $btn = $btn. '<a href="javascript:void(0)" class="changeSpecialitystatus" id="changeSpecialitystatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
+            // }
+            // else
+            // {
+            //     $btn = $btn.'<a href="javascript:void(0)" class="changeSpecialitystatus" id="changeSpecialitystatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+            // }
             if($row->status == 1){
-                $btn = $btn. '<a href="javascript:void(0)" class="changeSpecialitystatus" id="changeSpecialitystatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
-            }
-            else
-            {
-                $btn = $btn.'<a href="javascript:void(0)" class="changeSpecialitystatus" id="changeSpecialitystatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeSpecialitystatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+            }else {
+                $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeSpecialitystatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
             }
             return $btn;
         })
@@ -216,7 +226,7 @@ class ProvidersController extends Controller {
             'role'         => '2',//=> sanitizeVariable($request->role),
             'email'        => sanitizeVariable($request->email), 
             'updated_by'   => session()->get('userid'),
-            'status'       => 1,
+            // 'status'       => 1,
             'number'       => str_replace(" ", "", sanitizeVariable($request->phone)),
             'country_code' => sanitizeVariable($request->country_code),
             'address'      => sanitizeVariable($request->address),
@@ -273,13 +283,27 @@ class ProvidersController extends Controller {
         $search = Providers::find($id);
         $phy_id  = $search->physician_id;
         $row = Users::find($phy_id);
-        $row->status=!$row->status;
-        $row->save();
+        //$row->status=!$row->status;
+        //$row->save();
         // if($row->save()) {
         //     // return redirect()->route('org_physician');
         // } else {
         //     // return redirect()->route('statuschange');
         // }
+
+        // $id = sanitizeVariable($id);  
+        // $data = Providers::where('id',$id)->get(); 
+        $status =$row->status;
+        // dd($status);
+        if($status==1){
+          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $update_query = Users::where('id',$phy_id)->orderBy('id', 'desc')->update($status);
+          return "Deactivate";
+        }else{
+          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = Users::where('id',$phy_id)->orderBy('id', 'desc')->update($status);
+          return "Activate";
+        }
     }
     
     public function changeProvidertypestatus($id) {
@@ -297,10 +321,23 @@ class ProvidersController extends Controller {
     }
     
     public function changeSpecialitystatus($id) {
-        $id = sanitizeVariable($id);
-        $row = Speciality::find($id);
-        $row->status=!$row->status;
-        $row->save();
+        // $id = sanitizeVariable($id);
+        // $row = Speciality::find($id);
+        // $row->status=!$row->status;
+        // $row->save();
+
+        $id = sanitizeVariable($id);  
+        $data = Speciality::where('id',$id)->get(); 
+        $status =$data[0]->status;
+        if($status==1){
+          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $update_query = Speciality::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Deactivate";
+        }else{
+          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = Speciality::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Activate";
+        }
     }
     
     public function providerpopulate($id){

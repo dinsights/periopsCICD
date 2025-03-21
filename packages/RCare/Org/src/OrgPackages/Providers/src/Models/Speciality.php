@@ -52,7 +52,7 @@ class Speciality extends Model
     }
     
     public static function activeSpeciality()
-    {
+    { 
         return Speciality::where("status", 1)->orderBy('speciality','asc')->get();
     }
     public function users()

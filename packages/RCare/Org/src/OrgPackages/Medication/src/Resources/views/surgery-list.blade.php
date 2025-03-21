@@ -211,6 +211,8 @@
         $(".invalid-feedback").text(""),
         $(".form-control").removeClass("is-invalid"),
         $("#AddMedicationForm")[0].reset(),
+        refreshSurgeryCategoryDropdown('category');
+        refreshSurgerySubCategoryDropdown('sub_category');
         $("#add_medication_modal").modal("show");
     });
     
@@ -219,6 +221,8 @@
             $("input").removeClass("is-invalid");
             $("select").removeClass("is-invalid");
             $('.invalid-feedback').html('');
+            refreshSurgeryCategoryDropdown('category-edit');
+            refreshSurgerySubCategoryDropdown('sub_category-edit');
             $('#edit_surgery_data_modal').modal('show');
             $.get("/org/ajax/medication_populate" +'/' + id +'/populate', function (data) {
                 $('#medication_hidden_id').val(id); 
@@ -231,45 +235,114 @@
             }); 
     });
 
-      
-    $('body').on('click', '.change_medicationstatus', function () {
-        var data = $(this).data("id");
-        var parts = data.split('/'); 
-        var id = parts[0];
-        var status = parts[1];
-        if(status == 1){
-          var checkstr = confirm("Are you sure you want to deactivate this surgery?");
-        }else{
-          var checkstr = confirm("Are you sure you want to activate this surgery?");
-        }
-        if(checkstr == true){
-            $.ajax({
-                type: "get",
-                url: "/org/change_medicationstatus"+'/'+ id,
-                success: function (data){
-                renderSurgeryTable();
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                '<strong> Surgery status updated successfully!</strong></div>';     
-                $("#surgery_success").html(txt);
-                $("#surgery_success").show();
-                // Hide the alert after 5 seconds
-                setTimeout(function () {
-                    $("#surgery_success").fadeOut('slow', function() {
-                        $(this).remove(); // Remove the alert element from the DOM
-                    });
-                }, 5000);
+    function refreshSurgeryCategoryDropdown(dropdownIds) {  console.log(dropdownIds);
+        $.ajax({
+            url: '/org/getSurgeryCategories', // Replace with your actual route
+            type: 'GET',
+            success: function (data) { 
+              var $dropdown = $('#' + dropdownIds);
+                $dropdown.empty(); // Clear existing options
+                $dropdown.append('<option value="">Select  Category</option>'); // Default option
 
-                },
-                error: function (data) {
-                    console.log('Error:', data);
+                $.each(data, function (index, category) {
+                    console.log(category); // Debugging each object
+                    $dropdown.append('<option value="' + category.id + '">' + category.category + '</option>');
+                });
+            },
+            error: function () {
+                console.error("Error fetching updated categories.");
+            }
+        });
+    }
+
+    function refreshSurgerySubCategoryDropdown(subdropdownIds) { console.log(subdropdownIds);
+        $.ajax({
+            url: '/org/getsubSurgeryCategories', // Replace with your actual route
+            type: 'GET',
+            success: function (data) { 
+              var $dropdown = $('#' + subdropdownIds);
+                $dropdown.empty(); // Clear existing options
+                $dropdown.append('<option value="">Select Sub Category</option>'); // Default option
+
+                $.each(data, function (index, subcategory) {
+                    console.log(subcategory); // Debugging each object
+                    $dropdown.append('<option value="' + subcategory.id + '">' + subcategory.sub_category + '</option>');
+                });
+            },
+            error: function () {
+                console.error("Error fetching updated categories.");
+            }
+        });
+    }
+      
+    // $('body').on('click', '.change_medicationstatus', function () {
+    //     var data = $(this).data("id");
+    //     var parts = data.split('/'); 
+    //     var id = parts[0];
+    //     var status = parts[1];
+    //     if(status == 1){
+    //       var checkstr = confirm("Are you sure you want to deactivate this surgery?");
+    //     }else{
+    //       var checkstr = confirm("Are you sure you want to activate this surgery?");
+    //     }
+    //     if(checkstr == true){
+    //         $.ajax({
+    //             type: "get",
+    //             url: "/org/change_medicationstatus"+'/'+ id,
+    //             success: function (data){
+    //             renderSurgeryTable();
+    //             var scrollPos = $(".main-content").offset().top;
+    //             $(window).scrollTop(scrollPos);
+    //             var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+    //                             '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+    //                             '<strong> Surgery status updated successfully!</strong></div>';     
+    //             $("#surgery_success").html(txt);
+    //             $("#surgery_success").show();
+    //             // Hide the alert after 5 seconds
+    //             setTimeout(function () {
+    //                 $("#surgery_success").fadeOut('slow', function() {
+    //                     $(this).remove(); // Remove the alert element from the DOM
+    //                 });
+    //             }, 5000);
+
+    //             },
+    //             error: function (data) {
+    //                 console.log('Error:', data);
+    //             }
+    //         });
+    //     }else{
+    //         return false;
+    //     }
+    // });
+
+    $('body').on('click', '.change_medicationstatus', function () {
+        var id = $(this).data('id');
+        var title =$(this).attr('data-original-title');
+        
+        if (confirm("Are you sure you want to "+ title +" this surgery")) {
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
             });
-        }else{
-            return false;
-        }
+            $.ajax({
+                type: 'post',
+                url: '/org/change_medicationstatus/' + id,
+                // data: {"_token": "{{ csrf_token() }}","id": id},
+                data: { "id": id },
+                success: function (response) {
+                  renderSurgeryTable();
+                    $("#surgery_success").show();
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Surgery '+ response +' Successfully!</strong></div>';
+                    $("#surgery_success").html(txt);
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    setTimeout(function () {
+                        $("#surgery_success").hide();
+                    }, 5000);
+                }
+            });
+        } else { return false; }
     });
 
     $("#category").change(function(){
@@ -310,23 +383,34 @@
         var onMedicationSaveData = function (formObj, fields, response) {
           var form_name = 'AddMedicationForm';//fields.values.form_name;
           if (response.status == 200) {
-              $('#add_medication_modal').modal('hide');
+              // $('#add_medication_modal').modal('hide');
+              // renderSurgeryTable();
+              //   $("#AddMedicationForm")[0].reset();
+              // var scrollPos = $(".main-content").offset().top;
+              // $(window).scrollTop(scrollPos);
+              // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+              //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+              //                 '<strong> Surgery data saved successfully!</strong></div>';     
+              // $("#surgery_success").html(txt);
+              // $("#surgery_success").show();
+              // // Hide the alert after 5 seconds
+              // setTimeout(function () {
+              //     $("#surgery_success").fadeOut('slow', function() {
+              //         $(this).remove(); // Remove the alert element from the DOM
+              //     });
+              // }, 5000);
+
               renderSurgeryTable();
-                $("#AddMedicationForm")[0].reset();
+              $("#surgery_success").show();
+              var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Surgery Added Successfully!</strong></div>';
+              $("#surgery_success").html(txt);
+              // $("#success").html('<strong>User Saved Successfully!</strong>');        
+              $('#AddMedicationForm').trigger("reset");
+              $('#add_medication_modal').modal('hide');
               var scrollPos = $(".main-content").offset().top;
               $(window).scrollTop(scrollPos);
-              var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                              '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                              '<strong> Surgery data saved successfully!</strong></div>';     
-              $("#surgery_success").html(txt);
-              $("#surgery_success").show();
-              // Hide the alert after 5 seconds
-              setTimeout(function () {
-                  $("#surgery_success").fadeOut('slow', function() {
-                      $(this).remove(); // Remove the alert element from the DOM
-                  });
-              }, 5000);
-
+              setTimeout(function () { $("#surgery_success").hide(); }, 5000);
+        
           }
         };
         
@@ -345,22 +429,32 @@
                   data: $(this).serialize(), // Serialize form data
                   success: function (response) {
                       if (response.status == 200) { 
-                          $("#edit_surgery_data_modal").modal("hide");
+                          // $("#edit_surgery_data_modal").modal("hide");
+                          // renderSurgeryTable();
+                          // // showSuccessMessage("Surgery data updated successfully!");
+                          // var scrollPos = $(".main-content").offset().top;
+                          // $(window).scrollTop(scrollPos);
+                          // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                          //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                          //                 '<strong> Surgery data updated successfully!</strong></div>';     
+                          // $("#surgery_success").html(txt);
+                          // $("#surgery_success").show();
+                          // // Hide the alert after 5 seconds
+                          // setTimeout(function () {
+                          //     $("#surgery_success").fadeOut('slow', function() {
+                          //         $(this).remove(); // Remove the alert element from the DOM
+                          //     });
+                          // }, 5000);
+
                           renderSurgeryTable();
-                          // showSuccessMessage("Surgery data updated successfully!");
+                          $("#surgery_success").show();
+                          var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Surgery data Updated Successfully!</strong></div>';
+                          $("#surgery_success").html(txt);
+                          //$('#user_details').trigger("reset");
+                          $('#edit_surgery_data_modal').modal('hide');
                           var scrollPos = $(".main-content").offset().top;
                           $(window).scrollTop(scrollPos);
-                          var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                          '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                          '<strong> Surgery data updated successfully!</strong></div>';     
-                          $("#surgery_success").html(txt);
-                          $("#surgery_success").show();
-                          // Hide the alert after 5 seconds
-                          setTimeout(function () {
-                              $("#surgery_success").fadeOut('slow', function() {
-                                  $(this).remove(); // Remove the alert element from the DOM
-                              });
-                          }, 5000);
+                          setTimeout(function () { $("#surgery_success").hide(); }, 5000);
                       }
                   },
                   error: function (response) {
