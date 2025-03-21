@@ -31,13 +31,7 @@ class MedicationController extends Controller {
         return SubCategory::where("status", 1)->orderBy('sub_category','asc')->distinct('sub_category')->get();
     }
 
-    public function activeCategory(Request $request){
-        return Category::where("status", 1)->orderBy('category','asc')->distinct('category')->get();
-    }
-
-    public function activeSubCategory(Request $request){
-        return SubCategory::where("status", 1)->orderBy('sub_category','asc')->distinct('sub_category')->get();
-    }
+    
 
     public function changeSubcategory(Request $request){ 
         // Fetch subcategory based on category

@@ -12,8 +12,6 @@ use Illuminate\Http\Request;
 | contains the "web" middleware group. Now create something great!
 |
 */
-use RCare\Org\OrgPackages\Providers\src\Models\Speciality;
-use Illuminate\Http\Request; 
 
 // Authenticated user only routes
 Route::middleware(["auth","roleAccess", "web"])->group(function () {

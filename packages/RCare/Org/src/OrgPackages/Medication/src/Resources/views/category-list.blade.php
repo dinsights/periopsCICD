@@ -178,25 +178,9 @@
                 $('#add_category_modal').modal('hide');
                 var scrollPos = $(".main-content").offset().top;
                 $(window).scrollTop(scrollPos);
-<<<<<<< HEAD
                 setTimeout(function () { $("#category_success").hide(); }, 5000);
                 // refreshSurgeryCategoryDropdown();
 
-=======
-                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                '<strong> Category saved successfully!</strong></div>';     
-                $("#category_success").html(txt);
-                $("#category_success").show();
-                // Hide the alert after 5 seconds
-                // setTimeout(function () {
-                //     $("#category_success").fadeOut('slow', function() {
-                //         $(this).remove(); // Remove the alert element from the DOM
-                //     });
-                // }, 5000);
-               setTimeout(function () { $("#category_success").hide(); }, 5000);
-                
->>>>>>> 1033af3130436a162b7793292399236163ba6bf6
             }
         };
         
@@ -240,6 +224,7 @@
                   // }, 5000);
 
                   renderCategoryTable();
+                  renderSubcategoryTable();
                   $("#category_success").show();
                   var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Category data Updated Successfully!</strong></div>';
                   $("#category_success").html(txt);
@@ -247,23 +232,8 @@
                   $('#edit_category_modal').modal('hide');
                   var scrollPos = $(".main-content").offset().top;
                   $(window).scrollTop(scrollPos);
-<<<<<<< HEAD
                   setTimeout(function () { $("#category_success").hide(); }, 5000);
                   // refreshSurgeryCategoryDropdown();
-=======
-                  var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                  '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                  '<strong> Category updated successfully!</strong></div>';     
-                  $("#category_success").html(txt);
-                  $("#category_success").show();
-                  // Hide the alert after 5 seconds
-                  // setTimeout(function () {
-                  //     $("#category_success").fadeOut('slow', function() {
-                  //       $(this).find('.alert').remove(); // Remove the alert element from the DOM
-                  //     });
-                  // }, 5000);
-                  setTimeout(function () { $("#category_success").hide(); }, 5000);
->>>>>>> 1033af3130436a162b7793292399236163ba6bf6
 
                 }
               }else{
@@ -277,7 +247,6 @@
 
 
             
-<<<<<<< HEAD
         //  $('body').on('click', '.changeCategorystatus', function () {
         //     var data = $(this).data("id");
         //     var parts = data.split('/'); 
@@ -347,48 +316,6 @@
                   }
               });
           } else { return false; }
-=======
-         $('body').on('click', '.changeCategorystatus', function () {
-            var data = $(this).data("id");
-            var parts = data.split('/'); 
-            var id = parts[0];
-            var status = parts[1];
-            if(status == 1){
-              var checkstr = confirm("Are you sure you want to deactivate this surgery category?");
-            }else{
-              var checkstr = confirm("Are you sure you want to activate this surgery category?");
-            }
-            if(checkstr == true){
-                $.ajax({
-                    type: "get",
-                    url: "/org/changeCategorystatus"+'/'+ id,
-                    success: function (data){
-                    renderCategoryTable(); 
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Category status updated successfully!</strong></div>';     
-                    $("#category_success").html(txt);
-                    $("#category_success").show();
-                    // Hide the alert after 5 seconds
-                    // setTimeout(function () {
-                    //     $("#category_success").fadeOut('slow', function() {
-                    //       $(this).find('.alert').remove(); // Remove the alert element from the DOM
-                    //     });
-                    // }, 5000);
-                      setTimeout(function () {
-                        $("#category_success").hide();
-                    }, 5000);
-                    },
-                    error: function (data) {
-                        console.log('Error:', data);
-                    }
-                });
-            }else{
-                return false;
-            }
->>>>>>> 1033af3130436a162b7793292399236163ba6bf6
         });
 
         
