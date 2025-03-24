@@ -506,7 +506,7 @@ Thanks :)*/
                     $decodedData = json_decode($dataContent, true);
                     $cleanedMessage = trim($decodedData, '"');
                     ?>
-                    <textarea name="content" id="editor" class="form-control content" cols="120" rows="15"><?php echo isset($cleanedMessage)?$cleanedMessage:'';?></textarea>
+                    <textarea name="content" id="editor" class="form-control content"><?php echo isset($cleanedMessage)?$cleanedMessage:'';?></textarea>
                     <div id="editorError" class="invalid-feedback"></div>
                </div>
             </div>

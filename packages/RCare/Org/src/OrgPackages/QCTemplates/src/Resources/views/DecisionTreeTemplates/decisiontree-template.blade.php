@@ -162,11 +162,11 @@
                 var successMsg = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;">' +
                                  '<button type="button" class="close" data-dismiss="alert">× </button>' +
                                  '<strong>Decision Tree Template Copied Successfully!</strong></div>';
-                $("#success").html(successMsg);
-                $("#success").show();
+                $("#msg").html(successMsg);
+                $("#msg").show();
                     // Hide the alert after 5 seconds
                     setTimeout(function () {
-                        $("#success").fadeOut('slow', function() {
+                        $("#msg").fadeOut('slow', function() {
                             $(this).hide(); // Remove the alert element from the DOM
                         });
                     }, 5000);
@@ -176,11 +176,11 @@
                 var errorMsg = '<div class="alert alert-danger alert-block " style="margin-left: 1.1em;margin-right: 1.1em;">' +
                                 '<button type="button" class="close" data-dismiss="alert">× </button>' +
                                 '<strong>Error: ' + error + '</strong></div>';
-                $("#success").html(errorMsg);
-                $("#success").show();
+                $("#msg").html(errorMsg);
+                $("#msg").show();
                     // Hide the alert after 5 seconds
                     setTimeout(function () {
-                        $("#success").fadeOut('slow', function() {
+                        $("#msg").fadeOut('slow', function() {
                             $(this).hide(); // Remove the alert element from the DOM
                         });
                     }, 5000);
@@ -217,12 +217,12 @@
                 success: function(response) {
                     getDecisionTreeTable();
                     var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Decision Tree Template Deactivated Successfully!</strong></div>';
-                    $("#success").html(txt);
+                    $("#msg").html(txt);
 
-                    $("#success").show();
+                    $("#msg").show();
                     // Hide the alert after 5 seconds
                     setTimeout(function () {
-                        $("#success").fadeOut('slow', function() {
+                        $("#msg").fadeOut('slow', function() {
                             $(this).hide(); // Remove the alert element from the DOM
                         });
                     }, 5000);
@@ -257,11 +257,11 @@
                 success: function(response) {
                     getDecisionTreeTable();
                     var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Decision Tree Template Activated Successfully!</strong></div>';
-                    $("#success").html(txt);
-                    $("#success").show();
+                    $("#msg").html(txt);
+                    $("#msg").show();
                     // Hide the alert after 5 seconds
                     setTimeout(function () {
-                        $("#success").fadeOut('slow', function() {
+                        $("#msg").fadeOut('slow', function() {
                             $(this).hide(); // Remove the alert element from the DOM
                         });
                     }, 5000);

@@ -44,7 +44,7 @@ class Providers extends Model
         'physician_id',
         'created_by',
         'updated_by',
-        // 'is_active',
+        'is_active',
         'created_at',
         'updated_at',
         'practice_id',

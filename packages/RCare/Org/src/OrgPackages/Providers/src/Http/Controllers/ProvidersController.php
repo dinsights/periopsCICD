@@ -297,10 +297,16 @@ class ProvidersController extends Controller {
         // dd($status);
         if($status==1){
           $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $status1 =array('is_active'=>0, 'updated_by' =>session()->get('userid'));
           $update_query = Users::where('id',$phy_id)->orderBy('id', 'desc')->update($status);
+          
+          $update_query = Providers::where('id',$id)->orderBy('id', 'desc')->update($status1);
           return "Deactivate";
         }else{
+          $status1 =array('is_active'=>1, 'updated_by' =>session()->get('userid'));
           $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = Providers::where('id',$id)->orderBy('id', 'desc')->update($status1);
+          
           $update_query = Users::where('id',$phy_id)->orderBy('id', 'desc')->update($status);
           return "Activate";
         }
@@ -384,17 +390,17 @@ class ProvidersController extends Controller {
     public function getProviderByPractice($practiceId) {
         // Fetch practices based on practice ID
         if($practiceId!='null'){
-            $providers = providers::with('users_physician')->where('practice_id', $practiceId)->get();
+            $providers = providers::with('users_physician')->where('practice_id', $practiceId)->where('is_active', 1)->get();
             // dd($providers[0]->users_physician['f_name']);
-            $options = '<option value="">Select Provider</option>';
+            $options = '<option value="">Select Physician</option>';
             foreach($providers as $provider) {
                 $options .= '<option value="'.$provider->users_physician['id'].'">'.$provider->users_physician['f_name'].''.$provider->users_physician['l_name'].'</option>';
             }    
             return response()->json($options);
         }else{
-            $providers = providers::with('users_physician')->get();
+            $providers = providers::with('users_physician')->where('is_active' , 1)->get();
             // Create options for dropdown
-            $options = '<option value="">Select Provider</option>';
+            $options = '<option value="">Select Physician</option>';
             foreach($providers as $provider) {
                 $options .= '<option value="'.$provider->id.'">'.$provider->name.'</option>';
             }    

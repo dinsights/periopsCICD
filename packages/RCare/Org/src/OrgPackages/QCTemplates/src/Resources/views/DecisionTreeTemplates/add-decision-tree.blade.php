@@ -334,7 +334,7 @@ The markup will be simple nested lists
                         </div>
                     </div>
                     <label><b>Content</b></label>
-                    <textarea name="content" id="editor" class="form-control content" cols="120" rows="15"></textarea>
+                    <textarea name="content" id="editor" class="form-control content"></textarea>
                     <div id="editorError" class="invalid-feedback"></div>
             <input type='hidden' id='counter' value='1'>
 <div class="tree" id="decision_tree_content">
