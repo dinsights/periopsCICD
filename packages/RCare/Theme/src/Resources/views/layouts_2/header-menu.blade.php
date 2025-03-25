@@ -2,6 +2,11 @@
         <!--div class="logo">
             <img src="{{asset('assets/images/logo.png')}}" alt="">
         </div-->
+        <!-- Notification Popup -->
+        <div id="notificationPopup" class="notification-popup  bg-white justify-content-between p-2">
+            <span class="close-btn" onclick="closeNotification()">&times;</span>
+            <p class="notification-msg"></p>
+        </div>
         <div class="d-flex align-items-center">
         <div class="menu-toggle mobile-menu-icon">
             <div></div> 

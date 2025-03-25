@@ -78,6 +78,48 @@
             /* border: 1px solid #ccc !important;*/
             border-radius: 0px !important;
         }
+
+        
+        /* Notification Popup Styling */
+        .notification-popup {
+            display: none; 
+            position: fixed;
+            top: 89px; /* Adjust based on header height 60 */
+            right: 32px; /*20*/
+            text-align: center;
+            font-weight: bold;
+            height: 44px;
+            box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04);
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #fff;
+            z-index: 100;
+            min-width: 250px;
+
+            
+            /* background: #69aac2; 054175 */
+            /* color: white; */
+            /* padding: 15px; */
+            /* padding-top: 7px; */
+            /* border-radius: 5px; */
+            /* box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); */
+            /* z-index: 1000; */
+            /* min-width: 250px; */
+        }
+
+        p.notification-msg{
+            text-align: left;
+            margin-top: 4px;
+        }
+        /* Close Button */
+        .close-btn {
+            position: absolute;
+            top: 9px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
     </style>
 
 </head>
@@ -242,8 +284,11 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             }
         });
 
+        let notificationShown = false;
+        let previousCount = 0;
 
-        function setIntervalMCFunctionAgain() {
+
+        /* function setIntervalMCFunctionAgain() {
             var id = $("input[name='patient_id']").val();
             $.ajax({
                 url: "/messaging/get-message-counts",
@@ -266,6 +311,83 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                 success: function(res) {
                     $(".message-notification").html('');
                     $(".message-notification").append(res.trim());
+                    setTimeout(function() {
+                        setIntervalMCFunctionAgain();
+                    }, 10000);
+                }
+            });
+        } */
+
+        function setIntervalMCFunctionAgain() {
+            $.ajax({
+                url: "/messaging/get-message-counts",
+                type: 'GET',
+                success: function(res) {
+                    
+                    /* alert(notificationShown); */
+                    
+                    let messageCount = res.messageCount;
+                    let notifyCount = res.notifyCount; // Use notifyCount instead of previousCount
+
+                    $(".message-notification").html('');
+                    $(".message-notification").append(messageCount); // Update UI with message count
+
+                    // Only show the notification if notifyCount > 0 and it's not closed manually
+                    if (notifyCount > 0 && !notificationShown) {
+                        let notificationText = notifyCount > 9 ? '9+ new messages' : 
+                                            (notifyCount > 1 ? notifyCount + ' new messages' : 'You have a new message');
+                        
+                        $(".notification-msg").html(notificationText);
+                        $("#notificationPopup").fadeIn();
+                    }
+
+                    previousCount = notifyCount;
+
+                    setTimeout(function() {
+                        setIntervalMCFunctionAgain();
+                    }, 10000);
+                }
+            });
+        }
+
+        function closeNotification() { //alert(notificationShown);
+            $.ajax({
+                url: "/messaging/update-message-notify-counts",
+                type: 'POST',
+                success: function(res) {
+                    $("#notificationPopup").fadeOut();
+                    notificationShown = true;
+                }
+            });
+        }
+
+        function setIntervalMCFunction() {
+            var id = $("input[name='patient_id']").val();
+            $.ajax({
+                url: "/messaging/get-message-counts",
+                type: 'GET',
+                success: function(res) {
+
+                    let messageCount = res.messageCount;
+                    let notifyCount = res.notifyCount; // Use notifyCount instead of previousCount
+
+                    $(".message-notification").html('');
+                    $(".message-notification").append(messageCount); // Update UI with message count
+                    
+                     if (notifyCount > previousCount) {
+                        notificationShown = false;
+                    } 
+
+                    
+                    // Only show the notification if notifyCount > 0 and it's not closed manually
+                    if (notifyCount > 0 && !notificationShown) {
+                        let notificationText = notifyCount > 9 ? '9+ new messages' : 
+                                            (notifyCount > 1 ? notifyCount + ' new messages' : 'You have a new message');
+                        
+                        $(".notification-msg").html(notificationText);
+                        $("#notificationPopup").fadeIn();
+                    }
+
                     setTimeout(function() {
                         setIntervalMCFunctionAgain();
                     }, 10000);
