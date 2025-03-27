@@ -42,8 +42,10 @@
                         <th>No. Of Days</th>
                         <th>Session Timeout</th>
                         <th>Logout Popup Time</th>
-                        <th>Redirect Idle time</th>
-                        <th>Block time</th>
+                        <th>Redirect Idle Time</th>
+                        <th>Block Time</th>
+                        <th>Business Start Time</th>
+                        <th>Business End Time</th>
                         <th>Last Modified By</th>
                         <th>Last Modified On</th>
                         <th width="100px">Action</th>
@@ -148,6 +150,15 @@
                                 @text("instance", ["id" => "instance", "class" => "form-control" ])
                         </div>
                         
+                        <div class="col-md-6 form-group mb-3">
+                                <label for="business_start_time">Business Start Time<span class="error">*</span></label>
+                                @time("business_start_time", ["id" => "business_start_time", "class" => "form-control" ])
+                        </div>
+
+                        <div class="col-md-6 form-group mb-3">
+                                <label for="business_end_time">Business End Time<span class="error">*</span></label>
+                                @time("business_end_time", ["id" => "business_end_time", "class" => "form-control" ])
+                        </div>
 
                     </div>
                 </div>    
@@ -310,7 +321,9 @@ var domainfeatureslistData = function(){
                   {data: 'session_timeout', name: 'session_timeout'},  
                   {data: 'logoutpoptime', name: 'logoutpoptime'},
                   {data: 'idle_time_redirect', name: 'idle_time_redirect'},  
-                  {data: 'block_time', name: 'block_time'},  
+                  {data: 'block_time', name: 'block_time'}, 
+                  {data: 'business_start_time', name: 'business_start_time'}, 
+                  {data: 'business_end_time', name: 'business_end_time'}, 
                   {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['l_name'] == null && data['f_name'] == null){

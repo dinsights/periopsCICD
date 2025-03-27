@@ -73,6 +73,8 @@ class DomainFeaturesController extends Controller{
             'idle_time_redirect'=> sanitizeVariable($request->idle_time_redirect),
             'block_time'        => sanitizeVariable($request->block_time),
             'instance'          => sanitizeVariable($request->instance),
+            'business_start_time'=> sanitizeVariable($request->business_start_time),
+            'business_end_time' => sanitizeVariable($request->business_end_time),
             'updated_by'        => session()->get('userid'),
             'created_by'        => session()->get('userid'),
         );

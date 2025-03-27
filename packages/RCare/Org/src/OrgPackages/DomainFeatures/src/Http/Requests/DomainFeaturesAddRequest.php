@@ -30,7 +30,9 @@ class DomainFeaturesAddRequest extends FormRequest
             'password_attempts'=>'required', 
             'no_of_days' =>'required|integer|min:1',
             'otp_text'=>'nullable|required_if:otp_email,0|',
-            'otp_email'=>'nullable|required_if:otp_text,0|'
+            'otp_email'=>'nullable|required_if:otp_text,0|',
+            'business_start_time' =>  'required|date_format:H:i',
+            'business_end_time' =>  'required|date_format:H:i'
             // 'username'    => 'nullable|required_if:config_type,sms|min:4|max:60|regex:/^\S[a-z-A-Z_0-9-@.]*$/',
             // 'password'    => 'nullable|required_if:config_type,sms|min:4|max:60|regex:/^\S[a-z-A-Z_0-9-@.#!$]*$/',
             // 'user_name'   => 'nullable|required_if:config_type,email|min:4|max:40|regex:/^\S[a-z-A-Z_0-9-@.]*$/',
