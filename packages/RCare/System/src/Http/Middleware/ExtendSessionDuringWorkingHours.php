@@ -29,26 +29,6 @@ class ExtendSessionDuringWorkingHours
             return $next($request);
         }
 
-        // $featureConfig = DB::table('ren_core.domain_feature_config')
-        //     ->where('domain_id', $domain->id)
-        //     ->where('feature_id', function ($query) {
-        //         $query->select('id')
-        //             ->from('ren_core.features')
-        //             ->where('feature_name', 'Active Sessions')
-        //             ->limit(1);
-        //     })
-        //     ->first();
-
-        // if (!$featureConfig || empty($featureConfig->value)) {
-        //     Log::info("Active Sessions feature not found or no value set for domain: " . $domain->id);
-        //     return $next($request);
-        // }
-
-        // $workTimes = explode('-', $featureConfig->value);
-        // if (count($workTimes) !== 2) {
-        //     Log::error("Invalid work hours format in feature config: " . $featureConfig->value);
-        //     return $next($request);
-        // }
 
         $workStart = Carbon::parse($domain->business_start_time, 'America/Chicago');
         $workEnd = Carbon::parse($domain->business_end_time, 'America/Chicago');

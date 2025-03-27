@@ -81,6 +81,10 @@
                             @text("url", ["id" => "url", "class" => "form-control", "placeholder" => "Enter API URL", 'url' => 'regex:/^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/'])
                         </div>
                         <div class="col-md-6 form-group mb-3">
+                                    <label for="server_name">Instance Name</label>
+                                    @text("instance", ["id" => "instance", "class" => "form-control" ])
+                            </div>
+                        <div class="col-md-6 form-group mb-3">
                           <label for="service_name">Features<span class="error">*</span> </label>
                             <select class="form-select form-control" name="features" id="features">
                               <option selected>Select Features</option>
@@ -100,66 +104,68 @@
                             <label for="service_name">Password Attempt<span class="error">*</span> </label>
                             @text("password_attempts", ["id" => "password_attempts", "class" => "form-control  ", "placeholder" => "Enter Password Attempt"])
                         </div>
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="service_name">Digit in OTP <span class="error">*</span> </label>
-                            @text("digit_in_otp", ["id" => "digit_in_otp", "class" => "form-control  ", "placeholder" => "Enter OTP Digit"])
+                    </div>
+                    <div class="mfa-section">
+                        <h5><b>MFA</b></h5>
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="service_name">Digit in OTP <span class="error">*</span> </label>
+                                @text("digit_in_otp", ["id" => "digit_in_otp", "class" => "form-control  ", "placeholder" => "Enter OTP Digit"])
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="service_name">OTP Attempt<span class="error">*</span> </label>
+                                @text("otp_max_attempts", ["id" => "otp_max_attempts", "class" => "form-control  ", "placeholder" => "Enter OTP Attempt"])
+                            </div>           
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="service_name">No. Of Days<span class="error">*</span> </label>
+                                @text("no_of_days", ["id" => "no_of_days", "class" => "form-control  ", "placeholder" => "Enter No. Of Days"])
+                            </div>
+                            <div class="col-md-6  form-group mb-3"> 
+                                <label for="icon">OTP Sent Mode : <span class="error">*</span> </label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="1" name="otp_text" id="otp_text">
+                                    <label class="form-check-label" for="text">Text</label> 
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="1" name="otp_email" id="otp_email">
+                                    <label class="form-check-label" for="email">Mail</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="service_name">login Block Time(In Minute)<span class="error">*</span> </label>
+                                    @text("block_time", ["id" => "block_time", "class" => "form-control" ])  
+                            </div>
                         </div>
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="service_name">OTP Attempt<span class="error">*</span> </label>
-                            @text("otp_max_attempts", ["id" => "otp_max_attempts", "class" => "form-control  ", "placeholder" => "Enter OTP Attempt"])
+                    </div>
+                    <div class="session-section">
+                        <h5><b>Session</b></h5>
+                        <div class="row">  
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="service_name">Session Timeout(In Minutes)<span class="error">*</span> </label>
+                                    @text("session_timeout", ["id" => "session_timeout", "class" => "form-control  ", "placeholder" => "Enter Session timeout "])
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="service_name">Logout Popup Time(In Seconds)<span class="error">*</span> </label>
+                                    @text("logoutpoptime", ["id" => "logoutpoptime", "class" => "form-control  " ])  
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="service_name">Redirect Idle Time(In Minute)<span class="error">*</span> </label>
+                                    @text("idle_time_redirect", ["id" => "idle_time_redirect", "class" => "form-control" ])  
+                            </div>
                         </div>
-                        
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="service_name">No. Of Days<span class="error">*</span> </label>
-                            @text("no_of_days", ["id" => "no_of_days", "class" => "form-control  ", "placeholder" => "Enter No. Of Days"])
+                    </div>
+                    <div class="business-hours-section">
+                        <h5><b>Business Hours</b></h5>
+                        <div class="row"> 
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="business_start_time">Business Start Time<span class="error">*</span></label>
+                                    @text("business_start_time", ["id" => "business_start_time", "class" => "form-control" ])
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="business_end_time">Business End Time<span class="error">*</span></label>
+                                    @text("business_end_time", ["id" => "business_end_time", "class" => "form-control" ])
+                            </div>
                         </div>
-                        <div class="col-md-6  form-group mb-3"> 
-                             <label for="icon">OTP Sent Mode : <span class="error">*</span> </label>
-                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" value="1" name="otp_text" id="otp_text">
-                                <label class="form-check-label" for="text">Text</label> 
-                              </div>
-                              <div class="form-check">
-                                <input class="form-check-input" type="checkbox" value="1" name="otp_email" id="otp_email">
-                                <label class="form-check-label" for="email">Mail</label>
-                              </div>
-                        </div>  
-                        
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="service_name">Session Timeout(In Minutes)<span class="error">*</span> </label>
-                                @text("session_timeout", ["id" => "session_timeout", "class" => "form-control  ", "placeholder" => "Enter Session timeout "])
-                        </div>
-
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="service_name">Logout Popup Time(In Seconds)<span class="error">*</span> </label>
-                                @text("logoutpoptime", ["id" => "logoutpoptime", "class" => "form-control  " ])  
-                        </div>
-
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="service_name">Redirect Idle Time(In Minute)<span class="error">*</span> </label>
-                                @text("idle_time_redirect", ["id" => "idle_time_redirect", "class" => "form-control" ])  
-                        </div>
-
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="service_name">login Block Time(In Minute)<span class="error">*</span> </label>
-                                @text("block_time", ["id" => "block_time", "class" => "form-control" ])  
-                        </div>
-                        
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="server_name">Instance Name</label>
-                                @text("instance", ["id" => "instance", "class" => "form-control" ])
-                        </div>
-                        
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="business_start_time">Business Start Time<span class="error">*</span></label>
-                                @time("business_start_time", ["id" => "business_start_time", "class" => "form-control" ])
-                        </div>
-
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="business_end_time">Business End Time<span class="error">*</span></label>
-                                @time("business_end_time", ["id" => "business_end_time", "class" => "form-control" ])
-                        </div>
-
                     </div>
                 </div>    
             </div>
@@ -190,6 +196,30 @@
 $("document").ready(function(){
   domainfeatureslistData();
   domainfeatures.init();
+
+  $('#business_start_time').timepicker({
+    timeFormat: 'HH:mm:ss',
+    interval: 1,
+    minTime: '00:00:00',
+    maxTime: '23:59:59',
+    defaultTime: '00:00:00',
+    startTime: '00:00:00',
+    dynamic: false,
+    dropdown: true,
+    scrollbar: true
+  });
+
+  $('#business_end_time').timepicker({
+    timeFormat: 'HH:mm:ss',
+    interval: 1,
+    minTime: '00:00:00',
+    maxTime: '23:59:59',
+    defaultTime: '00:00:00',
+    startTime: '00:00:00',
+    dynamic: false,
+    dropdown: true,
+    scrollbar: true
+  });
 }); 
 </script>
   <script type="text/javascript">
