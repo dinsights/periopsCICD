@@ -88,7 +88,7 @@
                     </div>
                     <div class="modal-body">
                         <!-- <label>Do you want to logout?</label> -->
-                        <label>You are inactive on screen since few minutes. Do you really want to logout?</label>
+                        <label>You have been inactive for more than <span id="timeoutValue"></span> minutes. Do you want to logout?</label>
                     </div> 
                     <div class="modal-footer">
                         <button type="button" class="btn btn-primary float-right" id="logout_yes" data-dismiss="modal">Yes</button>
@@ -155,34 +155,75 @@
                 });
             });
 
-            var checkTimeInterval = function timerIncrement() {
-                // idleTime = idleTime + 1; //Calls every 1 seconds
-                sessionIdleTime = localStorage.getItem("idleTime");
-
-                // var showPopupTime = sessionStorage.getItem("showPopupTime");
-                // var sessionTimeoutInSeconds = sessionStorage.getItem("sessionTimeoutInSeconds");
-
-                
-                var showPopupTime = localStorage.getItem("showPopupTime"); //changes by ashvini
-                var sessionTimeoutInSeconds = localStorage.getItem("sessionTimeoutInSeconds"); //changes by ashvini
-
-                var systemDate= localStorage.getItem("systemDate");
-                var currentDate = new Date();
-                var res = Math.abs(Date.parse(currentDate) - Date.parse(systemDate)) / 1000;
-                var idleTime = parseInt(sessionIdleTime) + (res % 60);
-                // console.log("idleTime-"+idleTime);
-                // console.log("showPopupTime-"+showPopupTime);
-                // console.log("sessionTimeoutInSeconds-"+sessionTimeoutInSeconds);
-                if(idleTime >= showPopupTime) {
-                    $('#logout_modal').modal('show'); 
-                }
-                if(idleTime >= sessionTimeoutInSeconds) {
-                    $('#logout_modal').modal('hide'); 
-                    $( "#sign-out-btn" )[0].click();
-                }
-                localStorage.setItem("idleTime", idleTime);
-                localStorage.setItem("systemDate", currentDate);
+            function parseCSTTimeToUTC(timeString) {
+                var [hours, minutes, seconds] = timeString.split(':').map(Number);
+                var date = new Date();
+                date.setUTCHours(hours + 6, minutes, seconds || 0, 0); // CST is UTC-6
+                return date;
             }
+
+            var checkTimeInterval = function timerIncrement() {
+            sessionIdleTime = localStorage.getItem("idleTime");
+            var showPopupTime = localStorage.getItem("showPopupTime"); //changes by ashvini
+            var sessionTimeoutInSeconds = localStorage.getItem("sessionTimeoutInSeconds"); //changes by ashvini
+            if (!sessionTimeoutInSeconds || sessionTimeoutInSeconds <= 0 || isNaN(sessionTimeoutInSeconds)) {
+                sessionTimeoutInSeconds = 1800; // 30 minutes
+                showPopupTime = 1790;
+                localStorage.setItem("sessionTimeoutInSeconds", sessionTimeoutInSeconds);
+                localStorage.setItem("showPopupTime", showPopupTime);
+            }
+            var systemDate = localStorage.getItem("systemDate");
+            var currentDate = new Date();
+            var res = Math.abs(Date.parse(currentDate) - Date.parse(systemDate)) / 1000;
+            var idleTime = parseInt(sessionIdleTime) + (res % 60);
+            var businessStartTime = "{{ session('business_start_time') }}";
+            var businessEndTime = "{{ session('business_end_time') }}";
+            var businessStartUTC = parseCSTTimeToUTC(businessStartTime);
+            var businessEndUTC = parseCSTTimeToUTC(businessEndTime);
+            console.log("idleTime-"+idleTime);
+            console.log("showPopupTime-"+showPopupTime);
+            console.log("sessionTimeoutInSeconds-"+sessionTimeoutInSeconds);
+            console.log("businessStartTime session-"+businessStartTime);
+            console.log("businessEndTime session-"+businessEndTime);
+            console.log("businessStart converted-"+businessStartUTC);
+            console.log("businessEnd converted-"+businessEndUTC);
+            var currentUTC = new Date(Date.UTC(
+                currentDate.getUTCFullYear(),
+                currentDate.getUTCMonth(),
+                currentDate.getUTCDate(),
+                currentDate.getUTCHours(),
+                currentDate.getUTCMinutes(),
+                currentDate.getUTCSeconds()
+            ));
+
+            if (currentUTC >= businessStartUTC && currentUTC <= businessEndUTC) {
+                // Reset idle time during business hours
+                idleTime = 0;
+                console.log("Within business hours. Idle time reset.");
+            } else {
+                    if (idleTime >= showPopupTime) {
+                        document.getElementById("timeoutValue").innerText = sessionTimeoutInSeconds / 60;
+                        var visiblemodal = $('#logout_modal').is(':visible');
+                        if (visiblemodal) {
+                            console.log('visiblemodal');
+                        } else {
+                            $('#logout_modal').modal('show');
+                        }
+
+                        if (idleTime >= sessionTimeoutInSeconds) {
+                            var visiblemodal = $('#logout_modal').is(':visible');
+                            if (visiblemodal) {
+                                $("#sign-out-btn")[0].click();
+                                var base_url = window.location.origin;
+                                window.location.href = base_url + '/rcare-login';
+                                window.location.reload();
+                            }
+                        }
+                    }
+                }
+            localStorage.setItem("idleTime", idleTime);
+            localStorage.setItem("systemDate", currentDate);
+        }
 
             $("#logout_yes").click(function (e) { 
                 $( "#sign-out-btn" )[0].click();
