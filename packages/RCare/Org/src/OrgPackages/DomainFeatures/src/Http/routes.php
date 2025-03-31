@@ -29,6 +29,7 @@ Route::prefix('org')->group(function () {
    Route::get('editDomainFeatures/{id}/edit', 'RCare\Org\OrgPackages\DomainFeatures\src\Http\Controllers\DomainFeaturesController@editDomainFeatures');
 
    Route::post('ajax/rCare/changeDomainFeaturesStatus/{id}/update','RCare\Org\OrgPackages\DomainFeatures\src\Http\Controllers\DomainFeaturesController@changeDomainFeaturesStatus');
+   Route::get('/business-hours', 'RCare\Org\OrgPackages\DomainFeatures\src\Http\Controllers\DomainFeaturesController@getBusinessHours')->name("getBusinessHours"); 
   
     // Route::post('ajax/rCare/update-menu','RCare\Org\OrgPackages\Menu\src\Http\Controllers\MenuController@updateMenu')->name('update_menu');
     // Route::post('ajax/rCare/deleteMenu/{menu_id}/delete','RCare\Org\OrgPackages\Menu\src\Http\Controllers\MenuController@deleteMenu');

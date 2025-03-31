@@ -14,13 +14,13 @@ class Kernel extends HttpKernel
      * @var array
      */
     protected $middleware = [
+        \RCare\System\Http\Middleware\ExtendSessionDuringWorkingHours::class,
         \RCare\System\Http\Middleware\CheckForMaintenanceMode::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \RCare\System\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \RCare\System\Http\Middleware\TrustProxies::class,
         \Illuminate\Session\Middleware\StartSession::class,
-        \RCare\System\Http\Middleware\ExtendSessionDuringWorkingHours::class,
         
     ];
 

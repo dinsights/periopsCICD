@@ -40,8 +40,9 @@ class ExtendSessionDuringWorkingHours
             Config::set('session.lifetime', 1440); // Extend to 24 hours
             Log::info("Office Hours: Session extended to 24 hours.");
         } else {
-            Config::set('session.lifetime', 30); // Default to 30 mins
-            Log::info("Outside Office Hours: Session timeout set to 30 minutes.");
+            $session_timeout = !empty($domain->session_timeout) ? $domain->session_timeout : 30;// if DB returns null or 0 or empty then Default to 30 mins
+            Config::set('session.lifetime', $session_timeout); 
+            Log::info("Outside Office Hours: Session timeout set to $session_timeout minutes.");
         }
 
         return $next($request);

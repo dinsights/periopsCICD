@@ -156,6 +156,7 @@
                     </div>
                     <div class="business-hours-section">
                         <h5><b>Business Hours</b></h5>
+                        <h6>(CST-Time in 24Hr format)</h6>
                         <div class="row"> 
                             <div class="col-md-6 form-group mb-3">
                                     <label for="business_start_time">Business Start Time<span class="error">*</span></label>

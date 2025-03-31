@@ -157,4 +157,14 @@ class DomainFeaturesController extends Controller{
         return view('DomainFeatures::domain-feature-list'); 
         }
     
+        public function getBusinessHours(Request $request)
+        {
+            try {
+                $host = $request->getHost();
+                $businessHours = DomainFeatures::where('url', 'like', "%{$host}%")->select('business_start_time','business_end_time')->first();
+                return response()->json($businessHours);
+            } catch (\Exception $e) {
+                return response()->json(['error' => 'Failed to retrieve business hours'], 500);
+            }
+        }
 }
