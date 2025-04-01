@@ -164,9 +164,9 @@
                 const currentTime = getCurrentTimeInCST().split(', ')[1]; // Extracts HH:mm:ss
                 const businessStartTime = "{{ session('business_start_time') }}";
                 const businessEndTime = "{{ session('business_end_time') }}";
-                console.log("currentTime:", currentTime);
-                console.log("businessStartTime:", businessStartTime);
-                console.log("businessEndTime:", businessEndTime);
+                // console.log("currentTime:", currentTime);
+                // console.log("businessStartTime:", businessStartTime);
+                // console.log("businessEndTime:", businessEndTime);
 
                 return currentTime >= businessStartTime && currentTime <= businessEndTime;
             }
@@ -191,16 +191,16 @@
                 var elapsedTimeInSeconds = Math.abs((currentDate - systemDate) / 1000);
                 var idleTime = sessionIdleTime + (elapsedTimeInSeconds % 60);
 
-                console.log("idleTime:", idleTime);
-                console.log("showPopupTime:", showPopupTime);
-                console.log("sessionTimeoutInSeconds:", sessionTimeoutInSeconds);
+                // console.log("idleTime:", idleTime);
+                // console.log("showPopupTime:", showPopupTime);
+                // console.log("sessionTimeoutInSeconds:", sessionTimeoutInSeconds);
 
                 if (isWithinBusinessHours()) {
                     // Reset idle time during business hours
                     idleTime = 0;
-                    console.log("Within business hours. Idle time reset.");
+                    // console.log("Within business hours. Idle time reset.");
                 } else {
-                    console.log("Not Within business hours. Idle time reset.");
+                    // console.log("Not Within business hours. Idle time reset.");
                     if (idleTime >= showPopupTime) {
                         if (!$('#logout_modal').is(':visible')) {
                             $('#logout_modal').modal('show');
