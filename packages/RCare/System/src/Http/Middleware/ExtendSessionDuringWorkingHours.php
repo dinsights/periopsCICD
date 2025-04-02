@@ -21,17 +21,22 @@ class ExtendSessionDuringWorkingHours
 
         if (!$domain) {
             Log::error("Domain not found: " . $request->getHost());
-            return $next($request);
+            // Set default business hours
+            $workStart = Carbon::createFromTime(8, 0, 0, 'America/Chicago'); // 08:00:00
+            $workEnd = Carbon::createFromTime(17, 0, 0, 'America/Chicago');  // 17:00:00
+        } else {
+            // Check if business hours are set
+            if (empty($domain->business_start_time) || empty($domain->business_end_time)) {
+                Log::warning("Business hours not set for domain: " . $request->getHost());
+                // Set default business hours
+                $workStart = Carbon::createFromTime(8, 0, 0, 'America/Chicago'); // 08:00:00
+                $workEnd = Carbon::createFromTime(17, 0, 0, 'America/Chicago');  // 17:00:00
+            } else {
+                // Parse business hours from the domain
+                $workStart = Carbon::parse($domain->business_start_time, 'America/Chicago');
+                $workEnd = Carbon::parse($domain->business_end_time, 'America/Chicago');
+            }
         }
-
-        if(empty($domain->business_start_time) && empty($domain->business_end_time)){
-            Log::error("Business hours not set: " . $request->getHost());
-            return $next($request);
-        }
-
-
-        $workStart = Carbon::parse($domain->business_start_time, 'America/Chicago');
-        $workEnd = Carbon::parse($domain->business_end_time, 'America/Chicago');
 
         Log::info("Work Start: " . $workStart);
         Log::info("Work End: " . $workEnd);

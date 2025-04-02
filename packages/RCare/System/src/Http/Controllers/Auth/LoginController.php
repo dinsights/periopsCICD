@@ -145,8 +145,8 @@ class LoginController extends Controller
             $DomainFeatures = DomainFeatures::where('features','2FA')
             ->where(DB::raw('lower(url)'), $base_url)
             ->first();
-           $businessStartTime = $DomainFeatures->business_start_time;
-           $businessEndTime = $DomainFeatures->business_end_time;
+            $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
+            $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
             // dd($DomainFeatures);
             // print_r($chk_attempts->max_attempts .'='. $DomainFeatures->otp_max_attempts);
             if($chk_attempts->max_attempts > $DomainFeatures->otp_max_attempts){//2
@@ -187,8 +187,8 @@ class LoginController extends Controller
             $DomainFeatures= DomainFeatures::where('features','2FA')
             ->where(DB::raw('lower(url)'), $base_url)    
             ->first();
-            $businessStartTime = $DomainFeatures->business_start_time;
-            $businessEndTime = $DomainFeatures->business_end_time;
+            $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
+            $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
              // dd($DomainFeatures); 
             // ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts == 0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1; 
             if($chk_attempts->max_attempts > $DomainFeatures->otp_max_attempts){//2
@@ -597,8 +597,8 @@ class LoginController extends Controller
         // dd($DomainFeatures->password_attempts); 
         $no_of_days  =  !empty($DomainFeatures) ? $DomainFeatures->no_of_days:''; 
         $pwd_attempts = !empty($DomainFeatures) ? $DomainFeatures->password_attempts:'3';
-        $businessStartTime = $DomainFeatures->business_start_time; // e.g., '09:00:00'
-        $businessEndTime = $DomainFeatures->business_end_time;
+        $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
+        $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
 
         $user_level_sms = sanitizeVariable($request->input('otp_text'));
         $user_level_email = sanitizeVariable($request->input('otp_email'));
@@ -807,6 +807,9 @@ class LoginController extends Controller
                         $response['success']='y';
                         $response['url'] = 'patients/patients';
                         $response['error']='';
+                        session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
+                                'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
+                                $userStatus = Auth::guard('renCore_user')->user()->status;
                     }
                 }else{
                     ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;

@@ -160,11 +160,11 @@
                         <div class="row"> 
                             <div class="col-md-6 form-group mb-3">
                                     <label for="business_start_time">Business Start Time<span class="error">*</span></label>
-                                    @text("business_start_time", ["id" => "business_start_time", "class" => "form-control" ])
+                                    @text("business_start_time", ["id" => "business_start_time", "class" => "form-control","placeholder"=>"HH:MM:SS" ])
                             </div>
                             <div class="col-md-6 form-group mb-3">
                                     <label for="business_end_time">Business End Time<span class="error">*</span></label>
-                                    @text("business_end_time", ["id" => "business_end_time", "class" => "form-control" ])
+                                    @text("business_end_time", ["id" => "business_end_time", "class" => "form-control","placeholder"=>"HH:MM:SS" ])
                             </div>
                         </div>
                     </div>
