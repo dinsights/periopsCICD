@@ -77,22 +77,23 @@
                     <div class="row">
                         <div class="col-md-6 form-group mb-3">
                             <input type="hidden" name="id" id="id" value="">
-                            <label for="service_name">URL<span class="error">*</span> </label>
+                            <label for="url">URL<span class="error">*</span> </label>
                             @text("url", ["id" => "url", "class" => "form-control", "placeholder" => "Enter API URL", 'url' => 'regex:/^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/'])
                         </div>
                         <div class="col-md-6 form-group mb-3">
-                                    <label for="server_name">Instance Name</label>
-                                    @text("instance", ["id" => "instance", "class" => "form-control" ])
-                            </div>
+                            <label for="instance">Instance Name</label>
+                            @text("instance", ["id" => "instance", "class" => "form-control" ])
+                        </div>
                         <div class="col-md-6 form-group mb-3">
-                          <label for="service_name">Features<span class="error">*</span> </label>
+                            <label for="features">Features<span class="error">*</span> </label>
                             <select class="form-select form-control" name="features" id="features">
-                              <option selected>Select Features</option>
+                              <option value="">Select Features</option>
                               <option value="2FA">Multifactor Authentication</option>
                             </select>
+                            <div class="invalid-feedback"></div>
                         </div>
                         <div class="col-md-6 form-group mb-3 pro_image">
-                            <label for="profile_img">Select Logo</label>
+                            <label for="file">Select Logo</label>
                             @file("file", ["id" => "file", "class" => "form-control",'onchange'=>"uploadfile('add')"])
                             <input type="hidden" name="image_path" id="image_path">
                             @isset($logo_path)
@@ -124,11 +125,13 @@
                                 <label for="icon">OTP Sent Mode : <span class="error">*</span> </label>
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" value="1" name="otp_text" id="otp_text">
-                                    <label class="form-check-label" for="text">Text</label> 
+                                    <div class="invalid-feedback"></div>
+                                    <label class="form-check-label" for="otp_text">Text</label> 
                                 </div>
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" value="1" name="otp_email" id="otp_email">
-                                    <label class="form-check-label" for="email">Mail</label>
+                                    <div class="invalid-feedback"></div>
+                                    <label class="form-check-label" for="otp_email">Mail</label>
                                 </div>
                             </div>
                             <div class="col-md-6 form-group mb-3">
