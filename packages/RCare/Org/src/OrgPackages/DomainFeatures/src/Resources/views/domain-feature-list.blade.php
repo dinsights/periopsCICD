@@ -125,14 +125,13 @@
                                 <label for="icon">OTP Sent Mode : <span class="error">*</span> </label>
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" value="1" name="otp_text" id="otp_text">
-                                    <div class="invalid-feedback"></div>
                                     <label class="form-check-label" for="otp_text">Text</label> 
                                 </div>
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" value="1" name="otp_email" id="otp_email">
-                                    <div class="invalid-feedback"></div>
                                     <label class="form-check-label" for="otp_email">Mail</label>
                                 </div>
+                                @hidden("otp_sent_mode", ["id" => "otp_sent_mode"])
                             </div>
                             <div class="col-md-6 form-group mb-3">
                                     <label for="service_name">login Block Time(In Minute)<span class="error">*</span> </label>

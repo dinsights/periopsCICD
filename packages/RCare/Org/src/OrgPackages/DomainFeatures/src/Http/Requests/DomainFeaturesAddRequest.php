@@ -31,6 +31,14 @@ class DomainFeaturesAddRequest extends FormRequest
             'password_attempts'   => 'required',
             'no_of_days'          => 'required|integer|min:1',
             'otp_text'            => 'nullable|required_without:otp_email|boolean',
+            'otp_sent_mode' => [
+                //This hidden field is added only to show error messages.
+                function ($attribute, $value, $fail) {
+                    if (!$this->otp_text && !$this->otp_email) {
+                        $fail('At least one of text or email must be selected.');
+                    }
+                },
+            ],
             'otp_email'           => 'nullable|required_without:otp_text|boolean',
             'session_timeout'     => 'required|integer|min:1',
             'logoutpoptime'       => 'required|integer|min:1',
