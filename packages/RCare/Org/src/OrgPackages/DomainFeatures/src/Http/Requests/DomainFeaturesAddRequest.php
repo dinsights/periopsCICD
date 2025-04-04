@@ -3,7 +3,7 @@
 namespace RCare\Org\OrgPackages\DomainFeatures\src\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Validation\Rule;
 class DomainFeaturesAddRequest extends FormRequest
 {
     /**
@@ -21,12 +21,18 @@ class DomainFeaturesAddRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
-    {      
-        $id = $this->input('id') ?? 'NULL'; // Get ID from request
+
+    public function rules(){       
+         $id = $this->route('id') ?? $this->input('id'); // Get ID from route or input
 
         return [
-            'url' => "required|unique:ren_core.domain_features,url,{$id},id",
+            'url' => [
+                'required',
+                'url',
+                Rule::unique('ren_core.domain_features', 'url')
+                    ->ignore($id, 'id') // Ignore the same record on update
+                    // ->whereNull('deleted_at'), // If soft deletes are used
+            ],
             'features'            => 'required',
             'digit_in_otp'        => 'required|integer|min:1|max_digits:5',
             'otp_max_attempts'    => 'required',
@@ -34,7 +40,6 @@ class DomainFeaturesAddRequest extends FormRequest
             'no_of_days'          => 'required|integer|min:1|max_digits:3',
             'otp_text'            => 'nullable|required_without:otp_email|boolean',
             'otp_sent_mode' => [
-                //This hidden field is added only to show error messages.
                 function ($attribute, $value, $fail) {
                     if (!$this->otp_text && !$this->otp_email) {
                         $fail('At least one of text or email must be selected.');
@@ -51,4 +56,5 @@ class DomainFeaturesAddRequest extends FormRequest
             'business_end_time'   => 'required|date_format:H:i:s|after:business_start_time',
         ];
     }
+
 }

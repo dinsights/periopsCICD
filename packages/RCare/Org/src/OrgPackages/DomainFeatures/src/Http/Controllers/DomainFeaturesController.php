@@ -144,7 +144,8 @@ class DomainFeaturesController extends Controller{
 
         // Use updateOrCreate to insert or update the record
         DomainFeatures::updateOrCreate(
-            ['url' => $data['url']], // Search criteria
+            // ['url' => $data['url']], // Search criteria
+            ['id' => $request->id], // Use ID to check existing record // added on 4th april 2025
             $data                    // Data to update or insert
         );
     }
