@@ -24,9 +24,9 @@
     <div class="col-md-12 mb-4">
         <div class="card text-left">
             <div class="card-body">
-
-            <div class="alert alert-success" style="display:none"><span id='suc_msg'></span></div>
-            <div class="alert alert-danger" style="display:none"><span id='dan_msg'></span></div>
+            <div id = "success"></div>
+            <!-- <div class="alert alert-success" style="display:none"><span id='suc_msg'></span></div>
+            <div class="alert alert-danger" style="display:none"><span id='dan_msg'></span></div> -->
            <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
                 @include('Theme::layouts.flash-message')
                 <div class="table-responsive">
@@ -64,7 +64,7 @@
 
    
 <div class="modal fade" id="myModal1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog"> 
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title" id="modelHeading1">Add Domain Features</h4>
