@@ -81,11 +81,11 @@
 
         
         /* Notification Popup Styling */
-        .notification-popup {
+        /* .notification-popup {
             display: none; 
             position: fixed;
-            top: 89px; /* Adjust based on header height 60 */
-            right: 32px; /*20*/
+            top: 89px; 
+            right: 32px; 
             text-align: center;
             font-weight: bold;
             height: 44px;
@@ -95,7 +95,7 @@
             justify-content: space-between;
             background: #fff;
             z-index: 100;
-            min-width: 250px;
+            min-width: 300px; */
 
             
             /* background: #69aac2; 054175 */
@@ -106,13 +106,47 @@
             /* box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); */
             /* z-index: 1000; */
             /* min-width: 250px; */
-        }
+        /* } */
 
-        p.notification-msg{
+        /* p.notification-msg{
             text-align: left;
             margin-top: 4px;
-        }
+        } */
         /* Close Button */
+        /* .close-btn {
+            position: absolute;
+            top: 9px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        } */
+
+        .notification-popup {
+            display: none;
+            position: fixed;
+            top: 89px;
+            right: 32px;
+            /* text-align: center; */
+            font-weight: bold;
+            height: auto; /* Allow height to adjust based on content */
+            max-height: 200px; /* Optional: to prevent it from getting too tall */
+            overflow-y: auto; /* Allow scrolling if messages exceed max-height */
+            box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04);
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #fff;
+            z-index: 100;
+            min-width: 300px;
+            padding: 10px;
+        }
+
+        p.notification-msg {
+            text-align: left;
+            margin-top: 4px;
+            padding: 4px 0;
+        }
+
         .close-btn {
             position: absolute;
             top: 9px;
@@ -120,6 +154,11 @@
             cursor: pointer;
             font-size: 16px;
         }
+
+        .notification-msg{
+            padding-right: 26px;
+        }
+
     </style>
 
 </head>
@@ -318,30 +357,55 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             });
         } */
 
-        function setIntervalMCFunctionAgain() {
+        function setIntervalMCFunctionAgain() { 
             $.ajax({
                 url: "/messaging/get-message-counts",
                 type: 'GET',
                 success: function(res) {
-                    
-                    /* alert(notificationShown); */
-                    
                     let messageCount = res.messageCount;
-                    let notifyCount = res.notifyCount; // Use notifyCount instead of previousCount
-
+                    let notifications = res.notifications; 
+                    
                     $(".message-notification").html('');
                     $(".message-notification").append(messageCount); // Update UI with message count
 
-                    // Only show the notification if notifyCount > 0 and it's not closed manually
-                    if (notifyCount > 0 && !notificationShown) {
-                        let notificationText = notifyCount > 9 ? '9+ new messages' : 
-                                            (notifyCount > 1 ? notifyCount + ' new messages' : 'You have a new message');
-                        
-                        $(".notification-msg").html(notificationText);
-                        $("#notificationPopup").fadeIn();
-                    }
+                    if (window.location.pathname === '/messaging/message-log') {
+                        return; // If we're on the message log page, skip showing the notification
+                    } else{
+                        // Only show the notification if notifyCount > 0 and it's not closed manually
+                        $(".notification-msg").html(''); 
 
-                    previousCount = notifyCount;
+                        // Only show the notification if there are new messages for any patient
+                        notifications.forEach(function(notification) {
+                            if (notification.notifyCount > 0 ) {
+                                let notificationText;
+                                let timestamp = new Date(notification.timestamp).toLocaleString();
+
+                                notificationText = `${notification.notifyCount} new messages from ${notification.senderName}`;
+                            
+                                $(".notification-msg").append(
+                                    `<p class="notification-item" 
+                                        data-patientid="${notification.patientId}" 
+                                        data-number="${notification.number}" 
+                                        data-name="${notification.senderName}">
+                                        ${notificationText} <br>
+                                        <small>${timestamp}</small>
+                                    </p>`
+                                );
+                            }
+                        });
+
+                        if ($(".notification-msg").text().trim()) {
+                            $("#notificationPopup").fadeIn();
+                        }
+
+                        // Update notificationShown to prevent showing the same notification
+                        /* previousCount = notifications.reduce((sum, notification) => sum + notification.notifyCount, 0); */
+
+                        // Fix: Ensure previousCount is calculated correctly
+                        previousCount = Array.isArray(notifications) 
+                            ? notifications.reduce((sum, notification) => sum + (notification.notifyCount || 0), 0)
+                            : 0;
+                    }
 
                     setTimeout(function() {
                         setIntervalMCFunctionAgain();
@@ -369,31 +433,65 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                 success: function(res) {
 
                     let messageCount = res.messageCount;
-                    let notifyCount = res.notifyCount; // Use notifyCount instead of previousCount
+                    let notifications = res.notifications; // Array of notifications for each patient
 
                     $(".message-notification").html('');
                     $(".message-notification").append(messageCount); // Update UI with message count
                     
-                     if (notifyCount > previousCount) {
-                        notificationShown = false;
-                    } 
+                    if (window.location.pathname === '/messaging/message-log') {
+                        return; // If we're on the message log page, skip showing the notification
+                    } else {
+                        notifications.forEach(function(notification) {
+                            // Ensure notification is not already shown for this patient and there are new messages
+                            if (notification.notifyCount > previousCount) {
+                                notificationShown = false;
+                            }
 
-                    
-                    // Only show the notification if notifyCount > 0 and it's not closed manually
-                    if (notifyCount > 0 && !notificationShown) {
-                        let notificationText = notifyCount > 9 ? '9+ new messages' : 
-                                            (notifyCount > 1 ? notifyCount + ' new messages' : 'You have a new message');
-                        
-                        $(".notification-msg").html(notificationText);
-                        $("#notificationPopup").fadeIn();
+                            // Only show the notification if notifyCount > 0 and it's not closed manually
+                            if (notification.notifyCount > 0 && !notificationShown) {
+                                let notificationText;
+                                let timestamp = new Date(notification.timestamp).toLocaleString();
+
+                                notificationText = `${notification.notifyCount} new messages from ${notification.senderName}`;
+                            
+                                $(".notification-msg").append(
+                                    `<p class="notification-item" 
+                                        data-patientid="${notification.patientId}" 
+                                        data-number="${notification.number}" 
+                                        data-name="${notification.senderName}">
+                                        ${notificationText} <br>
+                                        <small>${timestamp}<small>
+                                    </p>`
+                                );
+                            }
+                            if ($(".notification-msg").text().trim()) {
+                                $("#notificationPopup").fadeIn();
+                            }
+                        });
                     }
 
+                    // Call the function again after 10 seconds
                     setTimeout(function() {
                         setIntervalMCFunctionAgain();
                     }, 10000);
                 }
             });
         }
+
+
+        /* $("#notificationPopup").on("click", function() {  */
+        $(document).on("click", ".notification-item", function() {
+            
+            let patientId = $(this).data("patientid");
+            let number = $(this).data("number");
+            let name = $(this).data("name");
+            closeNotification();
+            /* window.location.href = "/messaging/message-log"; // Redirect to message log route */
+
+            window.location.href = "/messaging/message-log?patientId=" + encodeURIComponent(patientId) + 
+                           "&number=" + encodeURIComponent(number) + 
+                           "&name=" + encodeURIComponent(name);
+        });
 
         $(document).ready(function() { 
             localStorage.setItem("idleTime", 0);

@@ -104,31 +104,62 @@ class MessageLogController extends Controller
                                 patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE status = 1) 
                                 AND read_status IN (2,1)";
 
-          $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
-                              patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE status = 1) 
-                              AND read_status = 1";
+          // $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
+          //                     patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE status = 1) 
+          //                     AND read_status = 1";
+
+          $notifyCountQuery = "SELECT ml.patient_id,
+                              COUNT(DISTINCT ml.id) AS notifycount, 
+                              CONCAT(pn.fname, ' ', pn.mname, ' ', pn.lname) AS sender_name,
+                              max(ml.created_at) as latest_timestamps 
+                              FROM ccm.message_log ml
+                              JOIN patients.patient_new pn ON ml.patient_id = pn.pid
+                              WHERE pn.status = 1
+                              AND ml.read_status = 1
+                              GROUP BY ml.patient_id, pn.fname, pn.mname, pn.lname";
+          
       } else {
           $messageCountQuery = "SELECT COUNT(DISTINCT patient_id) AS messageCount FROM ccm.message_log WHERE 
                                 patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE provider_id = $id AND status = 1) 
                                 AND read_status IN (2,1)";
 
-          $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
-                              patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE provider_id = $id AND status = 1) 
-                              AND read_status = 1";
+          // $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
+          //                     patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE provider_id = $id AND status = 1) 
+          //                     AND read_status = 1";
+
+          $notifyCountQuery = "SELECT ml.patient_id,
+                              COUNT(DISTINCT ml.id) AS notifycount, 
+                              CONCAT(pn.fname, ' ', pn.mname, ' ', pn.lname) AS sender_name ,
+                              max(ml.created_at) as latest_timestamps 
+                              FROM ccm.message_log ml
+                              JOIN patients.patient_new pn ON ml.patient_id = pn.pid
+                              WHERE pn.provider_id = $id AND pn.status = 1
+                              AND ml.read_status = 1
+                              GROUP BY ml.patient_id, pn.fname, pn.mname, pn.lname";   
+                              
       }
 
       $messageCountData = DB::select($messageCountQuery);
-      // dd($messageCountData);
-      $notifyCountData = DB::select($notifyCountQuery);
+      $notifyCountData = DB::select($notifyCountQuery); 
 
-      $messageCount = $messageCountData[0]->messagecount ?? 0; // Use exact alias name
-      $notifyCount = $notifyCountData[0]->notifycount ?? 0; // Use exact alias name
+      $messageCount = $messageCountData[0]->messagecount ?? 0; 
 
+      $notifications = [];
+
+      foreach ($notifyCountData as $data) {
+          $notifications[] = [
+              'patientId' => $data->patient_id,
+              'notifyCount' => $data->notifycount,
+              'senderName' => $data->sender_name,
+              'number' => 0,
+              'timestamp' => $data->latest_timestamps
+          ];
+      }
+      // dd($notifications);
       return response()->json([
           'messageCount' => $messageCount, 
-          'notifyCount' => $notifyCount
+          'notifications' => $notifications
       ]);
-
   }
 
 

@@ -344,7 +344,7 @@ class PatientController extends Controller
         $que_status = sanitizeVariable($request->route('que_status'));
         $logged_in_id = session()->get('userid'); 
         $role = session()->get('role');
-        //   dd($role);
+          dd($role);
         if($role != 2){
              $provider = sanitizeVariable($request->route('provider_id'));
              $practice = sanitizeVariable($request->route('practice_id'));

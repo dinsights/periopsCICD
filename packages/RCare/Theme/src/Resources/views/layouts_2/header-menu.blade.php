@@ -5,7 +5,7 @@
         <!-- Notification Popup -->
         <div id="notificationPopup" class="notification-popup  bg-white justify-content-between p-2">
             <span class="close-btn" onclick="closeNotification()">&times;</span>
-            <p class="notification-msg"></p>
+            <div  class="notification-msg"></div >
         </div>
         <div class="d-flex align-items-center">
         <div class="menu-toggle mobile-menu-icon">

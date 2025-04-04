@@ -1,4 +1,4 @@
- @extends('Theme::layouts.master')
+@extends('Theme::layouts_2.to-do-master')
 @section('page-css')
 
     <style> 
