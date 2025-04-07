@@ -35,7 +35,7 @@ class DomainFeaturesAddRequest extends FormRequest
             ],
             'features'            => 'required',
             'digit_in_otp'        => 'required|integer|min:1|max_digits:5',
-            'otp_max_attempts'    => 'required',
+            'otp_max_attempts'    => 'required|integer|min:1|max:10',
             'password_attempts'   => 'required|integer|min:1|max:10|max_digits:3',
             'no_of_days'          => 'required|integer|min:1|max_digits:3',
             'otp_text'            => 'nullable|required_without:otp_email|boolean',
@@ -51,7 +51,7 @@ class DomainFeaturesAddRequest extends FormRequest
             'logoutpoptime'       => 'required|integer|min:1|max_digits:5',
             'idle_time_redirect'  => 'required|integer|min:1|max_digits:5',
             'block_time'          => 'required|integer|min:1|max_digits:5',
-            'file'                => 'nullable|mimes:jpeg,jpg,png',
+            'file'                => 'nullable|mimes:jpeg,jpg,png|max:2048',
             'business_start_time' => 'required|date_format:H:i:s',
             'business_end_time'   => 'required|date_format:H:i:s|after:business_start_time',
         ];
