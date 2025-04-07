@@ -77,22 +77,17 @@ class Kernel extends ConsoleKernel
 s.day_before_surgery, s.scheduler_type, s.template_type 
 from ren_core.scheduler s inner join
 patients.patient_surgery ps on s.status = 1
-and ((s.scheduler_type = 0 and date(ps.surgery_date) = current_date - (s.day_before_surgery * INTERVAL '1 day'))
-or (s.scheduler_type = 1 and date(ps.surgery_date) = current_date + (s.day_before_surgery * INTERVAL  '1 day')))
+and ((s.scheduler_type = 1
+and date(ps.surgery_date) <= current_date 
+and (date(ps.surgery_date) = current_date - (s.day_before_surgery * INTERVAL '1 day'))
+) or (s.scheduler_type = 0
+and date(ps.surgery_date) >= current_date 
+and (date(ps.surgery_date) = current_date + (s.day_before_surgery * INTERVAL  '1 day'))))
 inner join patients.patient_new p on ps.patient_id = p.pid 
 left join ren_core.template_clinics tc on tc.clinic_id = p.practice_id and  tc.status = 1  
 left join ren_core.template_physicians tp on tp.physician_id = p.provider_id and tp.status = 1
 left join ren_core.template_surgeries ts on ts.surgery_id = ps.surgery_id and ts.status = 1
-where 
-(((s.content_temp_id = tc.template_id and tc.template_type = 'CT')
-or (s.que_temp_id=tc.template_id and tc.template_type = 'DT'))
-or 
-((s.content_temp_id = tp.template_id and upper(tp.template_type) = 'CT')
-or  (s.que_temp_id=tp.template_id and upper(tp.template_type) = 'DT'))
-or 
-((s.content_temp_id = ts.template_id and upper(ts.template_type) = 'CT')
-or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))");
-            // dd($schedulerDataList);
+");
         foreach ($schedulerDataList as $schedulerData) {
             $id = $schedulerData->id;
             $patient_id = $schedulerData->patient_id;
