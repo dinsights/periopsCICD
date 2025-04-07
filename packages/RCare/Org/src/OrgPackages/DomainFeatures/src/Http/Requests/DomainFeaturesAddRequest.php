@@ -27,16 +27,16 @@ class DomainFeaturesAddRequest extends FormRequest
 
         return [
             'url' => [
-                'required',
+                'required|max:2048', 
                 'url',
                 Rule::unique('ren_core.domain_features', 'url')
                     ->ignore($id, 'id') // Ignore the same record on update
                     // ->whereNull('deleted_at'), // If soft deletes are used
-            ],
-            'features'            => 'required',
+            ], 
+            'features'            => 'required', 
             'digit_in_otp'        => 'required|integer|min:1|max_digits:5',
             'otp_max_attempts'    => 'required',
-            'password_attempts'   => 'required|integer|min:1|max_digits:3',
+            'password_attempts'   => 'required|integer|min:1|max:10|max_digits:3',
             'no_of_days'          => 'required|integer|min:1|max_digits:3',
             'otp_text'            => 'nullable|required_without:otp_email|boolean',
             'otp_sent_mode' => [

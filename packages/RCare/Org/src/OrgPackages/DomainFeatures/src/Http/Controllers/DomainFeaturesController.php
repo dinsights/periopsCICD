@@ -121,7 +121,7 @@ class DomainFeaturesController extends Controller{
             'otp_text'            => sanitizeVariable($request->otp_text),
             'otp_email'           => sanitizeVariable($request->otp_email),
             'no_of_days'          => sanitizeVariable($request->no_of_days),
-            'status'              => '1',
+            'status'              => '1', 
             'session_timeout'     => sanitizeVariable($request->session_timeout),
             'logoutpoptime'       => sanitizeVariable($request->logoutpoptime),
             'idle_time_redirect'  => sanitizeVariable($request->idle_time_redirect),

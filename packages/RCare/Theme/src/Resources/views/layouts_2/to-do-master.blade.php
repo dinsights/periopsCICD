@@ -318,6 +318,8 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             var showPopupTime = parseInt(localStorage.getItem("showPopupTime"), 10);
             var sessionTimeoutInSeconds = parseInt(localStorage.getItem("sessionTimeoutInSeconds"), 10);
             var systemDate = new Date(localStorage.getItem("systemDate"));
+            
+            document.getElementById('timeoutValue').innerText = sessionTimeoutInSeconds / 60;
 
             // Validate sessionTimeoutInSeconds and showPopupTime
             if (!sessionTimeoutInSeconds || sessionTimeoutInSeconds <= 0 || isNaN(sessionTimeoutInSeconds)) {

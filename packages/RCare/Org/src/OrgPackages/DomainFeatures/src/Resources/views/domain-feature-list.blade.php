@@ -162,11 +162,11 @@
                         <div class="row"> 
                             <div class="col-md-6 form-group mb-3">
                                     <label for="business_start_time">Business Start Time<span class="error">*</span></label>
-                                    @text("business_start_time", ["id" => "business_start_time", "class" => "form-control","placeholder"=>"HH:MM:SS" ])
+                                    @timetext("business_start_time", ["id" => "business_start_time", "class" => "form-control" ])
                             </div>
                             <div class="col-md-6 form-group mb-3">
                                     <label for="business_end_time">Business End Time<span class="error">*</span></label>
-                                    @text("business_end_time", ["id" => "business_end_time", "class" => "form-control","placeholder"=>"HH:MM:SS" ])
+                                    @timetext("business_end_time", ["id" => "business_end_time", "class" => "form-control" ])
                             </div>
                         </div>
                     </div>
@@ -195,34 +195,37 @@
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
 <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
 
+
 <script type="text/javascript">
 $("document").ready(function(){
   domainfeatureslistData();
   domainfeatures.init();
 
-  $('#business_start_time').timepicker({
-    timeFormat: 'HH:mm:ss',
-    interval: 1,
-    minTime: '00:00:00',
-    maxTime: '23:59:59',
-    defaultTime: '00:00:00',
-    startTime: '00:00:00',
-    dynamic: false,
-    dropdown: true,
-    scrollbar: true
-  });
+//   $('#business_start_time').timepicker({
+//     timeFormat: 'HH:mm:ss',
+//     interval: 1,
+//     minTime: '00:00:00',
+//     maxTime: '23:59:59',
+//     defaultTime: '00:00:00',
+//     startTime: '00:00:00',
+//     dynamic: false,
+//     dropdown: true,
+//     scrollbar: true
+//   });
 
-  $('#business_end_time').timepicker({
-    timeFormat: 'HH:mm:ss',
-    interval: 1,
-    minTime: '00:00:00',
-    maxTime: '23:59:59',
-    defaultTime: '00:00:00',
-    startTime: '00:00:00',
-    dynamic: false,
-    dropdown: true,
-    scrollbar: true
-  });
+//   $('#business_end_time').timepicker({
+//     timeFormat: 'HH:mm:ss',
+//     interval: 1,
+//     minTime: '00:00:00',
+//     maxTime: '23:59:59',
+//     defaultTime: '00:00:00',
+//     startTime: '00:00:00',
+//     dynamic: false,
+//     dropdown: true,
+//     scrollbar: true
+//   });
+    
+
 }); 
 </script>
   <script type="text/javascript">
