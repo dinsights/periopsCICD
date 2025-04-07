@@ -8,15 +8,16 @@ use RCare\System\Support\DashboardFetchable;
 use RCare\System\Support\ModelMapper;
 use Session, DB;
 
+// class Users extends GeneratedFillableModel
 class DomainFeatures extends Model
 {
-    use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
+    use DashboardFetchable, ModelMapper,  DatesTimezoneConversion;
 
     protected $table = 'ren_core.domain_features';
 
     protected $dates = [
         'created_at',
-        'updated_at',
+        'updated_at'
     ];
 
     protected $fillable = [
@@ -38,7 +39,7 @@ class DomainFeatures extends Model
         'block_time',
         'instance',
         'logo',
-        'rpm_messages',
+        'rpm_messages'
     ];
 
     public function users()
@@ -55,8 +56,7 @@ class DomainFeatures extends Model
     public static function getSessionLogoutTimeWithPopupTime()
     {
         $url = url('/');
-        return self::select('session_timeout', 'logoutpoptime', 'url')
-            ->where('url', 'like', '%' . $url . '%')
-            ->first();
+        // return self::select('session_timeout', 'logoutpoptime','url')->where('status',1)->first();
+        return self::select('session_timeout', 'logoutpoptime', 'url')->where('url', 'like', '%' . $url . '%')->first();
     }
 }
