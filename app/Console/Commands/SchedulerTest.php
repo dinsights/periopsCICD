@@ -7,13 +7,14 @@ use RCare\RCareAdmin\AdminPackages\Scheduler\src\Models\Scheduler;
 use RCare\RCareAdmin\AdminPackages\Scheduler\src\Models\SchedulerLogHistory;
 // use RCare\Org\OrgPackages\Activity\src\Models\Activity;
 // use RCare\Org\OrgPackages\Activity\src\Models\PracticeActivity; 
-
+use RCare\System\Http\Controllers\CommonFunctionController;
 use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate;
 use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate;
 use RCare\Patients\Models\Patients;
 use RCare\System\Traits\DatesTimezoneConversion; 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 
 
 class SchedulerTest extends Command
@@ -59,17 +60,32 @@ class SchedulerTest extends Command
         $mob = $patient_details->mob ?? '(766) 652-5828';
         $country_code = $patient_details->country_code ?? '+91';
          // Get the content template from the database
-        $templateData = DB::table('ren_core.content_templates')
-            ->where('id', $content_temp_id)
-            ->select('content', 'file_upload_path')
-            ->first();
-
-        // if ($templateData) {
-            // Decode the content JSON to extract the message
+		 if(empty($que_temp_id)&& !empty($content_temp_id)){
+			$templateData = DB::table('ren_core.content_templates')
+				->where('id', $content_temp_id)
+				->select('content', 'file_upload_path')
+				->first();
+				
+			// Decode the content JSON to extract the message
             $content = json_decode($templateData->content, true);
 
             // Extract the message and clean it up
             $message = isset($content['message']) ? $content['message'] : '';
+			
+		 }else{
+			$templateData = DB::table('ren_core.questionnaire_templates')
+				->where('id', $que_temp_id)
+				->select('content')
+				->first();
+			// Decode the content JSON to extract the message
+            $content = $templateData->content;
+
+            // Extract the message and clean it up
+            $message = isset($content['message']) ? $content['message'] : $content;
+		 }
+
+			// if ($templateData) {
+            
 
             // Remove HTML tags and clean up the message
             $cleanMessage = strip_tags($message);
@@ -80,20 +96,24 @@ class SchedulerTest extends Command
             // Replace [patient_name] placeholder with actual patient name
             $msg_with_name = str_replace('[patient_name]', $patient_name, $cleanMessage);
 
+			if(empty($que_temp_id)&& !empty($content_temp_id)){
             // Get the file upload path 
             $fileUploadPath = $templateData->file_upload_path;
-            if(!empty($fileUploadPath)){
-                // Base URL (you can customize this if needed)
-                $baseURL = url('/');
-                // Append the encoded file upload path to the message with the base URL
-                $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
-            }else{
-                $finalMessage = $msg_with_name;
-            }
+				if(!empty($fileUploadPath)){
+					// Base URL (you can customize this if needed)
+					$baseURL = url('/');
+					// Append the encoded file upload path to the message with the base URL
+					$finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
+				}else{
+					$finalMessage = $msg_with_name;
+				}
+				}else{
+					$finalMessage = $msg_with_name;
+				}
 
-            
+            Log::info($finalMessage);
             // Display or use the final message as needed
-            echo nl2br($finalMessage); // Use nl2br() to preserve line breaks in HTML 
+				echo nl2br($finalMessage); // Use nl2br() to preserve line breaks in HTML 
 
 
             // Debug or process further 
@@ -104,12 +124,15 @@ class SchedulerTest extends Command
         // }
 
         // Query for decision tree if que_temp_id is not null
+        $token = "";
         if (!empty($que_temp_id) && $que_temp_id!=null) {
+			$token = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id);
             $take_template_decision_tree = DB::select("
                 SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
                 FROM ren_core.questionnaire_templates qt
                 JOIN patients.patient_new p ON p.pid = ?
                 JOIN patients.patient_surgery pss ON p.pid = pss.patient_id
+                JOIN ren_core.template_surgeries ts ON qt.id = ts.template_id
                 WHERE p.pid = ?
                 AND qt.id = ?
                 AND p.enrollment_consent = 1
@@ -117,7 +140,7 @@ class SchedulerTest extends Command
                 AND qt.status = 1
                 AND pss.status = 1
                 AND p.text_consent = 1
-                AND pss.surgery_id = qt.surgery
+                AND pss.surgery_id = ts.surgery_id
                 AND DATE(pss.surgery_date) > CURRENT_DATE
                 ORDER BY pss.surgery_date ASC
                 LIMIT 1
@@ -128,7 +151,9 @@ class SchedulerTest extends Command
             }
 
             $temp_id = $take_template_decision_tree[0]->question_id ?? 0;
-            $url = url('/questionnaire/' . $patientId . '/' . $temp_id);
+            // $url = url('/questionnaire/' . $patientId . '/' . $temp_id);
+			$base_url = URL::to('/');
+            $url = $base_url.'/questionnaire/'.$token;
             // Prepare your final message with the URL
             $clean_text_message = "$finalMessage $url";
         } else {
@@ -138,13 +163,13 @@ class SchedulerTest extends Command
         }         
 
         if (empty($country_code) || empty($mob)) {
-            Log::info( 'Please add the contact number with country code for Questionnaire to be sent.');
+            Log::info( 'Please add the contact number with country code for of the Patient.');
         } else {
             $receiverNumber = $country_code . $mob;
             $text_message = $clean_text_message;
             // dd($text_message);
             // Assuming sendTextMessage is a globally accessible function
-            $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
+            $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0, $token);
 
             Log::info('Message sent', ['message' => $msg, 'patientId' => $patientId ]); 
             return $msg;

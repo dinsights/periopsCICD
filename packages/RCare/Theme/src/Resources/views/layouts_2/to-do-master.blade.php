@@ -361,6 +361,41 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
 
         //******************************************************************************************************************************************************** */                
     </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var sessionLifetime = {{ config('session.lifetime') }}; // in minutes
+        var warningTime = 1; // minutes before session expires to show warning
+
+        var warningTimeout = (sessionLifetime - warningTime) * 60 * 1000;
+        var logoutTimeout = sessionLifetime * 60 * 1000;
+console.log('sessionLifetime',sessionLifetime);
+console.log('warningTimeout',warningTimeout);
+console.log('logoutTimeout',logoutTimeout);
+        setTimeout(function () {
+            if (confirm('Your session is about to expire. Click "OK" to extend your session or "Cancel" to log out.')) {
+                // Extend session
+                fetch('/keep-alive', { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } })
+                    .then(response => {
+                        if (response.ok) {
+                            alert('Session extended.');
+                            location.reload();
+                        } else {
+                            alert('Failed to extend session.');
+                            window.location.href = '/login';
+                        }
+                    });
+            } else {
+                // Log out
+                window.location.href = '/logout';
+            }
+        }, warningTimeout);
+
+        setTimeout(function () {
+            alert('Your session has expired.');
+            window.location.href = '/login';
+        }, logoutTimeout);
+    });
+</script>
 
     @yield('page-js')
     <script src="{{asset('assets/js/tooltip.script.js')}}"></script>

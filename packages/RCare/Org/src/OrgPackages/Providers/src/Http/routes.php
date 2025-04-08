@@ -19,9 +19,11 @@ Route::middleware(["auth","roleAccess", "web"])->group(function () {
     Route::prefix('org')->group(function () {
         // Route::get("/org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@index")->name("org_provider");
         //User Role CRUD
-            Route::get("/org-provider", function(){
-                    return view('Providers::provider-main');
-                })->name("org_provider");  
+            // Route::get("/org-provider", function(){
+            //         return view('Providers::provider-main');
+            //     })->name("org_provider");  
+
+            Route::get("/org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerMain")->name("org_provider");  
     });
 });
 
@@ -32,7 +34,7 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get("/org-providers-list", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerList")->name("org_providers_list");
         Route::post("create-org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@createprovider")->name("create_org_provider");
         Route::post('update-org-provider','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updateprovider')->name('update_org_provider');
-        Route::get('/changeProviderstatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeProviderstatus');
+        Route::post('/changeProviderstatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeProviderstatus');
         Route::get('/ajax/provider_populate/{id}/providerpopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerpopulate')->name('ajax.provider.populate');
         Route::post('/ajax/update-provider-password','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updatePassword')->name('ajax.provider.password.update');
         Route::get('/get-specialities', function () {
@@ -59,7 +61,7 @@ Route::middleware(["auth", "web"])->group(function () {
         
         Route::get('/ajax/provider_speciality_populate/{id}/specialitypopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@specialitypopulate')->name('ajax.speciality.populate');
         
-        Route::get('/changeSpecialitystatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeSpecialitystatus');
+        Route::post('/changeSpecialitystatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeSpecialitystatus');
         
         // Route::get('ajax/provider/list/{practice_id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getActivePracticeProvidersList')->name("ajax.provider.list");
         
@@ -71,6 +73,11 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/get-patients/{providerId}/{practiceId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPatientByProviderPractice');
         Route::get('/get-practices/{providerId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPracticesByProvider');
         Route::get('/get-provider/{practiceId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getProviderByPractice');
+        Route::post('/get-practices-provider', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getProviderByMultiPractices');
+
+         
+        Route::get("/ajax/practiceprovider/{id}/practicewiseprovider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@practicewiseprovider")->name("ajax.practicewiseprovider");
+        Route::get("/ajax/surgery/{id}/providerwisesurgery", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerwisesurgery")->name("ajax.providerwisesurgery");
 
     });
 });
