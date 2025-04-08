@@ -3,6 +3,7 @@ namespace RCare\Org\OrgPackages\DomainFeatures\src\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use RCare\Org\OrgPackages\DomainFeatures\src\Http\Requests\DomainFeaturesAddRequest;
+use RCare\Org\OrgPackages\DomainFeatures\src\Http\Requests\ImageaddRequest;
 use RCare\Org\OrgPackages\DomainFeatures\src\Models\DomainFeatures;
 use DataTables;
 use Session;
@@ -134,13 +135,13 @@ class DomainFeaturesController extends Controller{
         ];
 
         // Handle the logo image
-        if ($request->hasFile('image_path')) {
-            $image = $request->file('image_path');
-            $img_path1 = $image->store('images/usersRcare', 'public');
-            $data['logo'] = $img_path1;
-        } else {
-            $data['logo'] = sanitizeVariable($request->input('hidden_domain_logo'));
-        }
+        // if ($request->hasFile('image_path')) {
+        //     $image = $request->file('image_path');
+        //     $img_path1 = $image->store('images/usersRcare', 'public');
+        //     $data['logo'] = $img_path1;
+        // } else {
+        //     $data['logo'] = sanitizeVariable($request->input('hidden_domain_logo'));
+        // }
 
         // Use updateOrCreate to insert or update the record
         DomainFeatures::updateOrCreate(
