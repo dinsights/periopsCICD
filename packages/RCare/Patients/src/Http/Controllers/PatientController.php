@@ -14,12 +14,13 @@ use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers;
 
 use RCare\Org\OrgPackages\Practices\src\Models\Practices;
-
+use RCare\System\Http\Controllers\CommonFunctionController;
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
 use RCare\Patients\Models\Patients; 
 use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
 use RCare\Patients\Models\PatientSurgeryHistory;
+use RCare\Patients\Models\PatientQuestionnaire;
 use RCare\Patients\Http\Requests\PatientAddRequest;
 use RCare\Patients\Http\Requests\PatientSurgeryAddRequest;
 use RCare\Patients\Http\Requests\PatientUpdateRequest;
@@ -43,6 +44,9 @@ use Twilio\TwiML\MessagingResponse;
 
 use Illuminate\Support\Str;
 use Inertia\Inertia;
+
+//for token encrypt
+use Illuminate\Support\Facades\Crypt;
 
 class PatientController extends Controller
 {
@@ -69,7 +73,7 @@ class PatientController extends Controller
 
     public function fetching(Request $request){
         $patient_id   = sanitizeVariable($request->route('id'));
-        $patient = Patients::with('practices','providers')->where('pid',$patient_id)->get();
+        $patient = Patients::with('practices','providers1')->where('pid',$patient_id)->get(); 
         $patient_surgery =  DB::table('patients.patient_surgery as ps')
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
                 ->where('ps.patient_id', $patient_id)
@@ -79,7 +83,9 @@ class PatientController extends Controller
                 ->orderBy('ps.surgery_date', 'asc')
                 ->limit(1)
                 ->first();
-        $providers_name = $patient[0]->providers['f_name']. ' '.$patient[0]->providers['l_name'];
+
+                // $update_query = Users::where('id',$phy_id)->orderBy('id', 'desc')->update($status);
+        $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
         $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
         // dd($patient[0]->practices['name']);
         return view('Patients::patient.patient-details', compact('patient','medication','patient_surgery','providers_name'));
@@ -138,6 +144,81 @@ class PatientController extends Controller
     //     }
     // }
     
+//     public function sendTreeQuestions(Request $request){
+//         $patientId  = sanitizeVariable($request->send_QuestionpatientPatient_id); 
+//         $que_temp_id = sanitizeVariable($request->que_temp_id);
+//         $base_url = strtolower(URL::to('/')); 
+//         $patient_details = Patients::where('pid',$patientId)->where('status',1)->get(); 
+//         $textInToken = bin2hex(random_bytes(32)); // Generate a secure token
+//         $token = "patient_id=$patientId&template_id=$que_temp_id&token=$textInToken";
+//         $encryptedToken = Crypt::encrypt($token); // Encrypt it before 
+        
+        
+// // $token = "patient_id=123&template_id=456&token=abcdef";
+
+// // $encodedToken = base64_encode($token);
+// // echo "Encoded: $encodedToken\n";
+
+// // $decodedToken = base64_decode($encodedToken);
+// // echo "Decoded: $decodedToken\n";
+// // dd($token);
+        
+//         if($patient_details[0]->text_consent != 1){
+//             return response(['Message' =>'Patient has not given consent to send text message']);
+//         } else if($patient_details[0]->enrollment_consent != 1){
+//             return response(['Message' =>'Patient has not given consent to Enrollment']);
+//         }
+
+//         // save token in quesinnaire table
+//         $data = [
+//             'patient_id' => $patientId,
+//             'template_id' => $que_temp_id,
+//             'token' => $textInToken
+//         ];
+    
+//         $save = PatientQuestionnaire::create($data);
+
+//         if (!$save) {
+//             return response()->json(['message' => 'Failed to save token in questionnaire'], 500);
+//         }
+    
+
+//         $patient_name =$patient_details[0]->fname.' '.$patient_details[0]->lname.' '.$patient_details[0]->suffix;
+//         $mob = $patient_details[0]->mob;
+//         $country_code = $patient_details[0]->country_code;
+//         // $take_template_decision_tree =  DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
+//         //                                 from ren_core.questionnaire_templates qt , patients.patient_new p , 
+//         //                                 (select * from patients.patient_surgery ps where ps.patient_id ='".$patientId."'
+//         //                                 and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
+//         //                                 where p.pid= '".$patientId."' and p.pid = pss.patient_id
+//         //                                 and p.enrollment_consent = 1 and text_consent= 1
+//         //                                 and pss.surgery_id = qt.surgery  limit 1");
+//         // //dd($take_template_decision_tree);
+
+//         // if(!empty($take_template_decision_tree)){
+//         //     $temp_id = $take_template_decision_tree[0]->question_id;
+//         // }else{
+//         //     $temp_id = 0;
+//         //     return response(['Message' => 'Please add Template for this surgery.']);
+//         // }
+       
+//         // $url = $base_url.'/questionnaire/'.$patientId.'/'.$temp_id; 
+
+//          $url = $base_url.'/questionnaire/?token='.$encryptedToken; 
+//         // $url = $base_url . '/questionnaire/' . $patientId . '/' . $que_temp_id . '?token=' . $encodedToken;
+//         // dd($url);
+//         if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
+//             return response(['Message' =>"Please ask administrator to add the contact number with country code for Question Link."]);
+//         }else{
+//              $receiverNumber = $country_code.''.$mob;
+//              $text_message = "Hello ".$patient_name.", please complete the following form to share important medical information with us. This will help us better customize and enhance our services for you.\n\n" .$url;
+//              //"Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
+//             //  $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0); //bez token and tempate_id pass
+//             $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0 , $que_temp_id , $textInToken);
+//              return response(['Message' =>$msg]);
+//         }
+//     }
+
     public function sendTreeQuestions(Request $request){
         $patientId  = sanitizeVariable($request->send_QuestionpatientPatient_id); 
         $que_temp_id = sanitizeVariable($request->que_temp_id);
@@ -153,32 +234,18 @@ class PatientController extends Controller
         $patient_name =$patient_details[0]->fname.' '.$patient_details[0]->lname.' '.$patient_details[0]->suffix;
         $mob = $patient_details[0]->mob;
         $country_code = $patient_details[0]->country_code;
-        // $take_template_decision_tree =  DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
-        //                                 from ren_core.questionnaire_templates qt , patients.patient_new p , 
-        //                                 (select * from patients.patient_surgery ps where ps.patient_id ='".$patientId."'
-        //                                 and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
-        //                                 where p.pid= '".$patientId."' and p.pid = pss.patient_id
-        //                                 and p.enrollment_consent = 1 and text_consent= 1
-        //                                 and pss.surgery_id = qt.surgery  limit 1");
-        // //dd($take_template_decision_tree);
-
-        // if(!empty($take_template_decision_tree)){
-        //     $temp_id = $take_template_decision_tree[0]->question_id;
-        // }else{
-        //     $temp_id = 0;
-        //     return response(['Message' => 'Please add Template for this surgery.']);
-        // }
-       
-        // $url = $base_url.'/questionnaire/'.$patientId.'/'.$temp_id; 
-        $url = $base_url.'/questionnaire/'.$patientId.'/'.$que_temp_id; 
-        // dd($url)
+        // $url = $base_url.'/questionnaire/'.$patientId.'/'.$que_temp_id; 
+        $token        = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id);
+        // dd($token);
+        $url          = $base_url.'/questionnaire/'.$token;
+        // dd($url);
         if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
             return response(['Message' =>"Please ask administrator to add the contact number with country code for Question Link."]);
         }else{
              $receiverNumber = $country_code.''.$mob;
              $text_message = "Hello ".$patient_name.", please complete the following form to share important medical information with us. This will help us better customize and enhance our services for you.\n\n" .$url;
              //"Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
-             $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
+             $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0,$token);
              return response(['Message' =>$msg]);
         }
     }
@@ -296,46 +363,153 @@ class PatientController extends Controller
             return view('Theme::layouts_2.url-session-expired'); 
         }
     }
+	
+	public function schedulerfunction(){
+		$qry = "select * from ren_core.scheduler s inner join
+patients.patient_surgery ps on s.status = 1
+and ((s.scheduler_type = 0 and date(ps.surgery_date) = current_date - (s.day_before_surgery * INTERVAL '1 day'))
+or (s.scheduler_type = 1 and date(ps.surgery_date) = current_date + (s.day_before_surgery * INTERVAL  '1 day')))
+inner join patients.patient_new p on ps.patient_id = p.pid 
+left join ren_core.template_clinics tc on tc.clinic_id = p.practice_id and  tc.status = 1 
+left join ren_core.template_physicians tp on tp.physician_id = p.provider_id and tp.status = 1
+left join ren_core.template_surgeries ts on ts.surgery_id = ps.surgery_id and ts.status = 1
+where 
+(((s.content_temp_id = tc.template_id and tc.template_type = 'CT')
+or (s.que_temp_id=tc.template_id and tc.template_type = 'DT'))
+or 
+((s.content_temp_id = tp.template_id and upper(tp.template_type) = 'CT')
+or  (s.que_temp_id=tp.template_id and upper(tp.template_type) = 'DT'))
+or 
+((s.content_temp_id = ts.template_id and upper(ts.template_type) = 'CT')
+or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
+		$data = DB::select($qry);
+		dd($data);		
+	}
    
     public function index() {
         return view('Patients::patient.patient-list'); 
     }
 
+    // public function withoutLoginQuestionnaire(Request $request) {
+    //     $patient_id   = sanitizeVariable($request->route('id'));
+    //     $temp_id = sanitizeVariable($request->route('temp_id'));
+    //     $patient_surgery =  DB::table('patients.patient_surgery as ps')
+    //             ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
+    //             ->where('ps.patient_id', $patient_id)
+    //             ->whereDate('ps.surgery_date', '>', DB::raw('CURRENT_DATE'))
+    //             ->where('ps.status', 1)
+    //             ->select('ps.id','s.name','ps.surgery_date')
+    //             ->orderBy('ps.surgery_date', 'asc')
+    //             ->limit(1)
+    //             ->first();
+    //     // dd($patient_id); 
+        
+    //     $patient = Patients::with('practices','providers')->where('pid',$patient_id)->get();
+    //     // dd($patient);
+    //     $providers_name = $patient[0]->providers['f_name']. ' '.$patient[0]->providers['l_name'];
+    //     // $this->generateTemporaryUrl($patient_id); 
+    //     // $take_template_decision_tree = DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
+    //     //                                 from ren_core.questionnaire_templates qt , patients.patient_new p , 
+    //     //                                 (select * from patients.patient_surgery ps where ps.patient_id ='".$patient_id."'
+    //     //                                 and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
+    //     //                                 where p.pid= '".$patient_id."' and p.pid = pss.patient_id 
+    //     //                                 and p.enrollment_consent = 1 and text_consent= 1
+    //     //                                 and pss.surgery_id = qt.surgery  limit 1");
+    //     // // dd($take_template_decision_tree);
+    //     // if(!empty($take_template_decision_tree)){
+    //     //    // $temp_id = $take_template_decision_tree[0]->question_id;
+    //     // }else{
+    //     //     $temp_id = 0;
+    //     // }
+        
+    //     return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id','patient_surgery','providers_name')); 
+    // }
+
+    // public function withoutLoginQuestionnaire(Request $request) {
+    //     // $patient_id   = sanitizeVariable($request->route('id'));
+    //     // $temp_id = sanitizeVariable($request->route('temp_id'));
+    //     $token1       = $request->route('token');
+    //     $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
+    //     // dd($decodeData);
+    //     parse_str($decodeData, $params);
+    //     $patient_id  = $params['patient_id'] ?? null;
+    //     $temp_id     = $params['template_id'] ?? null;
+    //     $token     = $params['token'] ?? null;
+
+
+
+    //     $patient_surgery =  DB::table('patients.patient_surgery as ps')
+    //             ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
+    //             ->where('ps.patient_id', $patient_id)
+    //             ->whereDate('ps.surgery_date', '>', DB::raw('CURRENT_DATE'))
+    //             ->where('ps.status', 1)
+    //             ->select('ps.id','s.name','ps.surgery_date')
+    //             ->orderBy('ps.surgery_date', 'asc')
+    //             ->limit(1)
+    //             ->first();
+    //     // dd($patient_id); 
+        
+    //     $patient = Patients::with('practices','providers')->where('pid',$patient_id)->get();
+    //     // dd($patient);
+    //     $providers_name = $patient[0]->providers['f_name']. ' '.$patient[0]->providers['l_name'];
+    //     // $this->generateTemporaryUrl($patient_id); 
+    //     // $take_template_decision_tree = DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
+    //     //                                 from ren_core.questionnaire_templates qt , patients.patient_new p , 
+    //     //                                 (select * from patients.patient_surgery ps where ps.patient_id ='".$patient_id."'
+    //     //                                 and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
+    //     //                                 where p.pid= '".$patient_id."' and p.pid = pss.patient_id 
+    //     //                                 and p.enrollment_consent = 1 and text_consent= 1
+    //     //                                 and pss.surgery_id = qt.surgery  limit 1");
+    //     // // dd($take_template_decision_tree);
+    //     // if(!empty($take_template_decision_tree)){
+    //     //    // $temp_id = $take_template_decision_tree[0]->question_id;
+    //     // }else{
+    //     //     $temp_id = 0;
+    //     // }
+        
+    //     return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id','patient_surgery','providers_name','token')); 
+    // }
+
     public function withoutLoginQuestionnaire(Request $request) {
-        $patient_id   = sanitizeVariable($request->route('id'));
-        $temp_id = sanitizeVariable($request->route('temp_id'));
-        $patient_surgery =  DB::table('patients.patient_surgery as ps')
+        $token1 = $request->route('token');
+        $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
+        parse_str($decodeData, $params);
+        $patient_id  = $params['patient_id'] ?? null;
+        $temp_id     = $params['template_id'] ?? null;
+        $token       = $params['token'] ?? null;
+    
+        $existingRecord = DB::table('patients.patient_questionnaire') // Assuming your table name
+                            ->where('patient_id', $patient_id)
+                            ->where('template_id', $temp_id)
+                            ->where('token', $token)
+                            ->where('submit_status', 0)
+                            ->first();
+    
+        if ($existingRecord) {
+            $patient_surgery = DB::table('patients.patient_surgery as ps')
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
                 ->where('ps.patient_id', $patient_id)
                 ->whereDate('ps.surgery_date', '>', DB::raw('CURRENT_DATE'))
                 ->where('ps.status', 1)
-                ->select('ps.id','s.name','ps.surgery_date')
+                ->select('ps.id', 's.name', 'ps.surgery_date')
                 ->orderBy('ps.surgery_date', 'asc')
                 ->limit(1)
                 ->first();
-        // dd($patient_id); 
-        
-        $patient = Patients::with('practices','providers')->where('pid',$patient_id)->get();
-        // dd($patient);
-        $providers_name = $patient[0]->providers['f_name']. ' '.$patient[0]->providers['l_name'];
-        // $this->generateTemporaryUrl($patient_id); 
-        // $take_template_decision_tree = DB::select("select p.fname , p.lname, p.suffix,  p.mob , p.pid, qt.id as question_id, pss.surgery_date
-        //                                 from ren_core.questionnaire_templates qt , patients.patient_new p , 
-        //                                 (select * from patients.patient_surgery ps where ps.patient_id ='".$patient_id."'
-        //                                 and date(ps.surgery_date) > current_date order by surgery_date asc limit 1) pss
-        //                                 where p.pid= '".$patient_id."' and p.pid = pss.patient_id 
-        //                                 and p.enrollment_consent = 1 and text_consent= 1
-        //                                 and pss.surgery_id = qt.surgery  limit 1");
-        // // dd($take_template_decision_tree);
-        // if(!empty($take_template_decision_tree)){
-        //    // $temp_id = $take_template_decision_tree[0]->question_id;
-        // }else{
-        //     $temp_id = 0;
-        // }
-        
-        return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id','patient_surgery','providers_name')); 
-    }
+            $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
 
+           $providers_name = 'No Provider Assigned'; 
+
+            if (!empty($patient[0]->providers)) {
+                $f_name = $patient[0]->providers['f_name'] ?? '';
+                $l_name = $patient[0]->providers['l_name'] ?? '';
+                $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
+            }
+            return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token'));
+        } else {
+            return redirect()->route('questionnaire_response');
+        }
+    }
+    
 
     public function fetchPatients(Request $request)
     {    
@@ -672,6 +846,8 @@ class PatientController extends Controller
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
                 ->where('ps.patient_id', $patientId)
                 ->where('ps.status', 1)
+                ->whereNotNull('s.name')  // Ensure s.name is not null
+                ->whereNotNull('ps.surgery_date')
                 ->select('ps.id', 's.name', 'ps.surgery_date')
                 ->orderby('ps.surgery_date', 'desc')
                 ->get();
@@ -915,6 +1091,7 @@ class PatientController extends Controller
                 'country_code'               => $country_code,
                 'zipcode'                    => $zipcode,
                 'status'                     => 1,
+                'suffix'                     => $suffix,
             ); 
             // dd($patient_data);
             $patient_data['created_by'] = session()->get('userid');
@@ -959,7 +1136,7 @@ class PatientController extends Controller
 
     }
     
-    public function updatePatientDetails(PatientUpdateRequest $request) { //
+    public function updatePatientDetails(PatientUpdateRequest $request) { //dd($request->all());
          $patient_Id = sanitizeVariable($request->hidden_patient_id);
         if(session()->get('role')!=2){
             $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
@@ -998,6 +1175,7 @@ class PatientController extends Controller
             'state'                      => $state,
             'address'                    => $address,
             'zipcode'                    => $zipcode,
+            'suffix'                     => $suffix,
         ); 
         // dd($patient_data);
         Patients::where('pid',$patient_Id)->update($patient_data);

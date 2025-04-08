@@ -32,6 +32,9 @@
                         <tr>
                             <th>No</th>
                             <th>Type</th> 
+                            <!-- <th>Clinic</th> 
+                            <th>Physician</th> 
+                            <th>Surgeries</th>  -->
                             <th>Last Modified By</th>
                             <th>Last Modified On</th>
                             <th>Action</th>
@@ -60,7 +63,48 @@
                             return name
                         }
                     },
+                    // {
+                    //     data: 'clinic_templates',
+                    //     name: 'clinic_templates',
+                    //     render: function(data, type, full, meta) {
+                    //         if (data && data.length > 0) {
+                    //             let names = data.map(ct => 
+                    //                 ct.clinic?.name
+                    //             ).filter(name => name !== 'undefined undefined').join(', ');
 
+                    //             return names || '-';
+                    //         } 
+                    //         return '-';
+                    //     }
+                    // },
+                    // {
+                    //     data: 'physician_templates',
+                    //     name: 'physician_templates',
+                    //     render: function(data, type, full, meta) {
+                    //         if (data && data.length > 0) {
+                    //             let names = data.map(pt => 
+                    //                 pt.provider?.users_physician?.f_name + ' ' + pt.provider?.users_physician?.l_name
+                    //             ).filter(name => name !== 'undefined undefined').join(', ');
+
+                    //             return names || '-';
+                    //         } 
+                    //         return '-';
+                    //     }
+                    // },
+                    // {
+                    //     data: 'surgery_templates',
+                    //     name: 'surgery_templates',
+                    //     render: function(data, type, full, meta) {
+                    //         if (data && data.length > 0) {
+                    //             let names = data.map(st => 
+                    //                 st.surgery?.name
+                    //             ).filter(name => name !== 'undefined undefined').join(', ');
+
+                    //             return names || '-';
+                    //         } 
+                    //         return '-';
+                    //     }
+                    // },
                     {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                         if(data!='' && data!='NULL' && data!=undefined){
                             return data + ' ' + full.users.l_name;

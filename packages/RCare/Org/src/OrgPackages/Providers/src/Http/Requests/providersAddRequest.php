@@ -36,6 +36,7 @@ class providersAddRequest extends FormRequest
                     'required',
                     // 'email:rfc,dns',
                     Rule::unique('ren_core.users', 'email'),
+                    'regex:/^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.(com|net|org|edu|gov|co\.uk|in)$/',
                     // ->where(function ($query) {
                     //     return $query->where('status', 1);
                     // }),
@@ -53,6 +54,7 @@ class providersAddRequest extends FormRequest
                 // 'dob'                   => 'nullable',
                 'phone'                 => 'required|regex:/^\(\d{3}\) \d{3}-\d{4}$/',Rule::unique('ren_core.users', 'number'),
                 // 'gender'                => 'nullable',
+                'license_number' => 'nullable|string|regex:/^[A-Z0-9-\s]{6,15}$/',
             ]
         );
 

@@ -6,6 +6,7 @@ use RCare\Org\OrgPackages\Medication\src\Http\Requests\CategoryRequest;
 use RCare\Org\OrgPackages\Medication\src\Http\Requests\SubCategoryRequest;
 use Illuminate\Http\Request;
 use RCare\Org\OrgPackages\Medication\src\Models\Medication;
+use RCare\Org\OrgPackages\Medication\src\Models\ClinicPhysicianSurgery;
 use RCare\Org\OrgPackages\Medication\src\Models\Category;
 use RCare\Org\OrgPackages\Medication\src\Models\SubCategory;
 //use RCare\Org\OrgPackages\Medication\src\Models\Providers;
@@ -29,6 +30,8 @@ class MedicationController extends Controller {
     public function activeSubCategory(Request $request){
         return SubCategory::where("status", 1)->orderBy('sub_category','asc')->distinct('sub_category')->get();
     }
+
+    
 
     public function changeSubcategory(Request $request){ 
         // Fetch subcategory based on category
@@ -79,10 +82,15 @@ class MedicationController extends Controller {
         ->addIndexColumn()
         ->addColumn('action', function($row){
         $btn =    '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->id.'" data-original-title="Edit" class="editMedication" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
+        // if($row->status == 1){
+        //     $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
+        // } else {
+        //     $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+        // }
         if($row->status == 1){
-            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
-        } else {
-            $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+            $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+        }else {
+            $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
         }
         return $btn;
         })
@@ -100,12 +108,17 @@ class MedicationController extends Controller {
             ->addIndexColumn()
             ->addColumn('action', function($row){
                 $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'"  data-original-title="Edit" class="editCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
+                    // if($row->status == 1){
+                    //         $btn = $btn. '<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
+                    //     }
+                    // else
+                    // {
+                    //     $btn = $btn.'<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                    // }
                     if($row->status == 1){
-                            $btn = $btn. '<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
-                        }
-                    else
-                    {
-                        $btn = $btn.'<a href="javascript:void(0)" class="changeCategorystatus" id="changeCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                        $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeCategorystatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+                    }else {
+                        $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeCategorystatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
                     }
                 return $btn;
             })
@@ -117,10 +130,23 @@ class MedicationController extends Controller {
 
     
     public function changeCategorystatus($id) {
-        $id = sanitizeVariable($id);
-        $row = Category::find($id);
-        $row->status=!$row->status;
-        $row->save();
+        // $id = sanitizeVariable($id);
+        // $row = Category::find($id);
+        // $row->status=!$row->status;
+        // $row->save();
+
+        $id = sanitizeVariable($id);  
+        $data = Category::where('id',$id)->get(); 
+        $status =$data[0]->status;
+        if($status==1){
+          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $update_query = Category::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Deactivate";
+        }else{
+          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = Category::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Activate";
+        }
     }
 
     public function populateMedication(Request $request) {   
@@ -131,7 +157,7 @@ class MedicationController extends Controller {
     }
 
     // edit users
-    public function updateMedication(Request $request)
+    public function updateMedication(MedicationRequest $request)
 {
     // Sanitize input data
     $id = sanitizeVariable($request->id);
@@ -186,10 +212,24 @@ class MedicationController extends Controller {
 }
 
     public function changeMedicationStatus(Request $request) {
-        $id = sanitizeVariable($request->id);
-        $row = Medication::find($id);
-        $row->status=!$row->status;
-        $row->save();
+        // $id = sanitizeVariable($request->id);
+        // $row = Medication::find($id);
+        // $row->status=!$row->status;
+        // $row->save();
+
+
+        $id = sanitizeVariable($request->id);  
+        $data = Medication::where('id',$id)->get(); 
+        $status =$data[0]->status;
+        if($status==1){
+          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $update_query = Medication::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Deactivate";
+        }else{
+          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = Medication::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Activate";
+        }
     }
  
     // public function getActiveMedicationList() {
@@ -215,7 +255,7 @@ class MedicationController extends Controller {
        
     }
     
-    public function updateCategory(Request $request) {
+    public function updateCategory(CategoryRequest $request) {
       $id = sanitizeVariable($request->id);
         $data = [
             'category' =>sanitizeVariable($request->category),
@@ -233,10 +273,23 @@ class MedicationController extends Controller {
     }
     
     public function changeSubCategorystatus($id) {
-        $id = sanitizeVariable($id);
-        $row = SubCategory::find($id);
-        $row->status=!$row->status;
-        $row->save();
+        // $id = sanitizeVariable($id);
+        // $row = SubCategory::find($id);
+        // $row->status=!$row->status;
+        // $row->save();
+
+        $id = sanitizeVariable($id);  
+        $data = SubCategory::where('id',$id)->get(); 
+        $status =$data[0]->status;
+        if($status==1){
+          $status =array('status'=>0, 'updated_by' =>session()->get('userid'));
+          $update_query = SubCategory::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Deactivate";
+        }else{
+          $status =array('status'=>1, 'updated_by' =>session()->get('userid'));
+          $update_query = SubCategory::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Activate";
+        }
     }
 
     public function SubCategoryList(Request $request){
@@ -247,12 +300,17 @@ class MedicationController extends Controller {
             ->addIndexColumn()
             ->addColumn('action', function($row){
                 $btn ='<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'"  data-original-title="Edit" class="editSubCategory" title="Edit"><i class="editform i-Pen-4"></i></a>';  
+                // if($row->status == 1){
+                //         $btn = $btn. '<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
+                //     }
+                // else
+                // {
+                //     $btn = $btn.'<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                // }
                 if($row->status == 1){
-                        $btn = $btn. '<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_active" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Yess i-Yes" title="Active"></i></a>';
-                    }
-                else
-                {
-                    $btn = $btn.'<a href="javascript:void(0)" class="changeSubCategorystatus" id="changeSubCategorystatus_deactive" data-id="'.$row->id.'/'.$row->status.'" ><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+                    $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeSubCategorystatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+                }else {
+                    $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="changeSubCategorystatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
                 }
                 return $btn;
             })
@@ -292,5 +350,146 @@ class MedicationController extends Controller {
         $user = SubCategory::create($data);
     }
     
+    // public function getSurgeryByMultiProviders(Request $request) {
+    //     $providerIds = $request->input('provider_ids', []);
+    //     if (in_array("0", $providerIds)) {
+    //         // $providers = ClinicPhysicianSurgery::with('physician_surgeries')->get();
+    //         $providers =  DB::select("
+    //         SELECT DISTINCT s.name, s.id 
+    //         FROM ren_core.surgery s
+    //         JOIN ren_core.clinic_physician_surgery cps ON s.id = cps.surgery_id
+    //     ");
+    //     } else {
+    //         $providers =  DB::select("
+    //             SELECT DISTINCT s.name, s.id 
+    //             FROM ren_core.surgery s
+    //             JOIN ren_core.clinic_physician_surgery cps ON s.id = cps.surgery_id
+    //             WHERE cps.physician_id IN (" . implode(',', $providerIds) . ")
+    //         ");
+            
+    //         // return $medications;
+            
+            
+            
+            
+    //         // Medication::whereHas('clinicPhysicianSurgeries', function ($query) use ($providerIds) {
+    //         //     $query->whereIn('physician_id', $providerIds);
+    //         // })->get();
+    //     }
 
+    //     return response()->json($providers);
+    // }
+
+    // public function getSurgeryByMultiProviders(Request $request)
+    // {
+    //     // Retrieve provider IDs; ensure they are in the expected format (integer values)
+    //     $providerIds = $request->input('provider_ids', []);
+        
+    //     // If no provider IDs are provided, you can return an empty array or all active surgeries
+    //     if(empty($providerIds)) {
+    //         return response()->json([]);
+    //     }
+        
+    //     // Build a query to select distinct surgeries by joining the clinic_physician_surgery table.
+    //     $query = DB::table('ren_core.surgery as s')
+    //         ->distinct()
+    //         ->select('s.name', 's.id')
+    //         ->join('ren_core.clinic_physician_surgery as cps', 's.id', '=', 'cps.surgery_id');
+
+    //     // Check if "0" (or 0) is in the providerIds to indicate "select all"
+    //     if (in_array("0", $providerIds) || in_array(0, $providerIds)) {
+    //         // No whereIn clause added – return all surgeries linked via the join.
+    //     } else {
+    //         $query->whereIn('cps.physician_id', $providerIds);
+    //     }
+        
+    //     $providers = $query->get();
+
+    //     return response()->json($providers);
+    // }
+
+    public function getSurgeryByMultiProviders(Request $request)
+    {
+        // Retrieve provider IDs from request
+        $providerIds = $request->input('provider_ids', []);
+
+        // If no providers are selected, return an empty response
+        if (empty($providerIds)) {
+            return response()->json([]);
+        }
+
+        // Query to fetch distinct surgeries
+        $query = DB::table('ren_core.surgery as s')
+            ->distinct()
+            ->select('s.name', 's.id')
+            ->join('ren_core.clinic_physician_surgery as cps', 's.id', '=', 'cps.surgery_id');
+
+        // If "Select All" (0) is NOT selected, filter by physician_id
+        if (!in_array("0", $providerIds) && !in_array(0, $providerIds)) {
+            $query->whereIn('cps.physician_id', $providerIds);
+        }
+
+        $surgeries = $query->get();
+
+        return response()->json($surgeries);
+    }
+
+    public function getClinicPhysicianSurgeryByTemplateId(Request $request) {
+        $templateId = $request->template_id;
+    
+        if (!$templateId) {
+            return response()->json(['error' => 'Missing template ID'], 400);
+        }
+    
+        // Define table names
+        $tables = [
+            'clinic' => [
+                'table' => 'ren_core.template_clinics',
+                'master' => 'ren_core.practices', // Fetch from practices instead of clinic_master
+                'foreign_key' => 'clinic_id',
+                'name_column' => 'name' // Assuming practice_name holds clinic names
+            ],
+            'physician' => [
+                'table' => 'ren_core.template_physicians',
+                'master' => 'ren_core.providers', // Fetch from providers
+                'foreign_key' => 'physician_id',
+                'user_table' => 'ren_core.users', // To get provider name
+                'provider_foreign_key' => 'physician_id',
+                'f_name' => 'f_name',  // 👈 Add this (assuming the column name)
+                'l_name' => 'l_name'  // Assuming 'name' field in ren_core.users
+            ],
+            'surgeries' => [
+                'table' => 'ren_core.template_surgeries',
+                'master' => 'ren_core.surgery', // Fetch from surgeries instead of surgeries_master
+                'foreign_key' => 'surgery_id',
+                'name_column' => 'name' // Assuming surgery_name holds surgery names
+            ],
+        ];
+    
+        // Fetch data dynamically for each table with proper joins
+        $data = collect($tables)->mapWithKeys(function ($table, $key) use ($templateId) {
+            if ($key === 'physician') {
+                // Special join case for physicians (joining with providers and users)
+                return [$key => DB::table($table['table'])
+                    ->join($table['master'], "{$table['table']}.{$table['foreign_key']}", '=', "{$table['master']}.id")
+                    ->join($table['user_table'], "{$table['master']}.{$table['provider_foreign_key']}", '=', "{$table['user_table']}.id")
+                    ->where("{$table['table']}.template_id", $templateId)
+                    ->where("{$table['table']}.status", 1)
+                    ->select("{$table['table']}.*", 
+                    DB::raw("CONCAT({$table['user_table']}.{$table['f_name']}, ' ', {$table['user_table']}.{$table['l_name']}) AS name"))
+                    ->get()];
+            } else {
+                // Standard join for clinic and surgeries
+                return [$key => DB::table($table['table'])
+                    ->join($table['master'], "{$table['table']}.{$table['foreign_key']}", '=', "{$table['master']}.id")
+                    ->where("{$table['table']}.template_id", $templateId)
+                    ->where("{$table['table']}.status", 1)
+                    ->select("{$table['table']}.*", "{$table['master']}.{$table['name_column']} as name")
+                    ->get()];
+            }
+        });
+    
+        return response()->json($data, 200);
+    }
+    
 } 

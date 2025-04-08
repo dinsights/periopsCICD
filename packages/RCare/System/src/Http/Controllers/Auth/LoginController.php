@@ -808,7 +808,9 @@ class LoginController extends Controller
                         $response['url'] = 'patients/patients';
                         $response['error']='';
                         session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
+
                                 'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
+
                                 $userStatus = Auth::guard('renCore_user')->user()->status;
                     }
                 }else{

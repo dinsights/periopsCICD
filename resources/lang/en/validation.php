@@ -793,7 +793,7 @@ return [
         'surgery_id.*'               => "surgery name",
         'surgery_date.*'             => "surgery date",
         'time_of_execution'          => "execution time",
-        'content_temp_id'            => "content"
-
+        'content_temp_id'            => "content",
+        'day_before_surgery'         => "day before/after surgery",
     ]
 ];
