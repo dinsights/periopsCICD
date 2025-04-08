@@ -1,5 +1,4 @@
 <?php
-
 namespace RCare\Org\OrgPackages\DomainFeatures\src\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -25,13 +24,13 @@ class DomainFeaturesAddRequest extends FormRequest
     {
         return [
             'url' => 'required',
-            'features' => 'required',
-            'digit_in_otp' => 'required',
-            'otp_max_attempts' => 'required',
-            'password_attempts' => 'required',
-            'no_of_days' => 'required|integer|min:1',
-            'otp_text' => 'nullable|required_if:otp_email,0|',
-            'otp_email' => 'nullable|required_if:otp_text,0|'
+            'features' =>'required',
+            'digit_in_otp'=>'required',
+            'otp_max_attempts'=>'required',
+            'password_attempts'=>'required', 
+            'no_of_days' =>'required|integer|min:1',
+            'otp_text'=>'nullable|required_if:otp_email,0|',
+            'otp_email'=>'nullable|required_if:otp_text,0|'
             // 'username'    => 'nullable|required_if:config_type,sms|min:4|max:60|regex:/^\S[a-z-A-Z_0-9-@.]*$/',
             // 'password'    => 'nullable|required_if:config_type,sms|min:4|max:60|regex:/^\S[a-z-A-Z_0-9-@.#!$]*$/',
             // 'user_name'   => 'nullable|required_if:config_type,email|min:4|max:40|regex:/^\S[a-z-A-Z_0-9-@.]*$/',
@@ -44,5 +43,6 @@ class DomainFeaturesAddRequest extends FormRequest
             // 'port'        => 'nullable|required_if:config_type,email|digits_between:2,4|numeric',
             // 'cc_email'    => 'nullable|required_if:config_type,email|email:rfc,dns|different:from_email',
         ];
+
     }
 }

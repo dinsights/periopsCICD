@@ -4,13 +4,13 @@ namespace RCare\Org\OrgPackages\DomainFeatures\src\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Routing\Router;
-
+    
 class DomainFeaturesServiceProvider extends ServiceProvider
 {
     /**
      * Register services.
      *
-     * @return void
+     * @return void 
      */
     public function register()
     {
@@ -31,7 +31,7 @@ class DomainFeaturesServiceProvider extends ServiceProvider
         //     __DIR__ . '/../../publishable/assets' => public_path('themes/default/assets'),
         // ], 'public');
 
-        $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'DomainFeatures');
+        $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'DomainFeatures'); 
         $this->loadViewsFrom(__DIR__ . '/../../../../../Theme/src/Resources/views', 'Theme');
     }
 }
