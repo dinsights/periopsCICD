@@ -145,6 +145,8 @@ class LoginController extends Controller
             $DomainFeatures = DomainFeatures::where('features','2FA')
             ->where(DB::raw('lower(url)'), $base_url)
             ->first();
+            $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
+            $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
             // dd($DomainFeatures);
             // print_r($chk_attempts->max_attempts .'='. $DomainFeatures->otp_max_attempts);
             if($chk_attempts->max_attempts > $DomainFeatures->otp_max_attempts){//2
@@ -165,7 +167,7 @@ class LoginController extends Controller
                        'status'=>$chk_attempts->status,'role'=>$chk_attempts->role,
                        'f_name'=>$chk_attempts->f_name,'l_name'=>$chk_attempts->l_name,
                        'profile_img'=>$chk_attempts->profile_img,'user_type'=>sanitizeVariable($request->role),
-                       'org_id'=>$chk_attempts->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type]);
+                       'org_id'=>$chk_attempts->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
                         $userStatus = Auth::guard('renCore_user')->user()->status;
                         Users::where('id',sanitizeVariable($request->userid))->update(['max_attempts' =>0,'otp_date'=>Carbon::now()]);
                         $this->setAfterLogInLog_renCore($request->userid,$chk_attempts->email);
@@ -185,6 +187,8 @@ class LoginController extends Controller
             $DomainFeatures= DomainFeatures::where('features','2FA')
             ->where(DB::raw('lower(url)'), $base_url)    
             ->first();
+            $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
+            $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
              // dd($DomainFeatures); 
             // ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts == 0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1; 
             if($chk_attempts->max_attempts > $DomainFeatures->otp_max_attempts){//2
@@ -203,7 +207,7 @@ class LoginController extends Controller
                       session()->put(['email'=>$chk_attempts->email,'userid'=>sanitizeVariable($request->userid), 'status'=>$chk_attempts->status,
                       'role'=>$chk_attempts->role,'f_name'=>$chk_attempts->f_name,'l_name'=>$chk_attempts->l_name,'profile_img'=>$chk_attempts->profile_img,
                       'user_type'=>sanitizeVariable($request->role),
-                      'org_id'=>$chk_attempts->org_id, 'timezone'=>$timezone]); 
+                      'org_id'=>$chk_attempts->org_id, 'timezone'=>$timezone,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]); 
                          // $userStatus = Auth::guard('renCore_user')->user()->status;
                          // // dd($userStatus);
                         //  dd(Session::get('timezone'));
@@ -593,6 +597,9 @@ class LoginController extends Controller
         // dd($DomainFeatures->password_attempts); 
         $no_of_days  =  !empty($DomainFeatures) ? $DomainFeatures->no_of_days:''; 
         $pwd_attempts = !empty($DomainFeatures) ? $DomainFeatures->password_attempts:'3';
+        $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
+        $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
+
         $user_level_sms = sanitizeVariable($request->input('otp_text'));
         $user_level_email = sanitizeVariable($request->input('otp_email'));
             $eid_exists = Users::where('email',$email)->exists(); 
@@ -693,7 +700,7 @@ class LoginController extends Controller
                                 $role_details = RolesTypes::userRoleType($roleId);   
                                 $role_type = $role_details[0]->role_type;
                                     session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
-                                    'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type]);
+                                    'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
                                     $userStatus = Auth::guard('renCore_user')->user()->status;
                                     $id=Auth::guard('renCore_user')->user()->id;
                                     if($userStatus=='1'){
@@ -771,7 +778,7 @@ class LoginController extends Controller
                                 //  dd('saaa-else');
                             $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
                                 session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
-                                'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone]);
+                                'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
                                 $userStatus = Auth::guard('renCore_user')->user()->status;
                                 // dd($userStatus)
                                 $id=Auth::guard('renCore_user')->user()->id;
@@ -801,7 +808,9 @@ class LoginController extends Controller
                         $response['url'] = 'patients/patients';
                         $response['error']='';
                         session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
-                                'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone]);
+
+                                'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
+
                                 $userStatus = Auth::guard('renCore_user')->user()->status;
                     }
                 }else{

@@ -24,9 +24,9 @@
     <div class="col-md-12 mb-4">
         <div class="card text-left">
             <div class="card-body">
-
-            <div class="alert alert-success" style="display:none"><span id='suc_msg'></span></div>
-            <div class="alert alert-danger" style="display:none"><span id='dan_msg'></span></div>
+            <div id = "success"></div>
+            <!-- <div class="alert alert-success" style="display:none"><span id='suc_msg'></span></div>
+            <div class="alert alert-danger" style="display:none"><span id='dan_msg'></span></div> -->
            <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
                 @include('Theme::layouts.flash-message')
                 <div class="table-responsive">
@@ -42,8 +42,10 @@
                         <th>No. Of Days</th>
                         <th>Session Timeout</th>
                         <th>Logout Popup Time</th>
-                        <th>Redirect Idle time</th>
-                        <th>Block time</th>
+                        <th>Redirect Idle Time</th>
+                        <th>Block Time</th>
+                        <th>Business Start Time</th>
+                        <th>Business End Time</th>
                         <th>Last Modified By</th>
                         <th>Last Modified On</th>
                         <th width="100px">Action</th>
@@ -62,7 +64,7 @@
 
    
 <div class="modal fade" id="myModal1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog"> 
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title" id="modelHeading1">Add Domain Features</h4>
@@ -75,80 +77,98 @@
                     <div class="row">
                         <div class="col-md-6 form-group mb-3">
                             <input type="hidden" name="id" id="id" value="">
-                            <label for="service_name">URL<span class="error">*</span> </label>
+                            <label for="url">URL<span class="error">*</span> </label>
                             @text("url", ["id" => "url", "class" => "form-control", "placeholder" => "Enter API URL", 'url' => 'regex:/^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/'])
                         </div>
                         <div class="col-md-6 form-group mb-3">
-                          <label for="service_name">Features<span class="error">*</span> </label>
+                            <label for="instance">Instance Name</label>
+                            @text("instance", ["id" => "instance", "class" => "form-control" ])
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <label for="features">Features<span class="error">*</span> </label>
                             <select class="form-select form-control" name="features" id="features">
-                              <option selected>Select Features</option>
+                              <option value="">Select Features</option>
                               <option value="2FA">Multifactor Authentication</option>
                             </select>
+                            <div class="invalid-feedback"></div>
                         </div>
-                        <div class="col-md-6 form-group mb-3 pro_image">
-                            <label for="profile_img">Select Logo</label>
+                        <!-- <div class="col-md-6 form-group mb-3 pro_image">
+                            <label for="file">Select Logo</label>
                             @file("file", ["id" => "file", "class" => "form-control",'onchange'=>"uploadfile('add')"])
                             <input type="hidden" name="image_path" id="image_path">
                             @isset($logo_path)
                                 @hidden("hidden_domain_logo", ["id" => "hidden_domain_logo", "class" => " ", "value" => $logo_path])
                             @endisset
                             <span id="profile_img"></span>
-                        </div>
+                        </div> -->
                         <div class="col-md-6 form-group mb-3">
                             <label for="service_name">Password Attempt<span class="error">*</span> </label>
                             @text("password_attempts", ["id" => "password_attempts", "class" => "form-control  ", "placeholder" => "Enter Password Attempt"])
                         </div>
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="service_name">Digit in OTP <span class="error">*</span> </label>
-                            @text("digit_in_otp", ["id" => "digit_in_otp", "class" => "form-control  ", "placeholder" => "Enter OTP Digit"])
+                    </div>
+                    <div class="mfa-section">
+                        <h5><b>MFA</b></h5>
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="service_name">Digit in OTP <span class="error">*</span> </label>
+                                @text("digit_in_otp", ["id" => "digit_in_otp", "class" => "form-control  ", "placeholder" => "Enter OTP Digit"])
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="service_name">OTP Attempt<span class="error">*</span> </label>
+                                @text("otp_max_attempts", ["id" => "otp_max_attempts", "class" => "form-control  ", "placeholder" => "Enter OTP Attempt"])
+                            </div>           
+                            <div class="col-md-6 form-group mb-3">
+                                <label for="service_name">No. Of Days<span class="error">*</span> </label>
+                                @text("no_of_days", ["id" => "no_of_days", "class" => "form-control  ", "placeholder" => "Enter No. Of Days"])
+                            </div>
+                            <div class="col-md-6  form-group mb-3"> 
+                                <label for="icon">OTP Sent Mode : <span class="error">*</span> </label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="1" name="otp_text" id="otp_text">
+                                    <label class="form-check-label" for="otp_text">Text</label> 
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="1" name="otp_email" id="otp_email">
+                                    <label class="form-check-label" for="otp_email">Mail</label>
+                                </div>
+                                @hidden("otp_sent_mode", ["id" => "otp_sent_mode"])
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="service_name">login Block Time(In Minute)<span class="error">*</span> </label>
+                                    @text("block_time", ["id" => "block_time", "class" => "form-control" ])  
+                            </div>
                         </div>
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="service_name">OTP Attempt<span class="error">*</span> </label>
-                            @text("otp_max_attempts", ["id" => "otp_max_attempts", "class" => "form-control  ", "placeholder" => "Enter OTP Attempt"])
+                    </div>
+                    <div class="session-section">
+                        <h5><b>Session</b></h5>
+                        <div class="row">  
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="service_name">Session Timeout(In Minutes)<span class="error">*</span> </label>
+                                    @text("session_timeout", ["id" => "session_timeout", "class" => "form-control  ", "placeholder" => "Enter Session timeout "])
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="service_name">Logout Popup Time(In Seconds)<span class="error">*</span> </label>
+                                    @text("logoutpoptime", ["id" => "logoutpoptime", "class" => "form-control  " ])  
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="service_name">Redirect Idle Time(In Minute)<span class="error">*</span> </label>
+                                    @text("idle_time_redirect", ["id" => "idle_time_redirect", "class" => "form-control" ])  
+                            </div>
                         </div>
-                        
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="service_name">No. Of Days<span class="error">*</span> </label>
-                            @text("no_of_days", ["id" => "no_of_days", "class" => "form-control  ", "placeholder" => "Enter No. Of Days"])
+                    </div>
+                    <div class="business-hours-section">
+                        <h5><b>Business Hours</b></h5>
+                        <h6>(CST-Time in 24Hr format)</h6>
+                        <div class="row"> 
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="business_start_time">Business Start Time<span class="error">*</span></label>
+                                    @timetext("business_start_time", ["id" => "business_start_time", "class" => "form-control" ])
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                    <label for="business_end_time">Business End Time<span class="error">*</span></label>
+                                    @timetext("business_end_time", ["id" => "business_end_time", "class" => "form-control" ])
+                            </div>
                         </div>
-                        <div class="col-md-6  form-group mb-3"> 
-                             <label for="icon">OTP Sent Mode : <span class="error">*</span> </label>
-                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" value="1" name="otp_text" id="otp_text">
-                                <label class="form-check-label" for="text">Text</label> 
-                              </div>
-                              <div class="form-check">
-                                <input class="form-check-input" type="checkbox" value="1" name="otp_email" id="otp_email">
-                                <label class="form-check-label" for="email">Mail</label>
-                              </div>
-                        </div>  
-                        
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="service_name">Session Timeout(In Minutes)<span class="error">*</span> </label>
-                                @text("session_timeout", ["id" => "session_timeout", "class" => "form-control  ", "placeholder" => "Enter Session timeout "])
-                        </div>
-
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="service_name">Logout Popup Time(In Seconds)<span class="error">*</span> </label>
-                                @text("logoutpoptime", ["id" => "logoutpoptime", "class" => "form-control  " ])  
-                        </div>
-
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="service_name">Redirect Idle Time(In Minute)<span class="error">*</span> </label>
-                                @text("idle_time_redirect", ["id" => "idle_time_redirect", "class" => "form-control" ])  
-                        </div>
-
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="service_name">login Block Time(In Minute)<span class="error">*</span> </label>
-                                @text("block_time", ["id" => "block_time", "class" => "form-control" ])  
-                        </div>
-                        
-                        <div class="col-md-6 form-group mb-3">
-                                <label for="server_name">Instance Name</label>
-                                @text("instance", ["id" => "instance", "class" => "form-control" ])
-                        </div>
-                        
-
                     </div>
                 </div>    
             </div>
@@ -175,10 +195,37 @@
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
 <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
 
+
 <script type="text/javascript">
 $("document").ready(function(){
   domainfeatureslistData();
   domainfeatures.init();
+
+//   $('#business_start_time').timepicker({
+//     timeFormat: 'HH:mm:ss',
+//     interval: 1,
+//     minTime: '00:00:00',
+//     maxTime: '23:59:59',
+//     defaultTime: '00:00:00',
+//     startTime: '00:00:00',
+//     dynamic: false,
+//     dropdown: true,
+//     scrollbar: true
+//   });
+
+//   $('#business_end_time').timepicker({
+//     timeFormat: 'HH:mm:ss',
+//     interval: 1,
+//     minTime: '00:00:00',
+//     maxTime: '23:59:59',
+//     defaultTime: '00:00:00',
+//     startTime: '00:00:00',
+//     dynamic: false,
+//     dropdown: true,
+//     scrollbar: true
+//   });
+    
+
 }); 
 </script>
   <script type="text/javascript">
@@ -310,7 +357,9 @@ var domainfeatureslistData = function(){
                   {data: 'session_timeout', name: 'session_timeout'},  
                   {data: 'logoutpoptime', name: 'logoutpoptime'},
                   {data: 'idle_time_redirect', name: 'idle_time_redirect'},  
-                  {data: 'block_time', name: 'block_time'},  
+                  {data: 'block_time', name: 'block_time'}, 
+                  {data: 'business_start_time', name: 'business_start_time'}, 
+                  {data: 'business_end_time', name: 'business_end_time'}, 
                   {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['l_name'] == null && data['f_name'] == null){
@@ -327,49 +376,49 @@ var domainfeatureslistData = function(){
 };
 
 
-function uploadfile(action){
-        var token=$('input[name=_token]').val();
-        var fname;
-        var lname;
-        var file_data;
-         if(action=='add') 
-         {
-             url=$('#url').val();
-            //  lname=$('#l_name').val();
-            file_data = $("#file").prop("files")[0];
-         }else
-         {
-            //  fname=$('#edit-f-name').val();
-            //  lname=$('#edit-l-name').val();
-             file_data = $("#fileedit").prop("files")[0];  
-         }
-            //console.log(fname+" test "+lname);
-        var form_data = new FormData();
-        form_data.append("url", url);
-        // form_data.append("l_name", lname);
-        form_data.append("file", file_data);
+// function uploadfile(action){
+//         var token=$('input[name=_token]').val();
+//         var fname;
+//         var lname;
+//         var file_data;
+//          if(action=='add') 
+//          {
+//              url=$('#url').val();
+//             //  lname=$('#l_name').val();
+//             file_data = $("#file").prop("files")[0];
+//          }else
+//          {
+//             //  fname=$('#edit-f-name').val();
+//             //  lname=$('#edit-l-name').val();
+//              file_data = $("#fileedit").prop("files")[0];  
+//          }
+//             //console.log(fname+" test "+lname);
+//         var form_data = new FormData();
+//         form_data.append("url", url);
+//         // form_data.append("l_name", lname);
+//         form_data.append("file", file_data);
         
-        $.ajax({
-            url: '/org/ajax/domainuploadlogo',
-            type: 'POST',
-            headers: {
-                'X-CSRF-TOKEN':token
-            },
-            data:form_data,
-            enctype: 'multipart/form-data',
-            success: function(data) {
-                    console.log(data+'domain logo path'); 
-            if(action=='add'){   
-                $('#image_path').val(data);
-            }else{
-                $('#image_path_edit').val(data);
-            }
-            },
-            cache: false,
-            contentType: false,
-            processData: false
-        });
-    }
+//         $.ajax({
+//             url: '/org/ajax/domainuploadlogo',
+//             type: 'POST',
+//             headers: {
+//                 'X-CSRF-TOKEN':token
+//             },
+//             data:form_data,
+//             enctype: 'multipart/form-data',
+//             success: function(data) {
+//                     console.log(data+'domain logo path'); 
+//             if(action=='add'){   
+//                 $('#image_path').val(data);
+//             }else{
+//                 $('#image_path_edit').val(data);
+//             }
+//             },
+//             cache: false,
+//             contentType: false,
+//             processData: false
+//         });
+    // }
 </script>
 
      <!-- <script>
