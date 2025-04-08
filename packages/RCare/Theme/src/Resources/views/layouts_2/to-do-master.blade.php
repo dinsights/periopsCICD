@@ -350,12 +350,12 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                         $('#logout_modal').modal('show');
                     }
 
-                    if (idleTime >= sessionTimeoutInSeconds) {
+                    if (idleTime >= sessionTimeoutInSeconds) { 
                         if ($('#logout_modal').is(':visible')) {
                             $("#sign-out-btn")[0].click();
-                            var base_url = window.location.origin;
+                            /* var base_url = window.location.origin;
                             window.location.href = base_url + '/rcare-login';
-                            window.location.reload();
+                            window.location.reload(); */
                         }
                     }
                 }
