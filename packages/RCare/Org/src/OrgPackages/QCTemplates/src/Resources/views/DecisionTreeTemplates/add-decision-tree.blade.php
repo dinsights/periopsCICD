@@ -958,7 +958,7 @@ function copyform(selectedPractices, selectedProvider, selectedSurgery) {
             var selectedPractices = $('#practices').val() || null; 
             var selectedProvider = $('#provider').val() || null; 
 
-            copyform(selectedPractices, selectedProvider, selectedSurgery);
+            //copyform(selectedPractices, selectedProvider, selectedSurgery);
         });
     });      
 
