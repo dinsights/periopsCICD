@@ -73,7 +73,9 @@ class Kernel extends ConsoleKernel
         //     ->whereNotNull('patients.patient_surgery.surgery_id')
         //     ->get();
 
-        $schedulerDataList = DB::select("select distinct s.id, s.content_temp_id, s.que_temp_id, ps.patient_id,  ps.surgery_date, s.time_of_execution,
+        $schedulerDataList = DB::select("select distinct tc.template_id, tp.template_id , ts.template_id ,s.id, s.content_temp_id, 
+s.status , ts.status , ps.status , 
+s.que_temp_id, ps.patient_id,  ps.surgery_date, s.time_of_execution,
 s.day_before_surgery, s.scheduler_type, s.template_type 
 from ren_core.scheduler s inner join
 patients.patient_surgery ps on s.status = 1
@@ -84,10 +86,66 @@ and (date(ps.surgery_date) = current_date - (s.day_before_surgery * INTERVAL '1 
 and date(ps.surgery_date) >= current_date 
 and (date(ps.surgery_date) = current_date + (s.day_before_surgery * INTERVAL  '1 day'))))
 inner join patients.patient_new p on ps.patient_id = p.pid 
-left join ren_core.template_clinics tc on tc.clinic_id = p.practice_id and  tc.status = 1  
-left join ren_core.template_physicians tp on tp.physician_id = p.provider_id and tp.status = 1
-left join ren_core.template_surgeries ts on ts.surgery_id = ps.surgery_id and ts.status = 1
-");
+LEFT JOIN ren_core.template_clinics tc ON  tc.status = 1 AND tc.template_id = COALESCE(s.content_temp_id, s.que_temp_id)
+LEFT JOIN ren_core.template_physicians tp ON  tp.status = 1 AND tp.template_id = COALESCE(s.content_temp_id, s.que_temp_id)
+left join ren_core.providers p2 on tp.physician_id =p2.id 
+LEFT JOIN ren_core.template_surgeries ts ON  ts.status = 1 AND ts.template_id = COALESCE(s.content_temp_id, s.que_temp_id)
+WHERE 1=1
+and (
+-- all 3 are null
+(tc.template_id is null and tp.template_id is null and ts.template_id is null)
+or 
+(
+-- all 3 are not null
+case 
+	when ts.template_id is not null and tp.template_id is not null and tc.template_id is not null
+	then 
+		case when (ts.surgery_id =ps.surgery_id and ps.status=1) and  tc.clinic_id=p.practice_id and (tp.physician_id= p2.id and p2.physician_id=p.provider_id)
+		then true else false end
+	 else false
+end )
+-- 2 of the templates not null
+or (
+case when  tc.template_id is not null and tp.physician_id is not null and  ts.template_id is null
+then 
+	case when tc.clinic_id=p.practice_id and (tp.physician_id= p2.id and p2.physician_id=p.provider_id)
+	then true else false end 
+	else false end
+)
+or (
+case when  tp.physician_id is not null  and ts.template_id is not null and tc.template_id is null
+then 
+	case when ts.surgery_id =ps.surgery_id and (tp.physician_id= p2.id and p2.physician_id=p.provider_id)
+	then true else false end 
+	else false end
+)
+or (
+case when  tc.template_id is not null  and  ts.template_id is not null and tp.template_id is null
+then 
+	case when tc.clinic_id=p.practice_id and ts.surgery_id =ps.surgery_id
+	then true else false end 
+	else false end
+)
+-- individual templates not null
+or (
+case when (tc.template_id is not null and tp.template_id is null and ts.template_id is null)
+then 
+	case when tc.clinic_id =p.practice_id then true else false  end 
+	else false end
+)
+or (
+case when (tc.template_id is  null and tp.template_id is not null and ts.template_id is null)
+then 
+	case when (tp.physician_id= p2.id and p2.physician_id=p.provider_id) then true else false  end 
+	else false end
+)
+or (
+case when (tc.template_id is not null and tp.template_id is not null and ts.template_id is not null)
+then 
+	case when ts.surgery_id =ps.surgery_id  then true else false  end 
+	else false end
+)
+)");
         foreach ($schedulerDataList as $schedulerData) {
             $id = $schedulerData->id;
             $patient_id = $schedulerData->patient_id;

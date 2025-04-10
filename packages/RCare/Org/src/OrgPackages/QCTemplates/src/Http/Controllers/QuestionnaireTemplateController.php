@@ -629,7 +629,7 @@ class QuestionnaireTemplateController extends Controller
             // $surgeryIds = is_array($surgeryIds) ? $surgeryIds : [$surgeryIds];
             $surgeryString = implode(',', $ids);
         }else {
-            $surgeryString= '';
+            $surgeryString= '0';
         }
         // dd($surgeryString);
         $questionDetails = array('question' => sanitizeMultiDimensionalArray($request->DT));

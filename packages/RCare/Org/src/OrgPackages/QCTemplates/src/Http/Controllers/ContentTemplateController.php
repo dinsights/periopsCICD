@@ -360,10 +360,12 @@ class ContentTemplateController extends Controller
                     }
 
                      // First, set the status to 0 for the current template_id and template_type 'CT'
-                    $transactionModel::where('template_id', $templateId)
+                    $update_query=$transactionModel::where('template_id', $templateId)
                     ->where('template_type', 'CT')
                     ->update(['status' => 0]);
-
+                    if($foreignKey == 'surgery_id'){
+                    dd($update_query);
+                    }
                     //when somesome delete from db then create problem 
                     $validIds = DB::table($maintable)->whereIn('id', $ids)->pluck('id')->toArray();
                     // Only use valid IDs
