@@ -306,66 +306,68 @@ class ContentTemplateController extends Controller
 
 
                 function insertTransactionData($selectedIds, $primaryModel, $transactionModel, $foreignKey, $templateId , $dependedIds , $maintable) {
-                    if ($dependedIds !== null && !empty($dependedIds)) {
-                        if (is_string($dependedIds)) {
-                            $dependedIds = explode(',', $dependedIds);
-                        }
-                    }
-                    
-                    if (is_string($selectedIds)) {
-                        $selectedIds = explode(',', $selectedIds);
-                    }
-                 // dd($selectedIds);
-                    // if (in_array('0', $selectedIds)) { // If "Select All" is chosen, fetch all IDs
-                    //     if($foreignKey == 'surgery_id'){
-                    //         $ids = $primaryModel::where('status', 1)->pluck('id')->toArray();
-                    //     } elseif($foreignKey=='physician_id'){
-                    //         $ids = $primaryModel::where('is_active', 1)->pluck('physician_id')->toArray();
-                    //     } elseif($foreignKey=='clinic_id'){
-                    //         $ids = $primaryModel::where('is_active', 1)->pluck('id')->toArray();
-                    //     }
-                    // } else {
-                    //     $ids = $selectedIds;
-                    // }
+                    $dependedIds = is_array($dependedIds) ? $dependedIds : ($dependedIds ? explode(',', $dependedIds) : []);
+                    $selectedIds = is_array($selectedIds) ? $selectedIds : ($selectedIds ? explode(',', $selectedIds) : []);
 
-                    if (in_array('0', $selectedIds)) { // If "Select All" is chosen, fetch all IDs
-                        if($foreignKey == 'surgery_id'){
-                            $ids = $primaryModel::where('status', 1)->pluck('id')->toArray();
-                        } elseif($foreignKey=='physician_id'){
-                            if(in_array('0' , $dependedIds )){
-                                $ids = $primaryModel::where('is_active', 1)->pluck('physician_id')->toArray();
-                            }else{
-                                $ids = $primaryModel::with('users_physician')
-                                ->whereIn('practice_id', $dependedIds)
-                                ->where('is_active', 1)
-                                ->pluck('physician_id')
-                                ->toArray();
+                    if (in_array('0', $selectedIds)) {
+                        if ($foreignKey == 'surgery_id') {
+                            // Special case: fetch surgeries based on provider or clinic relationship
+                            if (!empty($dependedIds)) {
+                                // If providers are given
+                                if (in_array('0', $dependedIds)) {
+                                    $ids = Medication::where('status', 1)->pluck('id')->toArray(); // all surgeries
+                                } else {
+                                    // Get surgeries related to selected physicians
+                                    $ids = DB::table('ren_core.clinic_physician_surgery')
+                                        ->whereIn('physician_id', $dependedIds)
+                                        ->pluck('surgery_id')
+                                        ->unique()
+                                        ->toArray();
+                                }
+                            } elseif (!empty($practiceIds)) {
+                                // Get physicians related to selected clinics
+                                $physicians = Providers::whereIn('practice_id', $practiceIds)
+                                    ->where('is_active', 1)
+                                    ->pluck('physician_id')
+                                    ->toArray();
+                    
+                                // Get surgeries related to those physicians
+                                $ids = DB::table('ren_core.clinic_physician_surgery')
+                                    ->whereIn('physician_id', $physicians)
+                                    ->pluck('surgery_id')
+                                    ->unique()
+                                    ->toArray();
+                            } else {
+                                // All surgeries
+                                $ids = Medication::where('status', 1)->pluck('id')->toArray();
                             }
-                        } elseif($foreignKey=='clinic_id'){
-                            $ids = $primaryModel::where('is_active', 1)->pluck('id')->toArray();
-                            if(in_array('0' , $dependedIds )){
-                                $ids = $primaryModel::where('is_active', 1)->pluck('id')->toArray();
-                            }else{
-                                $ids =  primaryModel::select("
-                                    SELECT DISTINCT s.name, s.id 
-                                    FROM ren_core.surgery s
-                                    JOIN ren_core.clinic_physician_surgery cps ON s.id = cps.surgery_id
-                                    WHERE cps.physician_id IN ($dependedIds)
-                                ");
+                    
+                        } elseif ($foreignKey == 'physician_id') {
+                            if (in_array('0', $dependedIds)) {
+                                $ids = Providers::where('is_active', 1)->pluck('physician_id')->toArray();
+                            } else {
+                                $ids = Providers::whereIn('practice_id', $dependedIds)
+                                    ->where('is_active', 1)
+                                    ->pluck('physician_id')
+                                    ->toArray();
+                            }
+                    
+                        } elseif ($foreignKey == 'clinic_id') {
+                            if (in_array('0', $dependedIds)) {
+                                $ids = Practices::where('is_active', 1)->pluck('id')->toArray();
+                            } else {
+                                $ids = $selectedIds;
                             }
                         }
+                    
                     } else {
                         $ids = $selectedIds;
-                        //dd($ids);
                     }
-
+                    
                      // First, set the status to 0 for the current template_id and template_type 'CT'
                     $update_query=$transactionModel::where('template_id', $templateId)
                     ->where('template_type', 'CT')
                     ->update(['status' => 0]);
-                    if($foreignKey == 'surgery_id'){
-                    dd($update_query);
-                    }
                     //when somesome delete from db then create problem 
                     $validIds = DB::table($maintable)->whereIn('id', $ids)->pluck('id')->toArray();
                     // Only use valid IDs
@@ -382,7 +384,7 @@ class ContentTemplateController extends Controller
                         'updated_by' => session()->get('userid'),
                     ], $ids);
             
-                    //$transactionModel::insert($insertData); // Bulk insert for better performance
+                    $transactionModel::insert($insertData); // Bulk insert for better performance
 
                     foreach ($insertData as $data) {
                         // Check if the combination of template_type, template_id, and foreign key already exists
@@ -390,7 +392,7 @@ class ContentTemplateController extends Controller
                             ->where('template_id', $templateId)
                             ->where($foreignKey, $data[$foreignKey])
                             ->first();
-                       
+                            
                         if ($existingRecord) { 
                             // Update the existing record
                             $existingRecord->update([
@@ -405,19 +407,19 @@ class ContentTemplateController extends Controller
                     }
                 }
                // Insert into transaction tables
-                if ($practiceIds !== null) {
-                    insertTransactionData($practiceIds, Practices::class, ClinicTemplate::class, 'clinic_id', $templateId , null , 'ren_core.practices');
-                }
+                // if ($practiceIds !== null) {
+                    insertTransactionData($practiceIds ?? [], Practices::class, ClinicTemplate::class, 'clinic_id', $templateId , null , 'ren_core.practices');
+                // }
 
                 // Check if providerIds is not null before calling insertTransactionData
-                if ($providerIds !== null) {
-                    insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.providers');
-                }
+                // if ($providerIds !== null) {
+                    insertTransactionData($providerIds ?? [], Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.providers');
+                // }
 
                 // Check if surgeryIds is not null before calling insertTransactionData
-                if ($surgeryIds !== null) {
-                    insertTransactionData($surgeryIds, Medication::class, SurgeryTemplate::class, 'surgery_id', $templateId , $providerIds , 'ren_core.surgery');
-                }
+                // if ($surgeryIds !== null) {
+                    insertTransactionData($surgeryIds ?? [], Medication::class, SurgeryTemplate::class, 'surgery_id', $templateId , $providerIds , 'ren_core.surgery');
+                // }
 
 
 

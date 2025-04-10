@@ -408,31 +408,94 @@ class MedicationController extends Controller {
     //     return response()->json($providers);
     // }
 
+    // public function getSurgeryByMultiProviders(Request $request)
+    // {
+    //     // Retrieve provider IDs from request
+    //     $practiceIds = $request->input('practice_ids', []);
+    //     // Retrieve provider IDs from request
+    //     $providerIds = $request->input('provider_ids', []);
+
+    //     // If no providers are selected, return an empty response
+    //     // if (empty($providerIds)) {
+    //     //     return response()->json([]);
+    //     // }
+ 
+    //     // Query to fetch distinct surgeries
+    //     $query = DB::table('ren_core.surgery as s')
+    //         ->distinct()
+    //         ->select('s.name', 's.id')
+    //         ->join('ren_core.clinic_physician_surgery as cps', 's.id', '=', 'cps.surgery_id');
+
+    //     // If "Select All" (0) is NOT selected, filter by physician_id
+    //     if (!in_array("0", $providerIds) && !in_array(0, $providerIds)) {
+    //         $query->whereIn('cps.physician_id', $providerIds);
+    //     }
+
+    //     $surgeries = $query->get();
+
+    //     return response()->json($surgeries);
+    // }
+
+    // public function getSurgeryByMultiProviders(Request $request)
+    // {
+    //     // Retrieve input
+    //     $clinicIds = $request->input('practice_ids', []);
+    //     $physicianIds = $request->input('provider_ids', []);
+    //     // Start base query
+    //     $query = DB::table('ren_core.surgery as s')
+    //         ->distinct()
+    //         ->select('s.name', 's.id')
+    //         ->join('ren_core.clinic_physician_surgery as cps', 's.id', '=', 'cps.surgery_id');
+
+    //     // Check if specific providers are selected
+    //     if (!empty($providerIds) && !in_array("0", $providerIds) && !in_array(0, $providerIds)) {
+    //         $query->whereIn('cps.physician_id', $providerIds);
+    //     }
+    //     // Else, if only clinics are selected, get providers from them
+    //     elseif (!empty($practiceIds) && !in_array("0", $practiceIds) && (empty($providerIds) || in_array("0", $providerIds))) {
+    //             $query->whereIn('cps.clinic_id', $practiceIds);
+    //             $query->whereIn('cps.physician_id', $providerIds);
+    //     }
+
+    //     // Execute and return
+    //     $surgeries = $query->get();
+
+    //     return response()->json($surgeries);
+    // }
     public function getSurgeryByMultiProviders(Request $request)
     {
-        // Retrieve provider IDs from request
-        $providerIds = $request->input('provider_ids', []);
+        $clinicIds = $request->input('practice_ids', []);
+        $physicianIds = $request->input('provider_ids', []);
 
-        // If no providers are selected, return an empty response
-        if (empty($providerIds)) {
-            return response()->json([]);
-        }
-
-        // Query to fetch distinct surgeries
         $query = DB::table('ren_core.surgery as s')
             ->distinct()
-            ->select('s.name', 's.id')
-            ->join('ren_core.clinic_physician_surgery as cps', 's.id', '=', 'cps.surgery_id');
+            ->select('s.id', 's.name')
+            ->join('ren_core.clinic_physician_surgery as cps', 's.id', '=', 'cps.surgery_id')
+            ->where('s.status', 1)               // Only active surgeries
+            ->where('cps.status', 1);            // Only active mappings
 
-        // If "Select All" (0) is NOT selected, filter by physician_id
-        if (!in_array("0", $providerIds) && !in_array(0, $providerIds)) {
-            $query->whereIn('cps.physician_id', $providerIds);
+        $hasClinic = !empty($clinicIds) && !in_array("0", $clinicIds) && !in_array(0, $clinicIds);
+        $hasPhysician = !empty($physicianIds) && !in_array("0", $physicianIds) && !in_array(0, $physicianIds);
+
+        if ($hasClinic && $hasPhysician) {
+            $query->where(function ($q) use ($clinicIds, $physicianIds) {
+                foreach ($clinicIds as $clinicId) {
+                    $q->orWhere(function ($subQ) use ($clinicId, $physicianIds) {
+                        $subQ->where('cps.clinic_id', $clinicId)
+                            ->whereIn('cps.physician_id', $physicianIds);
+                    });
+                }
+            });
+        } elseif ($hasPhysician) {
+            $query->whereIn('cps.physician_id', $physicianIds);
+        } elseif ($hasClinic) {
+            $query->whereIn('cps.clinic_id', $clinicIds);
         }
 
-        $surgeries = $query->get();
+        $surgeries = $query->orderBy('s.name')->get();
 
         return response()->json($surgeries);
-    }
+    }    
 
     public function getClinicPhysicianSurgeryByTemplateId(Request $request) {
         $templateId = $request->template_id;
