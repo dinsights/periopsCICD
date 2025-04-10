@@ -524,7 +524,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
              $practice = sanitizeVariable($request->route('practice_id'));
         }else{
             $provider = $logged_in_id;
-            $get_details = Providers::where('physician_id',$provider)->where('is_active',1)->get();
+            $get_details = Providers::where('physician_id',$provider)->orderBy('is_active', 'desc')->get();
             $practice = $get_details[0]->practice_id;
         }
         if ($role != 2) {
