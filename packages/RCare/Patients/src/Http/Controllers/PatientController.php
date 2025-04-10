@@ -354,6 +354,7 @@ class PatientController extends Controller
             $practice = $get_details[0]->practice_id;
         }
         if ($role != 2) {
+
             $qry = "SELECT DISTINCT
                 p.id, p.pid, p.fname, p.lname, p.mname, p.suffix, p.email, p.mob, p.dob, 
                 pp.name AS pracname, u.f_name, u.l_name,
@@ -392,6 +393,7 @@ class PatientController extends Controller
             WHERE p.status = 1";
 
 
+
             // Add search filters conditionally
             if ($patient != 'null') {
                 $qry .= " AND p.pid = $patient";
@@ -410,7 +412,8 @@ class PatientController extends Controller
             }
 
             // Group by clause
-            $qry .= "ORDER BY p.id DESC";
+            // $qry .= "ORDER BY p.id DESC";
+            $qry .= " ORDER BY p.pid, p.id DESC";
 
         } else {
             $qry = "SELECT DISTINCT
@@ -464,7 +467,8 @@ class PatientController extends Controller
             }
 
             // Group by clause
-            $qry .= " ORDER BY p.id DESC";
+            // $qry .= " ORDER BY p.id DESC";
+            $qry .= " ORDER BY p.pid, p.id DESC";
         }
 
         // dd($qry); 
