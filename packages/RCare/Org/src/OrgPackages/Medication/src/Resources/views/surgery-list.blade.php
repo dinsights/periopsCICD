@@ -24,7 +24,8 @@
                   <th width="15px">Description</th>      
                   <th width="15px">Category</th>  
                   <th width="15px">Sub Category</th>      
-                  <th width="15px">Tentative Duration</th>  
+                  <th width="15px">Tentative Duration</th>
+                  <th width="15px">Created On</th>   
                   <th width="15px">Last Modified By</th>
                   <th width="15px">Last Modified On</th>                 
                   <th width="15px">Action</th>
@@ -176,6 +177,12 @@
         {data: 'category.category', name: 'category.category'},
         {data: 'subcategory.sub_category', name: 'subcategory.sub_category'},
         {data: 'duration', name: 'duration'},
+        {data: 'created_at',name:'created_at',
+            render: function(data, type, row) {
+            var date = new Date(data);
+            return date.toLocaleDateString(); // Formats the date according to the user's locale
+            }
+        },
         {data: 'users',
             mRender: function(data, type, full, meta){
             if(data!='' && data!='NULL' && data!=undefined){
