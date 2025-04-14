@@ -396,6 +396,17 @@ class QuestionnaireTemplateController extends Controller
         } else {
             $stage_code = '0';
         }
+
+        $mandatorymodule = sanitizeVariable($request->mandatory_module);
+        // dd($mandatorymodule);
+        if($mandatorymodule == 'on'){
+            $mandatory_module =  1;
+        }else if($mandatorymodule == 1){
+            $mandatory_module = 1;
+        }else{
+            $mandatory_module = 0;
+        }
+
         $questionDetails = array('question' => sanitizeMultiDimensionalArray($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),
         // 'template_title'    => sanitizeVariable($request->template_title),
@@ -411,6 +422,7 @@ class QuestionnaireTemplateController extends Controller
         'surgery' => sanitizeVariable($request->surgery),
         //'display_months' => json_encode($months),
        // 'tags' => sanitizeVariable($request->tags)
+       'mandatory_module' => $mandatory_module
         );
         
         //dd($data);
@@ -490,6 +502,17 @@ class QuestionnaireTemplateController extends Controller
         } else {
             $stage_code = '0';
         }
+        
+        $mandatorymodule = sanitizeVariable($request->mandatory_module);
+        // dd($mandatorymodule);
+        if($mandatorymodule == 'on'){
+            $mandatory_module =  1;
+        }else if($mandatorymodule == 1){
+            $mandatory_module = 1;
+        }else{
+            $mandatory_module = 0;
+        }
+
         $questionDetails = array('question' => sanitizeVariable($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),
         // 'template_title'    => sanitizeVariable($request->template_title),
@@ -504,7 +527,8 @@ class QuestionnaireTemplateController extends Controller
         'sequence' => sanitizeVariable($request->sequence),
         'surgery' => sanitizeVariable($request->surgery),
         //'display_months' => json_encode($months),
-        //'tags' => sanitizeVariable($request->tags)
+        //'tags' => sanitizeVariable($request->tags),
+        'mandatory_module' => $mandatory_module
         );
         // dd($data);
         QuestionnaireTemplate::where('id',sanitizeVariable($request->question_id))->update($data);

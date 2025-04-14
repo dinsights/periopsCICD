@@ -114,6 +114,16 @@ class ContentTemplateController extends Controller
             $stage_code = '0';
         }
 
+        $mandatorymodule = sanitizeVariable($request->mandatory_module);
+        // dd($mandatorymodule);
+        if($mandatorymodule == 'on'){
+            $mandatory_module =  1;
+        }else if($mandatorymodule == 1){
+            $mandatory_module = 1;
+        }else{
+            $mandatory_module = 0;
+        }
+
         //create content details array
         $contentDetails = array(
                                     'message' => $editorData, 
@@ -129,8 +139,10 @@ class ContentTemplateController extends Controller
                         'stage_code'       => $stage_code,
                         'status'           =>1,
                         'device_id'        => sanitizeVariable($request->devices),
-                        'content'          => json_encode($contentDetails)
+                        'content'          => json_encode($contentDetails),
+                        'mandatory_module' => $mandatory_module
                     );
+                    // dd($data);
         //check from which form submit requested
         if(!(sanitizeVariable($request->has('add'))) && !(sanitizeVariable($request->has('edit'))))  {
             return('failed');
@@ -150,6 +162,7 @@ class ContentTemplateController extends Controller
                 $data['file_upload_path'] = $docs_new_name;
                 $data['created_by'] = session()->get('userid');
                 $data['updated_by'] = session()->get('userid');
+                // dd($data);
                 $addData = ContentTemplate::create($data);
                 return $addData ? 'success' : response()->json(['error' => 'Failed to update template.'], 500);
             }

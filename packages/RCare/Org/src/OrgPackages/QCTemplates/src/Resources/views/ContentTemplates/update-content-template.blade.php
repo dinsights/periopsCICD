@@ -2,6 +2,12 @@
 @section('page-css')
     <style>
         .content { height :150px!important};
+        #mandatory_module {
+            width: 32px !important;
+            height: 32px !important;
+            border: 1px solid #ced4da !important;
+            color: #777 !important;
+        }; 
     </style>
 @endsection
 
@@ -58,6 +64,13 @@
                                 <label class=""><span class="error">*</span> Content Title</label>
                                 @text("content_title", ["id"=>"content_title", "value"=>"$data->content_title"])
                             </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="mandorty_module" class=""> Mandatory Module </label> <br>
+                                <input type="checkbox" id="mandatory_module" name="mandatory_module" value="1"
+                                {{ isset($data->mandatory_module) && $data->mandatory_module == 1 ? 'checked' : '' }}>
+                            </div> 
+                            
                             <div class="col-md-6 form-group mb-3" style="display:none">
                                 <label class=""><span class="error">*</span> Content Type</label>
                                 @selectContentType("template_type",["id"=>"template_type"])

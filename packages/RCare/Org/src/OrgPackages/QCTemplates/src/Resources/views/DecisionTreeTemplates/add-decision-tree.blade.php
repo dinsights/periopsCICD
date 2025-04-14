@@ -118,6 +118,13 @@ right connector from last child*/
 }
 /*Thats all. I hope you enjoyed it.
 Thanks :)*/
+
+input#mandatory_module {
+    width: 20px !important;
+    height: 20px !important;
+    border: 1px solid #ced4da !important;
+    color: #777 !important;
+};
 </style>
 @endsection
 
@@ -171,6 +178,11 @@ The markup will be simple nested lists
                         <textarea class="form-control " name="template_prefix" id="template_prefix"></textarea>      
                     </div> -->
                            
+
+                    <div class="col-md-4 form-group mb-3">
+                        <label> Mandatory Module </label> <br>
+                        <input type="checkbox" id="mandatory_module" name="mandatory_module">
+                    </div> 
                             
                     <div class="col-md-2 offset-md-1" style="display:none"><label>Content Type <span class="error">*</span></label></div>
                         <select class="custom-select col-md-3" name="template_type" id="template_type"  style="display:none">

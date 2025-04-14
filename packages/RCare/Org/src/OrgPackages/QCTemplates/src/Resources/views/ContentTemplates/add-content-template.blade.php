@@ -3,6 +3,13 @@
     <!--script src="https://cdn.ckeditor.com/4.8.0/full-all/ckeditor.js"></script-->
     <style>
         .content { height :150px!important};
+
+        input#mandatory_module {
+            width: 32px !important;
+            height: 32px !important;
+            border: 1px solid #ced4da !important;
+            color: #777 !important;
+        };
     </style>
 @endsection
 
@@ -53,6 +60,11 @@
                                 <div class="col-md-6 mb-3">
                                     <label for="content_title" class=""> Content Title <span class="error">*</span></label>
                                          @text("content_title", ["id"=>"content_title"])
+                                </div> 
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="mandorty_module" class=""> Mandatory Module </label> <br>
+                                    <input type="checkbox" id="mandatory_module" name="mandatory_module">
                                 </div> 
 
                                 <div class="col-md-6 mb-3" style="display:none">
