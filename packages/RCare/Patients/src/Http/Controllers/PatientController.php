@@ -471,20 +471,33 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     // }
 
     public function withoutLoginQuestionnaire(Request $request) {
-        $token1 = $request->route('token');
-        $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
-        parse_str($decodeData, $params);
-        $patient_id  = $params['patient_id'] ?? null;
-        $temp_id     = $params['template_id'] ?? null;
-        $token       = $params['token'] ?? null;
+        $id      = $request->route('id');
+        $temp_id = $request->route('temp_id');
+        $token1  = $request->route('token');
     
-        $existingRecord = DB::table('patients.patient_questionnaire') // Assuming your table name
-                            ->where('patient_id', $patient_id)
-                            ->where('template_id', $temp_id)
-                            ->where('token', $token)
-                            ->where('submit_status', 0)
-                            ->first();
-    
+        if ($id && $temp_id) {
+            // URL pattern: /questionnaire/{id}/{temp_id}
+            $patient_id = $id;
+            $temp_id = $temp_id;
+            $token = null; // or generate/lookup token if needed
+        } elseif ($token1) {
+            // URL pattern: /questionnaire/{token}
+            $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
+            parse_str($decodeData, $params);
+            $patient_id  = $params['patient_id'] ?? null;
+            $temp_id     = $params['template_id'] ?? null;
+            $token       = $params['token'] ?? null;
+        }
+
+        $existingRecord = DB::table('patients.patient_questionnaire')
+            ->where('patient_id', $patient_id)
+            ->where('template_id', $temp_id)
+            ->when($token, function ($query, $token) {
+                return $query->where('token', $token);
+            })
+            ->where('submit_status', 0)
+            ->first();
+
         if ($existingRecord) {
             $patient_surgery = DB::table('patients.patient_surgery as ps')
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
@@ -524,7 +537,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
              $practice = sanitizeVariable($request->route('practice_id'));
         }else{
             $provider = $logged_in_id;
-            $get_details = Providers::where('physician_id',$provider)->where('is_active',1)->get();
+            $get_details = Providers::where('physician_id',$provider)->orderBy('is_active', 'desc')->get();
             $practice = $get_details[0]->practice_id;
         }
         if ($role != 2) {
@@ -536,17 +549,13 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 s.name AS surgery_name, ps1.surgery_date, 
                 p.enrollment_consent, p.text_consent
             FROM patients.patient_new AS p
-            LEFT JOIN (
-                SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
-                FROM patients.patient_surgery ps
-                WHERE ps.surgery_date = (
-                    SELECT MIN(ps2.surgery_date)
-                    FROM patients.patient_surgery ps2
-                    WHERE ps2.patient_id = ps.patient_id
-                    AND ps2.surgery_date > NOW() 
-                    AND ps2.status = 1
-                )
-            ) AS ps1 ON ps1.patient_id = p.pid
+             LEFT JOIN (
+   SELECT DISTINCT ON (patient_id)
+            patient_id, surgery_id, surgery_date
+        FROM patients.patient_surgery
+        WHERE surgery_date > NOW() AND status = 1
+        ORDER BY patient_id, surgery_date ASC, surgery_id ASC 
+) AS ps1 ON ps1.patient_id = p.pid
             LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
             LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
             LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
@@ -586,7 +595,6 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             if ($que_status != 'null') {
                 $qry .= " AND p.que_status = $que_status";
             }
-
             // Group by clause
             $qry .= "ORDER BY p.id DESC";
 
