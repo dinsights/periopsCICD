@@ -479,7 +479,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             // URL pattern: /questionnaire/{id}/{temp_id}
             $patient_id = $id;
             $temp_id = $temp_id;
-            $token = null; // or generate/lookup token if needed
+            $token = null;
         } elseif ($token1) {
             // URL pattern: /questionnaire/{token}
             $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
