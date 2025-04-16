@@ -27,6 +27,7 @@ use Twilio\TwiML\MessagingResponse;
 use RCare\Patients\Models\PatientSurgery;
 use URL;
 use RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations;
+use RCare\System\Http\Controllers\CommonFunctionController;
 
 class MessageReplyController extends Controller {
     public function smsreply(Request $request){
@@ -74,7 +75,7 @@ class MessageReplyController extends Controller {
             if(trim($text) == 'stop' || trim($text) == 'unsubscribe'){
                 Patients::where('mob',  $phoneno)->where('status',1)->update(["text_consent" => "0"]);
              } else if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){
-                Patients::where('mob',  $phoneno)->where('status',1)->update(["text_consent" => "1"]);
+                Patients::where('mob',  $phoneno)->where('status',1)->update(["text_consent" => "1","enrollment_consent_timestamp" => Carbon::now()]);
              }
            
            //$getPid =  MessageLog::where('to_phone', $phoneno)->orWhere('to_phone', 'like', '%' . $phoneno . '%')->first();
@@ -107,6 +108,7 @@ class MessageReplyController extends Controller {
                 if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){ 
                     if(PatientSurgery::where('patient_id',$id)->exists() && $patient[0]->enrollment_consent != 1){
                         sendTextMessage($newcontent1->From, $enroll_tex, $id, 8, 0);
+                        CommonFunctionController::mandatoryModulesForLateEnrolledPatients($id);
                     }
                 }
             return response()->json("Data inserted successfully!");

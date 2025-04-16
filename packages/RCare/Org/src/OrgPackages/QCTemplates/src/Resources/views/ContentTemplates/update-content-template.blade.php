@@ -108,6 +108,7 @@
                                 {{ isset($data->mandatory_module) && $data->mandatory_module == 1 ? 'checked' : '' }}>
                             </div> 
 
+                            
                             <div class="col-md-6 form-group mb-3" style="display:none">
                                 <label class=""><span class="error">*</span> Content Type</label>
                                 @selectContentType("template_type",["id"=>"template_type"])

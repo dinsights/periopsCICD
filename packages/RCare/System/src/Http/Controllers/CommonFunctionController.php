@@ -1259,7 +1259,7 @@ class CommonFunctionController extends Controller
     public function copyPreviousMonthDataToThisMonth(Request $request)
     {
         //
-        $patient_id                  = sanitizeVariable($request->patient_id);
+        $patient_id              = sanitizeVariable($request->patient_id);
         $moduleId                   = sanitizeVariable($request->module_id);
         // check in patient_previous_data_copy_status if status was updated. if not only then execute following steps
 
@@ -1346,4 +1346,141 @@ class CommonFunctionController extends Controller
         ];
         $save = PatientQuestionnaire::create($data);
     }
+    public static function mandatoryModulesForLateEnrolledPatients($patient_id)
+    {
+        $dataList = DB::select("
+            WITH ranked_data AS (
+                SELECT 
+                    s.id AS scheduler_id,
+                    s.content_temp_id,
+                    s.que_temp_id,
+                    ps.patient_id,
+                    ps.surgery_date,
+                    p.enrollment_consent_timestamp,
+                    ps.created_at AS surgery_created_at,
+                    s.time_of_execution,
+                    s.day_before_surgery,
+                    s.template_type,
+                    ct.content_title AS content_template_title,
+                    ct.mandatory_module AS content_mandatory_module,
+                    qt.content_title AS questionnaire_template_title,
+                    qt.mandatory_module AS questionnaire_mandatory_module,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY s.id, s.content_temp_id, s.que_temp_id, ps.patient_id, s.template_type 
+                        ORDER BY ps.created_at DESC
+                    ) AS rn
+                FROM ren_core.scheduler s
+                JOIN patients.patient_surgery ps 
+                    ON s.day_before_surgery = (ps.surgery_date::DATE - CURRENT_DATE)
+                JOIN patients.patient_new p 
+                    ON p.pid::BIGINT = ps.patient_id::BIGINT
+                LEFT JOIN ren_core.content_templates ct 
+                    ON s.content_temp_id = ct.id
+                LEFT JOIN ren_core.questionnaire_templates qt 
+                    ON s.que_temp_id = qt.id 
+                    AND ps.surgery_id::BIGINT = qt.surgery::BIGINT
+                WHERE 
+                    s.status = 1
+                    AND s.day_before_surgery IS NOT NULL
+                    AND ps.surgery_date IS NOT NULL
+                    AND ps.surgery_id IS NOT NULL
+                    AND (
+                        (ps.surgery_date::DATE - p.enrollment_consent_timestamp::DATE) BETWEEN 3 AND 14
+                        OR (ps.surgery_date::DATE - ps.created_at::DATE) BETWEEN 3 AND 14
+                    )
+                    AND (
+                        (s.template_type = 'CT' AND ct.mandatory_module = 1)
+                        OR (s.template_type = 'DT' AND qt.mandatory_module = 1)
+                    )
+                    AND ps.patient_id = $patient_id
+            )
+            SELECT *
+            FROM ranked_data
+            WHERE rn = 1
+            ORDER BY scheduler_id;
+        ");
+
+        foreach ($dataList as $data) {
+            $patient = Patients::where('pid', $data->patient_id)->where('status', 1)->first();
+
+            if (!$patient) {
+                Log::error("Patient not found or inactive: {$data->patient_id}");
+                continue;
+            }
+
+            if ($patient->text_consent != 1 || $patient->enrollment_consent != 1) {
+                Log::info("Consent not given by patient: {$data->patient_id}");
+                continue;
+            }
+
+            $patientName = trim("{$patient->fname} {$patient->lname} {$patient->suffix}");
+            $mobile = $patient->mob ?? null;
+            $countryCode = $patient->country_code ?? '+91';
+            $baseURL = url('/');
+            $messageParts = [];
+
+            // === 0 = Content Only ===
+            if ($data->template_type == 0 || $data->template_type == 2) {
+                if (!empty($data->content_temp_id)) {
+                    $template = DB::table('ren_core.content_templates')
+                        ->where('id', $data->content_temp_id)
+                        ->select('content', 'file_upload_path')
+                        ->first();
+
+                    if ($template) {
+                        $content = json_decode($template->content, true);
+                        $text = strip_tags($content['message'] ?? '');
+                        $text = str_replace('&nbsp;', ' ', $text);
+                        $text = str_replace('[patient_name]', $patientName, $text);
+
+                        if (!empty($template->file_upload_path)) {
+                            $text .= "\nFile: {$baseURL}/uploaded-doc-file/{$template->file_upload_path}";
+                        }
+
+                        $messageParts[] = "📝 Content Module:\n" . $text;
+                    }
+                }
+            }
+
+            // === 1 = Questionnaire Only ===
+            if (($data->template_type == 1 || $data->template_type == 2) && !empty($data->que_temp_id)) {
+                $questionnaire = DB::selectOne("
+                    SELECT qt.id as question_id
+                    FROM ren_core.questionnaire_templates qt
+                    JOIN patients.patient_surgery ps ON ps.patient_id = ?
+                    WHERE qt.id = ?
+                    AND qt.status = 1
+                    AND ps.status = 1
+                    AND ps.surgery_id = qt.surgery
+                    AND DATE(ps.surgery_date) > CURRENT_DATE
+                    ORDER BY ps.surgery_date ASC
+                    LIMIT 1
+                ", [$data->patient_id, $data->que_temp_id]);
+
+                if ($questionnaire) {
+                    $url = "{$baseURL}/questionnaire/{$data->patient_id}/{$questionnaire->question_id}";
+                    $messageParts[] = "📋 Questionnaire:\nPlease complete this at: $url";
+                } else {
+                    Log::warning("No questionnaire mapped for surgery or expired: {$data->patient_id}");
+                }
+            }
+
+            // === Final Message ===
+            if (empty($messageParts)) {
+                Log::info("No message generated for patient: {$data->patient_id}");
+                continue;
+            }
+
+            if (!empty($countryCode) && !empty($mobile)) {
+                $receiverNumber = $countryCode . $mobile;
+                $finalMessage = implode("\n\n", $messageParts);
+
+                $msg = sendTextMessage($receiverNumber, $finalMessage, $data->patient_id, 8, 0);
+                Log::info("mandatoryModulesData Message sent", ['message' => $msg, 'patientId' => $data->patient_id]);
+            } else {
+                Log::info("Missing contact info for patient: {$data->patient_id}");
+            }
+        }
+    }
+
 }
