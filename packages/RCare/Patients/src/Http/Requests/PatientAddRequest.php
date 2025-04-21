@@ -46,9 +46,11 @@ class PatientAddRequest extends FormRequest
 
             // "email" => "nullable|max:255|unique:patients.patient_new,email",
             'email' => [
-                    'required',
-                    Rule::unique('patients.patient_new', 'email'),
+                'required',
+                Rule::unique('patients.patient_new', 'email'),
+                'regex:/^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.(com|net|org|edu|gov|co\.uk|in)$/',
             ],
+
             "gender" => "required|gender",
             
             // Date of birth validation

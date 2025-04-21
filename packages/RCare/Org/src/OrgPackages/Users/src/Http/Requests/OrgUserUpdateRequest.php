@@ -28,10 +28,16 @@ class OrgUserUpdateRequest extends FormRequest
                 'f_name'                => 'required|alpha_spaces|max:50',
                 'l_name'                => 'required|alpha_spaces|max:50',
                 // 'email'                 => 'required|email:rfc,dns|unique:ren_core.users,email,'.$request->id,
+                // 'email' => [
+                //     'required',
+                //     // 'email:rfc,dns',
+                //     Rule::unique('ren_core.users', 'email')->ignore($request->id, 'id'), // Exclude the current record from the unique check
+                // ],
                 'email' => [
                     'required',
                     // 'email:rfc,dns',
                     Rule::unique('ren_core.users', 'email')->ignore($request->id, 'id'), // Exclude the current record from the unique check
+                    'regex:/^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.(com|net|org|edu|gov|co\.uk|in)$/',
                 ],
                 // 'role'                  => 'required|integer',
                 // 'report_to'             => 'required|integer',

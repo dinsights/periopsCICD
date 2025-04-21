@@ -49,7 +49,6 @@ class OrgServiceProvider extends ServiceProvider
         
         // $this->app->register('RCare\Org\OrgPackages\PartnerApiDetails\src\Providers\PartnerApiDetailsServiceProvider');
         $this->app->register('RCare\Org\OrgPackages\DomainFeatures\src\Providers\DomainFeaturesServiceProvider');
-        
     }
 
     /**

@@ -2321,6 +2321,52 @@ var updateStageCodeList = function (stageId, selectElement, selectedStageCodes =
     });
 };
 
+
+var updatePhysicianList = function (practiceId, selectElement, selectedPractice = null) {
+    selectElement.html($("<option>").html("Select Step"));
+    if (!practiceId) {
+        return;
+    }
+    axios({
+        method: "GET",
+        url: `/org/ajax/practiceprovider/${practiceId}/practicewiseprovider`,
+    }).then(function (response) {
+        $("<option>").val("0").html("None").appendTo(selectElement);
+        Object.values(response.data).forEach(function (provider) {
+            $("<option>").val(provider.id).html(provider.description).appendTo(selectElement);
+        });
+        if (selectedPractice) {
+            selectElement.val(selectedPractice);
+        }
+    }).catch(function (error) {
+        console.error(error, error.response);
+    });
+};
+
+
+
+var updateSurgeryList = function (practiceId, selectElement, selectedPractice = null) {
+    selectElement.html($("<option>").html("Select Step"));
+    if (!practiceId) {
+        return;
+    }
+    axios({
+        method: "GET",
+        url: `/org/ajax/surgery/${practiceId}/providerwisesurgery`,
+    }).then(function (response) {
+        $("<option>").val("0").html("None").appendTo(selectElement);
+        Object.values(response.data).forEach(function (provider) {
+            $("<option>").val(provider.id).html(provider.description).appendTo(selectElement);
+        });
+        if (selectedPractice) {
+            selectElement.val(selectedPractice);
+        }
+    }).catch(function (error) {
+        console.error(error, error.response);
+    });
+};
+
+
 var updateTemplateList = function (moduleId, stepId, type, selectElement) {
     $("#template-list").html("");
     axios({
@@ -4646,6 +4692,8 @@ window.util = {
     stepWizard: stepWizard,
     stepWizardHorizontal: stepWizardHorizontal,
     updateSubModuleList: updateSubModuleList,
+    updatePhysicianList: updatePhysicianList,
+    updateSurgeryList: updateSurgeryList,
     updateStageList: updateStageList,
     updateStageCodeList: updateStageCodeList,
     getToDoListData: getToDoListData,

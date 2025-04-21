@@ -55,6 +55,7 @@ class PatientUpdateRequest extends FormRequest
                     'required',
                     // 'email:rfc,dns',
                     Rule::unique('patients.patient_new', 'email')->ignore($patientId, 'pid'), // Exclude the current record from the unique check
+                    'regex:/^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.(com|net|org|edu|gov|co\.uk|in)$/',
                 ],
             "gender" => "required|gender",
             

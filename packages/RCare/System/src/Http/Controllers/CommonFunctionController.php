@@ -18,6 +18,7 @@ use RCare\Patients\Models\PatientHealthServices;
 use RCare\Patients\Models\PatientHealthData;
 use RCare\Patients\Models\PatientImaging;
 use RCare\Patients\Models\PatientServices;
+use RCare\Patients\Models\PatientQuestionnaire;
 use RCare\Ccm\Models\EmrMonthlySummary;
 use RCare\Ccm\Models\CallWrap;
 use Illuminate\Support\Facades\Log;
@@ -259,6 +260,51 @@ class CommonFunctionController extends Controller
         return $last_time_spend;
     }
     //recode message
+
+    // public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text, $template_id=null, $textInToken=null)
+    // {
+    //     $checkdata =  PatientQuestionnaire::where('patient_id', $patient_id)
+    //     ->where('token', $textInToken)->where('template_id', $template_id)->exists();
+    //     // dd($checkdata);
+    //     $data = array(
+    //         "message_id" => sanitizeVariable($sid),
+    //         "patient_id" => sanitizeVariable($patient_id),
+    //         "module_id" => sanitizeVariable($module_id),
+    //         "stage_id" => sanitizeVariable($stage_id),
+    //         "from_phone" => sanitizeVariable($from),
+    //         "to_phone" => sanitizeVariable($to),
+    //         "status" => sanitizeVariable($status),
+    //         "message_date" => Carbon::now(),
+    //         "message" => $text,
+    //         "created_by"  => session()->get('userid'),
+    //         "updated_by" => session()->get('userid')
+    //     );
+
+    //     $data1 = array(
+    //         "patient_id" => sanitizeVariable($patient_id),
+    //         'questionnaire' => '',
+    //         'token' => sanitizeVariable($textInToken),
+    //         'template_id' =>sanitizeVariable($template_id) ,
+    //         'submit_status' => 0
+    //         // "updated_by" => session()->get('userid')
+    //     );
+
+    //     if ($checkdata) {
+    //         // $update = MessageLog::where('patient_id',sanitizeVariable($patient_id))->update($data);
+            
+    //         $data1["updated_by"] = session()->get('userid');
+    //         $update = PatientQuestionnaire::where('patient_id',$patient_id)
+    //         ->where('token', $textInToken)->where('template_id',$template_id)
+    //         ->update($data1);
+    //     }else{
+    //         $data1["created_by"] = session()->get('userid');
+    //         $data1["updated_by"] = session()->get('userid');
+            
+    //         $insert = PatientQuestionnaire::create($data1);
+    //     }
+    //     // dd($abc);
+    //     $insert = MessageLog::create($data);
+    // }
 
     public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text)
     {
@@ -1270,5 +1316,34 @@ class CommonFunctionController extends Controller
         // $countArray['othercount']   = $othercount;
 
         // return $countArray;
+    }
+
+    public static function encodeTokenForQuestionnaireURL($patient_id, $template_id) {
+        $textInToken  = bin2hex(random_bytes(8));
+        $token        = "patient_id=$patient_id&template_id=$template_id&token=$textInToken";
+        $encodedToken = base64_encode($token);
+        return $encodedToken;
+    }
+
+    public static function decodeTokenFromQuestionnaireURL($encodedToken){
+        $decodedToken = base64_decode($encodedToken);
+        return $decodedToken;
+    }
+
+    public static function saveTokenWithPatientIdAndTemplateId($token) {
+        if(!$token){
+            return;
+        }
+        $decodeData = self::decodeTokenFromQuestionnaireURL($token);
+        parse_str($decodeData, $params);
+        $patientId  = $params['patient_id'] ?? null;
+        $templateId = $params['template_id'] ?? null;
+        $token      = $params['token'] ?? null;
+        $data = [
+            'patient_id'  => $patientId,
+            'template_id' => $templateId,
+            'token'       => $token
+        ];
+        $save = PatientQuestionnaire::create($data);
     }
 }

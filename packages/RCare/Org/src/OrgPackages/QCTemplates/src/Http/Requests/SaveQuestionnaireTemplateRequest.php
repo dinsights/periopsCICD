@@ -26,6 +26,7 @@ class SaveQuestionnaireTemplateRequest extends FormRequest
                 'content_title'              => 'required',//|min:3|regex:/^[a-zA-Z-]*$/', 
                 'template_type'              => 'required|integer', 
                 'module'                     => 'required|integer', 
+                'content'                    => 'nullable|string|max:250',
                 'sub_module'                 => 'required|integer', 
                 // 'stages'                     => 'required',
                 'question.q.*.questionTitle' => 'required',
