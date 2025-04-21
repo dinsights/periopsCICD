@@ -75,6 +75,7 @@ class DomainFeaturesController extends Controller{
             'instance'          => sanitizeVariable($request->instance),
             'updated_by'        => session()->get('userid'),
             'created_by'        => session()->get('userid'),
+            'reminder'          => sanitizeVariable($request->reminder_frequency),
         );
         $dataExist  = DomainFeatures::where('id', $id)->exists();
         $domain = DomainFeatures::find($id);

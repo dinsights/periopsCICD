@@ -38,7 +38,8 @@ class DomainFeatures extends Model
         'block_time', 
         'instance',
         'logo',
-        'rpm_messages'
+        'rpm_messages',
+        'reminder',
     ];
     
     public function users()
