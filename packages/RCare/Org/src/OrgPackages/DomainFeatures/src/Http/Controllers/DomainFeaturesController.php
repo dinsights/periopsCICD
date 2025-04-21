@@ -3,6 +3,7 @@ namespace RCare\Org\OrgPackages\DomainFeatures\src\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use RCare\Org\OrgPackages\DomainFeatures\src\Http\Requests\DomainFeaturesAddRequest;
+use RCare\Org\OrgPackages\DomainFeatures\src\Http\Requests\ImageaddRequest;
 use RCare\Org\OrgPackages\DomainFeatures\src\Models\DomainFeatures;
 use DataTables;
 use Session;
@@ -56,55 +57,98 @@ class DomainFeaturesController extends Controller{
         }
         return view('DomainFeatures::domain-feature-list');
     }
-    public function createDomainFeatures(DomainFeaturesAddRequest $request) { //dd($request);
-        $id = sanitizeVariable($request->id); 
-        $data = array(
-            'url'               => sanitizeVariable($request->url),
-            'features'          => sanitizeVariable($request->features),
-            'password_attempts' => sanitizeVariable($request->password_attempts),
-            'digit_in_otp'      => sanitizeVariable($request->digit_in_otp),
-            'otp_max_attempts'  => sanitizeVariable($request->otp_max_attempts),
-            'otp_text'          => sanitizeVariable($request->otp_text),
-            'otp_email'         => sanitizeVariable($request->otp_email),
-            'no_of_days'        => sanitizeVariable($request->no_of_days),
-            'status'            => '1',
-            'session_timeout'   => sanitizeVariable($request->session_timeout),
-            'logoutpoptime'     => sanitizeVariable($request->logoutpoptime),
-            'idle_time_redirect'=> sanitizeVariable($request->idle_time_redirect),
-            'block_time'        => sanitizeVariable($request->block_time),
-            'instance'          => sanitizeVariable($request->instance),
-            'updated_by'        => session()->get('userid'),
-            'created_by'        => session()->get('userid'),
-        );
-        $dataExist  = DomainFeatures::where('id', $id)->exists();
-        $domain = DomainFeatures::find($id);
-        $urlId = $domain->id;
-        
-        if ($dataExist == true) { 
+    // public function createDomainFeatures(DomainFeaturesAddRequest $request) { //dd($request);
+    //     $id = sanitizeVariable($request->id); 
+    //     $data = array(
+    //         'url'               => sanitizeVariable($request->url),
+    //         'features'          => sanitizeVariable($request->features),
+    //         'password_attempts' => sanitizeVariable($request->password_attempts),
+    //         'digit_in_otp'      => sanitizeVariable($request->digit_in_otp),
+    //         'otp_max_attempts'  => sanitizeVariable($request->otp_max_attempts),
+    //         'otp_text'          => sanitizeVariable($request->otp_text),
+    //         'otp_email'         => sanitizeVariable($request->otp_email),
+    //         'no_of_days'        => sanitizeVariable($request->no_of_days),
+    //         'status'            => '1',
+    //         'session_timeout'   => sanitizeVariable($request->session_timeout),
+    //         'logoutpoptime'     => sanitizeVariable($request->logoutpoptime),
+    //         'idle_time_redirect'=> sanitizeVariable($request->idle_time_redirect),
+    //         'block_time'        => sanitizeVariable($request->block_time),
+    //         'instance'          => sanitizeVariable($request->instance),
+    //         'business_start_time'=> sanitizeVariable($request->business_start_time),
+    //         'business_end_time' => sanitizeVariable($request->business_end_time),
+    //         'updated_by'        => session()->get('userid'),
+    //         'created_by'        => session()->get('userid'),
+    //     );
+    //     $dataExist  = DomainFeatures::where('id', $id)->exists();
+    //     // $domain = DomainFeatures::find($id);
+    //     // $urlId = $domain->id;
+    //     // dd($dataExist);
+    //     if ($dataExist === true) { 
 
-            $img_path=sanitizeVariable($request->image_path);
-            if($img_path!=' '){
-                $domainlogo = public_path("images/usersRcare/{$domain->logo}"); // get previous image from folder
-                    if (File::exists($domainlogo)) { // unlink or remove previous image from folder
-                            File::delete($domainlogo);
-                    }
-              $img_path1 = sanitizeVariable($request->image_path);
+    //         $img_path=sanitizeVariable($request->image_path);
+    //         if($img_path!=' '){
+    //             $domainlogo = public_path("images/usersRcare/{$domain->logo}"); // get previous image from folder
+    //                 if (File::exists($domainlogo)) { // unlink or remove previous image from folder
+    //                         File::delete($domainlogo);
+    //                 }
+    //           $img_path1 = sanitizeVariable($request->image_path);
              
-            }else{
-                $img_path1 = sanitizeVariable($request->input('hidden_domain_logo'));   
-            }
+    //         }else{
+    //             $img_path1 = sanitizeVariable($request->input('hidden_domain_logo'));   
+    //         }
 
 
-            $data['logo']  = $img_path1;
-            $data['updated_by']= session()->get('userid'); 
-            $update_query = DomainFeatures::where('id',$id)->orderBy('id', 'desc')->first()->update($data);
-        } else { 
-            $data['logo']  = sanitizeVariable($request->image_path);
-            $data['created_by']= session()->get('userid'); 
-            $data['updated_by']= session()->get('userid'); 
-            $insert_query = DomainFeatures::create($data);
-            // dd($insert_query);
-        }
+    //         $data['logo']  = $img_path1;
+    //         $data['updated_by']= session()->get('userid'); 
+    //         $update_query = DomainFeatures::where('id',$id)->orderBy('id', 'desc')->first()->update($data);
+    //     } else { 
+    //         $data['logo']  = sanitizeVariable($request->image_path);
+    //         $data['created_by']= session()->get('userid'); 
+    //         $data['updated_by']= session()->get('userid'); 
+    //         $insert_query = DomainFeatures::create($data);
+    //         // dd($insert_query);
+    //     }
+    // }
+
+    public function createDomainFeatures(DomainFeaturesAddRequest $request)
+    {
+        // Sanitize input data
+        $data = [
+            'url'                 => sanitizeVariable($request->url),
+            'features'            => sanitizeVariable($request->features),
+            'password_attempts'   => sanitizeVariable($request->password_attempts),
+            'digit_in_otp'        => sanitizeVariable($request->digit_in_otp),
+            'otp_max_attempts'    => sanitizeVariable($request->otp_max_attempts),
+            'otp_text'            => sanitizeVariable($request->otp_text),
+            'otp_email'           => sanitizeVariable($request->otp_email),
+            'no_of_days'          => sanitizeVariable($request->no_of_days),
+            'status'              => '1', 
+            'session_timeout'     => sanitizeVariable($request->session_timeout),
+            'logoutpoptime'       => sanitizeVariable($request->logoutpoptime),
+            'idle_time_redirect'  => sanitizeVariable($request->idle_time_redirect),
+            'block_time'          => sanitizeVariable($request->block_time),
+            'instance'            => sanitizeVariable($request->instance),
+            'business_start_time' => sanitizeVariable($request->business_start_time),
+            'business_end_time'   => sanitizeVariable($request->business_end_time),
+            'updated_by'          => session()->get('userid'),
+            'created_by'          => session()->get('userid'),
+        ];
+
+        // Handle the logo image
+        // if ($request->hasFile('image_path')) {
+        //     $image = $request->file('image_path');
+        //     $img_path1 = $image->store('images/usersRcare', 'public');
+        //     $data['logo'] = $img_path1;
+        // } else {
+        //     $data['logo'] = sanitizeVariable($request->input('hidden_domain_logo'));
+        // }
+
+        // Use updateOrCreate to insert or update the record
+        DomainFeatures::updateOrCreate(
+            // ['url' => $data['url']], // Search criteria
+            ['id' => $request->id], // Use ID to check existing record // added on 4th april 2025
+            $data                    // Data to update or insert
+        );
     }
 
     //     public function populate(Request $request)
@@ -155,4 +199,14 @@ class DomainFeaturesController extends Controller{
         return view('DomainFeatures::domain-feature-list'); 
         }
     
+        public function getBusinessHours(Request $request)
+        {
+            try {
+                $host = $request->getHost();
+                $businessHours = DomainFeatures::where('url', 'like', "%{$host}%")->select('business_start_time','business_end_time')->first();
+                return response()->json($businessHours);
+            } catch (\Exception $e) {
+                return response()->json(['error' => 'Failed to retrieve business hours'], 500);
+            }
+        }
 }
