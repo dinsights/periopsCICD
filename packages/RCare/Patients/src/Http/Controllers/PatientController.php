@@ -471,20 +471,33 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     // }
 
     public function withoutLoginQuestionnaire(Request $request) {
-        $token1 = $request->route('token');
-        $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
-        parse_str($decodeData, $params);
-        $patient_id  = $params['patient_id'] ?? null;
-        $temp_id     = $params['template_id'] ?? null;
-        $token       = $params['token'] ?? null;
+        $id      = $request->route('id');
+        $temp_id = $request->route('temp_id');
+        $token1  = $request->route('token');
     
-        $existingRecord = DB::table('patients.patient_questionnaire') // Assuming your table name
-                            ->where('patient_id', $patient_id)
-                            ->where('template_id', $temp_id)
-                            ->where('token', $token)
-                            ->where('submit_status', 0)
-                            ->first();
-    
+        if ($id && $temp_id) {
+            // URL pattern: /questionnaire/{id}/{temp_id}
+            $patient_id = $id;
+            $temp_id = $temp_id;
+            $token = null; // or generate/lookup token if needed
+        } elseif ($token1) {
+            // URL pattern: /questionnaire/{token}
+            $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
+            parse_str($decodeData, $params);
+            $patient_id  = $params['patient_id'] ?? null;
+            $temp_id     = $params['template_id'] ?? null;
+            $token       = $params['token'] ?? null;
+        }
+
+        $existingRecord = DB::table('patients.patient_questionnaire')
+            ->where('patient_id', $patient_id)
+            ->where('template_id', $temp_id)
+            ->when($token, function ($query, $token) {
+                return $query->where('token', $token);
+            })
+            ->where('submit_status', 0)
+            ->first();
+
         if ($existingRecord) {
             $patient_surgery = DB::table('patients.patient_surgery as ps')
                 ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
@@ -536,7 +549,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 s.name AS surgery_name, ps1.surgery_date, 
                 p.enrollment_consent, p.text_consent
             FROM patients.patient_new AS p
-            LEFT JOIN (
+             LEFT JOIN (
    SELECT DISTINCT ON (patient_id)
             patient_id, surgery_id, surgery_date
         FROM patients.patient_surgery
@@ -582,7 +595,6 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             if ($que_status != 'null') {
                 $qry .= " AND p.que_status = $que_status";
             }
-
             // Group by clause
             $qry .= "ORDER BY p.id DESC";
 

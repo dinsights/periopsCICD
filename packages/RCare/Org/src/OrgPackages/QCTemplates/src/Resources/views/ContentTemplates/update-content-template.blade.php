@@ -212,7 +212,6 @@
             formData.append("provider_id", selectedProvider);
             formData.append("surgery_id", selectedSurgery);
 
-            
             // Handle file upload
             var pdfFile = $('#pdf_file')[0].files[0]; // Assuming you have an input field with id `pdf_file`
             if (pdfFile) {
@@ -355,12 +354,14 @@
             });
         }).promise();  
     }
-    function fetchSurgery(selectedProvider) {
+    function fetchSurgery(selectedPractices,selectedProvider) {
         return new $.Deferred(function(defer) {
+
             $.ajax({
                 url: "{{ url('/org/get-providers-surgery') }}",
                 type: "POST",
                 data: {
+                    practice_ids: selectedPractices,
                     provider_ids: selectedProvider,
                     _token: "{{ csrf_token() }}",
                 },
@@ -404,12 +405,16 @@
         var selectedProvider = <?php echo json_encode($physician); ?>;
         var selectedSurgery = <?php echo json_encode($surgery); ?>;
 
+        console.log("selectedPractices",selectedPractices);
+            console.log("selectedProvider",selectedProvider);
+            console.log("selectedSurgery",selectedSurgery);
         // console.log("Selected Practices:", selectedPractices);
         // console.log("Selected Provider:", selectedProvider);
         // console.log("Selected Surgery:", selectedSurgery);
         
         $("#practices").val(selectedPractices).trigger('change').select2();
-
+        $("#provider").val(selectedProvider).trigger('change').select2();
+        $("#surgery_name").val(selectedSurgery).trigger('change').select2();
         // Fetch providers first, then fetch surgeries after
         if (selectedPractices && selectedPractices.length > 0) {
             fetchProviders(selectedPractices).then(function() {
@@ -475,20 +480,30 @@
 
         $('#practices').on('change', function () {
             var selectedPractices = $(this).val(); 
+            var selectedProvider = $('#provider').val(); 
             if (selectedPractices.length > 0) {
-                fetchProviders(selectedPractices).then(function() {
+                fetchProviders(selectedPractices,selectedProvider).then(function() {
                     console.log("Providers fetched successfully.");
                 }).catch(function(error) {
                     console.error("Error fetching providers:", error);
+                });
+                fetchSurgery(selectedPractices,selectedProvider).then(function() {
+                    console.log("Surgeries fetched successfully.");
+                    // $("#surgery_name").val(null).trigger('change');
+                    $("#surgery_name").val(selectedSurgery).trigger('change');  
+
+                }).catch(function(error) {
+                    console.error("Error fetching surgeries:", error);
                 });
             }
         });
 
         $('#provider').on('change', function () {
+            var selectedPractices = $('#practices').val();
             var selectedProvider = $(this).val(); 
             console.log("Selected Provider:", selectedProvider);  
             if (selectedProvider && selectedProvider.length > 0) {
-                fetchSurgery(selectedProvider).then(function() {
+                fetchSurgery(selectedPractices,selectedProvider).then(function() {
                     console.log("Surgeries fetched successfully.");
                     // $("#surgery_name").val(null).trigger('change');
                     $("#surgery_name").val(selectedSurgery).trigger('change');  
