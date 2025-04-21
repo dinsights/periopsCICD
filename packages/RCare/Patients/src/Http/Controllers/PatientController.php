@@ -12,10 +12,9 @@ use RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory;
 use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers;
-
 use RCare\Org\OrgPackages\Practices\src\Models\Practices;
-use RCare\System\Http\Controllers\CommonFunctionController;
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
+use RCare\System\Http\Controllers\CommonFunctionController;
 use RCare\Patients\Models\Patients; 
 use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
@@ -268,13 +267,15 @@ class PatientController extends Controller
         $row->save();
     }  
     public function savePatientEnrollmentConsent(Request $request){ 
-    $patient_id   = sanitizeVariable($request->route('id'));
-       DB::beginTransaction();
+        $patient_id   = sanitizeVariable($request->route('id'));
+        DB::beginTransaction();
         try {
                 $enrollment_consent = array(
-                    'enrollment_consent' => 1
+                    'enrollment_consent'           => 1,
+                    'enrollment_consent_timestamp' => Carbon::now()
                 );
                 Patients::where('pid',$patient_id)->update($enrollment_consent);
+                CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id);
             DB::commit();
             return response(['patient_id' =>$patient_id]);
         } catch (\Exception $ex) {
@@ -729,6 +730,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             }
  
             foreach ($surgery_ids as $key => $surgery_id) {
+                CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id,$surgery_id);
                 $surgery_date = $surgery_dates[$key] ? $surgery_dates[$key] . ' 00:00:00' : null;
 
                 // If `$hidden_edit_surgery_id` is present, update the first surgery record
@@ -810,7 +812,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                     $newlyAdded = true;
                 }
             }
-
+            // CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id);
             DB::commit();
 
             // Return a message based on duplicates and new entries
@@ -1051,37 +1053,37 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
  
  
     public function savepatientRegistration(PatientAddRequest $request) { //
-    if(session()->get('role')!=2){ 
-        $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
-        $practice_id = sanitizeVariable($request->practice_id);
-    }else{ 
-        $provider_id = session()->get('userid');
-        $get_phy_prac = Providers::where('physician_id',$provider_id)->get();  
-        $provider_id = $get_phy_prac[0]->physician_id;
-        $practice_id = $get_phy_prac[0]->practice_id;
-    }
-    $get_practice_name =  Practices::where('id',$practice_id)->get();
-    
-    $fname =  sanitizeVariable($request->fname);
-    $lname =  sanitizeVariable($request->lname);
-    $mname =  sanitizeVariable($request->mname);
-    $suffix = sanitizeVariable($request->suffix);
-    $gender = sanitizeVariable($request->gender);
-    $email =  sanitizeVariable($request->email);
-    $dob =  sanitizeVariable($request->dob);
-    $mob =  sanitizeVariable($request->mob);
-    $city =  sanitizeVariable($request->city);
-    $state =  sanitizeVariable($request->state); 
-    $address =  sanitizeVariable($request->address);
-    $zipcode =  sanitizeVariable($request->zipcode);
-    $country_code = sanitizeVariable($request->country_code);
-    $data     = DB::select("SELECT patients.generate_patient_uid('" . $fname . "' , '" . $dob . "', '" . $lname . "') AS id");
-    $uid      = $data[0]->id; 
-    $patient_id = $uid;
-    $surgery_id = sanitizeVariable($request->surgery_id);
-    $surgery_date = sanitizeVariable($request->surgery_date);
-    DB::beginTransaction();
-    try{
+        if(session()->get('role')!=2){ 
+            $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
+            $practice_id = sanitizeVariable($request->practice_id);
+        }else{ 
+            $provider_id = session()->get('userid');
+            $get_phy_prac = Providers::where('physician_id',$provider_id)->get();  
+            $provider_id = $get_phy_prac[0]->physician_id;
+            $practice_id = $get_phy_prac[0]->practice_id;
+        }
+        $get_practice_name =  Practices::where('id',$practice_id)->get();
+        
+        $fname =  sanitizeVariable($request->fname);
+        $lname =  sanitizeVariable($request->lname);
+        $mname =  sanitizeVariable($request->mname);
+        $suffix = sanitizeVariable($request->suffix);
+        $gender = sanitizeVariable($request->gender);
+        $email =  sanitizeVariable($request->email);
+        $dob =  sanitizeVariable($request->dob);
+        $mob =  sanitizeVariable($request->mob);
+        $city =  sanitizeVariable($request->city);
+        $state =  sanitizeVariable($request->state); 
+        $address =  sanitizeVariable($request->address);
+        $zipcode =  sanitizeVariable($request->zipcode);
+        $country_code = sanitizeVariable($request->country_code);
+        $data     = DB::select("SELECT patients.generate_patient_uid('" . $fname . "' , '" . $dob . "', '" . $lname . "') AS id");
+        $uid      = $data[0]->id; 
+        $patient_id = $uid;
+        $surgery_id = sanitizeVariable($request->surgery_id);
+        $surgery_date = sanitizeVariable($request->surgery_date);
+        DB::beginTransaction();
+        try{
             $patient_data = array(
                 'fname'                      => $fname, 
                 'mname'                      => $mname,
