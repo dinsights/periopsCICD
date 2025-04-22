@@ -4583,23 +4583,23 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                     }
                     $insert_query = QuestionnaireTemplatesUsageHistory::create($data);
 
-                    if ($insert_query && $token) { // Check if insert was successful
-                        $checkdata = PatientQuestionnaire::where('patient_id', $patient_id)
-                            ->where('token', $token)
-                            ->where('template_id', $template_id)
-                            ->exists();
+                    // if ($insert_query && $token) { // Check if insert was successful
+                    //     $checkdata = PatientQuestionnaire::where('patient_id', $patient_id)
+                    //         ->where('token', $token)
+                    //         ->where('template_id', $template_id)
+                    //         ->exists();
                     
-                        if ($checkdata) {
-                            $data1 = [  // Define $data1 before using it
-                                "submit_status" => 1
-                            ];
+                    //     if ($checkdata) {
+                    //         $data1 = [  // Define $data1 before using it
+                    //             "submit_status" => 1
+                    //         ];
                     
-                            PatientQuestionnaire::where('patient_id', $patient_id)
-                                ->where('token', $token)
-                                ->where('template_id', $template_id)
-                                ->update($data1);
-                        }
-                    }
+                    //         PatientQuestionnaire::where('patient_id', $patient_id)
+                    //             ->where('token', $token)
+                    //             ->where('template_id', $template_id)
+                    //             ->update($data1);
+                    //     }
+                    // }
                     
                 }
             }
