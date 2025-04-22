@@ -609,17 +609,13 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 s.name AS surgery_name, ps1.surgery_date, 
                 p.enrollment_consent, p.text_consent
             FROM patients.patient_new AS p
-            LEFT JOIN (
-                SELECT ps.patient_id, ps.surgery_id, ps.surgery_date
-                FROM patients.patient_surgery ps
-                WHERE ps.surgery_date = (
-                    SELECT MIN(ps2.surgery_date)
-                    FROM patients.patient_surgery ps2
-                    WHERE ps2.patient_id = ps.patient_id
-                    AND ps2.surgery_date > NOW() 
-                    AND ps2.status = 1
-                )
-            ) AS ps1 ON ps1.patient_id = p.pid
+           LEFT JOIN (
+   SELECT DISTINCT ON (patient_id)
+            patient_id, surgery_id, surgery_date
+        FROM patients.patient_surgery
+        WHERE surgery_date > NOW() AND status = 1
+        ORDER BY patient_id, surgery_date ASC, surgery_id ASC 
+) AS ps1 ON ps1.patient_id = p.pid
             LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
             LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
             LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
