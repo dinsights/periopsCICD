@@ -4583,23 +4583,23 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                     }
                     $insert_query = QuestionnaireTemplatesUsageHistory::create($data);
 
-                    if ($insert_query && $token) { // Check if insert was successful
-                        $checkdata = PatientQuestionnaire::where('patient_id', $patient_id)
-                            ->where('token', $token)
-                            ->where('template_id', $template_id)
-                            ->exists();
+                    // if ($insert_query && $token) { // Check if insert was successful
+                    //     $checkdata = PatientQuestionnaire::where('patient_id', $patient_id)
+                    //         ->where('token', $token)
+                    //         ->where('template_id', $template_id)
+                    //         ->exists();
                     
-                        if ($checkdata) {
-                            $data1 = [  // Define $data1 before using it
-                                "submit_status" => 1
-                            ];
+                    //     if ($checkdata) {
+                    //         $data1 = [  // Define $data1 before using it
+                    //             "submit_status" => 1
+                    //         ];
                     
-                            PatientQuestionnaire::where('patient_id', $patient_id)
-                                ->where('token', $token)
-                                ->where('template_id', $template_id)
-                                ->update($data1);
-                        }
-                    }
+                    //         PatientQuestionnaire::where('patient_id', $patient_id)
+                    //             ->where('token', $token)
+                    //             ->where('template_id', $template_id)
+                    //             ->update($data1);
+                    //     }
+                    // }
                     
                 }
             }
@@ -4774,19 +4774,27 @@ order by sequence , sub_sequence, question_sequence, question_sub_sequence)
                 $module_id    = sanitizeVariable($moduleid[$key]);
                 $component_id = sanitizeVariable($componentid[$key]);
                 
-                if ($insert_query && $token) { // Check if insert was successful
+                // if ($insert_query && $token) { // Check if insert was successful
+                if ($insert_query) { 
                     $checkdata = PatientQuestionnaire::where('patient_id', $patient_id)
-                        ->where('token', $token)
+                    
+                        ->when($token, function ($query, $token) {
+                            return $query->where('token', $token);
+                        })
+                        // ->where('token', $token)
                         ->where('template_id', $template_id)
+                        ->whereNot('submit_status',1)
                         ->exists();
-                    // dd($template_id);
                     if ($checkdata) {
                         $data1 = [  // Define $data1 before using it
                             "submit_status" => 1
                         ];
                 
                         PatientQuestionnaire::where('patient_id', $patient_id)
-                            ->where('token', $token)
+                            // ->where('token', $token)
+                            ->when($token, function ($query, $token) {
+                                return $query->where('token', $token);
+                            })
                             ->where('template_id', $template_id)
                             ->update($data1);
                     }
