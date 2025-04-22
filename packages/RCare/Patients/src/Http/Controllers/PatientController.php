@@ -479,7 +479,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             // URL pattern: /questionnaire/{id}/{temp_id}
             $patient_id = $id;
             $temp_id = $temp_id;
-            $token = null; // or generate/lookup token if needed
+            $token = null;
         } elseif ($token1) {
             // URL pattern: /questionnaire/{token}
             $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
@@ -488,38 +488,40 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             $temp_id     = $params['template_id'] ?? null;
             $token       = $params['token'] ?? null;
         }
-
-        $existingRecord = DB::table('patients.patient_questionnaire')
-            ->where('patient_id', $patient_id)
-            ->where('template_id', $temp_id)
-            ->when($token, function ($query, $token) {
-                return $query->where('token', $token);
-            })
-            ->where('submit_status', 0)
-            ->first();
-
-        if ($existingRecord) {
-            $patient_surgery = DB::table('patients.patient_surgery as ps')
-                ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
-                ->where('ps.patient_id', $patient_id)
-                ->whereDate('ps.surgery_date', '>', DB::raw('CURRENT_DATE'))
-                ->where('ps.status', 1)
-                ->select('ps.id', 's.name', 'ps.surgery_date')
-                ->orderBy('ps.surgery_date', 'asc')
-                ->limit(1)
+        if (!empty($patient_id) && !empty($temp_id)) {
+            $existingRecord = DB::table('patients.patient_questionnaire')
+                ->where('patient_id', $patient_id)
+                ->where('template_id', $temp_id)
+                ->when($token, function ($query, $token) {
+                    return $query->where('token', $token);
+                })
+                ->where('submit_status', 0)
                 ->first();
-            $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
 
-           $providers_name = 'No Provider Assigned'; 
-
-            if (!empty($patient[0]->providers)) {
-                $f_name = $patient[0]->providers['f_name'] ?? '';
-                $l_name = $patient[0]->providers['l_name'] ?? '';
-                $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
+            if ($existingRecord) {
+                $patient_surgery = DB::table('patients.patient_surgery as ps')
+                    ->leftJoin('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
+                    ->where('ps.patient_id', $patient_id)
+                    ->whereDate('ps.surgery_date', '>', DB::raw('CURRENT_DATE'))
+                    ->where('ps.status', 1)
+                    ->select('ps.id', 's.name', 'ps.surgery_date')
+                    ->orderBy('ps.surgery_date', 'asc')
+                    ->limit(1)
+                    ->first();
+                    $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
+                    $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
+                    $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
+                    if (!empty($patient[0]->providers)) {
+                        $f_name = $patient[0]->providers['f_name'] ?? '';
+                        $l_name = $patient[0]->providers['l_name'] ?? '';
+                        $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
+                    }
+                    return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token','medication'));
+            } else {
+                return redirect()->route('questionnaire_response');
             }
-            return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token'));
         } else {
-            return redirect()->route('questionnaire_response');
+            return "Something went wrong, Please contact administrator..";
         }
     }
     
