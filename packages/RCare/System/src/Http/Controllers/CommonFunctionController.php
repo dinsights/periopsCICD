@@ -1384,7 +1384,8 @@ class CommonFunctionController extends Controller
         
             FROM ren_core.scheduler s
             JOIN patients.patient_surgery ps 
-                ON s.day_before_surgery = (ps.surgery_date::DATE - CURRENT_DATE)
+                ON ((s.day_before_surgery > (ps.surgery_date::DATE - CURRENT_DATE)) or 
+    (s.day_before_surgery = (ps.surgery_date::DATE - CURRENT_DATE) and CAST(s.time_of_execution AS time) < current_time ))
             JOIN patients.patient_new p 
                 ON p.pid::BIGINT = ps.patient_id::BIGINT
             LEFT JOIN ren_core.content_templates ct 
