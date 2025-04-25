@@ -32,6 +32,7 @@
                         <tr>
                             <th>No</th>
                             <th>Type</th> 
+                            <th>Mandatory Module</th> 
                             <!-- <th>Clinic</th> 
                             <th>Physician</th> 
                             <th>Surgeries</th>  -->
@@ -61,6 +62,13 @@
                     {data: 'content_title', name: 'content_title', render: function(data, type, full, meta){
                             var name = "<span class='capital-first'>" + data + "</span>";
                             return name
+                        }
+                    },
+                    {data: 'mandatory_module', name: 'mandatory_module', render: function(data, type, full, meta) {
+                            if (data == 1) {
+                                return 'Yes';
+                            }
+                            return '';
                         }
                     },
                     // {
