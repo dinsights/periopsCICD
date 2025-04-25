@@ -275,7 +275,7 @@ class PatientController extends Controller
                     'enrollment_consent_timestamp' => Carbon::now()
                 );
                 Patients::where('pid',$patient_id)->update($enrollment_consent);
-                CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id);
+                CommonFunctionController::mandatoryModulesForLateEnrolledPatientsWithEnrollmentConsent($patient_id);
             DB::commit();
             return response(['patient_id' =>$patient_id]);
         } catch (\Exception $ex) {
@@ -730,7 +730,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             }
  
             foreach ($surgery_ids as $key => $surgery_id) {
-                CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id,$surgery_id);
+                CommonFunctionController::mandatoryModulesForLateEnrolledPatientsWithSurgery($patient_id,$surgery_id);
                 $surgery_date = $surgery_dates[$key] ? $surgery_dates[$key] . ' 00:00:00' : null;
 
                 // If `$hidden_edit_surgery_id` is present, update the first surgery record
