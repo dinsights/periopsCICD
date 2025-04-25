@@ -1616,11 +1616,10 @@ class CommonFunctionController extends Controller
         return $allMessages;
     }
 
-    public static function mandatoryModulesForLateEnrolledPatientsWithEnrollmentConsent($patient_id, $surgery_id = null)
+    public static function mandatoryModulesForLateEnrolledPatientsWithEnrollmentConsent($patient_id)
     {
         Log::info("mandatoryModulesData Message is being generated and about to send to ", [
-            'patientId' => $patient_id,
-            'surgery_id' => $surgery_id
+            'patientId' => $patient_id
         ]);
 
         $dataList = DB::select("
@@ -1769,10 +1768,9 @@ class CommonFunctionController extends Controller
         
             ORDER BY s.id, ps.created_at DESC
         ", [
-            'patient_id' => $patient_id,
-            'surgery_id' => $surgery_id
+            'patient_id' => $patient_id
         ]);    
-
+// dd($dataList);
         $allMessages = [];
 
         foreach ($dataList as $data) {
