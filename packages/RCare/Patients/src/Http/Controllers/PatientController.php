@@ -854,7 +854,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 ->where('ps.status', 1)
                 ->whereNotNull('s.name')  // Ensure s.name is not null
                 ->whereNotNull('ps.surgery_date')
-                ->select('ps.id', 's.name', 'ps.surgery_date')
+                ->select('ps.id', 's.name', 'ps.surgery_date', 'ps.created_at', 'ps.updated_at')
                 ->orderby('ps.surgery_date', 'desc')
                 ->get();
 

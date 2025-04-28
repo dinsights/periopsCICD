@@ -89,7 +89,7 @@
             <!--th>Clinic</th>
             <th>Upcoming Surgery</th-->
             <th>Surgery Date</th>
-            <th>Days to Surgery</th>
+            <th>Days to/from Surgery</th>
             <th>Surgeries</th>
             <th>Total Questions</th>
             <th>Pending Questions</th> 
@@ -394,7 +394,9 @@
             <tr>
             <th>Sr No.</th>
             <th>Surgery</th>
-            <th>Date</th>
+            <th>Surgery Date</th>
+            <th>Created Date</th>
+            <th>Updated Date</th>
             <th>Action</th> 
             </tr>
         </thead>
@@ -848,6 +850,18 @@
                 {data: 'name',name: 'name'},
 
                 {data: 'surgery_date', type: 'date-dd-mmm-yyyy', name: 'surgery_date',
+                    "render":function (value) {
+                        if (value === null) return "";
+                        return moment(value).format('MM-DD-YYYY');
+                    } 
+                },
+                {data: 'created_at', type: 'date-dd-mmm-yyyy', name: 'created_at',
+                    "render":function (value) {
+                        if (value === null) return "";
+                        return moment(value).format('MM-DD-YYYY');
+                    } 
+                },
+                {data: 'updated_at', type: 'date-dd-mmm-yyyy', name: 'updated_at',
                     "render":function (value) {
                         if (value === null) return "";
                         return moment(value).format('MM-DD-YYYY');
