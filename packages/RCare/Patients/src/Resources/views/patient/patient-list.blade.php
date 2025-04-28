@@ -741,25 +741,33 @@
                     return moment(value).format('MM-DD-YYYY');
                 } 
             },
-            {data: 'surgery_date', type: 'date-dd-mmm-yyyy', name: 'surgery_date',
-                "render":function (value) {
-                    if (value === null) { return "" }
-                    else{
+            {
+                data: 'surgery_date',
+                type: 'date-dd-mmm-yyyy',
+                name: 'surgery_date',
+                "render": function(value) {
+                    if (value === null) { 
+                        return ""; 
+                    } else {
                         const date = new Date(value);
                         var today = new Date();
-                
+
+                        // Calculate the time difference between today and the surgery date
                         var timeDiff = date.getTime() - today.getTime();
                         var dayDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
-                        return (dayDiff >= 0) 
-                ? dayDiff + " days to surgery" // Future date
-                : Math.abs(dayDiff) + " days post surgery";
-                        
-                    
+
+                        // Return the appropriate message
+                        if (dayDiff > 0) {
+                            return dayDiff + " days to surgery"; // Future surgery
+                        } else if (dayDiff < 0) {
+                            return Math.abs(dayDiff) + " days post surgery"; // Past surgery
+                        } else {
+                            return "Surgery day"; // Surgery is today
+                        }
                     }
-                } 
+                }
             },
             {data: 'add', name: 'add', orderable: false, searchable: false},
-
             {data: 'total_ques_resp', name:'total_ques_resp', 
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
