@@ -159,7 +159,7 @@ then
                 $cronExpression = "$time1[1] $time1[0] * * *";
                 // $cronExpression = "* * * * *";
                 $schedule->command('test:scheduler', [$id, $patient_id, $content_temp_id, $que_temp_id])->cron($cronExpression);
-                Log::info("Scheduled command: test:scheduler with cron expression: $cronExpression for patient_id: $patient_id");
+               // Log::info("Scheduled command: test:scheduler with cron expression: $cronExpression for patient_id: $patient_id");
             } catch (\Exception $e) {
                 Log::error("Exception caught while scheduling command: " . $e->getMessage());
             }

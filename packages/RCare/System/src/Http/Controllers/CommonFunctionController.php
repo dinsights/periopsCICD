@@ -1259,7 +1259,7 @@ class CommonFunctionController extends Controller
     public function copyPreviousMonthDataToThisMonth(Request $request)
     {
         //
-        $patient_id                  = sanitizeVariable($request->patient_id);
+        $patient_id              = sanitizeVariable($request->patient_id);
         $moduleId                   = sanitizeVariable($request->module_id);
         // check in patient_previous_data_copy_status if status was updated. if not only then execute following steps
 
@@ -1346,4 +1346,539 @@ class CommonFunctionController extends Controller
         ];
         $save = PatientQuestionnaire::create($data);
     }
+
+    public static function mandatoryModulesForLateEnrolledPatientsWithSurgery($patient_id, $surgery_id = null)
+    {
+        Log::info("mandatoryModulesData Message is being generated and about to send to ", [
+            'patientId' => $patient_id,
+            'surgery_id' => $surgery_id
+        ]);
+
+        $dataList = DB::select("
+            SELECT DISTINCT ON (s.id)
+                s.id AS scheduler_id,
+                ps.patient_id,
+                ps.surgery_date,
+                p.enrollment_consent_timestamp,
+                ps.created_at AS surgery_created_at,
+                s.time_of_execution,
+                s.day_before_surgery,
+                s.template_type,
+        
+                ct.content_title AS content_template_title,
+                ct.mandatory_module AS content_mandatory_module,
+                ct.content::text AS ct_content,
+        
+                qt.content_title AS questionnaire_template_title,
+                qt.mandatory_module AS questionnaire_mandatory_module,
+                qt.content::text AS qt_content,
+        
+                CASE WHEN s.template_type = 'CT' THEN s.content_temp_id ELSE NULL END AS content_temp_id,
+                CASE WHEN s.template_type = 'DT' THEN s.que_temp_id ELSE NULL END AS que_temp_id,
+                CASE WHEN s.template_type = 'CT' THEN ct.file_upload_path ELSE NULL END AS ct_only_file_upload_path
+        
+            FROM ren_core.scheduler s
+            JOIN patients.patient_surgery ps 
+                ON ((s.day_before_surgery > (ps.surgery_date::DATE - CURRENT_DATE)) or 
+                (s.day_before_surgery = (ps.surgery_date::DATE - CURRENT_DATE) and CAST(s.time_of_execution AS time) < current_time ))
+            JOIN patients.patient_new p 
+                ON p.pid::BIGINT = ps.patient_id::BIGINT
+            LEFT JOIN ren_core.content_templates ct 
+                ON s.content_temp_id = ct.id
+            LEFT JOIN ren_core.questionnaire_templates qt 
+                ON s.que_temp_id = qt.id AND ps.surgery_id::BIGINT = qt.surgery::BIGINT
+        
+            -- Join with mapping tables
+            LEFT JOIN ren_core.template_clinics tc 
+                ON tc.status = 1 AND tc.template_id = COALESCE(s.content_temp_id, s.que_temp_id)
+            LEFT JOIN ren_core.template_physicians tp 
+                ON tp.status = 1 AND tp.template_id = COALESCE(s.content_temp_id, s.que_temp_id)
+            LEFT JOIN ren_core.providers p2 
+                ON tp.physician_id = p2.id
+            LEFT JOIN ren_core.template_surgeries ts 
+                ON ts.status = 1 AND ts.template_id = COALESCE(s.content_temp_id, s.que_temp_id)
+        
+            WHERE s.status = 1
+            AND s.day_before_surgery IS NOT NULL
+            AND ps.surgery_date IS NOT NULL
+            AND ps.surgery_id IS NOT NULL
+            AND ps.patient_id = :patient_id
+            AND ps.surgery_id = :surgery_id::BIGINT
+            AND p.enrollment_consent = 1
+            -- Late enrolled logic
+            AND CURRENT_DATE BETWEEN (ps.surgery_date::DATE - 14) AND (ps.surgery_date::DATE - 3)
+
+        
+            -- Mandatory modules only
+            AND (ct.mandatory_module = 1 OR s.template_type != 'CT')
+            AND (qt.mandatory_module = 1 OR s.template_type != 'DT')
+        
+            -- Template clinic/physician/surgery mapping logic
+            AND (
+                -- all 3 are null
+                (tc.template_id IS NULL AND tp.template_id IS NULL AND ts.template_id IS NULL)
+                OR
+                (
+                    -- all 3 not null
+                    CASE 
+                        WHEN ts.template_id IS NOT NULL AND tp.template_id IS NOT NULL AND tc.template_id IS NOT NULL THEN
+                            CASE 
+                                WHEN ts.surgery_id = ps.surgery_id 
+                                    AND ps.status = 1 
+                                    AND tc.clinic_id = p.practice_id 
+                                    AND (tp.physician_id = p2.id AND p2.physician_id = p.provider_id)
+                                THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- clinic + physician
+                    CASE 
+                        WHEN tc.template_id IS NOT NULL AND tp.physician_id IS NOT NULL AND ts.template_id IS NULL THEN
+                            CASE 
+                                WHEN tc.clinic_id = p.practice_id 
+                                    AND (tp.physician_id = p2.id AND p2.physician_id = p.provider_id)
+                                THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- physician + surgery
+                    CASE 
+                        WHEN tp.physician_id IS NOT NULL AND ts.template_id IS NOT NULL AND tc.template_id IS NULL THEN
+                            CASE 
+                                WHEN ts.surgery_id = ps.surgery_id 
+                                    AND (tp.physician_id = p2.id AND p2.physician_id = p.provider_id)
+                                THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- clinic + surgery
+                    CASE 
+                        WHEN tc.template_id IS NOT NULL AND ts.template_id IS NOT NULL AND tp.template_id IS NULL THEN
+                            CASE 
+                                WHEN tc.clinic_id = p.practice_id 
+                                    AND ts.surgery_id = ps.surgery_id
+                                THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- only clinic
+                    CASE 
+                        WHEN tc.template_id IS NOT NULL AND tp.template_id IS NULL AND ts.template_id IS NULL THEN
+                            CASE 
+                                WHEN tc.clinic_id = p.practice_id THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- only physician
+                    CASE 
+                        WHEN tc.template_id IS NULL AND tp.template_id IS NOT NULL AND ts.template_id IS NULL THEN
+                            CASE 
+                                WHEN (tp.physician_id = p2.id AND p2.physician_id = p.provider_id) THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- only surgery
+                    CASE 
+                        WHEN tc.template_id IS NULL AND tp.template_id IS NULL AND ts.template_id IS NOT NULL THEN
+                            CASE 
+                                WHEN ts.surgery_id = ps.surgery_id THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+            )
+        
+            ORDER BY s.id, ps.created_at DESC
+        ", [
+            'patient_id' => $patient_id,
+            'surgery_id' => $surgery_id
+        ]);    
+
+        $allMessages = [];
+
+        foreach ($dataList as $data) {
+            $content_temp_id = $data->content_temp_id;
+            $que_temp_id = $data->que_temp_id;
+            $que_temp_id = !empty($que_temp_id) && $que_temp_id !== 'null' ? $que_temp_id : null;
+
+            $patient_details = Patients::where('pid', $patient_id)->where('status', 1)->first();
+
+            if (!$patient_details) {
+                Log::error('Patient not found or inactive - ' . $patient_id);
+                $allMessages[] = 'Patient not found';
+                continue;
+            }
+
+            if ($patient_details->text_consent != 1) {
+                Log::info('Patient has not given text consent - ' . $patient_id);
+                $allMessages[] = 'Patient has not given text consent';
+                continue;
+            }
+
+            if ($patient_details->enrollment_consent != 1) {
+                Log::info('Patient has not given enrollment consent - ' . $patient_id);
+                $allMessages[] = 'Patient has not given enrollment consent';
+                continue;
+            }
+
+            $patientName = trim("{$patient_details->fname} {$patient_details->lname} {$patient_details->suffix}");
+            $mobile = $patient_details->mob ?? null;
+            $countryCode = $patient_details->country_code ?? '+91';
+            $baseURL = url('/');
+
+            if (empty($que_temp_id) && !empty($content_temp_id)) {
+                $content = json_decode($data->ct_content, true);
+                $message = $content['message'] ?? '';
+            } else {
+                $content = json_decode($data->qt_content, true);
+                $message = $content['message'] ?? $content;
+            }
+
+            $cleanMessage = strip_tags($message);
+            $cleanMessage = str_replace('&nbsp;', ' ', $cleanMessage); 
+            $msg_with_name = str_replace('[patient_name]', $patientName, $cleanMessage);
+
+            if (empty($que_temp_id) && !empty($content_temp_id)) {
+                $fileUploadPath = $data->ct_only_file_upload_path;
+                if (!empty($fileUploadPath)) {
+                    $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
+                } else {
+                    $finalMessage = $msg_with_name;
+                }
+            } else {
+                $finalMessage = $msg_with_name;
+            }
+
+            $token = "";
+            if (!empty($que_temp_id)) {
+                $token = CommonFunctionController::encodeTokenForQuestionnaireURL($patient_id, $que_temp_id);
+                $take_template_decision_tree = DB::select("
+                    SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
+                    FROM ren_core.questionnaire_templates qt
+                    JOIN patients.patient_new p ON p.pid = ?
+                    JOIN patients.patient_surgery pss ON p.pid = pss.patient_id
+                    JOIN ren_core.template_surgeries ts ON qt.id = ts.template_id
+                    WHERE p.pid = ?
+                    AND qt.id = ?
+                    AND p.enrollment_consent = 1
+                    AND p.status = 1
+                    AND qt.status = 1
+                    AND pss.status = 1
+                    AND p.text_consent = 1
+                    AND pss.surgery_id = ts.surgery_id
+                    AND DATE(pss.surgery_date) > CURRENT_DATE
+                    ORDER BY pss.surgery_date ASC
+                    LIMIT 1
+                ", [$patient_id, $patient_id, $que_temp_id]);
+
+                if (empty($take_template_decision_tree)) {
+                    $allMessages[] = 'Please add a template for this surgery.';
+                    continue;
+                }
+
+                $temp_id = $take_template_decision_tree[0]->question_id ?? 0;
+                $url = url('/questionnaire/' . $token);
+                $clean_text_message = "$finalMessage $url";
+            } else {
+                $clean_text_message = $finalMessage;
+            }
+
+            if (empty($countryCode) || empty($mobile)) {
+                Log::info('Please add the contact number with country code for the Patient.');
+                $allMessages[] = 'Missing contact number or country code';
+                continue;
+            }
+            $append_notifying_text = "";
+            if($baseURL && $baseURL != 'https://app.perioportho.com'){
+                $append_notifying_text = "This is mandatory module from url $baseURL. ";
+            }
+            $receiverNumber = $countryCode . $mobile;
+            $text_message = $append_notifying_text.$clean_text_message;
+            Log::info('Mandatory Module Message', ['message' => $text_message, 'patientId' => $patient_id]);
+            $msg = sendTextMessage($receiverNumber, $text_message, $patient_id, 8, 0, $token);
+
+            Log::info('Message sent', ['message' => $msg, 'patientId' => $patient_id]);
+            $allMessages[] = $msg;
+        }
+// dd($dataList);
+        return $allMessages;
+    }
+
+    public static function mandatoryModulesForLateEnrolledPatientsWithEnrollmentConsent($patient_id)
+    {
+        Log::info("mandatoryModulesData Message is being generated and about to send to ", [
+            'patientId' => $patient_id
+        ]);
+
+        $dataList = DB::select("
+            SELECT DISTINCT ON (s.id)
+                s.id AS scheduler_id,
+                ps.patient_id,
+                ps.surgery_date,
+                p.enrollment_consent_timestamp,
+                ps.created_at AS surgery_created_at,
+                s.time_of_execution,
+                s.day_before_surgery,
+                s.template_type,
+        
+                ct.content_title AS content_template_title,
+                ct.mandatory_module AS content_mandatory_module,
+                ct.content::text AS ct_content,
+        
+                qt.content_title AS questionnaire_template_title,
+                qt.mandatory_module AS questionnaire_mandatory_module,
+                qt.content::text AS qt_content,
+        
+                CASE WHEN s.template_type = 'CT' THEN s.content_temp_id ELSE NULL END AS content_temp_id,
+                CASE WHEN s.template_type = 'DT' THEN s.que_temp_id ELSE NULL END AS que_temp_id,
+                CASE WHEN s.template_type = 'CT' THEN ct.file_upload_path ELSE NULL END AS ct_only_file_upload_path
+        
+            FROM ren_core.scheduler s
+            JOIN patients.patient_surgery ps 
+                ON ((s.day_before_surgery > (ps.surgery_date::DATE - CURRENT_DATE)) or 
+                (s.day_before_surgery = (ps.surgery_date::DATE - CURRENT_DATE) and CAST(s.time_of_execution AS time) < current_time ))
+            JOIN patients.patient_new p 
+                ON p.pid::BIGINT = ps.patient_id::BIGINT
+            LEFT JOIN ren_core.content_templates ct 
+                ON s.content_temp_id = ct.id
+            LEFT JOIN ren_core.questionnaire_templates qt 
+                ON s.que_temp_id = qt.id AND ps.surgery_id::BIGINT = qt.surgery::BIGINT
+        
+            -- Join with mapping tables
+            LEFT JOIN ren_core.template_clinics tc 
+                ON tc.status = 1 AND tc.template_id = COALESCE(s.content_temp_id, s.que_temp_id)
+            LEFT JOIN ren_core.template_physicians tp 
+                ON tp.status = 1 AND tp.template_id = COALESCE(s.content_temp_id, s.que_temp_id)
+            LEFT JOIN ren_core.providers p2 
+                ON tp.physician_id = p2.id
+            LEFT JOIN ren_core.template_surgeries ts 
+                ON ts.status = 1 AND ts.template_id = COALESCE(s.content_temp_id, s.que_temp_id)
+        
+            WHERE s.status = 1
+            AND s.day_before_surgery IS NOT NULL
+            AND ps.surgery_date IS NOT NULL
+            AND ps.surgery_id IS NOT NULL
+            AND ps.patient_id = :patient_id
+            AND p.enrollment_consent = 1
+            -- Late enrolled logic
+            AND ps.surgery_date::DATE >= CURRENT_DATE AND (ps.surgery_date::DATE - CURRENT_DATE BETWEEN 3 AND 14)
+        
+            -- Mandatory modules only
+            AND (ct.mandatory_module = 1 OR s.template_type != 'CT')
+            AND (qt.mandatory_module = 1 OR s.template_type != 'DT')
+        
+            -- Template clinic/physician/surgery mapping logic
+            AND (
+                -- all 3 are null
+                (tc.template_id IS NULL AND tp.template_id IS NULL AND ts.template_id IS NULL)
+                OR
+                (
+                    -- all 3 not null
+                    CASE 
+                        WHEN ts.template_id IS NOT NULL AND tp.template_id IS NOT NULL AND tc.template_id IS NOT NULL THEN
+                            CASE 
+                                WHEN ts.surgery_id = ps.surgery_id 
+                                    AND ps.status = 1 
+                                    AND tc.clinic_id = p.practice_id 
+                                    AND (tp.physician_id = p2.id AND p2.physician_id = p.provider_id)
+                                THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- clinic + physician
+                    CASE 
+                        WHEN tc.template_id IS NOT NULL AND tp.physician_id IS NOT NULL AND ts.template_id IS NULL THEN
+                            CASE 
+                                WHEN tc.clinic_id = p.practice_id 
+                                    AND (tp.physician_id = p2.id AND p2.physician_id = p.provider_id)
+                                THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- physician + surgery
+                    CASE 
+                        WHEN tp.physician_id IS NOT NULL AND ts.template_id IS NOT NULL AND tc.template_id IS NULL THEN
+                            CASE 
+                                WHEN ts.surgery_id = ps.surgery_id 
+                                    AND (tp.physician_id = p2.id AND p2.physician_id = p.provider_id)
+                                THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- clinic + surgery
+                    CASE 
+                        WHEN tc.template_id IS NOT NULL AND ts.template_id IS NOT NULL AND tp.template_id IS NULL THEN
+                            CASE 
+                                WHEN tc.clinic_id = p.practice_id 
+                                    AND ts.surgery_id = ps.surgery_id
+                                THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- only clinic
+                    CASE 
+                        WHEN tc.template_id IS NOT NULL AND tp.template_id IS NULL AND ts.template_id IS NULL THEN
+                            CASE 
+                                WHEN tc.clinic_id = p.practice_id THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- only physician
+                    CASE 
+                        WHEN tc.template_id IS NULL AND tp.template_id IS NOT NULL AND ts.template_id IS NULL THEN
+                            CASE 
+                                WHEN (tp.physician_id = p2.id AND p2.physician_id = p.provider_id) THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+                OR (
+                    -- only surgery
+                    CASE 
+                        WHEN tc.template_id IS NULL AND tp.template_id IS NULL AND ts.template_id IS NOT NULL THEN
+                            CASE 
+                                WHEN ts.surgery_id = ps.surgery_id THEN TRUE ELSE FALSE 
+                            END
+                        ELSE FALSE
+                    END
+                )
+            )
+        
+            ORDER BY s.id, ps.created_at DESC
+        ", [
+            'patient_id' => $patient_id
+        ]);    
+// dd($dataList);
+        $allMessages = [];
+
+        foreach ($dataList as $data) {
+            $content_temp_id = $data->content_temp_id;
+            $que_temp_id = $data->que_temp_id;
+            $que_temp_id = !empty($que_temp_id) && $que_temp_id !== 'null' ? $que_temp_id : null;
+
+            $patient_details = Patients::where('pid', $patient_id)->where('status', 1)->first();
+
+            if (!$patient_details) {
+                Log::error('Patient not found or inactive - ' . $patient_id);
+                $allMessages[] = 'Patient not found';
+                continue;
+            }
+
+            if ($patient_details->text_consent != 1) {
+                Log::info('Patient has not given text consent - ' . $patient_id);
+                $allMessages[] = 'Patient has not given text consent';
+                continue;
+            }
+
+            if ($patient_details->enrollment_consent != 1) {
+                Log::info('Patient has not given enrollment consent - ' . $patient_id);
+                $allMessages[] = 'Patient has not given enrollment consent';
+                continue;
+            }
+
+            $patientName = trim("{$patient_details->fname} {$patient_details->lname} {$patient_details->suffix}");
+            $mobile = $patient_details->mob ?? null;
+            $countryCode = $patient_details->country_code ?? '+91';
+            $baseURL = url('/');
+
+            if (empty($que_temp_id) && !empty($content_temp_id)) {
+                $content = json_decode($data->ct_content, true);
+                $message = $content['message'] ?? '';
+            } else {
+                $content = json_decode($data->qt_content, true);
+                $message = $content['message'] ?? $content;
+            }
+
+            $cleanMessage = strip_tags($message);
+            $cleanMessage = str_replace('&nbsp;', ' ', $cleanMessage); 
+            $msg_with_name = str_replace('[patient_name]', $patientName, $cleanMessage);
+
+            if (empty($que_temp_id) && !empty($content_temp_id)) {
+                $fileUploadPath = $data->ct_only_file_upload_path;
+                if (!empty($fileUploadPath)) {
+                    $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
+                } else {
+                    $finalMessage = $msg_with_name;
+                }
+            } else {
+                $finalMessage = $msg_with_name;
+            }
+
+            $token = "";
+            if (!empty($que_temp_id)) {
+                $token = CommonFunctionController::encodeTokenForQuestionnaireURL($patient_id, $que_temp_id);
+                $take_template_decision_tree = DB::select("
+                    SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
+                    FROM ren_core.questionnaire_templates qt
+                    JOIN patients.patient_new p ON p.pid = ?
+                    JOIN patients.patient_surgery pss ON p.pid = pss.patient_id
+                    JOIN ren_core.template_surgeries ts ON qt.id = ts.template_id
+                    WHERE p.pid = ?
+                    AND qt.id = ?
+                    AND p.enrollment_consent = 1
+                    AND p.status = 1
+                    AND qt.status = 1
+                    AND pss.status = 1
+                    AND p.text_consent = 1
+                    AND pss.surgery_id = ts.surgery_id
+                    AND DATE(pss.surgery_date) > CURRENT_DATE
+                    ORDER BY pss.surgery_date ASC
+                    LIMIT 1
+                ", [$patient_id, $patient_id, $que_temp_id]);
+
+                if (empty($take_template_decision_tree)) {
+                    $allMessages[] = 'Please add a template for this surgery.';
+                    continue;
+                }
+
+                $temp_id = $take_template_decision_tree[0]->question_id ?? 0;
+                $url = url('/questionnaire/' . $token);
+                $clean_text_message = "$finalMessage $url";
+            } else {
+                $clean_text_message = $finalMessage;
+            }
+
+            if (empty($countryCode) || empty($mobile)) {
+                Log::info('Please add the contact number with country code for the Patient.');
+                $allMessages[] = 'Missing contact number or country code';
+                continue;
+            }
+            $append_notifying_text = "";
+            if($baseURL && $baseURL != 'https://app.perioportho.com'){
+                $append_notifying_text = "This is mandatory module from url $baseURL. ";
+            }
+            $receiverNumber = $countryCode . $mobile;
+            $text_message = $append_notifying_text.$clean_text_message;
+            Log::info('Mandatory Module Message', ['message' => $text_message, 'patientId' => $patient_id]);
+            $msg = sendTextMessage($receiverNumber, $text_message, $patient_id, 8, 0, $token);
+
+            Log::info('Message sent', ['message' => $msg, 'patientId' => $patient_id]);
+            $allMessages[] = $msg;
+        }
+// dd($dataList);
+        return $allMessages;
+    }
+
 }
