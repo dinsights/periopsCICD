@@ -451,8 +451,8 @@ Thanks :)*/
                         <select id="provider" name="provider" class="select2" multiple="multiple">
                             <option value="0">Select All Physician</option>
                             <!-- Dynamically populate the rest of the options -->
-                            @foreach($Providers as $Provider)
-                                <option value="{{ $Provider->id }}">{{ $Provider->f_name }} {{ $Provider->l_name }}</option>
+                            @foreach($Providers as $Provider) 
+                                <option value="{{ $Provider->id }}">{{ $Provider->user->f_name }} {{ $Provider->user->l_name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -1296,6 +1296,8 @@ $(document).ready(function(){ //debugger;
     console.log("Selected Surgery:", selectedSurgery);
         
     $("#practices").val(selectedPractices).trigger('change').select2();
+    $("#provider").val(selectedProvider).trigger('change').select2();
+    $("#surgery_name").val(selectedSurgery).trigger('change').select2();
 
     // Fetch providers first, then fetch surgeries after
     if (selectedPractices && selectedPractices.length > 0) {
