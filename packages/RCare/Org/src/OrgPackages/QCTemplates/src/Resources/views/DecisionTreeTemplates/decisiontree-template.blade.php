@@ -28,6 +28,7 @@
                             <th>No</th>
                             <th>Questionnaire Name</th>
                             <th>Sequence</th>
+                            <th>Mandatory Module</th> 
                             <th>Last Modified By</th>
                             <th>Last Modified On</th>
                             <th>Action</th>
@@ -56,6 +57,13 @@
                         }
                     },
                     {data: 'sequence', name: 'sequence'},
+                    {data: 'mandatory_module', name: 'mandatory_module', render: function(data, type, full, meta) {
+                            if (data == 1) {
+                                return 'Yes';
+                            }
+                            return '';
+                        }
+                    },
                     {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                         if(data!='' && data!='NULL' && data!=undefined){
                             return data + ' ' + full.users.l_name;

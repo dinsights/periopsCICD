@@ -1009,16 +1009,28 @@ class QuestionnaireTemplateController extends Controller
         // Insert into transaction tables
         if ($practiceIds !== null) {
             insertTransactionData($practiceIds, Practices::class, ClinicTemplate::class, 'clinic_id', $templateId , null , 'ren_core.practices');
+        }else{
+            ClinicTemplate::where('template_id', $templateId)
+            ->where('template_type', 'DT')
+            ->update(['status' => 0]);
         }
 
         // Check if providerIds is not null before calling insertTransactionData
         if ($providerIds !== null) {
             insertTransactionData($providerIds, Providers::class, PhysicianTemplate::class, 'physician_id', $templateId ,$practiceIds, 'ren_core.providers');
+        }else{
+            PhysicianTemplate::where('template_id', $templateId)
+            ->where('template_type', 'DT')
+            ->update(['status' => 0]);
         }
 
         // Check if surgeryIds is not null before calling insertTransactionData
         if ($surgeryIds !== null) {
             insertTransactionData($surgeryIds, Medication::class, SurgeryTemplate::class, 'surgery_id', $templateId , $providerIds , 'ren_core.surgery');
+        }else{
+            SurgeryTemplate::where('template_id', $templateId)
+            ->where('template_type', 'DT')
+            ->update(['status' => 0]);
         }
 
         
