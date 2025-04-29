@@ -1386,7 +1386,7 @@ class CommonFunctionController extends Controller
             LEFT JOIN ren_core.content_templates ct 
                 ON s.content_temp_id = ct.id
             LEFT JOIN ren_core.questionnaire_templates qt 
-                ON s.que_temp_id = qt.id AND ps.surgery_id::BIGINT = qt.surgery::BIGINT
+                ON s.que_temp_id = qt.id 
         
             -- Join with mapping tables
             LEFT JOIN ren_core.template_clinics tc 
@@ -1654,7 +1654,7 @@ class CommonFunctionController extends Controller
             LEFT JOIN ren_core.content_templates ct 
                 ON s.content_temp_id = ct.id
             LEFT JOIN ren_core.questionnaire_templates qt 
-                ON s.que_temp_id = qt.id AND ps.surgery_id::BIGINT = qt.surgery::BIGINT
+                ON s.que_temp_id = qt.id 
         
             -- Join with mapping tables
             LEFT JOIN ren_core.template_clinics tc 
