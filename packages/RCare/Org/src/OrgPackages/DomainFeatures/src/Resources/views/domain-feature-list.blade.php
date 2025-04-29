@@ -159,6 +159,11 @@
                                 <!-- Add more options as needed -->
                             </select>
                         </div>
+                        <div class="col-md-6 form-group mb-3">
+                                <label for="server_name">Template Text</label>
+                                <textarea name="template_text" id="editor" class="form-control template_text" cols="120" rows="15"></textarea>
+                                <div id="editorError" class="invalid-feedback"></div>
+                        </div>
                     </div>
                 </div>    
             </div>

@@ -39,7 +39,8 @@ class DomainFeatures extends Model
         'instance',
         'logo',
         'rpm_messages',
-        'reminder',
+        'reminder_frequency',
+        'template_text'
     ];
     
     public function users()
