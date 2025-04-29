@@ -497,62 +497,74 @@ class MedicationController extends Controller {
         return response()->json($surgeries);
     }    
 
-    public function getClinicPhysicianSurgeryByTemplateId(Request $request) {
+    public function getClinicPhysicianSurgeryByTemplateId(Request $request)
+    {
         $templateId = $request->template_id;
-    
+
         if (!$templateId) {
             return response()->json(['error' => 'Missing template ID'], 400);
         }
-    
-        // Define table names
+
         $tables = [
             'clinic' => [
                 'table' => 'ren_core.template_clinics',
-                'master' => 'ren_core.practices', // Fetch from practices instead of clinic_master
+                'master' => 'ren_core.practices',
                 'foreign_key' => 'clinic_id',
-                'name_column' => 'name' // Assuming practice_name holds clinic names
+                'name_column' => 'name'
             ],
             'physician' => [
                 'table' => 'ren_core.template_physicians',
-                'master' => 'ren_core.providers', // Fetch from providers
+                'master' => 'ren_core.providers',
                 'foreign_key' => 'physician_id',
-                'user_table' => 'ren_core.users', // To get provider name
+                'user_table' => 'ren_core.users',
                 'provider_foreign_key' => 'physician_id',
-                'f_name' => 'f_name',  // 👈 Add this (assuming the column name)
-                'l_name' => 'l_name'  // Assuming 'name' field in ren_core.users
+                'f_name' => 'f_name',
+                'l_name' => 'l_name'
             ],
             'surgeries' => [
                 'table' => 'ren_core.template_surgeries',
-                'master' => 'ren_core.surgery', // Fetch from surgeries instead of surgeries_master
+                'master' => 'ren_core.surgery',
                 'foreign_key' => 'surgery_id',
-                'name_column' => 'name' // Assuming surgery_name holds surgery names
+                'name_column' => 'name'
             ],
         ];
-    
-        // Fetch data dynamically for each table with proper joins
+
         $data = collect($tables)->mapWithKeys(function ($table, $key) use ($templateId) {
             if ($key === 'physician') {
-                // Special join case for physicians (joining with providers and users)
                 return [$key => DB::table($table['table'])
                     ->join($table['master'], "{$table['table']}.{$table['foreign_key']}", '=', "{$table['master']}.id")
                     ->join($table['user_table'], "{$table['master']}.{$table['provider_foreign_key']}", '=', "{$table['user_table']}.id")
                     ->where("{$table['table']}.template_id", $templateId)
                     ->where("{$table['table']}.status", 1)
-                    ->select("{$table['table']}.*", 
-                    DB::raw("CONCAT({$table['user_table']}.{$table['f_name']}, ' ', {$table['user_table']}.{$table['l_name']}) AS name"))
+                    ->select(
+                        DB::raw("MIN({$table['table']}.id) as template_mapping_id"),
+                        DB::raw("{$table['table']}.{$table['foreign_key']} as physician_id"),
+                        DB::raw("CONCAT({$table['user_table']}.{$table['f_name']}, ' ', {$table['user_table']}.{$table['l_name']}) as name")
+                    )
+                    ->groupBy(
+                        DB::raw("{$table['table']}.{$table['foreign_key']}"),
+                        DB::raw("CONCAT({$table['user_table']}.{$table['f_name']}, ' ', {$table['user_table']}.{$table['l_name']})")
+                    )
                     ->get()];
             } else {
-                // Standard join for clinic and surgeries
                 return [$key => DB::table($table['table'])
                     ->join($table['master'], "{$table['table']}.{$table['foreign_key']}", '=', "{$table['master']}.id")
                     ->where("{$table['table']}.template_id", $templateId)
                     ->where("{$table['table']}.status", 1)
-                    ->select("{$table['table']}.*", "{$table['master']}.{$table['name_column']} as name")
+                    ->select(
+                        DB::raw("MIN({$table['table']}.id) as template_mapping_id"),
+                        "{$table['table']}.{$table['foreign_key']} as mapped_id",
+                        "{$table['master']}.{$table['name_column']} as name"
+                    )
+                    ->groupBy(
+                        DB::raw("{$table['table']}.{$table['foreign_key']}"),
+                        DB::raw("{$table['master']}.{$table['name_column']}")
+                    )
                     ->get()];
             }
         });
-    
+
         return response()->json($data, 200);
     }
-    
+        
 } 
