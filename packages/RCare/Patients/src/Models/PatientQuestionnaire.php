@@ -29,7 +29,9 @@ class PatientQuestionnaire extends Model
     
     protected $fillable = [
         'patient_id',
-        'questionnaire'
+        'questionnaire',
+        'template_id',
+        'token'
     ];
 
    

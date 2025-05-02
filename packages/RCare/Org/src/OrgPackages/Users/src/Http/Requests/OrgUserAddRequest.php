@@ -37,13 +37,18 @@ class OrgUserAddRequest extends FormRequest
                 'number'                => 'required|regex:/^\(\d{3}\) \d{3}-\d{4}$/',Rule::unique('ren_core.users', 'number'),
                 'dob'                   => 'nullable',
                 'gender'                => 'nullable',
+                // 'email' => [
+                //     'required',
+                //     // 'email:rfc,dns',
+                //     Rule::unique('ren_core.users', 'email'),
+                //     // ->where(function ($query) {
+                //     //     return $query->where('status', 1);
+                //     // }),
+                // ],
                 'email' => [
                     'required',
-                    // 'email:rfc,dns',
                     Rule::unique('ren_core.users', 'email'),
-                    // ->where(function ($query) {
-                    //     return $query->where('status', 1);
-                    // }),
+                    'regex:/^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.(com|net|org|edu|gov|co\.uk|in)$/',
                 ],
                 'password' => [
                     'required',

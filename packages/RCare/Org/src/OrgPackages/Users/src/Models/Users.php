@@ -319,4 +319,9 @@ class Users extends Authenticatable
     {
         return $this->hasMany('RCare\TaskManagement\Models\UserPatients');
     }
+
+    public function providers()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Providers\src\Models\Providers','id', 'practice_id');
+    }
 }
