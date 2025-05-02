@@ -1,8 +1,9 @@
 <?php
+
 namespace RCare\Org\OrgPackages\DomainFeatures\src\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Validation\Rule;
 class DomainFeaturesAddRequest extends FormRequest
 {
     /**
@@ -20,29 +21,39 @@ class DomainFeaturesAddRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
-    {
-        return [
-            'url' => 'required',
-            'features' =>'required',
-            'digit_in_otp'=>'required',
-            'otp_max_attempts'=>'required',
-            'password_attempts'=>'required', 
-            'no_of_days' =>'required|integer|min:1',
-            'otp_text'=>'nullable|required_if:otp_email,0|',
-            'otp_email'=>'nullable|required_if:otp_text,0|'
-            // 'username'    => 'nullable|required_if:config_type,sms|min:4|max:60|regex:/^\S[a-z-A-Z_0-9-@.]*$/',
-            // 'password'    => 'nullable|required_if:config_type,sms|min:4|max:60|regex:/^\S[a-z-A-Z_0-9-@.#!$]*$/',
-            // 'user_name'   => 'nullable|required_if:config_type,email|min:4|max:40|regex:/^\S[a-z-A-Z_0-9-@.]*$/',
-            // 'pass'        => 'nullable|required_if:config_type,email|min:4|max:20|regex:/^\S[a-z-A-Z_0-9-@.#!$]*$/',
-            // 'api_url'     => 'nullable|required_if:config_type,sms|regex:/^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/',
-            // 'from_name'   => 'nullable|required_if:config_type,email|min:4|max:20|regex:/^[a-zA-Z ]*$/',
-            // 'from_email' =>  'nullable|required_if:config_type,email|email:rfc,dns',
-            // // 'from_email'  => 'nullable|required_if:config_type,email|email',
-            // 'host'        => 'nullable|required_if:config_type,email|regex:/^\S[a-z-A-Z_0-9-@.]*$/',
-            // 'port'        => 'nullable|required_if:config_type,email|digits_between:2,4|numeric',
-            // 'cc_email'    => 'nullable|required_if:config_type,email|email:rfc,dns|different:from_email',
-        ];
 
+    public function rules(){       
+         $id = $this->route('id') ?? $this->input('id'); // Get ID from route or input
+
+        return [
+            'url' => [
+                'required',
+                'url',
+                Rule::unique('ren_core.domain_features', 'url')
+                    ->ignore($id, 'id') // Ignore the same record on update
+                    // ->whereNull('deleted_at'), // If soft deletes are used
+            ],
+            'features'            => 'required',
+            'digit_in_otp'        => 'required|integer|min:1|max_digits:5',
+            'otp_max_attempts'    => 'required|integer|min:1|max:10',
+            'password_attempts'   => 'required|integer|min:1|max:10|max_digits:3',
+            'no_of_days'          => 'required|integer|min:1|max_digits:3',
+            'otp_text'            => 'nullable|required_without:otp_email|boolean',
+            'otp_sent_mode' => [
+                function ($attribute, $value, $fail) {
+                    if (!$this->otp_text && !$this->otp_email) {
+                        $fail('At least one of text or email must be selected.');
+                    }
+                },
+            ],
+            'otp_email'           => 'nullable|required_without:otp_text|boolean',
+            'session_timeout'     => 'required|integer|min:1|max_digits:5',
+            'logoutpoptime'       => 'required|integer|min:1|max_digits:5',
+            'idle_time_redirect'  => 'required|integer|min:1|max_digits:5',
+            'block_time'          => 'required|integer|min:1|max_digits:5',
+            'business_start_time' => 'required|date_format:H:i:s',
+            'business_end_time'   => 'required|date_format:H:i:s|after:business_start_time',
+        ];
     }
+
 }

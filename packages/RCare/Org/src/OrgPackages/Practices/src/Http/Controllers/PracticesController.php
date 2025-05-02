@@ -788,4 +788,5 @@ class PracticesController extends Controller {
         }
         return response()->json($practice); 
     }
+
 } 

@@ -22,13 +22,16 @@ class SchedulerAddRequest extends FormRequest
      */
     public function rules()
     {
-        return validationRules(True,
-            [
-                'day_before_surgery'  => 'required|integer', 
-                'time_of_execution'   => 'required|date_format:H:i:s', // Validates time in HH:mm (24-hour format)//'required', 
-                'content_temp_id'     => 'required',
-            ]
-        );
+        return [
+            'day_before_surgery'  => 'required|integer|min:1',
+            'time_of_execution'   => 'required|date_format:H:i:s', // Validates time in HH:mm:ss (24-hour format)
+            'scheduler_type'      => 'required',
+            'template_type'       => 'required',
+            'content_temp_id'     => 'required_if:template_type,CT',
+            'que_temp_id'         => 'required_if:template_type,DT',
+            'comments'            => 'nullable|string|max:250',
+        ];
+        
 
     }
 }

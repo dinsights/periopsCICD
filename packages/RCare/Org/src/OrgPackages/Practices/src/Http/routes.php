@@ -81,8 +81,7 @@ Route::prefix('org')->group(function () {
         
         Route::get("/org-docs-list", "RCare\Org\OrgPackages\Practices\src\Http\Controllers\PracticesController@DocumentList")->name("org_docs_list");
         
-        Route::get('ajax/org_document_populate/{id}/populate', 'RCare\Org\OrgPackages\Practices\src\Http\Controllers\PracticesController@populatedocument')->name("ajax.document.populate");
-        
+        Route::get('ajax/org_document_populate/{id}/populate', 'RCare\Org\OrgPackages\Practices\src\Http\Controllers\PracticesController@populatedocument')->name("ajax.document.populate"); 
     });
 }); 
 /*

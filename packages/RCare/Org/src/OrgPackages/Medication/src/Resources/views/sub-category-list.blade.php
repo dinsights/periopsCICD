@@ -184,25 +184,33 @@
         var onSubCategorySaveData = function (formObj, fields, response) {
             var form_name = 'AddSubcategoryForm';//fields.values.form_name;
               if (response.status == 200) {
-                  $('#add_subcategory_modal').modal('hide');
-                  renderSubcategoryTable();
-                  $("#AddSubcategoryForm")[0].reset();
-                  var scrollPos = $(".main-content").offset().top;
-                  $(window).scrollTop(scrollPos);
-                  var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                  '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                  '<strong> Sub Category saved successfully!</strong></div>';     
-                  $("#subcategory_success").html(txt);
-                  $("#subcategory_success").show();
-                  
-                  // Hide the alert after 5 seconds
+                  // $('#add_subcategory_modal').modal('hide');
+                  // renderSubcategoryTable();
+                  // $("#AddSubcategoryForm")[0].reset();
+                  // var scrollPos = $(".main-content").offset().top;
+                  // $(window).scrollTop(scrollPos);
+                  // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                  //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                  //                 '<strong> Sub Category saved successfully!</strong></div>';     
+                  // $("#subcategory_success").html(txt);
+                  // $("#subcategory_success").show();
+                  // // Hide the alert after 5 seconds
                   // setTimeout(function () {
                   //     $("#subcategory_success").fadeOut('slow', function() {
                   //         $(this).remove(); // Remove the alert element from the DOM
                   //     });
                   // }, 5000);
-                
-                setTimeout(function () { $("#subcategory_success").hide(); }, 5000);
+                  renderSubcategoryTable();
+                  $("#subcategory_success").show();
+                  var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Sub Category Added Successfully!</strong></div>';
+                  $("#subcategory_success").html(txt);
+                  // $("#success").html('<strong>User Saved Successfully!</strong>');        
+                  $('#AddSubcategoryForm').trigger("reset");
+                  $('#add_subcategory_modal').modal('hide');
+                  var scrollPos = $(".main-content").offset().top;
+                  $(window).scrollTop(scrollPos);
+                  setTimeout(function () { $("#subcategory_success").hide(); }, 5000);
+            
               }
         };
         
@@ -233,22 +241,32 @@
               if(checkstr == true){
                 var form_name = 'EditSubcategoryForm';//fields.values.form_name;
                 if (response.status == 200) {
-                    $('#edit_subcategory_modal').modal('hide');
-                    renderSubcategoryTable();
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Sub category updated successfully!</strong></div>';     
-                    $("#subcategory_success").html(txt);
-                    $("#subcategory_success").show();
-                    // Hide the alert after 5 seconds
+                    // $('#edit_subcategory_modal').modal('hide');
+                    // renderSubcategoryTable();
+                    // var scrollPos = $(".main-content").offset().top;
+                    // $(window).scrollTop(scrollPos);
+                    // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                    //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                    //                 '<strong> Sub category updated successfully!</strong></div>';     
+                    // $("#subcategory_success").html(txt);
+                    // $("#subcategory_success").show();
+                    // // Hide the alert after 5 seconds
                     // setTimeout(function () {
                     //     $("#subcategory_success").fadeOut('slow', function() {
-                    //       $(this).find('.alert').remove(); // Remove the alert element from the DOM
+                    //         $(this).remove(); // Remove the alert element from the DOM
                     //     });
                     // }, 5000);
-                    setTimeout(function () { $("#subcategory_success").hide(); }, 5000);
+
+                    
+                    renderSubcategoryTable();
+                      $("#subcategory_success").show();
+                      var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Sub category data Updated Successfully!</strong></div>';
+                      $("#subcategory_success").html(txt);
+                      //$('#user_details').trigger("reset");
+                      $('#edit_subcategory_modal').modal('hide');
+                      var scrollPos = $(".main-content").offset().top;
+                      $(window).scrollTop(scrollPos);
+                      setTimeout(function () { $("#subcategory_success").hide(); }, 5000);
                 }
               }else{
                   return false;
@@ -261,47 +279,76 @@
 
 
             
-         $('body').on('click', '.changeSubCategorystatus', function () { 
-            var data = $(this).data("id");
-            var parts = data.split('/'); 
-            var id = parts[0];
-            var status = parts[1];
-            if(status == 1){
-              var checkstr = confirm("Are you sure you want to deactivate this surgery sub-category?");
-            }else{
-              var checkstr = confirm("Are you sure you want to activate this surgery sub-category?");
-            }
-            if(checkstr == true){
-                $.ajax({
-                    type: "get",
-                    url: "/org/changeSubCategorystatus"+'/'+ id,
-                    success: function (data){
+        //  $('body').on('click', '.changeSubCategorystatus', function () { 
+        //     var data = $(this).data("id");
+        //     var parts = data.split('/'); 
+        //     var id = parts[0];
+        //     var status = parts[1];
+        //     if(status == 1){
+        //       var checkstr = confirm("Are you sure you want to deactivate this surgery sub-category?");
+        //     }else{
+        //       var checkstr = confirm("Are you sure you want to activate this surgery sub-category?");
+        //     }
+        //     if(checkstr == true){
+        //         $.ajax({
+        //             type: "get",
+        //             url: "/org/changeSubCategorystatus"+'/'+ id,
+        //             success: function (data){
+        //             renderSubcategoryTable();
+        //             var scrollPos = $(".main-content").offset().top;
+        //             $(window).scrollTop(scrollPos);
+        //             var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+        //                             '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+        //                             '<strong> Sub category status updated successfully!</strong></div>';     
+        //             $("#subcategory_success").html(txt);
+        //             $("#subcategory_success").show();
+        //             // Hide the alert after 5 seconds
+        //             setTimeout(function () {
+        //                 $("#subcategory_success").fadeOut('slow', function() {
+        //                     $(this).remove(); // Remove the alert element from the DOM
+        //                 });
+        //             }, 5000);
+
+        //             },
+        //             error: function (data) {
+        //                 console.log('Error:', data);
+        //             }
+        //         });
+        //     }else{
+        //         return false;
+        //     }
+        // });
+
+        $('body').on('click', '.changeSubCategorystatus', function () {
+          var id = $(this).data('id');
+          var title =$(this).attr('data-original-title');
+          
+          if (confirm("Are you sure you want to "+ title +" this surgery sub-category")) {
+              $.ajaxSetup({
+                  headers: {
+                      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                  }
+              });
+              $.ajax({
+                  type: 'post',
+                  url: '/org/changeSubCategorystatus/' + id,
+                  // data: {"_token": "{{ csrf_token() }}","id": id},
+                  data: { "id": id },
+                  success: function (response) {
                     renderSubcategoryTable();
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Sub category status updated successfully!</strong></div>';     
-                    $("#subcategory_success").html(txt);
-                    $("#subcategory_success").show();
-                    // Hide the alert after 5 seconds
-                    // setTimeout(function () {
-                    //     $("#subcategory_success").fadeOut('slow', function() {
-                    //       $(this).find('.alert').remove(); // Remove the alert element from the DOM
-                    //     });
-                    // }, 5000);
-                    setTimeout(function () {
+                      $("#subcategory_success").show();
+                      var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Sub category '+ response +' Successfully!</strong></div>';
+                      $("#subcategory_success").html(txt);
+                      var scrollPos = $(".main-content").offset().top;
+                      $(window).scrollTop(scrollPos);
+                      setTimeout(function () {
                           $("#subcategory_success").hide();
-                    }, 5000);
-                    },
-                    error: function (data) {
-                        console.log('Error:', data);
-                    }
-                });
-            }else{
-                return false;
-            }
+                      }, 5000);
+                  }
+              });
+          } else { return false; }
         });
+
   });
 
 </script>
