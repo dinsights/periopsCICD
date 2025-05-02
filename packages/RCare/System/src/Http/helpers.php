@@ -1206,17 +1206,18 @@
 
     function messageResponse()
     {
-//$sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
-        //if (isset($sms->configurations)) {
-            //$sms_detail = json_decode($sms->configurations);
+$sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
+        if (isset($sms->configurations)) {
+            $sms_detail = json_decode($sms->configurations);
 
-            // $sid = $sms_detail->username;
-            // $token = $sms_detail->password;
-            // $client = new Client($sid, $token);
-            $sid   = "ACe170983ee6606430b241a4b93b32dedd";
-            $token = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
-            $phone = '+18442891685';
+            $sid = $sms_detail->username;
+            $token = $sms_detail->password;
             $client = new Client($sid, $token);
+            // $phone = $sms_detail->phone;
+            // $sid   = "ACe170983ee6606430b241a4b93b32dedd";
+            // $token = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
+            $phone = '+18442891685';
+            // $client = new Client($sid, $token);
             $record =  RCare\Messaging\Models\MessageLog::where('status_update', 0)->orWhere('status', 'sent')->get();
             foreach ($record as $msaagelog) {
                 //print_r($msaagelog['message_id']);
@@ -1235,7 +1236,7 @@
     //print($record->status);
     echo "<br>";*/
 
-            // }
+            }
 
        // }
     }
@@ -1289,15 +1290,15 @@
 
     function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $urlToken=null)
     {
-        //$sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
-        //if (isset($sms->configurations)) {
-            //$sms_detail = json_decode($sms->configurations);
+        $sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
+        if (isset($sms->configurations)) {
+            $sms_detail = json_decode($sms->configurations);
 
-            $sid   = "ACe170983ee6606430b241a4b93b32dedd";
-            $token = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
+            // $sid   = "ACe170983ee6606430b241a4b93b32dedd";
+            // $token = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
             $phone = '+18442891685';
-            //$sid = $sms_detail->username;
-            //$token = $sms_detail->password;
+            $sid = $sms_detail->username;
+            $token = $sms_detail->password;
             $client = new Client($sid, $token);
 
             // Use the client to do fun stuff like send text messages!
@@ -1332,7 +1333,7 @@
             } catch (TwilioException $e) {
                 return ($e->getCode() . ' : ' . $e->getMessage());
             }
-        //} 
+        } 
     }
 
     /*function getMessageHistory($patient_id){
