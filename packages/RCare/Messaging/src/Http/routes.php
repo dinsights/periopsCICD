@@ -13,11 +13,10 @@ use RCare\Messaging\Http\Controllers\PushNotificationController;
 */
 Route::prefix('messaging')->group(function () { 
     Route::middleware(["auth", "web"])->group(function () { 
-        Route::middleware(["roleAccess"])->group(function () { 
-            Route::get('/message-log', function(){
-                return view('Messaging::chat');
-            })->name('message.log');
-        });
+        Route::get('/message-log', function(){
+            return view('Messaging::chat');
+        })->name('message.log');
+        
         Route::get('/message-log/search/{practicesgrpid}/{practice}/{caremanager}/{module}/{fromdate}/{todate}/{status}', 'RCare\Messaging\Http\Controllers\MessageLogController@MessageLog')->name('message.log.search');
 
         Route::post('/view-message', 'RCare\Messaging\Http\Controllers\MessageLogController@ViewMessage')->name('view.message');
@@ -34,16 +33,9 @@ Route::prefix('messaging')->group(function () {
         Route::post('/toggle-mute', 'RCare\Messaging\Http\Controllers\MessageLogController@togglemute')->name('update.mute.unmute');
         Route::get('/get-mute-status', 'RCare\Messaging\Http\Controllers\MessageLogController@getmutestatus')->name('get.mute.unmute');
     });
-    Route::middleware([
-        'auth:sanctum',
-        config('jetstream.auth_middleware'),
-        'verified'
-    ])->group(function () {
-        Route::get('/dashboard', function () {
-            return view('dashboard');
-        });
-    
-        // Push Notification Routes
+
+    // Push Notification Routes
+    Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/push-notifications/public-key', [PushNotificationController::class, 'getPublicKey']);
         Route::post('/push-notifications/subscribe', [PushNotificationController::class, 'subscribe']);
         Route::post('/push-notifications/unsubscribe', [PushNotificationController::class, 'unsubscribe']);
