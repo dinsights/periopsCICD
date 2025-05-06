@@ -26,6 +26,10 @@ class PushNotificationController extends Controller
             'content_encoding' => 'required|string',
         ]);
 
+        if (!Auth::check()) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
         $subscription = PushSubscription::updateOrCreate(
             ['endpoint' => $request->endpoint],
             [
@@ -46,7 +50,13 @@ class PushNotificationController extends Controller
             'endpoint' => 'required|url',
         ]);
 
-        PushSubscription::where('endpoint', $request->endpoint)->delete();
+        if (!Auth::check()) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        PushSubscription::where('endpoint', $request->endpoint)
+            ->where('subscribable_id', Auth::id())
+            ->delete();
 
         return response()->json(['message' => 'Unsubscribed successfully'], 200);
     }
