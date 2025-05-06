@@ -28,8 +28,16 @@ use RCare\Patients\Models\PatientSurgery;
 use URL;
 use RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations;
 use RCare\System\Http\Controllers\CommonFunctionController;
+use RCare\Messaging\Http\Controllers\PushNotificationService;
 
 class MessageReplyController extends Controller {
+    protected $pushService;
+
+    public function __construct(PushNotificationService $pushService)
+    {
+        $this->pushService = $pushService;
+    }
+
     public function smsreply(Request $request){
        /* $m = WebhookMessages::where('id', '6')->get();
         $val = json_decode($m[0]->content);
@@ -101,6 +109,18 @@ class MessageReplyController extends Controller {
 
              
             $insert = MessageLog::create($data);
+            if ($insert) {
+                $title = 'New Message Received';
+                $messageText = "New message from " . $patient[0]->fname . " " . $patient[0]->lname;
+                
+                $notificationData = [
+                    'message_id' => $newcontent1->MessageSid,
+                    'patient_id' => $id,
+                    'timestamp' => Carbon::now()->timestamp
+                ];
+
+                $this->pushService->sendToAllSubscribers($title, $messageText, $notificationData);
+            }
             $base_url = strtolower(URL::to('/'));
             //$patient = Patients::where('pid',$id)->get();
             $enroll_tex = "Hello " . $patient[0]->fname . " " . $patient[0]->lname . ", this message is from the Periop Ortho Team. Please click the link below to verify your identity and consent to our services.\n\n" . $base_url . "/enrollment_consent/" . $id;
