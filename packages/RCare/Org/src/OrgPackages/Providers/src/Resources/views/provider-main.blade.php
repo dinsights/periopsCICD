@@ -96,12 +96,10 @@
         });
     }
 
-
-
     $(document).ready(function() {
         $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
         renderProvidersTable();
-        $("#addProvider").click(function() {
+        $("#addProvider").click(function() { 
             $("#AddProviderForm")[0].reset(),
             $(".invalid-feedback").text(""),
             $(".form-control").removeClass("is-invalid"),
@@ -136,29 +134,42 @@
                     $('#country_code').val(data.EditProviderForm[0].country_code);
                     $('#phone').val(data.EditProviderForm[0].number);
                     $('#address').val(data.EditProviderForm[0].address);
+
+                    var selectedsurgery = data.existingSurgeryIds;
+                    $("#surgery_id").select2();
+                    $("#surgery_id").val(selectedsurgery).trigger('change');
                 });
             });
 
             var onPhysicianSaveData = function (formObj, fields, response) {
                 var form_name = 'AddProviderForm';//fields.values.form_name;
                 if (response.status == 200) {
-                    $('#add_provider_modal').modal('hide');
-                    renderProvidersTable();
-                     $("#AddProviderForm")[0].reset();
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Physician saved successfully!</strong></div>';     
-                    $("#provider_success").html(txt);
-                    $("#provider_success").show();
-                    setTimeout(function () { $("#provider_success").hide(); }, 5000);
-                    // Hide the alert after 5 seconds
+                    // $('#add_provider_modal').modal('hide');
+                    // renderProvidersTable();
+                    //  $("#AddProviderForm")[0].reset();
+                    // var scrollPos = $(".main-content").offset().top;
+                    // $(window).scrollTop(scrollPos);
+                    // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                    //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                    //                 '<strong> Physician saved successfully!</strong></div>';     
+                    // $("#provider_success").html(txt);
+                    // $("#provider_success").show();
+                    // // Hide the alert after 5 seconds
                     // setTimeout(function () {
                     //     $("#provider_success").fadeOut('slow', function() {
                     //         $(this).remove(); // Remove the alert element from the DOM
                     //     });
                     // }, 5000);
+
+                    renderProvidersTable();
+                    $("#provider_success").show();
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician data saved Successfully!</strong></div>';
+                    $("#provider_success").html(txt);
+                    $('#AddProviderForm').trigger("reset");
+                    $('#add_provider_modal').modal('hide');
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    setTimeout(function () { $("#provider_success").hide(); }, 5000);
 
                 }
             };
@@ -172,23 +183,31 @@
             var onPhysicianUpdateData = function (formObj, fields, response) {
                 var form_name = 'EditProviderForm';//fields.values.form_name;
                 if (response.status == 200) {
-                    $('#edit_provider_modal').modal('hide');
-                    renderProvidersTable();
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Physician data updated successfully!</strong></div>';     
-                    $("#provider_success").html(txt);
-                    $("#provider_success").show();
-                    // Hide the alert after 5 seconds
+                    // $('#edit_provider_modal').modal('hide');
+                    // renderProvidersTable();
+                    // var scrollPos = $(".main-content").offset().top;
+                    // $(window).scrollTop(scrollPos);
+                    // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                    //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                    //                 '<strong> Physician data updated successfully!</strong></div>';     
+                    // $("#provider_success").html(txt);
+                    // $("#provider_success").show();
+                    // // Hide the alert after 5 seconds
                     // setTimeout(function () {
                     //     $("#provider_success").fadeOut('slow', function() {
                     //         $(this).remove(); // Remove the alert element from the DOM
                     //     });
                     // }, 5000);
-                    setTimeout(function () { $("#provider_success").hide(); }, 5000);
 
+                    renderProvidersTable();
+                    $("#provider_success").show();
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician data Updated Successfully!</strong></div>';
+                    $("#provider_success").html(txt);
+                    //$('#user_details').trigger("reset");
+                    $('#edit_provider_modal').modal('hide');
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    setTimeout(function () { $("#provider_success").hide(); }, 5000);
 
                 }
             };
@@ -200,23 +219,31 @@
             var onPhysicianUpdatePassword = function (formObj, fields, response) {
                 var form_name = 'change_password';//fields.values.form_name;
                 if (response.status == 200) {
-                    $('#edit_provider_modal').modal('hide');
-                    renderProvidersTable();
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Physician Password updated successfully!</strong></div>';     
-                    $("#provider_success").html(txt);
-                    $("#provider_success").show();
-                    setTimeout(function () { $("#provider_success").hide(); }, 5000);
-                    // Hide the alert after 5 seconds
+                    // $('#edit_provider_modal').modal('hide');
+                    // renderProvidersTable();
+                    // var scrollPos = $(".main-content").offset().top;
+                    // $(window).scrollTop(scrollPos);
+                    // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                    //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                    //                 '<strong> Physician Password updated successfully!</strong></div>';     
+                    // $("#provider_success").html(txt);
+                    // $("#provider_success").show();
+                    // // Hide the alert after 5 seconds
                     // setTimeout(function () {
                     //     $("#provider_success").fadeOut('slow', function() {
                     //         $(this).remove(); // Remove the alert element from the DOM
                     //     });
                     // }, 5000);
 
+                    renderProvidersTable();
+                    $("#provider_success").show();
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician Password Updated Successfully!</strong></div>';
+                    $("#provider_success").html(txt);
+                    //$('#user_details').trigger("reset");
+                    $('#edit_provider_modal').modal('hide');
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    setTimeout(function () { $("#provider_success").hide(); }, 5000);
                 }
             };
             
@@ -225,40 +252,69 @@
             });
 
         
-         $('body').on('click', '.updateProviderStatus', function () {
-            var id = $(this).data("id");
-            var checkstr = confirm("Are you sure you want to update physician details?");
-            if(checkstr == true){
+        //  $('body').on('click', '.updateProviderStatus', function () {
+        //     var id = $(this).data("id");
+        //     var checkstr = confirm("Are you sure you want to update physician details?");
+        //     if(checkstr == true){
+        //         $.ajax({
+        //             type: "get",
+        //             url: "/org/changeProviderstatus"+'/'+ id,
+        //             success: function (data){
+        //             renderProvidersTable();
+        //             var scrollPos = $(".main-content").offset().top;
+        //             $(window).scrollTop(scrollPos);
+        //             var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+        //                             '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+        //                             '<strong> Physician status updated successfully!</strong></div>';     
+        //             $("#provider_success").html(txt);
+        //             $("#provider_success").show();
+        //             // Hide the alert after 5 seconds
+        //             setTimeout(function () {
+        //                 $("#provider_success").fadeOut('slow', function() {
+        //                     $(this).remove(); // Remove the alert element from the DOM
+        //                 });
+        //             }, 5000);
+
+        //             },
+        //             error: function (data) {
+        //                 console.log('Error:', data);
+        //             }
+        //         });
+        //     }else{
+        //         return false;
+        //     }
+        // });
+
+        $('body').on('click', '.updateProviderStatus', function () {
+            var id = $(this).data('id');
+            var title =$(this).attr('data-original-title');
+            
+            if (confirm("Are you sure you want to "+ title +" this physician details")) {
+                $.ajaxSetup({
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    }
+                });
                 $.ajax({
-                    type: "get",
-                    url: "/org/changeProviderstatus"+'/'+ id,
-                    success: function (data){
-                    renderProvidersTable();
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Physician status updated successfully!</strong></div>';     
-                    $("#provider_success").html(txt);
-                    $("#provider_success").show();
-                    // Hide the alert after 5 seconds
-                    // setTimeout(function () {
-                    //     $("#provider_success").fadeOut('slow', function() {
-                    //         $(this).remove(); // Remove the alert element from the DOM
-                    //     });
-                    // }, 5000);
+                    type: 'post',
+                    url: '/org/changeProviderstatus/' + id,
+                    // data: {"_token": "{{ csrf_token() }}","id": id},
+                    data: { "id": id },
+                    success: function (response) {
+                        renderProvidersTable();
+                        $("#provider_success").show();
+                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician '+ response +' Successfully!</strong></div>';
+                        $("#provider_success").html(txt);
+                        var scrollPos = $(".main-content").offset().top;
+                        $(window).scrollTop(scrollPos);
                         setTimeout(function () {
                             $("#provider_success").hide();
                         }, 5000);
-                    },
-                    error: function (data) {
-                        console.log('Error:', data);
                     }
                 });
-            }else{
-                return false;
-            }
+            } else { return false; }
         });
+
         //==============================================================Speciality JS========================================================
         renderSpecialityTable();
          $("#addspeciality").click(function() {
@@ -272,24 +328,33 @@
         var onSpecialitySaveData = function (formObj, fields, response) {
             var form_name = 'AddProviderSpecialityForm';//fields.values.form_name;
             if (response.status == 200) {
-                $('#add_provider_speciality_modal').modal('hide');
-                renderSpecialityTable();
-                $("#AddProviderSpecialityForm")[0].reset();
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                '<strong> Speciality saved successfully!</strong></div>';     
-                $("#provider_speciality_success").html(txt);
-                $("#provider_speciality_success").show();
-                // Hide the alert after 5 seconds
+                // $('#add_provider_speciality_modal').modal('hide');
+                // renderSpecialityTable();
+                // $("#AddProviderSpecialityForm")[0].reset();
+                // var scrollPos = $(".main-content").offset().top;
+                // $(window).scrollTop(scrollPos);
+                // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                //                 '<strong> Speciality saved successfully!</strong></div>';     
+                // $("#provider_speciality_success").html(txt);
+                // $("#provider_speciality_success").show();
+                // // Hide the alert after 5 seconds
                 // setTimeout(function () {
                 //     $("#provider_speciality_success").fadeOut('slow', function() {
                 //         $(this).remove(); // Remove the alert element from the DOM
                 //     });
                 // }, 5000);
-                setTimeout(function () { $("#provider_speciality_success").hide(); }, 5000);
 
+                renderSpecialityTable();
+                $("#provider_speciality_success").show();
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Speciality Added Successfully!</strong></div>';
+                $("#provider_speciality_success").html(txt);
+                // $("#success").html('<strong>User Saved Successfully!</strong>');        
+                $('#AddProviderSpecialityForm').trigger("reset");
+                $('#add_provider_speciality_modal').modal('hide');
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                setTimeout(function () { $("#provider_speciality_success").hide(); }, 5000);
 
             }
         };
@@ -315,23 +380,31 @@
             var onSpecialityUpdate = function (formObj, fields, response) {
                 var form_name = 'EditProviderSpecialityForm';//fields.values.form_name;
                 if (response.status == 200) {
-                    $('#edit_provider_speciality_modal').modal('hide');
-                    renderSpecialityTable();
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Speciality updated successfully!</strong></div>';     
-                    $("#provider_speciality_success").html(txt);
-                    $("#provider_speciality_success").show();
-                    // Hide the alert after 5 seconds
+                    // $('#edit_provider_speciality_modal').modal('hide');
+                    // renderSpecialityTable();
+                    // var scrollPos = $(".main-content").offset().top;
+                    // $(window).scrollTop(scrollPos);
+                    // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                    //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                    //                 '<strong> Speciality updated successfully!</strong></div>';     
+                    // $("#provider_speciality_success").html(txt);
+                    // $("#provider_speciality_success").show();
+                    // // Hide the alert after 5 seconds
                     // setTimeout(function () {
                     //     $("#provider_speciality_success").fadeOut('slow', function() {
                     //         $(this).remove(); // Remove the alert element from the DOM
                     //     });
                     // }, 5000);
-                    setTimeout(function () { $("#provider_speciality_success").hide(); }, 5000);
 
+                    renderSpecialityTable();
+                    $("#provider_speciality_success").show();
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Speciality data Updated Successfully!</strong></div>';
+                    $("#provider_speciality_success").html(txt);
+                    //$('#user_details').trigger("reset");
+                    $('#edit_provider_speciality_modal').modal('hide');
+                    var scrollPos = $(".main-content").offset().top;
+                    $(window).scrollTop(scrollPos);
+                    setTimeout(function () { $("#provider_speciality_success").hide(); }, 5000);
 
                 }
             };
@@ -342,41 +415,69 @@
 
 
             
-         $('body').on('click', '.changeSpecialitystatus', function () {
-            var id = $(this).data("id");
-            var checkstr = confirm("Are you sure you want to update Specialities?");
-            if(checkstr == true){
-                $.ajax({
-                    type: "get",
-                    url: "/org/changeSpecialitystatus"+'/'+ id,
-                    success: function (data){
-                    renderSpecialityTable();
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Speciality status updated successfully!</strong></div>';     
-                    $("#provider_speciality_success").html(txt);
-                    $("#provider_speciality_success").show();
-                    // Hide the alert after 5 seconds
-                    // setTimeout(function () {
-                    //     $("#provider_speciality_success").fadeOut('slow', function() {
-                    //         $(this).remove(); // Remove the alert element from the DOM
-                    //     });
-                    // }, 5000);
-                    setTimeout(function () {
-                        $("#provider_speciality_success").hide();
-                    }, 5000);
+        //  $('body').on('click', '.changeSpecialitystatus', function () {
+        //     var id = $(this).data("id");
+        //     var checkstr = confirm("Are you sure you want to update Specialities?");
+        //     if(checkstr == true){
+        //         $.ajax({
+        //             type: "get",
+        //             url: "/org/changeSpecialitystatus"+'/'+ id,
+        //             success: function (data){
+        //             renderSpecialityTable();
+        //             var scrollPos = $(".main-content").offset().top;
+        //             $(window).scrollTop(scrollPos);
+        //             var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+        //                             '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+        //                             '<strong> Speciality status updated successfully!</strong></div>';     
+        //             $("#provider_speciality_success").html(txt);
+        //             $("#provider_speciality_success").show();
+        //             // Hide the alert after 5 seconds
+        //             setTimeout(function () {
+        //                 $("#provider_speciality_success").fadeOut('slow', function() {
+        //                     $(this).remove(); // Remove the alert element from the DOM
+        //                 });
+        //             }, 5000);
 
-                    },
-                    error: function (data) {
-                        console.log('Error:', data);
+        //             },
+        //             error: function (data) {
+        //                 console.log('Error:', data);
+        //             }
+        //         });
+        //     }else{
+        //         return false;
+        //     }
+        // });
+
+        $('body').on('click', '.changeSpecialitystatus', function () {
+            var id = $(this).data('id');
+            var title =$(this).attr('data-original-title');
+            
+            if (confirm("Are you sure you want to "+ title +" this Specialities")) {
+                $.ajaxSetup({
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     }
                 });
-            }else{
-                return false;
-            }
+                $.ajax({
+                    type: 'post',
+                    url: '/org/changeSpecialitystatus/' + id,
+                    // data: {"_token": "{{ csrf_token() }}","id": id},
+                    data: { "id": id },
+                    success: function (response) {
+                        renderSpecialityTable();
+                        $("#provider_speciality_success").show();
+                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Speciality '+ response +' Successfully!</strong></div>';
+                        $("#provider_speciality_success").html(txt);
+                        var scrollPos = $(".main-content").offset().top;
+                        $(window).scrollTop(scrollPos);
+                        setTimeout(function () {
+                            $("#provider_speciality_success").hide();
+                        }, 5000);
+                    }
+                });
+            } else { return false; }
         });
+
        
         $.ajaxSetup({
             headers: {

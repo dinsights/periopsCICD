@@ -3,6 +3,9 @@
 namespace RCare\Org\OrgPackages\QCTemplates\src\Models;
 use Illuminate\Database\Eloquent\Model;
 use RCare\System\Traits\DatesTimezoneConversion;
+use RCare\Org\OrgPackages\QCTemplates\src\Models\ClinicTemplate;
+use RCare\Org\OrgPackages\QCTemplates\src\Models\PhysicianTemplate;
+use RCare\Org\OrgPackages\QCTemplates\src\Models\SurgeryTemplate;
 
 class ContentTemplate extends Model
 {
@@ -40,7 +43,8 @@ class ContentTemplate extends Model
         'status', 
         'device_id',
         'questionnaire_link',
-        'file_upload_path'
+        'file_upload_path',
+        'mandatory_module'
     ];
 
     public function template(){
@@ -64,6 +68,13 @@ class ContentTemplate extends Model
         return ContentTemplate::where("template_type_id", $template_id)->where("status", 1)->orderBy('id','DESC')->get();
     }
 
+    public static function getActiveContentScripts() 
+    {
+        return ContentTemplate::where('status', 1)
+        ->whereNotNull('content_title')
+        ->orderBy('content_title','ASC')->get();
+    }
+    
     public static function getContentScripts($module_id, $submodule_id, $stage_id, $step_id,$device_id) 
     {
         
@@ -73,7 +84,6 @@ class ContentTemplate extends Model
 
 
     }
-    
 
     public static function find($id){ 
         return self::where('id',$id)->first();
@@ -84,6 +94,41 @@ class ContentTemplate extends Model
 
     public function step(){
         return $this->belongsTo('RCare\Org\OrgPackages\StageCodes\src\Models\StageCode','stage_code');
+    }
+
+    // public function clinicTemplates()
+    // {
+    //     return $this->hasMany(ClinicTemplate::class, 'template_id', 'id');
+    // }
+
+    // public function physicianTemplates()
+    // {
+    //     return $this->hasMany(PhysicianTemplate::class, 'template_id', 'id');
+    // }
+
+    // public function surgeryTemplates()
+    // {
+    //     return $this->hasMany(SurgeryTemplate::class, 'template_id', 'id');
+    // }
+    public function clinicTemplates()
+    {
+        return $this->hasMany(ClinicTemplate::class, 'template_id')
+        ->where('status', 1)
+        ->with('clinic');
+    }
+    
+    public function physicianTemplates()
+    {
+        return $this->hasMany(PhysicianTemplate::class, 'template_id')
+        ->where('status', 1)
+        ->with('provider.users_physician');
+    }
+    
+    public function surgeryTemplates()
+    {
+        return $this->hasMany(SurgeryTemplate::class, 'template_id')
+            ->where('status', 1)
+            ->with('surgery');
     }
 
 }

@@ -80,7 +80,7 @@
                                     </div>
                                     <div class="col-lg-12 mb-3"> 
                                         <?php //dd($temp_id);//echo getDecisionTree($module_id, $patient_id, $step_id, $componentId);?>
-                                    <?php echo getDecisionTreeByQuestionId($temp_id,$module_id, $patient_id, $step_id, $componentId);?>
+                                    <?php echo getDecisionTreeByQuestionId($temp_id,$module_id, $patient_id, $step_id, $componentId , $token);?>
                                     </div>
                                 </div>
                             </div>

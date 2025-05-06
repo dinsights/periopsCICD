@@ -62,7 +62,7 @@
               <div class="tab-content" id="editUserTabContent">
                   <div class="tab-pane fade show active" id="basicDetails" role="tabpanel" aria-labelledby="basic-details-tab">
                       <form action="{{ route('update_org_provider') }}" method="POST" id="EditProviderForm" name="EditProviderForm" class="form-horizontal">
-                      {{ csrf_field() }}
+                          {{ csrf_field() }}
                           <!--begin::form-->
                           
                         <div class="card mb-4">
@@ -130,14 +130,25 @@
                                     <label for="extn">Qualification</label>
                                     @text("qualification", ["id" =>"qualification"])
                                 </div>
-                              </div> 
-                              <div class="card-footer">
-                                <div class="mc-footer">
-                                  <div class="row">
-                                    <div class="col-lg-12 text-right">
-                                      <button type="submit"  class="btn  btn-primary m-1">Update</button>
-                                      <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-                                    </div>
+                                <div class="col-md-12 mb-3">
+                                    <label for="surgery_select" class=""> Surgery</label>
+                                    <select name="surgery_id" id="surgery_id" class="select2" multiple="multiple">
+                                        <option value="0">Select All Surgery</option>
+                                        <!-- Dynamically populate the rest of the options -->
+                                        @foreach($Medications as $Medication)
+                                            <option value="{{ $Medication->id }}"> {{ $Medication->name }} </option>
+                                        @endforeach
+                                    </select>
+                                </div>    
+                                
+                              </div>
+                            </div> 
+                            <div class="card-footer">
+                              <div class="mc-footer">
+                                <div class="row">
+                                  <div class="col-lg-12 text-right">
+                                    <button type="submit"  class="btn  btn-primary m-1">Update</button>
+                                    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
                                   </div>
                                 </div>
                               </div>
@@ -279,6 +290,10 @@
                   <label for="extn">Qualification</label>
                   @text("qualification", ["id" =>"qualification"])
               </div>
+              <div class="col-md-6 form-group mb-3">
+                  <label for="surgery_select" class=""> Surgery</label>
+                  @selectsurgerymulti("surgery_id",["id"=>"surgery_name", "class"=>"select2","multiple"=>"multiple"])
+              </div>  
 
             </div>
           </div> 
@@ -297,3 +312,12 @@
     </div>
   </div> 
 </div>
+<script>
+  $(document).ready(function(){
+        // var selectedsurgery = <?php //echo json_encode($surgery); ?>;
+        // console.log(selectedsurgery);
+        // $("#surgery_name").select2();
+        // $("#surgery_name").val(selectedsurgery).trigger('change');
+      });
+    
+</script>

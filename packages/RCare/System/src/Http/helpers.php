@@ -1206,16 +1206,14 @@
 
     function messageResponse()
     {
-//$sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
-        //if (isset($sms->configurations)) {
-            //$sms_detail = json_decode($sms->configurations);
+        $sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
+        if (isset($sms->configurations)) {
+            $sms_detail = json_decode($sms->configurations);
 
-            // $sid = $sms_detail->username;
-            // $token = $sms_detail->password;
-            // $client = new Client($sid, $token);
-            $sid   = "ACe170983ee6606430b241a4b93b32dedd";
-            $token = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
-            $phone = '+18442891685';
+    
+            $sid = $sms_detail->username;
+            $token = $sms_detail->password;
+            $phone = $sms_detail->phone;
             $client = new Client($sid, $token);
             $record =  RCare\Messaging\Models\MessageLog::where('status_update', 0)->orWhere('status', 'sent')->get();
             foreach ($record as $msaagelog) {
@@ -1237,18 +1235,18 @@
 
             // }
 
-       // }
+        }
     }
 
-    function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id)
+    function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $urlToken=null)
     {
-        //$sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
-        //if (isset($sms->configurations)) {
-            //$sms_detail = json_decode($sms->configurations);
+        $sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
+        if (isset($sms->configurations)) {
+            $sms_detail = json_decode($sms->configurations);
 
-            $sid   = "ACe170983ee6606430b241a4b93b32dedd";
-            $token = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
-            $phone = '+18442891685';
+            $sid = $sms_detail->username;
+            $token = $sms_detail->password;
+            $phone = $sms_detail->phone;
             //$sid = $sms_detail->username;
             //$token = $sms_detail->password;
             $client = new Client($sid, $token);
@@ -1270,6 +1268,9 @@
 
                 $message1 = $client->messages($sid)->fetch();
                 $record_messages  = CommonFunctionController::recordMessages($patient_id, $module_id, $stage_id, $sid, $phone, $phoneNumber, $message1->status, $text);
+
+                $saveDataInDB     = CommonFunctionController::saveTokenWithPatientIdAndTemplateId($urlToken);
+
                 $messagestatus['sending'] = 'Message status is ';
                 $messagestatus['queued'] = 'Message has been ';
                 $messagestatus['sent'] = 'Message has been ';
@@ -1284,7 +1285,7 @@
             } catch (TwilioException $e) {
                 return ($e->getCode() . ' : ' . $e->getMessage());
             }
-        //} 
+        } 
     }
 
     /*function getMessageHistory($patient_id){
@@ -1662,7 +1663,7 @@
         echo $content;
     }
 
-     function getDecisionTreeByQuestionId($temp_id,$module_id, $patientId, $step_id, $componentId)
+     function getDecisionTreeByQuestionId($temp_id,$module_id, $patientId, $step_id, $componentId , $token =null)
     {   
         $enrollinRPM = 1;
         $module_id = $module_id;
@@ -1691,13 +1692,12 @@
             $stage_id = $stage_id;
             $dmodule_id = $module_id;
             $dsubmodule_id = $submodule_id;
-            $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('module_id', $module_id)->where('status', 1)->where('id',$temp_id)
-            ->where('stage_id', $stage_id)->where('stage_code', $step_id)->orderBy('sequence', 'ASC')->get();
+            $decisionTree = RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate::where('status', 1)->where('id',$temp_id)
+            ->orderBy('sequence', 'ASC')->get();
             // dd($decisionTree);
             $genQuestion = RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory::where('patient_id', $patientId)
             ->where('module_id', $module_id)->where('contact_via', 'decisiontree')->where('step_id', 0)->where('stage_code', $step_id)->whereMonth('updated_at', date('m'))->whereYear('updated_at', date('Y'))->get();
         }
-
         $off = 1;
         foreach ($genQuestion as $key => $value) {
             $editGq = json_decode($value['template']);
@@ -1718,6 +1718,7 @@
         $content = $content . '<input type="hidden" name="patient_id" value="' . $patientId . '">';
         $content = $content . '<input type="hidden" name="m_id" value="' . $dmodule_id . '">';
         $content = $content . '<input type="hidden" name="c_id" value="' . $dsubmodule_id . '">';
+        $content = $content . '<input type="hidden" name="token" value="'. $token. '">';
         foreach ($decisionTree as $value) {
             $months = json_decode($value['display_months']);
             $queDatas = json_decode($value['question']);

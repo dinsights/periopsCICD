@@ -15,6 +15,11 @@ use Illuminate\Support\Facades\Cache;
 
 //logout
 Route::get("/logout", "RCare\System\Http\Controllers\Auth\LoginController@logout")->name("logout");
+Route::post('/keep-alive', function () {
+    session(['last_activity' => now()]);
+    return response()->json(['status' => 'Session extended']);
+})->middleware('auth');
+
 Route::middleware("web")->group(function () {
  
     Route::get("/", function () {
@@ -148,6 +153,8 @@ Route::middleware("web")->group(function () {
             route::get("rcareorgs", function () {
                 return view("Theme::under-construction");
             });
+
+
         });
     });
 });

@@ -89,7 +89,7 @@
             <!--th>Clinic</th>
             <th>Upcoming Surgery</th-->
             <th>Surgery Date</th>
-            <th>Days to Surgery</th>
+            <th>Days to/from Surgery</th>
             <th>Surgeries</th>
             <th>Total Questions</th>
             <th>Pending Questions</th> 
@@ -252,12 +252,12 @@
         <input type="hidden" name="role" id="role" value="<?php echo session()->get('role')?>">
         <?php if(session()->get('role')!=2){?>
             <div class="col-md-6 form-group mb-3">
-            <label for="practicename">Clinic</label>
+            <label for="practicename">Clinic<span class="error">*</span></label>
                 @selectpracticespcp("practice_id", ["id" => "edit-practices"]) 
             </div>
 
             <div class="col-md-6 form-group mb-3">
-            <label for="providername">Physician</label>
+            <label for="providername">Physician<span class="error">*</span></label>
                 @selectpcpprovider("provider_id", ["id" => "edit-provider"]) 
             </div>
         <?php }?>
@@ -394,7 +394,9 @@
             <tr>
             <th>Sr No.</th>
             <th>Surgery</th>
-            <th>Date</th>
+            <th>Surgery Date</th>
+            <th>Created Date</th>
+            <th>Updated Date</th>
             <th>Action</th> 
             </tr>
         </thead>
@@ -518,19 +520,26 @@
                 url: "/patients/patient-delete/"+ id +"/patientDelete",
                 success: function (data){
                 getPatientList(null,null,null,null,null);
+                // var scrollPos = $(".main-content").offset().top;
+                // $(window).scrollTop(scrollPos);
+                // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                //                 '<strong> Patient deleted successfully!</strong></div>';     
+                // $("#msg").html(txt);
+                // $("#msg").show();
+                // // Hide the alert after 5 seconds
+                // setTimeout(function () {
+                //     $("#msg").fadeOut('slow', function() {
+                //         $(this).remove(); // Remove the alert element from the DOM
+                //     });
+                // }, 5000);
+
+                $("#msg").show();
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Patient deleted successfully!</strong></div>';
+                $("#msg").html(txt);
                 var scrollPos = $(".main-content").offset().top;
                 $(window).scrollTop(scrollPos);
-                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                '<strong> Patient deleted successfully!</strong></div>';     
-                $("#msg").html(txt);
-                $("#msg").show();
-                // Hide the alert after 5 seconds
-                setTimeout(function () {
-                    $("#msg").fadeOut('slow', function() {
-                        $(this).remove(); // Remove the alert element from the DOM
-                    });
-                }, 5000);
+                setTimeout(function () { $("#msg").hide(); }, 5000);
 
                 },
                 error: function (data) {
@@ -732,25 +741,33 @@
                     return moment(value).format('MM-DD-YYYY');
                 } 
             },
-            {data: 'surgery_date', type: 'date-dd-mmm-yyyy', name: 'surgery_date',
-                "render":function (value) {
-                    if (value === null) { return "" }
-                    else{
+            {
+                data: 'surgery_date',
+                type: 'date-dd-mmm-yyyy',
+                name: 'surgery_date',
+                "render": function(value) {
+                    if (value === null) { 
+                        return ""; 
+                    } else {
                         const date = new Date(value);
                         var today = new Date();
-                
+
+                        // Calculate the time difference between today and the surgery date
                         var timeDiff = date.getTime() - today.getTime();
                         var dayDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
-                        return (dayDiff >= 0) 
-                ? dayDiff + " days to surgery" // Future date
-                : Math.abs(dayDiff) + " days post surgery";
-                        
-                    
+
+                        // Return the appropriate message
+                        if (dayDiff > 0) {
+                            return dayDiff + " days to surgery"; // Future surgery
+                        } else if (dayDiff < 0) {
+                            return Math.abs(dayDiff) + " days post surgery"; // Past surgery
+                        } else {
+                            return "Surgery day"; // Surgery is today
+                        }
                     }
-                } 
+                }
             },
             {data: 'add', name: 'add', orderable: false, searchable: false},
-
             {data: 'total_ques_resp', name:'total_ques_resp', 
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -846,6 +863,18 @@
                         return moment(value).format('MM-DD-YYYY');
                     } 
                 },
+                {data: 'created_at', type: 'date-dd-mmm-yyyy', name: 'created_at',
+                    "render":function (value) {
+                        if (value === null) return "";
+                        return moment(value).format('MM-DD-YYYY');
+                    } 
+                },
+                {data: 'updated_at', type: 'date-dd-mmm-yyyy', name: 'updated_at',
+                    "render":function (value) {
+                        if (value === null) return "";
+                        return moment(value).format('MM-DD-YYYY');
+                    } 
+                },
                 {data: 'action', name: 'action', orderable: false, searchable: false},
             ]
 
@@ -864,6 +893,30 @@
         // }
 
         // var currentdate = formatDate();  
+        
+        function refreshPatientDropdown() {   
+            var url = '<?php echo (session()->get('role') != 2) ? '/patients/get-all-patient' : '/patients/get-assignpatients'; ?>';
+            
+            $.ajax({
+                url: url, // The URL dynamically set based on the role
+                type: 'GET',
+                success: function (data) { 
+                    var $dropdown = $('#patient'); // Get the dropdown by ID
+                    $dropdown.empty(); // Clear existing options
+                    $dropdown.append('<option value="">Select Patient</option>'); // Default option
+
+                    $.each(data, function (index, Patient) {
+                        console.log(Patient); // Debugging each object
+                        // Concatenation corrected here
+                        $dropdown.append('<option value="' + Patient.pid + '">' + Patient.fname + ' ' + Patient.lname + '</option>');
+                    });
+                },
+                error: function () {
+                    console.error("Error fetching updated patient.");
+                }
+            });
+        }
+
         
         $(document).ready(function() { 
                 var patient_id = $('#patient').val();
@@ -993,21 +1046,35 @@
                 var form_name = 'patient_registration_form';//fields.values.form_name;
                 if (response.status == 200) {
                     // debugger;
-                    $('#add_patient_modal').modal('hide'); 
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Patient data saved successfully!</strong></div>';     
-                    $("#msg").html(txt);
-                    $("#msg").show();
-                    getPatientList(null,null,null,null,null);
-                   // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#msg").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
+                //     $('#add_patient_modal').modal('hide'); 
+                //     var scrollPos = $(".main-content").offset().top;
+                //     $(window).scrollTop(scrollPos);
+                //     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                //                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                //                     '<strong> Patient data saved successfully!</strong></div>';     
+                //     $("#msg").html(txt);
+                //     $("#msg").show();
+                //     getPatientList(null,null,null,null,null);
+                //    // Hide the alert after 5 seconds
+                //     setTimeout(function () {
+                //         $("#msg").fadeOut('slow', function() {
+                //             $(this).remove(); // Remove the alert element from the DOM
+                //         });
+                //     }, 5000);
+                    
+                
+
+                getPatientList(null,null,null,null,null);
+                $("#msg").show();
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Patient data Added Successfully!</strong></div>';
+                $("#msg").html(txt);
+                // $("#success").html('<strong>User Saved Successfully!</strong>');        
+                // $('#AddProviderSpecialityForm').trigger("reset");
+                $('#add_patient_modal').modal('hide');
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                setTimeout(function () { $("#msg").hide(); }, 5000);
+                refreshPatientDropdown();
 
                 }
             };
@@ -1019,21 +1086,34 @@
             var onPatientUpdateData = function (formObj, fields, response) {
                 var form_name = 'patient_edit_form';//fields.values.form_name;
                 if (response.status == 200) {
-                    $('#edit_patient_modal').modal('hide');
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-                    var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                                    '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                                    '<strong> Patient data updated successfully!</strong></div>';     
-                    $("#msg").html(txt);
-                    $("#msg").show();
-                    getPatientList(null,null,null,null,null);
-                   // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#msg").fadeOut('slow', function() {
-                            $(this).remove(); // Remove the alert element from the DOM
-                        });
-                    }, 5000);
+                    
+                //     $('#edit_patient_modal').modal('hide');
+                //     var scrollPos = $(".main-content").offset().top;
+                //     $(window).scrollTop(scrollPos);
+                //     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
+                //                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                //                     '<strong> Patient data updated successfully!</strong></div>';     
+                //     $("#msg").html(txt);
+                //     $("#msg").show();
+                //     getPatientList(null,null,null,null,null);
+                //    // Hide the alert after 5 seconds
+                //     setTimeout(function () {
+                //         $("#msg").fadeOut('slow', function() {
+                //             $(this).remove(); // Remove the alert element from the DOM
+                //         });
+                //     }, 5000);
+                    
+
+                getPatientList(null,null,null,null,null);
+                $("#msg").show();
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Patient data Updated Successfully!</strong></div>';
+                $("#msg").html(txt);
+                //$('#user_details').trigger("reset");
+                $('#edit_patient_modal').modal('hide');
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                setTimeout(function () { $("#msg").hide(); }, 5000);
+                refreshPatientDropdown();
 
                 }
             };
@@ -1154,7 +1234,7 @@
             }); 
 
             $("#practices_inside_drp").change(function(){
-                debugger;
+                // debugger;
                 var practiceVal = $("#practices_inside_drp").val();
                 var filter = 2; 
                 // $('#provider_inside_drp').html('');

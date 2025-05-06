@@ -22,9 +22,9 @@ var onSaveDomainFeatures = function (formObj, fields, response) {
         $("#success").show();
         domainfeatureslistData();
         if($("#modelHeading1").text()=='Add Domain Features'){
-            var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>domain Features Added Successfully!</strong></div>';
+            var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Domain Features Added Successfully!</strong></div>';
         }else{
-            var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>domain Features Updated Successfully!</strong></div>';
+            var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Domain Features Updated Successfully!</strong></div>';
         }
         $("#domain_features_form")[0].reset();
         $('#myModal1').modal('hide');
@@ -66,10 +66,10 @@ var init = function () {
     $('body').on('click', '.editDomainFeatures', function () {
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
-        $('.invalid-feedback').html('');
+        $('.invalid-feedback').html(''); 
         $("#modelHeading1").text('Edit Domain Features');
         $('#myModal1').modal('show');
-        var id = $(this).data('id'); 
+        var id = $(this).data('id');
         var data = ""; 
         // var reasons_id = $('#reasons_id').val(id);
         var formpopulateurl = URL_POPULATE+'/'+ id +'/edit';
@@ -93,7 +93,7 @@ var init = function () {
                 success: function (response) {
                     domainfeatureslistData(); 
                     $("#success").show();
-                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong> Reason Deactivated Successfully!</strong></div>';
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong> Domain Features Deactivated Successfully!</strong></div>';
                     $("#success").html(txt);
                     setTimeout(function () {
                         $("#success").hide();
@@ -118,7 +118,7 @@ var init = function () {
                 success: function (response) { 
                     domainfeatureslistData();
                     $("#success").show();
-                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong> Reason Activated Successfully!</strong></div>';
+                    var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="clos  e" data-dismiss="alert">× </button><strong> Domain Features Activated Successfully!</strong></div>';
                     $("#success").html(txt);
                     setTimeout(function () {
                         $("#success").hide();
