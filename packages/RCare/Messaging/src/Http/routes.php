@@ -1,5 +1,6 @@
 <?php
 
+use RCare\Messaging\Http\Controllers\PushNotificationController;
 /*
 |--------------------------------------------------------------------------
 | RCare / Messaging Routes
@@ -30,4 +31,18 @@ Route::prefix('messaging')->group(function () {
         Route::get('/get-user-concent/{val}', 'RCare\Messaging\Http\Controllers\MessageLogController@getContactDetail')->name('get.user.concent');
         Route::post('/update-concent-data', 'RCare\Messaging\Http\Controllers\MessageLogController@updateDetalis')->name('update.concent.data');
     });
+    Route::middleware([
+        'auth:sanctum',
+        config('jetstream.auth_middleware'),
+        'verified'
+    ])->group(function () {
+        Route::get('/dashboard', function () {
+            return view('dashboard');
+        });
+    
+        // Push Notification Routes
+        Route::get('/push-notifications/public-key', [PushNotificationController::class, 'getPublicKey']);
+        Route::post('/push-notifications/subscribe', [PushNotificationController::class, 'subscribe']);
+        Route::post('/push-notifications/unsubscribe', [PushNotificationController::class, 'unsubscribe']);
+    }); 
 });
