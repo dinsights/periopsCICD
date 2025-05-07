@@ -29,18 +29,18 @@ class PushNotificationController extends Controller
 
         // Debug information
         Log::info('Auth check:', [
-            'is_authenticated' => Auth::check(),
-            'user_id' => Auth::id(),
+            'is_authenticated' => Auth::guard('renCore_user')->check(),
+            'user_id' => Auth::guard('renCore_user')->id(),
             'session_id' => session()->getId(),
             'headers' => $request->headers->all()
         ]);
 
-        if (!Auth::check()) {
+        if (!Auth::guard('renCore_user')->check()) {
             return response()->json([
                 'message' => 'Unauthorized',
                 'debug' => [
-                    'is_authenticated' => Auth::check(),
-                    'user_id' => Auth::id(),
+                    'is_authenticated' => Auth::guard('renCore_user')->check(),
+                    'user_id' => Auth::guard('renCore_user')->id(),
                     'session_id' => session()->getId()
                 ]
             ], 401);
@@ -50,7 +50,7 @@ class PushNotificationController extends Controller
             ['endpoint' => $request->endpoint],
             [
                 'subscribable_type' => 'App\Models\User',
-                'subscribable_id' => Auth::id(),
+                'subscribable_id' => Auth::guard('renCore_user')->id(),
                 'public_key' => $request->public_key,
                 'auth_token' => $request->auth_token,
                 'content_encoding' => $request->content_encoding,
@@ -66,12 +66,12 @@ class PushNotificationController extends Controller
             'endpoint' => 'required|url',
         ]);
 
-        if (!Auth::check()) {
+        if (!Auth::guard('renCore_user')->check()) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
         PushSubscription::where('endpoint', $request->endpoint)
-            ->where('subscribable_id', Auth::id())
+            ->where('subscribable_id', Auth::guard('renCore_user')->id())
             ->delete();
 
         return response()->json(['message' => 'Unsubscribed successfully'], 200);
@@ -82,5 +82,23 @@ class PushNotificationController extends Controller
         return response()->json([
             'public_key' => config('services.webpush.public_key')
         ]);
+    }
+
+    public function testNotification(Request $request)
+    {
+        if (!Auth::guard('renCore_user')->check()) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $title = 'Test Notification';
+        $message = 'This is a test notification for locked screen';
+        $data = [
+            'test' => true,
+            'timestamp' => now()->timestamp
+        ];
+
+        $this->pushService->sendToAllSubscribers($title, $message, $data);
+
+        return response()->json(['message' => 'Test notification sent']);
     }
 } 
