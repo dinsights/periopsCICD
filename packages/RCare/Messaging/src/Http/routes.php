@@ -36,5 +36,6 @@ Route::prefix('messaging')->group(function () {
         Route::get('/push-notifications/public-key', [PushNotificationController::class, 'getPublicKey']);
         Route::post('/push-notifications/subscribe', [PushNotificationController::class, 'subscribe']);
         Route::post('/push-notifications/unsubscribe', [PushNotificationController::class, 'unsubscribe']);
+        Route::post('/push-notifications/test', [PushNotificationController::class, 'testNotification']);
     }); 
 });
