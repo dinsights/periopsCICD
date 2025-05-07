@@ -50,14 +50,15 @@ class Authenticate extends Middleware
 	protected function authenticate($request, array $guards)
 	{
 		
-		$rcare_user = $this->auth->guard('rcare_user')->check();
+		// $rcare_user = $this->auth->guard('rcare_user')->check();
 		$renCore_user =$this->auth->guard('renCore_user')->check();
 		// dd($renCore_user);
-		if($rcare_user==true){
+		// if($rcare_user==true){
 				
-			//return route(Route::currentRouteName());
-			//return redirect('/home');
-		}else if ($renCore_user==true) {
+		// 	//return route(Route::currentRouteName());
+		// 	//return redirect('/home');
+		// }else 
+		if ($renCore_user==true) {
 			// return route(Route::currentRouteName());
 			//return redirect('/home');
 		}

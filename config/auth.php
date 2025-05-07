@@ -46,10 +46,10 @@ return [
             'hash' => false,
         ],		
 		
-        'rcare_user' => [
-            'driver' => 'session',
-            'provider' => 'rcare_users',
-        ],
+        // 'rcare_user' => [
+        //     'driver' => 'session',
+        //     'provider' => 'rcare_users',
+        // ],
 
         'renCore_user' => [
             'driver' => 'session',
