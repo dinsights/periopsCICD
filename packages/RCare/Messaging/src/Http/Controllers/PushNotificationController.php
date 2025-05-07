@@ -7,6 +7,7 @@ use RCare\Messaging\Models\PushSubscription;
 use RCare\Messaging\Services\PushNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class PushNotificationController extends Controller
 {
@@ -26,8 +27,23 @@ class PushNotificationController extends Controller
             'content_encoding' => 'required|string',
         ]);
 
+        // Debug information
+        Log::info('Auth check:', [
+            'is_authenticated' => Auth::check(),
+            'user_id' => Auth::id(),
+            'session_id' => session()->getId(),
+            'headers' => $request->headers->all()
+        ]);
+
         if (!Auth::check()) {
-            return response()->json(['message' => 'Unauthorized'], 401);
+            return response()->json([
+                'message' => 'Unauthorized',
+                'debug' => [
+                    'is_authenticated' => Auth::check(),
+                    'user_id' => Auth::id(),
+                    'session_id' => session()->getId()
+                ]
+            ], 401);
         }
 
         $subscription = PushSubscription::updateOrCreate(
