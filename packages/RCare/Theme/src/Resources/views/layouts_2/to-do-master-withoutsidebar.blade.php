@@ -72,19 +72,31 @@
                         ?>
                         <div class="card text-left">   
                             <div class="card-body">
-                                <div class="col-md-12">
-                                    @include('Patients::components.patient-basic-info')
-                                    <div class="alert alert-success general_success" id="success-alert" style="display: none;">
-                                        <button type="button" class="close" data-dismiss="alert">x</button>
-                                        <strong>Questionnaire saved successfully! </strong><span id="text"></span>
+                                <div class="row">
+                                    <!-- Left side menu -->
+                                    <div class="col-md-3">
+                                        @include('Patients::components.patient-questionnaire-menu')
                                     </div>
-                                    <div class="col-lg-12 mb-3"> 
-                                        <?php //dd($temp_id);//echo getDecisionTree($module_id, $patient_id, $step_id, $componentId);?>
-                                    <?php echo getDecisionTreeByQuestionId($temp_id,$module_id, $patient_id, $step_id, $componentId , $token);?>
+
+                                    <!-- Right side content -->
+                                    <div class="col-md-9">
+                                        @include('Patients::components.patient-basic-info')
+
+                                        <div class="alert alert-success general_success" id="success-alert" style="display: none;">
+                                            <button type="button" class="close" data-dismiss="alert">x</button>
+                                            <strong>Questionnaire saved successfully! </strong><span id="text"></span>
+                                        </div>
+
+                                        <div class="col-lg-12 mb-3"> 
+                                            {{-- Optional debug line --}}
+                                            {{-- <?php //dd($temp_id); ?> --}}
+                                            {!! getDecisionTreeByQuestionId($temp_id, $module_id, $patient_id, $step_id, $componentId, $token) !!}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+
                     
                     <!-- include('Theme::layouts_2.footer') -->
                 </div>
