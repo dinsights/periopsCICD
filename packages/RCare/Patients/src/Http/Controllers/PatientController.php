@@ -511,12 +511,20 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                     $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
                     $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
                     $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
+
+                    $scheduler = DB::table('ren_core.scheduler')
+                    ->selectRaw('DISTINCT ON (day_before_surgery) *')
+                    ->where('status', 1)
+                    ->orderBy('day_before_surgery')
+                    ->orderBy('id') // controls which row to return per day
+                    ->get();
+
                     if (!empty($patient[0]->providers)) {
                         $f_name = $patient[0]->providers['f_name'] ?? '';
                         $l_name = $patient[0]->providers['l_name'] ?? '';
                         $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
                     }
-                    return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token','medication'));
+                    return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token','medication','scheduler'));
             } else {
                 return redirect()->route('questionnaire_response');
             }

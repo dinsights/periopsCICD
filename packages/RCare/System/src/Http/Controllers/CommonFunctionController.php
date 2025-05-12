@@ -306,7 +306,7 @@ class CommonFunctionController extends Controller
     //     $insert = MessageLog::create($data);
     // }
 
-    public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text)
+    public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text, $scheduler_id)
     {
         $data = array(
             "message_id" => sanitizeVariable($sid),
@@ -319,7 +319,8 @@ class CommonFunctionController extends Controller
             "message_date" => Carbon::now(),
             "message" => $text,
             "created_by"  => session()->get('userid'),
-            "updated_by" => session()->get('userid')
+            "updated_by" => session()->get('userid'),
+            'scheduler_id' => sanitizeVariable($scheduler_id)
         );
         $insert = MessageLog::create($data);
     }

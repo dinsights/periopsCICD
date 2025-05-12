@@ -28,18 +28,36 @@ class SchedulerTest extends Command
     }
 
     public function handle()
-    {
+    { 
         $schedulerId = $this->argument('schedulerId');
         $patientId = $this->argument('patient_id');
         $content_temp_id = $this->argument('content_temp_id');
         $que_temp_id = $this->argument('que_temp_id');
+        Log::info('Raw schedulerId argument:', [$this->argument('schedulerId')]);
 
-
+    
         // Validate and handle null or empty que_temp_id
         $que_temp_id = !empty($que_temp_id) && $que_temp_id !== 'null' ? $que_temp_id : null;
 
+        
+        $schedulerId = !empty($schedulerId) && $schedulerId !== 'null' ? $schedulerId : null;
+        Log::error("Scheduler ID $schedulerId not found 1.");
+        // dd($schedulerId);
 
         $patient_details = Patients::where('pid', $patientId)->where('status', 1)->first();
+
+        if ($schedulerId) {
+            $scheduler = Scheduler::find($schedulerId);
+        
+            if (!$scheduler) {
+                Log::error("Scheduler ID $schedulerId not found.");
+                $this->error("Scheduler ID $schedulerId not found.");
+                return 1; // Exit with error
+            }
+        
+            Log::info("Scheduler ID $schedulerId found: ".$scheduler->id);
+        }
+        
 
         if (!$patient_details) {
             Log::error('Patient not found or inactive - '.$patientId);
@@ -169,7 +187,7 @@ class SchedulerTest extends Command
             $text_message = $clean_text_message;
             // dd($text_message);
             // Assuming sendTextMessage is a globally accessible function
-            $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0, $token);
+            $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0, $token,$schedulerId);
 
             Log::info('Message sent', ['message' => $msg, 'patientId' => $patientId ]); 
             return $msg;
