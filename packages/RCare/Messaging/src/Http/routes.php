@@ -29,5 +29,6 @@ Route::prefix('messaging')->group(function () {
         Route::get('/get-user-list/{val}/{id}', 'RCare\Messaging\Http\Controllers\MessageLogController@getUserList')->name('get.user.list');
         Route::get('/get-user-concent/{val}', 'RCare\Messaging\Http\Controllers\MessageLogController@getContactDetail')->name('get.user.concent');
         Route::post('/update-concent-data', 'RCare\Messaging\Http\Controllers\MessageLogController@updateDetalis')->name('update.concent.data');
+        Route::post('/update-message-notify-counts', 'RCare\Messaging\Http\Controllers\MessageLogController@updateNotifyMessageCount')->name('update.notify.data');
     });
 });
