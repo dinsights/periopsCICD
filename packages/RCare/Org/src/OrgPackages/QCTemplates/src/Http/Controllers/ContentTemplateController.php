@@ -122,6 +122,35 @@ class ContentTemplateController extends Controller
         $surgeryIds = sanitizeVariable($request->input('surgery_id', []));
         // dd($providerIds);
         // dd(sanitizeVariable($request->devices));
+
+        //check for the form field
+        if(sanitizeVariable($request->has('from'))) {
+            $from = sanitizeVariable($request->from);
+        } else {
+            $from = '';
+        }
+
+        //check for the subject
+        if(sanitizeVariable($request->has('subject'))) {
+            $subject = sanitizeVariable($request->subject);
+        } else {
+            $subject = '';
+        }
+
+        //check for the stage
+        if(sanitizeVariable($request->has('stages')) && sanitizeVariable($request->stages) != "" && sanitizeVariable($request->stages) != "Select Stage" ) {
+            $stages = sanitizeVariable($request->stages);
+        } else {
+            $stages = '0';
+        }
+
+        //check for the stage code
+        if(sanitizeVariable($request->has('stage_code')) && sanitizeVariable($request->stage_code) != "" && sanitizeVariable($request->stage_code) != "Select Stage Code") {
+            $stage_code = '0';//sanitizeVariable($request->stage_code);
+        } else {
+            $stage_code = '0';
+        }
+
         //create content details array
         $contentDetails = array(
                                     'message' => $editorData, 

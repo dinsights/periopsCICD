@@ -391,6 +391,10 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         return view('Patients::patient.patient-list'); 
     }
 
+    public function patientList(){
+        return view('Patients::patient.patient-list-quessonaire'); 
+    }
+
     // public function withoutLoginQuestionnaire(Request $request) {
     //     $patient_id   = sanitizeVariable($request->route('id'));
     //     $temp_id = sanitizeVariable($request->route('temp_id'));
@@ -749,8 +753,52 @@ WHERE p.status = 1
             ->make(true); 
     } 
 
-    
-    
+    public function fetchPatientsQuestionnaire(Request $request)
+    {    
+        $patient = sanitizeVariable($request->route('patient_id'));
+        $logged_in_id = session()->get('userid'); 
+        $role = session()->get('role');
+        //   dd($role);
+        if($role != 2){
+        }else{
+        }
+        
+        $qry = "SELECT 
+                    pq.patient_id,
+                    pq.submit_status,
+                    pn.fname,
+                    pn.lname,
+                    pn.email,
+                    pn.mob,
+                    ml.last_reminder,
+                    qt.content_title
+                FROM patients.patient_questionnaire pq 
+                LEFT JOIN patients.patient_new pn ON pn.pid = pq.patient_id
+                LEFT JOIN ren_core.questionnaire_templates qt ON qt.id = pq.template_id
+                LEFT JOIN (
+                    SELECT patient_id, MAX(message_date) AS last_reminder
+                    FROM ccm.message_log
+                    WHERE status = 'delivered'
+                    GROUP BY patient_id
+                ) ml ON ml.patient_id = pq.patient_id
+                WHERE pq.submit_status = 0";
+            // Add search filters conditionally
+            if ($patient != 'null') {
+                $qry .= " AND pq.patient_id = $patient";
+            }
+            
+
+            // Group by clause
+            // $qry .= " ORDER BY pq.patient_id DESC";
+        
+
+        // dd($qry); 
+        $data = DB::select($qry);
+        // dd($data);
+        return Datatables::of($data)
+            ->addIndexColumn()
+            ->make(true); 
+    }  
     
     public function getPopulatepatient(Request $request){    
         $patientId = sanitizeVariable($request->route('id'));
@@ -785,6 +833,7 @@ WHERE p.status = 1
                 $mob = $patient[0]->country_code.''.$patient[0]->mob;
                 sendTextMessage($mob, $enroll_tex, $patient_id, 8, 0); 
             }
+           
  
             foreach ($surgery_ids as $key => $surgery_id) {
                 CommonFunctionController::mandatoryModulesForLateEnrolledPatientsWithSurgery($patient_id,$surgery_id);

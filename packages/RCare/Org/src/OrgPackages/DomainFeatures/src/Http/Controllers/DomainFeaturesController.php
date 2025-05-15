@@ -132,6 +132,8 @@ class DomainFeaturesController extends Controller{
             'business_end_time'   => sanitizeVariable($request->business_end_time),
             'updated_by'          => session()->get('userid'),
             'created_by'          => session()->get('userid'),
+            'reminder_frequency'  => sanitizeVariable($request->reminder_frequency),
+            'template_text'       => sanitizeVariable($request->template_text),
         ];
 
         // Handle the logo image

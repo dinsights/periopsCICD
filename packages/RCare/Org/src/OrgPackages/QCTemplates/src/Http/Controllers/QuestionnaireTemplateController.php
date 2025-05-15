@@ -632,6 +632,17 @@ class QuestionnaireTemplateController extends Controller
             $surgeryString= '0';
         }
         // dd($surgeryString);
+
+        $mandatorymodule = sanitizeVariable($request->mandatory_module);
+        // dd($mandatorymodule);
+        if($mandatorymodule == 'on'){
+            $mandatory_module =  1;
+        }else if($mandatorymodule == 1){
+            $mandatory_module = 1;
+        }else{
+            $mandatory_module = 0;
+        }
+
         $questionDetails = array('question' => sanitizeMultiDimensionalArray($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),
         // 'template_title'    => sanitizeVariable($request->template_title),
