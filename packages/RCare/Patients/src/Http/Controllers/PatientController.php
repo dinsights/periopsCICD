@@ -664,6 +664,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
 
         // dd($qry); 
         $data = DB::select($qry);
+        // dd($data);
         return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) { 
@@ -681,7 +682,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
 
             })
             ->addColumn('add', function ($row) {
-                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'" 
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'/'.$row->id.'" 
                 data-original-title="Edit" class="surgeryPatient" id = "surgeryPatient" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
                 return $btn;
             })
@@ -756,7 +757,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         return $PatientSurgeryEditData;     
     } 
 
-    public function savePatientSurgeryData(PatientSurgeryAddRequest $request) {
+    public function savePatientSurgeryData(PatientSurgeryAddRequest $request) { 
         $surgery_ids = sanitizeVariable($request->surgery_id);
         $surgery_dates = sanitizeVariable($request->surgery_date);
         $patient_id = sanitizeVariable($request->patient_id);
@@ -764,7 +765,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
 
         DB::beginTransaction();
 
-        try { 
+        // try { 
             $duplicateSurgeries = [];
             $newlyAdded = false;
 
@@ -884,15 +885,15 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                                 </div>'
                 ]);
             }
-        } catch (\Exception $ex) {
-            DB::rollBack();
-            return response()->json([
-                'html' => '<div class="alert alert-danger alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
-                                <button type="button" class="close" data-dismiss="alert">&times;</button>
-                                <strong>Something went wrong, please try again or contact the administrator!</strong>
-                        </div>'
-            ], 406);
-        }
+        // } catch (\Exception $ex) {
+        //     DB::rollBack();
+        //     return response()->json([
+        //         'html' => '<div class="alert alert-danger alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
+        //                         <button type="button" class="close" data-dismiss="alert">&times;</button>
+        //                         <strong>Something went wrong, please try again or contact the administrator!</strong>
+        //                 </div>'
+        //     ], 406);
+        // }
     }
 
     public function getPatientSurgeryData(Request $request) {
@@ -909,7 +910,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 ->select('ps.id', 's.name', 'ps.surgery_date')
                 ->orderby('ps.surgery_date', 'desc')
                 ->get();
-
+        
         return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {

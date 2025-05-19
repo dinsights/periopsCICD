@@ -932,13 +932,17 @@
 
             $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
 
-            $('body').on('click', '.surgeryPatient', function () {
+            $('body').on('click', '.surgeryPatient', function () { 
                 var id = $(this).data('id');
                 $("#surgeriesPatientForm")[0].reset(),
                 $('#append_surgeries').html('');
                 $('#surgery_patient_modal').modal('show');
                 var change_date_format = id.split('/');
                 // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
+                var idSegments = id.split('/').filter(Boolean); // removes empty (falsy) parts like ''
+                var lastValue = idSegments[idSegments.length - 1];
+                $('#hidden_edit_surgery_id').val(lastValue);
+
                 var pid = change_date_format[0];
                 $("#patient_id").val(change_date_format[0]);
                 $("#surgery_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
