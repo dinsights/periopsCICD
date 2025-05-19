@@ -74,12 +74,20 @@
                             <div class="card-body">
                                 <div class="row">
                                     <!-- Left side menu -->
-                                    <div class="col-md-3">
-                                        @include('Patients::components.patient-questionnaire-menu')
-                                    </div>
+                                    @if (!empty($scheduler) && $scheduler instanceof \Illuminate\Support\Collection && $scheduler->isNotEmpty())
+                                        <div class="col-md-3">
+                                            @include('Patients::components.patient-questionnaire-menu')
+                                        </div>
+                                        
+                                        <!-- Right side content -->
+                                        <div class="col-md-9">
+                                    
+                                    @else
+                                        
+                                        <!-- Right abc side content -->
+                                        <div class="col-md-12">
+                                    @endif
 
-                                    <!-- Right side content -->
-                                    <div class="col-md-9">
                                         @include('Patients::components.patient-basic-info')
 
                                         <div class="alert alert-success general_success" id="success-alert" style="display: none;">

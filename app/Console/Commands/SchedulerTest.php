@@ -33,6 +33,7 @@ class SchedulerTest extends Command
         $patientId = $this->argument('patient_id');
         $content_temp_id = $this->argument('content_temp_id');
         $que_temp_id = $this->argument('que_temp_id');
+        
         Log::info('Raw schedulerId argument:', [$this->argument('schedulerId')]);
 
     
@@ -41,7 +42,6 @@ class SchedulerTest extends Command
 
         
         $schedulerId = !empty($schedulerId) && $schedulerId !== 'null' ? $schedulerId : null;
-        Log::error("Scheduler ID $schedulerId not found 1.");
         // dd($schedulerId);
 
         $patient_details = Patients::where('pid', $patientId)->where('status', 1)->first();
@@ -144,7 +144,7 @@ class SchedulerTest extends Command
         // Query for decision tree if que_temp_id is not null
         $token = "";
         if (!empty($que_temp_id) && $que_temp_id!=null) {
-			$token = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id);
+			$token = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id, $schedulerId);
             $take_template_decision_tree = DB::select("
                 SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
                 FROM ren_core.questionnaire_templates qt

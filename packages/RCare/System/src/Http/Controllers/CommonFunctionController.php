@@ -307,7 +307,7 @@ class CommonFunctionController extends Controller
     // }
 
     public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text, $scheduler_id)
-    {
+    { 
         $data = array(
             "message_id" => sanitizeVariable($sid),
             "patient_id" => sanitizeVariable($patient_id),
@@ -1319,9 +1319,9 @@ class CommonFunctionController extends Controller
         // return $countArray;
     }
 
-    public static function encodeTokenForQuestionnaireURL($patient_id, $template_id) {
+    public static function encodeTokenForQuestionnaireURL($patient_id, $template_id, $scheduler_id) {
         $textInToken  = bin2hex(random_bytes(8));
-        $token        = "patient_id=$patient_id&template_id=$template_id&token=$textInToken";
+        $token        = "patient_id=$patient_id&template_id=$template_id&token=$textInToken&scheduler_id=$scheduler_id";
         $encodedToken = base64_encode($token);
         return $encodedToken;
     }

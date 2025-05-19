@@ -235,7 +235,8 @@ class PatientController extends Controller
         $mob = $patient_details[0]->mob;
         $country_code = $patient_details[0]->country_code;
         // $url = $base_url.'/questionnaire/'.$patientId.'/'.$que_temp_id; 
-        $token        = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id);
+        $schedulerId = null;
+        $token        = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id, $schedulerId);
         // dd($token);
         $url          = $base_url.'/questionnaire/'.$token;
         // dd($url);
@@ -470,7 +471,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     //     return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id','patient_surgery','providers_name','token')); 
     // }
 
-    public function withoutLoginQuestionnaire(Request $request) {
+    public function withoutLoginQuestionnaire(Request $request) { //dd($request->route());
         $id      = $request->route('id');
         $temp_id = $request->route('temp_id');
         $token1  = $request->route('token');
@@ -483,10 +484,14 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         } elseif ($token1) {
             // URL pattern: /questionnaire/{token}
             $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
+        //    dd($decodeData);
             parse_str($decodeData, $params);
             $patient_id  = $params['patient_id'] ?? null;
             $temp_id     = $params['template_id'] ?? null;
             $token       = $params['token'] ?? null;
+            //changes
+            $scheduler_id= $params['scheduler_id'] ?? null; 
+
         }
         if (!empty($patient_id) && !empty($temp_id)) {
             $existingRecord = DB::table('patients.patient_questionnaire')
@@ -512,13 +517,18 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                     $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
                     $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
 
-                    $scheduler = DB::table('ren_core.scheduler')
-                    ->selectRaw('DISTINCT ON (day_before_surgery) *')
-                    ->where('status', 1)
-                    ->orderBy('day_before_surgery')
-                    ->orderBy('id') // controls which row to return per day
-                    ->get();
-
+                    if (!empty($scheduler_id)){
+                        $scheduler = DB::table('ren_core.scheduler')
+                        ->selectRaw('DISTINCT ON (day_before_surgery) *')
+                        ->where('status', 1)
+                        ->where('id', $scheduler_id)
+                        ->orderBy('day_before_surgery')
+                        ->orderBy('id') // controls which row to return per day
+                        ->get();
+                    }else{
+                        $scheduler = null;
+                    }
+                    // dd($scheduler);
                     if (!empty($patient[0]->providers)) {
                         $f_name = $patient[0]->providers['f_name'] ?? '';
                         $l_name = $patient[0]->providers['l_name'] ?? '';
