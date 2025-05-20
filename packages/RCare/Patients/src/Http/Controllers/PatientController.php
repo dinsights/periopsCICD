@@ -546,7 +546,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         }
         if ($role != 2) {
 
-            $qry = "SELECT DISTINCT
+            $qry = "SELECT DISTINCT 
     p.id,
     p.pid,
     p.fname,
@@ -587,6 +587,7 @@ LEFT JOIN (
             ELSE 1                             -- then past surgeries
         END,
         ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
+
 ) AS ps1 ON ps1.patient_id = p.pid
 LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
 LEFT JOIN ren_core.users AS u ON u.id = p.provider_id

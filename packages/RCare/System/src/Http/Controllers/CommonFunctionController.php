@@ -1349,14 +1349,9 @@ class CommonFunctionController extends Controller
         $save = PatientQuestionnaire::create($data);
     }
 
-<<<<<<< HEAD
-    
 
-    public static function mandatoryModulesForLateEnrolledPatients($patient_id, $surgery_id = null)
-
-=======
     public static function mandatoryModulesForLateEnrolledPatientsWithSurgery($patient_id, $surgery_id = null)
->>>>>>> 71017dca (query updated and 2 different functions created to send late enrolled modules(1. adding new surgery and 2. consent for enrolled is sent ))
+
     {
         Log::info("mandatoryModulesData Message is being generated and about to send to ", [
             'patientId' => $patient_id,

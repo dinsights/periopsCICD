@@ -913,7 +913,7 @@ class QuestionnaireTemplateController extends Controller
             $mandatory_module = 0;
         }
 
->>>>>>> 5023886b (mandatory module ui)
+
         $questionDetails = array('question' => sanitizeVariable($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),
         // 'template_title'    => sanitizeVariable($request->template_title),
