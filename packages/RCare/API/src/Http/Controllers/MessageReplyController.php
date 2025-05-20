@@ -108,7 +108,7 @@ class MessageReplyController extends Controller {
                 if(trim($text) == 'i consent' || trim($text) == 'consent' || trim($text) == 'yes' || trim($text) == 'start' || trim($text) == 'subscribe' || trim($text) == 'unstop' || trim($text) == 'resubscribe'){ 
                     if(PatientSurgery::where('patient_id',$id)->exists() && $patient[0]->enrollment_consent != 1){
                         sendTextMessage($newcontent1->From, $enroll_tex, $id, 8, 0);
-                        CommonFunctionController::mandatoryModulesForLateEnrolledPatients();
+                        CommonFunctionController::mandatoryModulesForLateEnrolledPatients($id);
                     }
                 }
             return response()->json("Data inserted successfully!");

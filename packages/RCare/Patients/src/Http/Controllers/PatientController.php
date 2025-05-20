@@ -867,7 +867,7 @@ WHERE p.status = 1
                     $newlyAdded = true;
                 }
             }
-            CommonFunctionController::mandatoryModulesForLateEnrolledPatients();
+            CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id);
             DB::commit();
 
             // Return a message based on duplicates and new entries
