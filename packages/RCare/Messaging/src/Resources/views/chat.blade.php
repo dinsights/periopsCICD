@@ -397,6 +397,15 @@ Message Log
         //     $('#todate').val(currentdate);
         //    // util.getToDoListData(0, {{getPageModuleName()}});
             getChatUserList();
+            const urlParams = new URLSearchParams(window.location.search);
+            console.log(urlParams);
+            const patientId = urlParams.get('patientId');
+            const numberData = urlParams.get('number');
+            const nameData = urlParams.get('name');
+
+            if (patientId && numberData && nameData) {
+                getHistory(patientId, numberData, nameData);
+            }
         });
 
         $('#resetbutton').click(function(){
