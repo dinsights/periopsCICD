@@ -631,7 +631,19 @@ class QuestionnaireTemplateController extends Controller
         }else {
             $surgeryString= '0';
         }
-        // dd($surgeryString);
+
+
+        $mandatorymodule = sanitizeVariable($request->mandatory_module);
+        // dd($mandatorymodule);
+        if($mandatorymodule == 'on'){
+            $mandatory_module =  1;
+        }else if($mandatorymodule == 1){
+            $mandatory_module = 1;
+        }else{
+            $mandatory_module = 0;
+        }
+
+
         $questionDetails = array('question' => sanitizeMultiDimensionalArray($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),
         // 'template_title'    => sanitizeVariable($request->template_title),
@@ -648,6 +660,7 @@ class QuestionnaireTemplateController extends Controller
         'content' => $content,
         //'display_months' => json_encode($months),
        // 'tags' => sanitizeVariable($request->tags)
+       'mandatory_module' => $mandatory_module
         );
        // dd($data);
         $filterdata = array (
@@ -888,6 +901,19 @@ class QuestionnaireTemplateController extends Controller
         }
        
         // dd($surgeryString);
+
+        
+        $mandatorymodule = sanitizeVariable($request->mandatory_module);
+        // dd($mandatorymodule);
+        if($mandatorymodule == 'on'){
+            $mandatory_module =  1;
+        }else if($mandatorymodule == 1){
+            $mandatory_module = 1;
+        }else{
+            $mandatory_module = 0;
+        }
+
+>>>>>>> 5023886b (mandatory module ui)
         $questionDetails = array('question' => sanitizeVariable($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),
         // 'template_title'    => sanitizeVariable($request->template_title),
@@ -902,7 +928,8 @@ class QuestionnaireTemplateController extends Controller
         'sequence' => sanitizeVariable($request->sequence1),
         // 'surgery' => $surgeryString,
         //'display_months' => json_encode($months),
-        //'tags' => sanitizeVariable($request->tags)
+        //'tags' => sanitizeVariable($request->tags),
+        'mandatory_module' => $mandatory_module
         );
         // dd($data);
 

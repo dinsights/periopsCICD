@@ -46,7 +46,11 @@ class QuestionnaireTemplate extends Model
         'score',
         'tags',
         'surgery',
+
         'content'
+
+        'mandatory_module'
+
     ];
 
     public function template(){
