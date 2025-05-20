@@ -268,13 +268,15 @@ class PatientController extends Controller
         $row->save();
     }  
     public function savePatientEnrollmentConsent(Request $request){ 
-    $patient_id   = sanitizeVariable($request->route('id'));
-       DB::beginTransaction();
+        $patient_id   = sanitizeVariable($request->route('id'));
+        DB::beginTransaction();
         try {
                 $enrollment_consent = array(
-                    'enrollment_consent' => 1
+                    'enrollment_consent'           => 1,
+                    'enrollment_consent_timestamp' => Carbon::now()
                 );
                 Patients::where('pid',$patient_id)->update($enrollment_consent);
+                CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id);
             DB::commit();
             return response(['patient_id' =>$patient_id]);
         } catch (\Exception $ex) {
@@ -786,6 +788,7 @@ WHERE p.status = 1
             }
  
             foreach ($surgery_ids as $key => $surgery_id) {
+                CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id,$surgery_id);
                 $surgery_date = $surgery_dates[$key] ? $surgery_dates[$key] . ' 00:00:00' : null;
 
                 // If `$hidden_edit_surgery_id` is present, update the first surgery record
@@ -867,7 +870,7 @@ WHERE p.status = 1
                     $newlyAdded = true;
                 }
             }
-            CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id);
+            // CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id);
             DB::commit();
 
             // Return a message based on duplicates and new entries
