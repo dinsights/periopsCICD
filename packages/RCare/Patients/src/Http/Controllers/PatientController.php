@@ -525,16 +525,28 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                         ->orderBy('day_before_surgery')
                         ->orderBy('id') // controls which row to return per day
                         ->get();
+
+                        $questionnaireTemplates = DB::table('ren_core.questionnaire_templates as qt')
+                        ->join('patients.patient_questionnaire as pq', 'qt.id', '=', 'pq.template_id')
+                        ->where('qt.status', 1)
+                        ->selectRaw('DISTINCT ON (qt.module_id) qt.*,  pq.submit_status')
+                        ->orderBy('qt.module_id')
+                        ->orderBy('qt.id')
+                        ->get();
+
+                        // dd($questionnaireTemplates);
                     }else{
                         $scheduler = null;
+                        $questionnaireTemplates = null;
                     }
+
                     // dd($scheduler);
                     if (!empty($patient[0]->providers)) {
                         $f_name = $patient[0]->providers['f_name'] ?? '';
                         $l_name = $patient[0]->providers['l_name'] ?? '';
                         $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
                     }
-                    return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token','medication','scheduler'));
+                    return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token','medication','scheduler','questionnaireTemplates'));
             } else {
                 return redirect()->route('questionnaire_response');
             }
