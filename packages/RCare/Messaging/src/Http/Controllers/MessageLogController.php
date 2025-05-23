@@ -400,4 +400,24 @@ class MessageLogController extends Controller
 
   }
 
+  public function getPatientNumber(Request $request)
+{
+    $patientId = $request->input('patient_id');
+    
+    // Get the patient number from your database
+    $patient = Patient::find($patientId);
+    
+    if ($patient) {
+        return response()->json([
+            'success' => true,
+            'patient_number' => $patient->phone_number // adjust field name as needed
+        ]);
+    }
+    
+    return response()->json([
+        'success' => false,
+        'message' => 'Patient not found'
+    ]);
+}
+
 }
