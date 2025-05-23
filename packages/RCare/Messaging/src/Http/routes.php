@@ -32,13 +32,13 @@ Route::prefix('messaging')->group(function () {
         Route::post('/update-message-notify-counts', 'RCare\Messaging\Http\Controllers\MessageLogController@updateNotifyMessageCount')->name('update.notify.data');
         Route::post('/toggle-mute', 'RCare\Messaging\Http\Controllers\MessageLogController@togglemute')->name('update.mute.unmute');
         Route::get('/get-mute-status', 'RCare\Messaging\Http\Controllers\MessageLogController@getmutestatus')->name('get.mute.unmute');
-    });
+    
 
     // Push Notification Routes - Using web middleware to ensure session is available
-    Route::middleware(['web', 'auth'])->group(function () {
         Route::get('/push-notifications/public-key', [PushNotificationController::class, 'getPublicKey']);
         Route::post('/push-notifications/subscribe', [PushNotificationController::class, 'subscribe']);
         Route::post('/push-notifications/unsubscribe', [PushNotificationController::class, 'unsubscribe']);
         Route::post('/push-notifications/test', [PushNotificationController::class, 'testNotification']);
+        Route::post('/get-patient-number', 'RCare\Messaging\Http\Controllers\MessageLogController@getPatientNumber');
     }); 
 });
