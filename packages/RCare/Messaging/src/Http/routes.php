@@ -31,6 +31,6 @@ Route::prefix('messaging')->group(function () {
         Route::post('/update-concent-data', 'RCare\Messaging\Http\Controllers\MessageLogController@updateDetalis')->name('update.concent.data');
         Route::post('/update-message-notify-counts', 'RCare\Messaging\Http\Controllers\MessageLogController@updateNotifyMessageCount')->name('update.notify.data');
         Route::post('/toggle-mute', 'RCare\Messaging\Http\Controllers\MessageLogController@togglemute')->name('update.mute.unmute');
-        Route::post('/get-mute-status', 'RCare\Messaging\Http\Controllers\MessageLogController@getmutestatus')->name('get.mute.unmute');
+        Route::get('/get-mute-status', 'RCare\Messaging\Http\Controllers\MessageLogController@getmutestatus')->name('get.mute.unmute');
     });
 });

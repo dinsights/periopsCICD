@@ -363,8 +363,9 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
 
         function updateIcon() {
             const icon = document.getElementById('muteIcon');
+            console.log("mute 1 unmute 0:",isMuted);
             icon.className = isMuted 
-                ? 'nav-icon mr-2 i-Bell-Slash'
+                ? 'nav-icon mr-2 i-Close'
                 : 'nav-icon mr-2 i-Bell';
         }
 
@@ -378,7 +379,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                 },
                 error: function () {
                     console.error("Failed to fetch mute status.");
-                    isMuted = true;
+                    isMuted = false;
                     updateIcon();
                 }
             });
@@ -567,6 +568,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
         });
 
         $(document).ready(function() { 
+            fetchMuteStatusFromDB();
 
             /* const audio = document.getElementById('notificationSound');
              if (audio) {
@@ -600,9 +602,9 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                     audio.play().then(() => {
                         audio.pause();
                         audio.currentTime = 0;
-                        console.log("🔓 Audio context unlocked");
+                        console.log("Audio context unlocked");
                     }).catch((err) => {
-                        console.warn("❌ Audio still blocked:", err.message);
+                        console.warn("Audio still blocked:", err.message);
                     });
                 }
             });

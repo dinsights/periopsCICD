@@ -177,8 +177,10 @@ class MessageLogController extends Controller
         return response()->json(['error' => 'User not found'], 404);
     }
 
-    $user->notification_mute = $user->notification_mute ? 0 : 1;
+    // $user->notification_mute = $user->notification_mute ? 0 : 1;
 
+    $current = is_null($user->notification_mute) ? 0 : $user->notification_mute;
+    $user->notification_mute = $current ? 0 : 1;
     $user->save();
 
     return response()->json([
@@ -191,8 +193,8 @@ class MessageLogController extends Controller
     $id = session()->get('userid');
     $user = Users::find($id);
 
-    // If null, default to 1 (muted)
-    $notificationMuted = is_null($user->notification_mute) ? 1 : $user->notification_mute;
+    // If null, default to 0 (unmuted)
+    $notificationMuted = is_null($user->notification_mute) ? 0 : $user->notification_mute;
 
     return response()->json([
         'status' => 'success',
