@@ -4,6 +4,9 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <!-- Add these meta tags for push notifications -->
+        <meta name="push-notification-public-key" content="{{ config('services.webpush.public_key') }}">
+
         <!-- CSRF Token -->
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>@yield('page-title')PeriOps</title>
@@ -44,6 +47,70 @@
             } 
         </style>
         <script src="https://cdn.ckeditor.com/4.14.0/basic/ckeditor.js"></script> 
+        <script>
+            // Check if service workers and push notifications are supported
+            if ('serviceWorker' in navigator && 'PushManager' in window) {
+                window.addEventListener('load', async () => {
+                    try {
+                        // Register service worker
+                        const registration = await navigator.serviceWorker.register('/js/service-worker.js');
+                        console.log('Service Worker registered');
+
+                        // Request notification permission
+                        const permission = await Notification.requestPermission();
+                        if (permission === 'granted') {
+                            // Get the public VAPID key
+                            const publicKey = document.querySelector('meta[name="push-notification-public-key"]').content;
+                            
+                            // Subscribe to push notifications
+                            const subscription = await registration.pushManager.subscribe({
+                                userVisibleOnly: true,
+                                applicationServerKey: urlBase64ToUint8Array(publicKey)
+                            });
+
+                            // Send subscription to server
+                            await fetch('/messaging/push-notifications/subscribe', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    endpoint: subscription.endpoint,
+                                    public_key: arrayBufferToBase64(subscription.getKey('p256dh')),
+                                    auth_token: arrayBufferToBase64(subscription.getKey('auth')),
+                                    content_encoding: 'aesgcm'
+                                })
+                            });
+                        }
+                    } catch (error) {
+                        console.error('Error setting up push notifications:', error);
+                    }
+                });
+            }
+
+            // Utility functions for VAPID key conversion
+            function urlBase64ToUint8Array(base64String) {
+                const padding = '='.repeat((4 - base64String.length % 4) % 4);
+                const base64 = (base64String + padding)
+                    .replace(/\-/g, '+')
+                    .replace(/_/g, '/');
+
+                const rawData = window.atob(base64);
+                const outputArray = new Uint8Array(rawData.length);
+
+                for (let i = 0; i < rawData.length; ++i) {
+                    outputArray[i] = rawData.charCodeAt(i);
+                }
+                return outputArray;
+            }
+
+            function arrayBufferToBase64(buffer) {
+                const binary = String.fromCharCode.apply(null, new Uint8Array(buffer));
+                return window.btoa(binary);
+            }
+        </script>
     </head>
 
 
