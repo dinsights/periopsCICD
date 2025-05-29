@@ -117,6 +117,7 @@ class ContentTemplateController extends Controller
         if ($stage_code === 'Select Step') {
             $stage_code = 0;
         }
+
         $practiceIds = sanitizeVariable($request->input('practice_id', []));
         $providerIds = sanitizeVariable($request->input('provider_id', []));
         $surgeryIds = sanitizeVariable($request->input('surgery_id', []));
@@ -150,6 +151,18 @@ class ContentTemplateController extends Controller
         } else {
             $stage_code = '0';
         }
+
+
+        $mandatorymodule = sanitizeVariable($request->mandatory_module);
+        // dd($mandatorymodule);
+        if($mandatorymodule == 'on'){
+            $mandatory_module =  1;
+        }else if($mandatorymodule == 1){
+            $mandatory_module = 1;
+        }else{
+            $mandatory_module = 0;
+        }
+
 
         //create content details array
         $contentDetails = array(
@@ -186,6 +199,7 @@ class ContentTemplateController extends Controller
                         'content'          => json_encode($contentDetails),
                         'mandatory_module' => $mandatory_module
                     );
+
         $filterdata = array (
             'template_type' => "CT",
             // 'template_id' ,
@@ -194,6 +208,7 @@ class ContentTemplateController extends Controller
             'created_by' => session()->get('userid'),
             'updated_by' => session()->get('userid'),
         );
+
         //check from which form submit requested
         if(!(sanitizeVariable($request->has('add'))) && !(sanitizeVariable($request->has('edit'))))  {
             return('failed');
@@ -215,6 +230,7 @@ class ContentTemplateController extends Controller
                 $data['file_upload_path'] = $docs_new_name;
                 $data['created_by'] = session()->get('userid');
                 $data['updated_by'] = session()->get('userid');
+                // dd($data);
                 $addData = ContentTemplate::create($data);
                 $templateId = $addData->id;
             

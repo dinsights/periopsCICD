@@ -1318,6 +1318,8 @@ class CommonFunctionController extends Controller
         // return $countArray;
     }
 
+
+
     public static function encodeTokenForQuestionnaireURL($patient_id, $template_id) {
         $textInToken  = bin2hex(random_bytes(8));
         $token        = "patient_id=$patient_id&template_id=$template_id&token=$textInToken";
@@ -1347,7 +1349,9 @@ class CommonFunctionController extends Controller
         $save = PatientQuestionnaire::create($data);
     }
 
+
     public static function mandatoryModulesForLateEnrolledPatientsWithSurgery($patient_id, $surgery_id = null)
+
     {
         Log::info("mandatoryModulesData Message is being generated and about to send to ", [
             'patientId' => $patient_id,

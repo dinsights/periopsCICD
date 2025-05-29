@@ -631,7 +631,7 @@ class QuestionnaireTemplateController extends Controller
         }else {
             $surgeryString= '0';
         }
-        // dd($surgeryString);
+
 
         $mandatorymodule = sanitizeVariable($request->mandatory_module);
         // dd($mandatorymodule);
@@ -642,6 +642,7 @@ class QuestionnaireTemplateController extends Controller
         }else{
             $mandatory_module = 0;
         }
+
 
         $questionDetails = array('question' => sanitizeMultiDimensionalArray($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),
@@ -659,6 +660,7 @@ class QuestionnaireTemplateController extends Controller
         'content' => $content,
         //'display_months' => json_encode($months),
        // 'tags' => sanitizeVariable($request->tags)
+       'mandatory_module' => $mandatory_module
         );
        // dd($data);
         $filterdata = array (
@@ -899,6 +901,7 @@ class QuestionnaireTemplateController extends Controller
         }
        
         // dd($surgeryString);
+
         
         $mandatorymodule = sanitizeVariable($request->mandatory_module);
         // dd($mandatorymodule);
@@ -909,6 +912,7 @@ class QuestionnaireTemplateController extends Controller
         }else{
             $mandatory_module = 0;
         }
+
 
         $questionDetails = array('question' => sanitizeVariable($request->DT));
         $data = array('content_title' => sanitizeVariable($request->content_title),

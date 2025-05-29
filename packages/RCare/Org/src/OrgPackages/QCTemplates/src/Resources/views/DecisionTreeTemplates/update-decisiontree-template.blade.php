@@ -498,6 +498,7 @@ Thanks :)*/
                         <label class="">template prefix <span class="error">*</span></label>
                         <textarea class="form-control " name="template_prefix" id="template_prefix" value="{{ $data->template_prefix }}"></textarea>       
                     </div> -->
+
                            
                     <div class="col-md-4 form-group mb-3">
                             <label> Mandatory Module </label> <br>

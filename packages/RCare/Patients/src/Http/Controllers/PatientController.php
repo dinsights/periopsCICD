@@ -13,6 +13,7 @@ use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers;
 use RCare\Org\OrgPackages\Practices\src\Models\Practices;
+
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
 use RCare\System\Http\Controllers\CommonFunctionController;
 use RCare\Patients\Models\Patients; 
@@ -549,6 +550,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         }
         if ($role != 2) {
 
+
             $qry = "SELECT DISTINCT
     p.id,
     p.pid,
@@ -590,6 +592,10 @@ LEFT JOIN (
             ELSE 1                             -- then past surgeries
         END,
         ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
+<<<<<<< HEAD
+=======
+
+>>>>>>> 7340e867b7ca646192410c2bb433b1efa9658131
 ) AS ps1 ON ps1.patient_id = p.pid
 LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
 LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
@@ -638,68 +644,68 @@ WHERE p.status = 1
 
         } else {
             $qry = "SELECT DISTINCT
-    p.id,
-    p.pid,
-    p.fname,
-    p.lname,
-    p.mname,
-    p.suffix,
-    p.email,
-    p.mob,
-    p.dob,
-    pp.name AS pracname,
-    u.f_name,
-    u.l_name,
-    qtc.total_ques_resp,
-    pqc.pending_ques_resp,
-    s.name AS surgery_name,
-    ps1.surgery_date,
-    -- Calculate days difference from today
-    DATE_PART('day', ps1.surgery_date::timestamp - NOW()::timestamp) AS days_to_from_surgery,
-    p.enrollment_consent,
-    p.text_consent
-FROM patients.patient_new AS p
-LEFT JOIN (
-    SELECT DISTINCT ON (patient_id)
-        patient_id,
-        surgery_id,
-        surgery_date
-    FROM patients.patient_surgery
-    WHERE status = 1
-    -- Filter surgeries within the range of next 30 days and past 30 days
-    AND (
-        surgery_date >= NOW() - INTERVAL '30 days' -- past 30 days
-        AND surgery_date <= NOW() + INTERVAL '30 days' -- future 30 days
-    )
-    ORDER BY
-        patient_id,
-        CASE 
-            WHEN surgery_date >= NOW() THEN 0  -- future surgeries first
-            ELSE 1                             -- then past surgeries
-        END,
-        ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
-) AS ps1 ON ps1.patient_id = p.pid
-LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
-LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
-LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
-LEFT JOIN (
-    SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
-    FROM ccm.questionnaire_templates_usage_history qtuh2
-    LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
-    LEFT JOIN LATERAL (
-        SELECT COUNT(*) AS total_ques
-        FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
-    ) AS qtc2 ON true
-    WHERE qtuh2.step_id = 0
-    GROUP BY qtuh2.patient_id
-) AS qtc ON qtc.patient_id = p.pid
-LEFT JOIN (
-    SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
-    FROM ccm.questionnaire_templates_usage_history qtuh
-    WHERE qtuh.step_id = 0
-    GROUP BY qtuh.patient_id
-) AS pqc ON pqc.patient_id = p.pid
-WHERE p.status = 1
+                        p.id,
+                        p.pid,
+                        p.fname,
+                        p.lname,
+                        p.mname,
+                        p.suffix,
+                        p.email,
+                        p.mob,
+                        p.dob,
+                        pp.name AS pracname,
+                        u.f_name,
+                        u.l_name,
+                        qtc.total_ques_resp,
+                        pqc.pending_ques_resp,
+                        s.name AS surgery_name,
+                        ps1.surgery_date,
+                        -- Calculate days difference from today
+                        DATE_PART('day', ps1.surgery_date::timestamp - NOW()::timestamp) AS days_to_from_surgery,
+                        p.enrollment_consent,
+                        p.text_consent
+                    FROM patients.patient_new AS p
+                    LEFT JOIN (
+                        SELECT DISTINCT ON (patient_id)
+                            patient_id,
+                            surgery_id,
+                            surgery_date
+                        FROM patients.patient_surgery
+                        WHERE status = 1
+                        -- Filter surgeries within the range of next 30 days and past 30 days
+                        --AND (
+                          --  surgery_date >= NOW() - INTERVAL '30 days' -- past 30 days
+                            --AND surgery_date <= NOW() + INTERVAL '30 days' -- future 30 days
+                        --)
+                        ORDER BY
+                            patient_id,
+                            CASE 
+                                WHEN surgery_date >= NOW() THEN 0  -- future surgeries first
+                                ELSE 1                             -- then past surgeries
+                            END,
+                            ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
+                    ) AS ps1 ON ps1.patient_id = p.pid
+                    LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+                    LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+                    LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+                    LEFT JOIN (
+                        SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
+                        FROM ccm.questionnaire_templates_usage_history qtuh2
+                        LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
+                        LEFT JOIN LATERAL (
+                            SELECT COUNT(*) AS total_ques
+                            FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
+                        ) AS qtc2 ON true
+                        WHERE qtuh2.step_id = 0
+                        GROUP BY qtuh2.patient_id
+                    ) AS qtc ON qtc.patient_id = p.pid
+                    LEFT JOIN (
+                        SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
+                        FROM ccm.questionnaire_templates_usage_history qtuh
+                        WHERE qtuh.step_id = 0
+                        GROUP BY qtuh.patient_id
+                    ) AS pqc ON pqc.patient_id = p.pid
+                    WHERE p.status = 1
                     AND p.provider_id = '" . $logged_in_id . "' 
                     AND p.practice_id = '" . $practice . "'";
 
