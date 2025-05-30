@@ -137,19 +137,6 @@ class VendorsController extends Controller
         }
     }
 
-
-    // public function getsubProviders(Request $request){
-    //     $provider_type_id = sanitizeVariable($request->provider_type_id);
-    //     $param = providerSubtype::where('provider_type_id',sanitizeVariable($request->provider_type_id))->get();
-    //     return $param;
-    // }
-
-    // public function vendorMain()
-    // {
-    //     $Medications = Medication::activeMedication();
-    //     return view('Vendors::vender-main', compact('Medications'));
-    // }
-    
     public function vendorMain()
     {
         return view('Vendors::vendor-main');

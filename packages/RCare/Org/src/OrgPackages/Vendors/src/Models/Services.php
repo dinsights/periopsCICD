@@ -52,6 +52,15 @@ class Services extends Model
         return self::where('id', $id)->orderBy('created_at', 'desc')->first();
     }
 
+    public static function activeServices(){
+        return self::where("status", 1)->orderBy('id','asc')->get();
+        
+    }
+
+    public static function activedevice(){
+        return self::where("status", 1)->orderBy('id','asc')->get();
+    }
+
     public function  vendor()
     {
         return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\VendorMaster', 'vendor_id');

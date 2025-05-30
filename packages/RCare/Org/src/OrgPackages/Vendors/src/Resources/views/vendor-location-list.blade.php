@@ -278,16 +278,73 @@
              </div>
            </div>
          </div>
-        <div class="card-footer">
-          <div class="mc-footer">
-            <div class="row">
-              <div class="col-lg-12 text-right">
-                <button type="submit" class="btn btn-primary m-1">Save</button>
-                <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+       </form>
+     </div>
+   </div>
+ </div>
+
+ <!-- Services Modal -->
+ <div class="modal fade" id="servicesModal" tabindex="-1">
+   <div class="modal-dialog modal-lg">
+     <div class="modal-content">
+       <div class="modal-header">
+         <h4 class="modal-title" id="vendorServicesTitle">Vendor Services</h4>
+         <button type="button" class="close" data-dismiss="modal">&times;</button>
+       </div>
+      <form action="{{ route('create_org_vendor_services') }}" method="POST" name="servicesForm" id="servicesForm">
+        {{ csrf_field() }}
+       <div class="modal-body">
+           <div id="error-msg"></div>
+           <div class="form-group">
+             <div class="row">
+                <div class="col-md-4  form-group mb-3 pl-3">
+                  <label for="name">Service Name</label><span class='error'>*</span>
+                  @selectservice("service_id",["id"=>"service_id"])
+                </div>
+                <div class="col-md-4  form-group mb-3">
+                  <label for="cpt_code">CPT Code<span class='error'>*</span></label>
+                  @text("cpt_code", ["id" => "cpt_code"])
+                </div>
+                  
+                <div class="col-md-4 form-group mb-3">
+                  <label for="name">Select Devices</label><span class='error'>*</span>
+                  @selectservicedevice("device_id", ["id" => "device_id"])
+
+                </div>
+
               </div>
-            </div>
-          </div>
-        </div>
+             <div class="col-md-12 form-group mb-3" id="append_services"></div>
+             <i class="plus-icons i-Add" id="plus_icon_service_btn" class="btn btn-sprimary float-left" onclick="additionalService(this)" title="Add Surgeries"></i>
+           </div>
+       </div>
+       <div class="card-footer">
+         <div class="mc-footer">
+           <div class="row">
+             <div class="col-lg-12 text-right">
+               <button type="submit" class="btn  btn-primary m-1">Save</button>
+               <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+             </div>
+           </div>
+         </div>
+       </div>
+       <div class="row">
+         <div class="col-lg-12 ">
+           <div class="table-responsive" style="margin:10px;">
+             <table id="service-list" class="display table table-striped table-bordered" style="width:95%">
+               <thead>
+                 <tr>
+                   <th>Service Name</th>
+                   <th>CPT Code</th>
+                   <th>Device</th>
+                    <!--<th>Category</th> -->
+                 </tr>
+               </thead>
+               <tbody id="vendorServicesTable">
+               </tbody>
+             </table>
+           </div>
+         </div>
+       </div>
       </form>
     </div>
   </div>

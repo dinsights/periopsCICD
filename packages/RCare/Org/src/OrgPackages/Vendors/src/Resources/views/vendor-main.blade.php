@@ -84,80 +84,10 @@
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
 
 <script type="text/javascript">
-<<<<<<< HEAD
 
-     
     var renderVendorsTable = function () {
         var columns = [
             {
-=======
-    
-    var renderServiceTable = function() {
-        //alert("test");
-        var columns = [
-            {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {data: 'service_name',name: 'service_name',
-                mRender: function(data, type, full, meta){ 
-                if(data!='' && data!='NULL' && data!=undefined){
-                    return full['service_name'];
-                 } else {
-                    return '';
-                }
-            },
-                orderable: true
-            },
-            {data: 'cpd_code', name: 'cpd_code'},
-            {
-                data: 'device',
-                name: 'device',
-                mRender: function(data, type, full, meta) {
-                    if (typeof data === 'string') {
-                        try {
-                            // Decode HTML entities (e.g., &quot; to ")
-                            const decoded = data.replace(/&quot;/g, '"');
-
-                            const parsed = JSON.parse(decoded);
-
-                            if (Array.isArray(parsed)) {
-                                return parsed.join(', ');
-                            }
-
-                            return data;
-                        } catch (e) {
-                            // Fallback if JSON.parse fails
-                            return data;
-                        }
-                    }
-                    return '';
-                }
-            },
-
-            // {
-            //     data: 'status', name: 'status',
-            //     mRender: function(data, type, full, meta) {
-            //         return data == 1 ? 'Active' : 'Deactive';
-            //     }
-            // },
-            // {data: 'created_at', name: 'created_at'},  
-            {data: 'users', mRender: function(data, type, full, meta){
-                if(data!='' && data!='NULL' && data!=undefined){
-                    if(data['l_name'] == null && data['f_name'] == null){
-                        return '';
-                    }else{
-                        return data['f_name'] + ' ' + data['l_name'];
-                    } 
-                }else { return '';}    
-            },orderable: false}, 
-            {data: 'updated_at', name: 'updated_at'}, 
-            {data: 'action', name: 'action', orderable: false, searchable: false},
-        ];
-       // console.log(columns);
-        var table = util.renderDataTable('ServicesList', "{{ route('org_services_list') }}", columns, "{{ asset('') }}");
-    }
-
-    var renderProvidersTable = function() {
-        var columns = [{
->>>>>>> 83af182d (services crud)
                 data: 'DT_RowIndex',
                 name: 'DT_RowIndex'
             },
@@ -292,43 +222,109 @@
         util.renderDataTable('vendorLocationList',"{{ route('org_vendor_location_list') }}",columns,"{{ asset('') }}");
     };
 
-    // var renderServicesTable = function() {
-    //     var columns = [{
-    //             data: 'DT_RowIndex',
-    //             name: 'DT_RowIndex'
-    //         },
-    //         {
-    //             data: 'services',
-    //             name: 'services'
-    //         },
-    //         {
-    //             data: 'users.f_name',
-    //             name: 'users.f_name',
-    //             render: function(data, type, full, meta) {
-    //                 if (data != '' && data != 'NULL' && data != undefined) {
-    //                     return data + ' ' + full.users.l_name;
-    //                 } else {
-    //                     return '';
-    //                 }
-    //             }
-    //         },
-    //         {
-    //             data: 'updated_at',
-    //             name: 'updated_at'
-    //         },
-    //         {
-    //             data: 'updated_at',
-    //             name: 'updated_at'
-    //         },
-    //         {
-    //             data: 'action',
-    //             name: 'action',
-    //             orderable: false,
-    //             searchable: false
-    //         },
-    //     ];
-    //     
-    // }; org_vendorServices_list
+    
+    var renderServiceTable = function() {
+        //alert("test");
+        var columns = [
+            {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+            {data: 'service_name',name: 'service_name',
+                mRender: function(data, type, full, meta){ 
+                if(data!='' && data!='NULL' && data!=undefined){
+                    return full['service_name'];
+                 } else {
+                    return '';
+                }
+            },
+                orderable: true
+            },
+            {data: 'cpd_code', name: 'cpd_code'},
+            {
+                data: 'device',
+                name: 'device',
+                mRender: function(data, type, full, meta) {
+                    if (typeof data === 'string') {
+                        try {
+                            // Decode HTML entities (e.g., &quot; to ")
+                            const decoded = data.replace(/&quot;/g, '"');
+
+                            const parsed = JSON.parse(decoded);
+
+                            if (Array.isArray(parsed)) {
+                                return parsed.join(', ');
+                            }
+
+                            return data;
+                        } catch (e) {
+                            // Fallback if JSON.parse fails
+                            return data;
+                        }
+                    }
+                    return '';
+                }
+            },
+
+            // {
+            //     data: 'status', name: 'status',
+            //     mRender: function(data, type, full, meta) {
+            //         return data == 1 ? 'Active' : 'Deactive';
+            //     }
+            // },
+            // {data: 'created_at', name: 'created_at'},  
+            {data: 'users', mRender: function(data, type, full, meta){
+                if(data!='' && data!='NULL' && data!=undefined){
+                    if(data['l_name'] == null && data['f_name'] == null){
+                        return '';
+                    }else{
+                        return data['f_name'] + ' ' + data['l_name'];
+                    } 
+                }else { return '';}    
+            },orderable: false}, 
+            {data: 'updated_at', name: 'updated_at'}, 
+            {data: 'action', name: 'action', orderable: false, searchable: false},
+        ];
+       // console.log(columns);
+        var table = util.renderDataTable('ServicesList', "{{ route('org_services_list') }}", columns, "{{ asset('') }}");
+    }
+
+    var renderProvidersTable = function() {
+        var columns = [{
+                data: 'DT_RowIndex',
+                name: 'DT_RowIndex'
+            },
+
+            {
+                data: 'vendor_name',
+                name: 'vendor_name'
+            },
+            
+            {data: 'users', mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        if(data['l_name'] == null && data['f_name'] == null){
+                            return '';
+                        }else{
+                            return data['f_name'] + ' ' + data['l_name'];
+                        }
+                    }else { return '';}    
+                },orderable: false},
+            {
+                data: 'updated_at',
+                name: 'updated_at',
+                render: function (value) {
+                    if (!value) return "";
+                    return util.viewsDateFormatWithTime(value);
+                }
+            },
+            {
+                data: 'action',
+                name: 'action',
+                orderable: false,
+                searchable: false
+            }
+        ];
+
+        util.renderDataTable('vendorList',"{{ route('org_vendor_list') }}",columns,"{{ asset('') }}");
+    };
+
 
     function refreshProviderDropdown(dropdownIds) {
         console.log(dropdownIds);
@@ -351,60 +347,44 @@
         });
     }
 
-     $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
-        renderVendorsTable();
-        renderVendorsLocationTable();
-        // renderServicesTable();
+    $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
+    renderVendorsTable();
+    renderVendorsLocationTable();
+    renderServiceTable();
 
     function loadVendorServices(vendorName) {
         document.getElementById('vendorServicesTitle').innerText = vendorName + ' - Services';
 
-        const mockServices = [{
-                name: "CBC Test",
-                cpt: "85025",
-                devices: "Test device1,Test devices2",
-                // category: "Pathology"
-            },
-            {
-                name: "Urinalysis",
-                cpt: "81003",
-                devices: "Test device,Test Device1",
-                // category: "Lab"
-            }
-        ];
+        // const mockServices = [{
+        //         name: "CBC Test",
+        //         cpt: "85025",
+        //         devices: "Test device1,Test devices2",
+        //         // category: "Pathology"
+        //     },
+        //     {
+        //         name: "Urinalysis",
+        //         cpt: "81003",
+        //         devices: "Test device,Test Device1",
+        //         // category: "Lab"
+        //     }
+        // ];
 
-        const tableBody = document.getElementById('vendorServicesTable');
-        tableBody.innerHTML = "";
+        // const tableBody = document.getElementById('vendorServicesTable');
+        // tableBody.innerHTML = "";
 
-        mockServices.forEach(service => {
-            const row = `<tr>
-          <td>${service.name}</td>
-          <td>${service.cpt}</td>
-          <td>${service.devices}</td>
-        </tr>`;
-            tableBody.insertAdjacentHTML('beforeend', row);
-        });
+        // mockServices.forEach(service => {
+        //     const row = `<tr>
+        //   <td>${service.name}</td>
+        //   <td>${service.cpt}</td>
+        //   <td>${service.devices}</td>
+        // </tr>`;
+        //     tableBody.insertAdjacentHTML('beforeend', row);
+        // });
     }
 
-    // Toggle dropdown on button click multi select start
-        const toggleBtn = document.querySelector('.toggle-next');
-        const checkboxesDiv = document.querySelector('.checkboxes');
-
-        toggleBtn.addEventListener('click', () => {
-            checkboxesDiv.classList.toggle('show');
-        });
-
-        // Optional: Close dropdown if clicking outside
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.wrapper')) {
-            checkboxesDiv.classList.remove('show');
-            }
-        });
-    //multi select end
-        
     var servicecount = 0;
 
-        function additionalService(formsObj) {
+    function additionalService(formsObj) {
             var formName = $(formsObj).closest(":has(form)").find('form').attr('name');
             servicecount++;
             var html = `
@@ -480,6 +460,65 @@
                 $(".invalid-feedback").text(""),
                 $(".form-control").removeClass("is-invalid"),
                 $("#edit_vendor_modal").modal("show");
+        });
+
+         $('body').on('click', '.editVendor', function() {
+            var id = $(this).data('id');
+            $("input").removeClass("is-invalid");
+            $("select").removeClass("is-invalid");
+            $('.invalid-feedback').html('');
+            refreshProviderDropdown('services_id');
+            $('#edit_vendor_modal').modal('show');
+            $.get("/org/ajax/vendor_populate" + '/' + id + '/vendorpopulate', function(data) {
+                $('#id').val(id);
+                $('#vendor_name').val(data.EditVendorForm[0].vendor_name);
+            });
+        });
+
+        
+        var onVendorSaveData = function(formObj, fields, response) {
+            var form_name = 'AddVendorForm'; //fields.values.form_name;
+            if (response.status == 200) {
+                renderVendorsTable();
+                $("#vendor_success").show();
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician data saved Successfully!</strong></div>';
+                $("#vendor_success").html(txt);
+                $('#AddVendorForm').trigger("reset");
+                $('#add_vendor_modal').modal('hide');
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                setTimeout(function() {
+                    $("#vendor_success").hide();
+                }, 5000);
+
+            }
+        };
+
+
+        form.ajaxForm("AddVendorForm", onVendorSaveData, function() {
+            return true;
+        });
+
+
+        var onVendorUpdateData = function(formObj, fields, response) {
+            var form_name = 'EditVendorForm'; //fields.values.form_name;
+            if (response.status == 200) {
+                renderVendorsTable();
+                $("#vendor_success").show();
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor data Updated Successfully!</strong></div>';
+                $("#vendor_success").html(txt);
+                $('#edit_vendor_modal').modal('hide');
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                setTimeout(function() {
+                    $("#vendor_success").hide();
+                }, 5000);
+
+            }
+        };
+
+        form.ajaxForm("EditVendorForm", onVendorUpdateData, function() {
+            return true;
         });
 
 
@@ -647,50 +686,6 @@
             });
         });
 
-        var onVendorSaveData = function(formObj, fields, response) {
-            var form_name = 'AddVendorForm'; //fields.values.form_name;
-            if (response.status == 200) {
-                renderVendorsTable();
-                $("#vendor_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician data saved Successfully!</strong></div>';
-                $("#vendor_success").html(txt);
-                $('#AddVendorForm').trigger("reset");
-                $('#add_provider_modal').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function() {
-                    $("#vendor_success").hide();
-                }, 5000);
-
-            }
-        };
-
-
-        form.ajaxForm("AddVendorForm", onVendorSaveData, function() {
-            return true;
-        });
-
-
-        var onVendorUpdateData = function(formObj, fields, response) {
-            var form_name = 'EditVendorForm'; //fields.values.form_name;
-            if (response.status == 200) {
-                renderVendorsTable();
-                $("#vendor_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor data Updated Successfully!</strong></div>';
-                $("#vendor_success").html(txt);
-                $('#edit_vendor_modal').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function() {
-                    $("#vendor_success").hide();
-                }, 5000);
-
-            }
-        };
-
-        form.ajaxForm("EditVendorForm", onVendorUpdateData, function() {
-            return true;
-        });
 
         $('body').on('click', '.updateVendorLocationStatus', function() {
             var id = $(this).data('id');
@@ -897,19 +892,6 @@
             return true;
         });
 
-        $('body').on('click', '.editServices', function() {
-            var id = $(this).data('id');
-            $("input").removeClass("is-invalid");
-            $("select").removeClass("is-invalid");
-            $('.invalid-feedback').html('');
-            $('#edit_provider_services_modal').modal('show');
-            $.get("/org/ajax/provider_services_populate" + '/' + id + '/servicespopulate', function(data) {
-                // alert(data.static.services);
-                $('#hidden_providerservices_id').val(id);
-                $('#services').val(data.static.services);
-            });
-        });
-
 
         var onServicesUpdate = function(formObj, fields, response) {
             var form_name = 'EditProviderServicesForm'; //fields.values.form_name;
@@ -934,39 +916,6 @@
         });
 
 
-        $('body').on('click', '.changeServicesstatus', function() {
-            var id = $(this).data('id');
-            var title = $(this).attr('data-original-title');
-
-            if (confirm("Are you sure you want to " + title + " this Specialities")) {
-                $.ajaxSetup({
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    }
-                });
-                $.ajax({
-                    type: 'post',
-                    url: '/org/changeServicesstatus/' + id,
-                    // data: {"_token": "{{ csrf_token() }}","id": id},
-                    data: {
-                        "id": id
-                    },
-                    success: function(response) {
-                        // renderServicesTable();
-                        $("#provider_services_success").show();
-                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Services ' + response + ' Successfully!</strong></div>';
-                        $("#provider_services_success").html(txt);
-                        var scrollPos = $(".main-content").offset().top;
-                        $(window).scrollTop(scrollPos);
-                        setTimeout(function() {
-                            $("#provider_services_success").hide();
-                        }, 5000);
-                    }
-                });
-            } else {
-                return false;
-            }
-        });
 
 
         $.ajaxSetup({
@@ -977,15 +926,15 @@
 
 </script>
 <script>
-     let serviceTableInitialized = false;
+    //  let serviceTableInitialized = false;
 
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-        let target = $(e.target).attr("href"); // e.g., "#vendor-speciality"
+    // $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+    //     let target = $(e.target).attr("href"); // e.g., "#vendor-speciality"
 
-        if (target === "#vendor-speciality" && !serviceTableInitialized) {
-            renderServiceTable();
-            serviceTableInitialized = true;
-        }
-    });
+    //     if (target === "#vendor-speciality" && !serviceTableInitialized) {
+    //         renderServiceTable();
+    //         serviceTableInitialized = true;
+    //     }
+    // });
 </script>
 @endsection

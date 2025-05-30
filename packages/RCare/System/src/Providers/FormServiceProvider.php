@@ -413,6 +413,46 @@ class FormServiceProvider extends ServiceProvider
                 echo RCare\System\Support\Form::select("Vendor", $name, $options, $attributes, $selected);
             ?>';
         }); 
+
+        Blade::directive("selectservice", function ($expression) {
+             return '<?php  
+                $params     = [' . $expression . '];
+                $name       = $params[0];
+                $attributes = defaultParameter($params, 1, []);
+                $selected   = defaultParameter($params, 2, "");
+                $options    = [];
+                foreach (RCare\Org\OrgPackages\Vendors\src\Models\Services::activeServices() as $services) {
+                    $options[$services->id] = $services->service_name; 
+                }
+                $options = array_unique($options);
+                echo RCare\System\Support\Form::select("Services", $name, $options, $attributes, $selected);
+            ?>';
+        }); 
+
+        Blade::directive("selectservicedevice", function ($expression) {
+            return '<?php  
+                $params     = [' . $expression . '];
+                $name       = $params[0];
+                $attributes = defaultParameter($params, 1, []);
+                $selected   = defaultParameter($params, 2, ""); 
+                $options    = [];
+
+                foreach (RCare\Org\OrgPackages\Vendors\src\Models\Services::activedevice() as $services) {
+                    $deviceNames = json_decode(html_entity_decode($services->device), true);
+                    if (is_array($deviceNames)) {
+                        foreach ($deviceNames as $device) {
+                            $options[$device] = $device;
+                        }
+                    }
+                }
+
+                $options = array_unique($options);
+                echo RCare\System\Support\Form::select("Devices", $name, $options, $attributes, $selected);
+            ?>';
+        });
+
+
+
         
 
         Blade::directive("selectrole", function ($expression) {
