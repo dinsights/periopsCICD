@@ -5,23 +5,12 @@ namespace RCare\Org\OrgPackages\Vendors\src\Http\Controllers;
 use App\Http\Controllers\Controller;
 use RCare\Org\OrgPackages\Providers\src\Http\Requests\providersAddRequest;
 use RCare\Org\OrgPackages\Providers\src\Http\Requests\ProviderUpdateRequest;
-use RCare\Org\OrgPackages\Providers\src\Http\Requests\ProviderPasswordUpdateRequest;
-use RCare\Org\OrgPackages\Providers\src\Http\Requests\providersTypeAddRequest;
-use RCare\Org\OrgPackages\Providers\src\Http\Requests\providersSubtypeAddRequest;
-use RCare\Org\OrgPackages\Providers\src\Http\Requests\SpecialityAddRequest;
 use Illuminate\Http\Request;
 
 use RCare\Org\OrgPackages\Users\src\Models\Users;
-use RCare\Org\OrgPackages\Providers\src\Models\Providers;
-use RCare\Org\OrgPackages\Practices\src\Models\Practices;
-// use RCare\Org\OrgPackages\Providers\src\Models\ProviderType;
-// use RCare\Org\OrgPackages\Providers\src\Models\ProviderSubtype;
-use RCare\Org\OrgPackages\Providers\src\Models\Speciality;
-use RCare\Org\OrgPackages\Medication\src\Models\Medication;
-use RCare\Org\OrgPackages\Medication\src\Models\ClinicPhysicianSurgery;
-use RCare\Patients\Models\Patients;
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation;
+use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
 use Illuminate\Support\Facades\DB;
-// use RCare\Rpm\Models\Providers;
 
 use DataTables;
 use Hash;
@@ -41,19 +30,6 @@ class VendorsController extends Controller
         //  return view('Holiday::holiday');
         return Inertia::render('Org/Provider/Provider');
     }
-
-    // public function getsubProviders(Request $request){
-    //     $provider_type_id = sanitizeVariable($request->provider_type_id);
-    //     $param = providerSubtype::where('provider_type_id',sanitizeVariable($request->provider_type_id))->get();
-    //     return $param;
-    // }
-
-    // public function vendorMain()
-    // {
-    //     $Medications = Medication::activeMedication();
-    //     return view('Vendors::vender-main', compact('Medications'));
-    // }
-    
     public function vendorMain()
     {
         return view('Vendors::vendor-main');
@@ -124,6 +100,105 @@ class VendorsController extends Controller
         $user = Speciality::create($data);
     }
 
+    public function createvlovendorlocation(Request $request)
+    {
+        $validated = $request->validate([
+            'vendor_id' => 'required|string|max:255',
+            'vendor_type' => 'required|string|max:255',
+            'tax_id' => 'nullable|string|max:255',
+            'npi_number' => 'nullable|string|max:255',
+            'hippa_compliment' => 'nullable|boolean',
+            'address' => 'nullable|string|max:500',
+            'country_code' => 'nullable|string|max:10',
+            'mob' => 'nullable|string|max:20',
+            'status' => 'required|in:0,1',
+        ]);
+
+        $data = [
+            'vendor_id' => sanitizeVariable($validated['vendor_id']),
+            'type' => sanitizeVariable($validated['vendor_type']),
+            'tax_id' => sanitizeVariable($validated['tax_id'] ?? null),
+            'npi_number' => sanitizeVariable($validated['npi_number'] ?? null),
+            'hippa_compliment' => sanitizeVariable($validated['hippa_compliment'] ?? null),
+            'address' => sanitizeVariable($validated['address'] ?? null),
+            'country_code' => sanitizeVariable($validated['country_code'] ?? null),
+            'mob' => sanitizeVariable($validated['mob'] ?? null),
+            'status' => sanitizeVariable($validated['status']),
+            'created_by' => session()->get('userid'),
+            'updated_by' => session()->get('userid'),
+        ];
+
+        VendorsLocation::create($data);
+
+        return redirect()->back()->with('success', 'Vendor created successfully.');
+    }
+
+    public function updatevendorlocation(Request $request){
+        
+        $id = sanitizeVariable($request->id);
+        $validated = $request->validate([
+            'vendor_id' => 'required|string|max:255',
+            'vendor_type' => 'required|string|max:255',
+            'tax_id' => 'nullable|string|max:255',
+            'npi_number' => 'nullable|string|max:255',
+            'hippa_compliment' => 'nullable|boolean',
+            'address' => 'nullable|string|max:500',
+            'country_code' => 'nullable|string|max:10',
+            'mob' => 'nullable|string|max:20',
+            'status' => 'required|in:0,1',
+        ]);
+        $data = [
+            'vendor_id' => sanitizeVariable($validated['vendor_id']),
+            'type' => sanitizeVariable($validated['vendor_type']),
+            'tax_id' => sanitizeVariable($validated['tax_id'] ?? null),
+            'npi_number' => sanitizeVariable($validated['npi_number'] ?? null),
+            'hippa_compliment' => sanitizeVariable($validated['hippa_compliment'] ?? null),
+            'address' => sanitizeVariable($validated['address'] ?? null),
+            'country_code' => sanitizeVariable($validated['country_code'] ?? null),
+            'mob' => sanitizeVariable($validated['mob'] ?? null),
+            'status' => sanitizeVariable($validated['status']),
+            'created_by' => session()->get('userid'),
+            'updated_by' => session()->get('userid'),
+        ];
+
+        VendorsLocation::where('id', $id)->update($data);
+
+        return redirect()->back()->with('success', 'Vendor updated successfully.');
+    }
+
+        public function createvendor(Request $request)
+    {
+        $validated = $request->validate([
+            'vendor_name' => 'required|string|max:255',
+        ]);
+
+        $data = [
+            'vendor_name' => sanitizeVariable($validated['vendor_name']),
+            'created_by' => session()->get('userid'),
+            'updated_by' => session()->get('userid'),
+        ];
+
+        Vendors::create($data);
+
+        return redirect()->back()->with('success', 'Vendor created successfully.');
+    }
+
+    public function updatevendor(Request $request){
+        
+        $id = sanitizeVariable($request->id);
+        $validated = $request->validate([
+            'vendor_name' => 'required|string|max:255',
+           ]);
+        $data = [
+            'vendor_name' => sanitizeVariable($validated['vendor_name']),
+            'updated_by' => session()->get('userid'),
+        ];
+
+        Vendors::where('id', $id)->update($data);
+
+        return redirect()->back()->with('success', 'Vendor updated successfully.');
+    }
+
     public function updateproviderspeciality(SpecialityAddRequest $request)
     {
         $id = sanitizeVariable($request->id);
@@ -141,48 +216,15 @@ class VendorsController extends Controller
 
 
 
-    ///showing list of roles
-    public function providerList(Request $request)
+    ///showing list of vendors
+    public function vendorList(Request $request)
     {
-        $configTZ = config('app.timezone');
-        $userTZ = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
-        // if ($request->ajax()) {
-        $data = DB::select("SELECT
-                a.id,
-                CONCAT(u.f_name, ' ', u.l_name) AS name,
-                u.number,
-                u.address,
-                u.email,
-                -- a.is_active,
-                u.status,
-                b.name AS practices,
-                sp.speciality,
-                CONCAT(uc.f_name, ' ', uc.l_name) AS created_by_name,  -- Name of the user who created the record
-                to_char(a.updated_at AT TIME ZONE '" . $configTZ . "' AT TIME ZONE '" . $userTZ . "', 'MM-DD-YYYY HH24:MI:SS') AS updated_at
-            FROM
-                ren_core.providers AS a
-            LEFT JOIN
-                ren_core.practices AS b ON a.practice_id = b.id
-            LEFT JOIN
-                ren_core.speciality AS sp ON sp.id = a.speciality_id
-            INNER JOIN
-                ren_core.users AS u ON a.physician_id = u.id
-            LEFT JOIN
-                ren_core.users AS uc ON a.created_by = uc.id  -- Join to get the user who created the record
-            order by id desc;
-            ");
-        // dd($data);
+        $data = vendors::with('users')->get();
+        //dd($data);
         return Datatables::of($data)
-            ->addIndexColumn()
+            ->addIndexColumn() 
             ->addColumn('action', function ($row) {
-                $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="' . $row->id . '" data-original-title="Edit" class="editProvider" title="Edit"><i class=" editform i-Pen-4"></i></a>';
-                // if($row->status == 1){
-                //     $btn = $btn. '<a href="javascript:void(0)" class="updateProviderStatus" id ="changeProviderstatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
-                // }
-                // else
-                // {
-                //     $btn = $btn.'<a href="javascript:void(0)" class="updateProviderStatus" id ="changeProviderstatus_deactive" data-id="'.$row->id.'"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
-                // }
+                $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="' . $row->id . '" data-original-title="Edit" class="editVendor" title="Edit"><i class=" editform i-Pen-4"></i></a>';
                 if ($row->status == 1) {
                     $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="updateProviderStatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
                 } else {
@@ -192,11 +234,54 @@ class VendorsController extends Controller
             })
             ->rawColumns(['action'])
             ->make(true);
-        // }
-        // return view('Providers::provider-list');
+        return view('Vendors::vendor-list');
+    }
+    public function vendorLocationList(Request $request)
+    {
+        $data = VendorsLocation::with('users', 'vendors')->get();
+        //dd($data);
+        return Datatables::of($data)
+            ->addIndexColumn() 
+            ->addColumn('action', function ($row) {
+                $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="' . $row->id . '" data-original-title="Edit" class="editVendorLocation" title="Edit"><i class=" editform i-Pen-4"></i></a>';
+                if ($row->status == 1) {
+                    $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="updateProviderStatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+                } else {
+                    $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="updateProviderStatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
+                }
+                return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+        return view('Vendors::vendor-location-list');
+    }
+    
+
+
+    public function vendorpopulate($id){
+        $id = sanitizeVariable($id);
+        // $vendor_data =DB::select("select a.id, u.address, u.email, u.number, a.licenese_number, a.qualification, u.dob,u.gender,u.city,u.country_code,
+        //         a.practice_id, a.speciality_id,u.id as uid, u.f_name, u.l_name, u.m_name
+        //         FROM ren_core.providers as a
+        //         inner join ren_core.users as u on a.physician_id=u.id
+        //         where a.id = $id "); 
+        $vendor_data = Vendors::where('id',$id)->get();
+        $result['EditVendorForm'] = $vendor_data;
+        return $result;
     }
 
-
+        public function vendorpopulatelocation($id){
+        $id = sanitizeVariable($id);
+        // $vendor_data =DB::select("select a.id, u.address, u.email, u.number, a.licenese_number, a.qualification, u.dob,u.gender,u.city,u.country_code,
+        //         a.practice_id, a.speciality_id,u.id as uid, u.f_name, u.l_name, u.m_name
+        //         FROM ren_core.providers as a
+        //         inner join ren_core.users as u on a.physician_id=u.id
+        //         where a.id = $id "); 
+        $vendor_data = VendorsLocation::with('users', 'vendors')->where('id',$id)->get();
+        $result['EditVendorLocationForm'] = $vendor_data;
+        return $result;
+    }
+ 
 
     public function SpecialistList(Request $request)
     {

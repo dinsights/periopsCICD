@@ -7,15 +7,16 @@ use RCare\System\Support\ModelMapper;
 use RCare\System\Support\GeneratedFillableModel;
 use Carbon\Carbon;
 use RCare\System\Traits\DatesTimezoneConversion;
+use RCare\Org\OrgPackages\Medication\src\Models\Vendors;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 
-
-class VendorMaster extends Model
+ 
+class VendorsLocation extends Model
 {
     use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     // DatesTimezoneConversion;
 
-    protected $table ='ren_core.vendors_master';
+    protected $table ='ren_core.vendors';
 
     /**
     * The attributes that are mass assignable.
@@ -33,7 +34,14 @@ class VendorMaster extends Model
 
     protected $fillable = [
         'id',
-        'vendor_name',
+        'vendor_id',
+        'type',
+        'tax_id',
+        'npi_number',
+        'hippa_compliment',
+        'address',
+        'country_code',
+        'mob',
         'status',
         'created_by',
         'updated_by',
@@ -45,6 +53,10 @@ class VendorMaster extends Model
         return self::where('id', $id)->orderBy('created_at', 'desc')->first();
     }
 
+    public function vendors()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\Vendors', 'vendor_id');
+    }
     public function users()
     {
          return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');

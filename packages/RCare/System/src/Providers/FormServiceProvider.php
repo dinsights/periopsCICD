@@ -400,19 +400,19 @@ class FormServiceProvider extends ServiceProvider
         });
 
         Blade::directive("selectvendor", function ($expression) {
-             return '<?php
+             return '<?php  
                 $params     = [' . $expression . '];
                 $name       = $params[0];
                 $attributes = defaultParameter($params, 1, []);
                 $selected   = defaultParameter($params, 2, "");
-                $options    = ["" => "None"];
-                foreach (RCare\Org\OrgPackages\Vendors\src\Models\VendorMaster::all() as $vendor) {
-                    $options[$vendor->id] = $vendor->vendor_name;
+                $options    = [];
+                foreach (RCare\Org\OrgPackages\Vendors\src\Models\Vendors::activeVendor() as $vendor) {
+                    $options[$vendor->id] = $vendor->vendor_name; 
                 }
                 $options = array_unique($options);
                 echo RCare\System\Support\Form::select("Vendor", $name, $options, $attributes, $selected);
             ?>';
-        });
+        }); 
         
 
         Blade::directive("selectrole", function ($expression) {
