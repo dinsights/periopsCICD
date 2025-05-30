@@ -84,11 +84,80 @@
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
 
 <script type="text/javascript">
+<<<<<<< HEAD
 
      
     var renderVendorsTable = function () {
         var columns = [
             {
+=======
+    
+    var renderServiceTable = function() {
+        //alert("test");
+        var columns = [
+            {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+            {data: 'service_name',name: 'service_name',
+                mRender: function(data, type, full, meta){ 
+                if(data!='' && data!='NULL' && data!=undefined){
+                    return full['service_name'];
+                 } else {
+                    return '';
+                }
+            },
+                orderable: true
+            },
+            {data: 'cpd_code', name: 'cpd_code'},
+            {
+                data: 'device',
+                name: 'device',
+                mRender: function(data, type, full, meta) {
+                    if (typeof data === 'string') {
+                        try {
+                            // Decode HTML entities (e.g., &quot; to ")
+                            const decoded = data.replace(/&quot;/g, '"');
+
+                            const parsed = JSON.parse(decoded);
+
+                            if (Array.isArray(parsed)) {
+                                return parsed.join(', ');
+                            }
+
+                            return data;
+                        } catch (e) {
+                            // Fallback if JSON.parse fails
+                            return data;
+                        }
+                    }
+                    return '';
+                }
+            },
+
+            // {
+            //     data: 'status', name: 'status',
+            //     mRender: function(data, type, full, meta) {
+            //         return data == 1 ? 'Active' : 'Deactive';
+            //     }
+            // },
+            // {data: 'created_at', name: 'created_at'},  
+            {data: 'users', mRender: function(data, type, full, meta){
+                if(data!='' && data!='NULL' && data!=undefined){
+                    if(data['l_name'] == null && data['f_name'] == null){
+                        return '';
+                    }else{
+                        return data['f_name'] + ' ' + data['l_name'];
+                    } 
+                }else { return '';}    
+            },orderable: false}, 
+            {data: 'updated_at', name: 'updated_at'}, 
+            {data: 'action', name: 'action', orderable: false, searchable: false},
+        ];
+       // console.log(columns);
+        var table = util.renderDataTable('ServicesList', "{{ route('org_services_list') }}", columns, "{{ asset('') }}");
+    }
+
+    var renderProvidersTable = function() {
+        var columns = [{
+>>>>>>> 83af182d (services crud)
                 data: 'DT_RowIndex',
                 name: 'DT_RowIndex'
             },
@@ -412,8 +481,160 @@
                 $(".form-control").removeClass("is-invalid"),
                 $("#edit_vendor_modal").modal("show");
         });
+
+
+        //services
+
+        $("#addServices").click(function() { 
+            $("#AddServicesForm")[0].reset(),
+            $(".invalid-feedback").text(""),
+            $(".form-control").removeClass("is-invalid"),
+            $("#add_services_modal").modal("show");
+        });
+
+        $(document).on("click", ".editServices", function() { 
+            var id = $(this).data("id");
+            
+            $.ajax({
+                url: '/org/populate-services/' + id,
+                type: 'GET',
+                success: function(response) { console.log(response); 
+                    $("#EditServicesForm")[0].reset();
+                    $(".invalid-feedback").text("");
+                    $(".form-control").removeClass("is-invalid");
+
+                    $("#hidden_Services_id").val(response.static.id);
+                    $("#editf_name").val(response.static.service_name);
+                    $("#editcpt_code").val(response.static.cpd_code);
+
+                    // Populate devices array
+                    let devices = JSON.parse(response.static.device || '[]'); // fallback for null/empty
+
+                    $("#device-list-edit").empty();
+                    devices.forEach(function(device) {
+                        $("#device-list-edit").append(`
+                            <div class="input-group mb-2 device-input-edit">
+                                <input type="text" name="devices[]" class="form-control" value="${device}" placeholder="Enter device name" required>
+                                 <i class="i-Remove btn btn-danger btn-remove-device-edit" title="Remove Devices"></i>
+                            </div>
+                        `);
+                    });
+
+                    $("#edit_services_modal").modal("show");
+                }
+            });
+        });
+
+
+        $('body').on('click', '.changeServicesstatus', function() {
+            var id = $(this).data('id');
+            var title = $(this).attr('data-original-title');
+
+            if (confirm("Are you sure you want to " + title + " this Services")) {
+                $.ajaxSetup({
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    }
+                });
+                $.ajax({
+                    type: 'post',
+                    url: '/org/changeServicesstatus/' + id,
+                    // data: {"_token": "{{ csrf_token() }}","id": id},
+                    data: {
+                        "id": id
+                    },
+                    success: function(response) {
+                        renderServiceTable();
+                        $("#provider_Services_success").show();
+                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Speciality ' + response + ' Successfully!</strong></div>';
+                        $("#provider_Services_success").html(txt);
+                        var scrollPos = $(".main-content").offset().top;
+                        $(window).scrollTop(scrollPos);
+                        setTimeout(function () {
+                            $("#provider_Services_success").fadeOut('slow', function () {
+                                $(this).empty(); // Clean up the alert
+                            });
+                        }, 5000);
+                    }
+                });
+            } else {
+                return false;
+            }
+        });
+
+        var onServiceSaveData = function (formObj, fields, response) {
+            if (response.status === 200) {
+                renderServiceTable(); // Refresh your service table data (if needed)
+
+                var successHtml = `
+                    <div class="alert alert-success alert-block" style="margin-left: 1.1em; margin-right: 1.1em;">
+                        <button type="button" class="close" data-dismiss="alert">×</button>
+                        <strong>Service saved successfully!</strong>
+                    </div>
+                `;
+
+                $("#provider_Services_success").html(successHtml).show();
+
+                $('#AddServicesForm').trigger("reset");
+                $('#add_services_modal').modal('hide');
+
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+
+                // Auto-hide after 5 seconds
+                setTimeout(function () {
+                    $("#provider_Services_success").fadeOut('slow', function () {
+                        $(this).empty(); // Clean up the alert
+                    });
+                }, 5000);
+            }
+        };
+
+        // Initialize the AJAX form handling for your service form
+        form.ajaxForm("AddServicesForm", onServiceSaveData, function () {
+            return true; // continue submitting
+        });
+
+        var onServiceUpdateData = function (formObj, fields, response) {
+            if (response.status === 200) {
+                renderServiceTable(); // Refresh your service table data (if needed)
+
+                var successHtml = `
+                    <div class="alert alert-success alert-block" style="margin-left: 1.1em; margin-right: 1.1em;">
+                        <button type="button" class="close" data-dismiss="alert">×</button>
+                        <strong>Service Update Successfully!</strong>
+                    </div>
+                `;
+
+                $("#provider_Services_success").html(successHtml).show();
+
+                $('#EditServicesForm').trigger("reset");
+                $('#edit_services_modal').modal('hide');
+
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+
+                // Auto-hide after 5 seconds
+                setTimeout(function () {
+                    $("#provider_Services_success").fadeOut('slow', function () {
+                        $(this).empty(); // Clean up the alert
+                    });
+                }, 5000);
+            }
+        };
+
+        // Initialize the AJAX form handling for your service form
+        form.ajaxForm("EditServicesForm", onServiceUpdateData, function () {
+            return true; // continue submitting
+        });
+
         
-        $('body').on('click', '.editVendor', function() {
+
+        $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
+        renderProvidersTable();
+
+
+        $('body').on('click', '.editProvider', function() {
             var id = $(this).data('id');
             $("input").removeClass("is-invalid");
             $("select").removeClass("is-invalid");
@@ -754,5 +975,17 @@
             }
         });
 
+</script>
+<script>
+     let serviceTableInitialized = false;
+
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+        let target = $(e.target).attr("href"); // e.g., "#vendor-speciality"
+
+        if (target === "#vendor-speciality" && !serviceTableInitialized) {
+            renderServiceTable();
+            serviceTableInitialized = true;
+        }
+    });
 </script>
 @endsection

@@ -7,6 +7,12 @@ use RCare\Org\OrgPackages\Vendors\src\Http\Requests\VendorsLocationUpdateRequest
 use RCare\Org\OrgPackages\Vendors\src\Http\Requests\VendorsAddRequest;
 use RCare\Org\OrgPackages\Vendors\src\Http\Requests\VendorsUpdateRequest;
 use RCare\Org\OrgPackages\Vendors\src\Http\Requests\VendorLocationPasswordUpdateRequest;
+use RCare\Org\OrgPackages\Providers\src\Http\Requests\providersAddRequest;
+use RCare\Org\OrgPackages\Providers\src\Http\Requests\ProviderUpdateRequest;
+use Illuminate\Http\Request;
+
+use RCare\Org\OrgPackages\Vendors\src\Models\Services;
+
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation;
 use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
@@ -25,6 +31,125 @@ use Inertia\Inertia;
 class VendorsController extends Controller
 {
 
+    public function index()
+    {
+        //  return view('Holiday::holiday');
+        return Inertia::render('Org/Provider/Provider');
+    }
+
+    public function createservices(Request $request){
+        // dd($request->all());
+
+         $validated = $request->validate([
+            'f_name' => 'required|string|max:255',
+            'cpt_code' => 'nullable|string|max:255',
+            'devices' => 'required|array',
+            'devices.*' => 'required|string|max:255',
+        ]);
+
+         $data = [
+            'service_name'     => sanitizeVariable($request->f_name),
+            'cpd_code'   => sanitizeVariable($request->cpt_code),
+            'device'       => json_encode($request->devices),
+            'created_by' => session()->get('userid'),
+            'updated_by' => session()->get('userid'),
+        ];
+
+        // dd($data);
+
+        Services::create($data);
+
+        return redirect()->back()->with('success', 'Service created successfully.');
+
+    }
+    public function updateServices(Request $request){ //dd($request->all());
+        $validated = $request->validate([
+            'f_name' => 'required|string|max:255',
+            'cpt_code' => 'nullable|string|max:255',
+            'devices' => 'required|array',
+            'devices.*' => 'required|string|max:255',
+        ]);
+
+         $data = [
+            'service_name'     => sanitizeVariable($request->f_name),
+            'cpd_code'   => sanitizeVariable($request->cpt_code),
+            'device'       => json_encode($request->devices),
+            'created_by' => session()->get('userid'),
+            'updated_by' => session()->get('userid'),
+        ];
+
+        
+        $id   = sanitizeVariable($request->id);
+        // dd($data);
+
+        $service = Services::find($request->id);
+        if ($service) {
+            $service->update($data);
+            return redirect()->back()->with('success', 'Service updated successfully.');
+        } else {
+            return redirect()->back()->with('error', 'Service not found.');
+        }
+
+    }
+
+    public function servicesList(Request $request){
+        // dd($request->all());
+        
+        $data = Services::with('users')->orderby('id', 'desc')->get();
+        // dd($data);
+        return Datatables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function ($row) {
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="' . $row->id . '" data-original-title="Edit" class="editServices" title="Edit"><i class=" editform i-Pen-4"></i></a>';
+            
+                if ($row->status == 1) {
+                    $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="changeServicesstatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+                } else {
+                    $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="changeServicesstatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
+                }
+                return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    }
+
+    public function populateservices($id){
+        $id = sanitizeVariable($id);
+        $services_data = (Services::self($id) ? Services::self($id)->population() : "");
+        // dd($services_data);
+        return $services_data;
+    }
+
+    public function changeServicesstatus($id)
+    {
+
+        $id = sanitizeVariable($id);
+        $data = Services::where('id', $id)->get();
+        $status = $data[0]->status;
+        if ($status == 1) {
+            $status = array('status' => 0, 'updated_by' => session()->get('userid'));
+            $update_query = Services::where('id', $id)->orderBy('id', 'desc')->update($status);
+            return "Deactivate";
+        } else {
+            $status = array('status' => 1, 'updated_by' => session()->get('userid'));
+            $update_query = Services::where('id', $id)->orderBy('id', 'desc')->update($status);
+            return "Activate";
+        }
+    }
+
+
+    // public function getsubProviders(Request $request){
+    //     $provider_type_id = sanitizeVariable($request->provider_type_id);
+    //     $param = providerSubtype::where('provider_type_id',sanitizeVariable($request->provider_type_id))->get();
+    //     return $param;
+    // }
+
+    // public function vendorMain()
+    // {
+    //     $Medications = Medication::activeMedication();
+    //     return view('Vendors::vender-main', compact('Medications'));
+    // }
+    
     public function vendorMain()
     {
         return view('Vendors::vendor-main');
