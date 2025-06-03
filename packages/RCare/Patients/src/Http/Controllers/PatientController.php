@@ -12,10 +12,10 @@ use RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory;
 use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers;
-
 use RCare\Org\OrgPackages\Practices\src\Models\Practices;
-use RCare\System\Http\Controllers\CommonFunctionController;
+
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
+use RCare\System\Http\Controllers\CommonFunctionController;
 use RCare\Patients\Models\Patients; 
 use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
@@ -268,13 +268,15 @@ class PatientController extends Controller
         $row->save();
     }  
     public function savePatientEnrollmentConsent(Request $request){ 
-    $patient_id   = sanitizeVariable($request->route('id'));
-       DB::beginTransaction();
+        $patient_id   = sanitizeVariable($request->route('id'));
+        DB::beginTransaction();
         try {
                 $enrollment_consent = array(
-                    'enrollment_consent' => 1
+                    'enrollment_consent'           => 1,
+                    'enrollment_consent_timestamp' => Carbon::now()
                 );
                 Patients::where('pid',$patient_id)->update($enrollment_consent);
+                CommonFunctionController::mandatoryModulesForLateEnrolledPatientsWithEnrollmentConsent($patient_id);
             DB::commit();
             return response(['patient_id' =>$patient_id]);
         } catch (\Exception $ex) {
@@ -544,7 +546,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         }
         if ($role != 2) {
 
-            $qry = "SELECT DISTINCT
+            $qry = "SELECT DISTINCT 
     p.id,
     p.pid,
     p.fname,
@@ -585,6 +587,7 @@ LEFT JOIN (
             ELSE 1                             -- then past surgeries
         END,
         ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
+
 ) AS ps1 ON ps1.patient_id = p.pid
 LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
 LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
@@ -633,68 +636,68 @@ WHERE p.status = 1
 
         } else {
             $qry = "SELECT DISTINCT
-    p.id,
-    p.pid,
-    p.fname,
-    p.lname,
-    p.mname,
-    p.suffix,
-    p.email,
-    p.mob,
-    p.dob,
-    pp.name AS pracname,
-    u.f_name,
-    u.l_name,
-    qtc.total_ques_resp,
-    pqc.pending_ques_resp,
-    s.name AS surgery_name,
-    ps1.surgery_date,
-    -- Calculate days difference from today
-    DATE_PART('day', ps1.surgery_date::timestamp - NOW()::timestamp) AS days_to_from_surgery,
-    p.enrollment_consent,
-    p.text_consent
-FROM patients.patient_new AS p
-LEFT JOIN (
-    SELECT DISTINCT ON (patient_id)
-        patient_id,
-        surgery_id,
-        surgery_date
-    FROM patients.patient_surgery
-    WHERE status = 1
-    -- Filter surgeries within the range of next 30 days and past 30 days
-    AND (
-        surgery_date >= NOW() - INTERVAL '30 days' -- past 30 days
-        AND surgery_date <= NOW() + INTERVAL '30 days' -- future 30 days
-    )
-    ORDER BY
-        patient_id,
-        CASE 
-            WHEN surgery_date >= NOW() THEN 0  -- future surgeries first
-            ELSE 1                             -- then past surgeries
-        END,
-        ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
-) AS ps1 ON ps1.patient_id = p.pid
-LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
-LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
-LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
-LEFT JOIN (
-    SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
-    FROM ccm.questionnaire_templates_usage_history qtuh2
-    LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
-    LEFT JOIN LATERAL (
-        SELECT COUNT(*) AS total_ques
-        FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
-    ) AS qtc2 ON true
-    WHERE qtuh2.step_id = 0
-    GROUP BY qtuh2.patient_id
-) AS qtc ON qtc.patient_id = p.pid
-LEFT JOIN (
-    SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
-    FROM ccm.questionnaire_templates_usage_history qtuh
-    WHERE qtuh.step_id = 0
-    GROUP BY qtuh.patient_id
-) AS pqc ON pqc.patient_id = p.pid
-WHERE p.status = 1
+                        p.id,
+                        p.pid,
+                        p.fname,
+                        p.lname,
+                        p.mname,
+                        p.suffix,
+                        p.email,
+                        p.mob,
+                        p.dob,
+                        pp.name AS pracname,
+                        u.f_name,
+                        u.l_name,
+                        qtc.total_ques_resp,
+                        pqc.pending_ques_resp,
+                        s.name AS surgery_name,
+                        ps1.surgery_date,
+                        -- Calculate days difference from today
+                        DATE_PART('day', ps1.surgery_date::timestamp - NOW()::timestamp) AS days_to_from_surgery,
+                        p.enrollment_consent,
+                        p.text_consent
+                    FROM patients.patient_new AS p
+                    LEFT JOIN (
+                        SELECT DISTINCT ON (patient_id)
+                            patient_id,
+                            surgery_id,
+                            surgery_date
+                        FROM patients.patient_surgery
+                        WHERE status = 1
+                        -- Filter surgeries within the range of next 30 days and past 30 days
+                        --AND (
+                          --  surgery_date >= NOW() - INTERVAL '30 days' -- past 30 days
+                            --AND surgery_date <= NOW() + INTERVAL '30 days' -- future 30 days
+                        --)
+                        ORDER BY
+                            patient_id,
+                            CASE 
+                                WHEN surgery_date >= NOW() THEN 0  -- future surgeries first
+                                ELSE 1                             -- then past surgeries
+                            END,
+                            ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
+                    ) AS ps1 ON ps1.patient_id = p.pid
+                    LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+                    LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+                    LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+                    LEFT JOIN (
+                        SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
+                        FROM ccm.questionnaire_templates_usage_history qtuh2
+                        LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
+                        LEFT JOIN LATERAL (
+                            SELECT COUNT(*) AS total_ques
+                            FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
+                        ) AS qtc2 ON true
+                        WHERE qtuh2.step_id = 0
+                        GROUP BY qtuh2.patient_id
+                    ) AS qtc ON qtc.patient_id = p.pid
+                    LEFT JOIN (
+                        SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
+                        FROM ccm.questionnaire_templates_usage_history qtuh
+                        WHERE qtuh.step_id = 0
+                        GROUP BY qtuh.patient_id
+                    ) AS pqc ON pqc.patient_id = p.pid
+                    WHERE p.status = 1
                     AND p.provider_id = '" . $logged_in_id . "' 
                     AND p.practice_id = '" . $practice . "'";
 
@@ -786,6 +789,7 @@ WHERE p.status = 1
             }
  
             foreach ($surgery_ids as $key => $surgery_id) {
+                CommonFunctionController::mandatoryModulesForLateEnrolledPatientsWithSurgery($patient_id,$surgery_id);
                 $surgery_date = $surgery_dates[$key] ? $surgery_dates[$key] . ' 00:00:00' : null;
 
                 // If `$hidden_edit_surgery_id` is present, update the first surgery record
@@ -867,7 +871,7 @@ WHERE p.status = 1
                     $newlyAdded = true;
                 }
             }
-
+            // CommonFunctionController::mandatoryModulesForLateEnrolledPatients($patient_id);
             DB::commit();
 
             // Return a message based on duplicates and new entries
@@ -1108,37 +1112,37 @@ WHERE p.status = 1
  
  
     public function savepatientRegistration(PatientAddRequest $request) { //
-    if(session()->get('role')!=2){ 
-        $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
-        $practice_id = sanitizeVariable($request->practice_id);
-    }else{ 
-        $provider_id = session()->get('userid');
-        $get_phy_prac = Providers::where('physician_id',$provider_id)->get();  
-        $provider_id = $get_phy_prac[0]->physician_id;
-        $practice_id = $get_phy_prac[0]->practice_id;
-    }
-    $get_practice_name =  Practices::where('id',$practice_id)->get();
-    
-    $fname =  sanitizeVariable($request->fname);
-    $lname =  sanitizeVariable($request->lname);
-    $mname =  sanitizeVariable($request->mname);
-    $suffix = sanitizeVariable($request->suffix);
-    $gender = sanitizeVariable($request->gender);
-    $email =  sanitizeVariable($request->email);
-    $dob =  sanitizeVariable($request->dob);
-    $mob =  sanitizeVariable($request->mob);
-    $city =  sanitizeVariable($request->city);
-    $state =  sanitizeVariable($request->state); 
-    $address =  sanitizeVariable($request->address);
-    $zipcode =  sanitizeVariable($request->zipcode);
-    $country_code = sanitizeVariable($request->country_code);
-    $data     = DB::select("SELECT patients.generate_patient_uid('" . $fname . "' , '" . $dob . "', '" . $lname . "') AS id");
-    $uid      = $data[0]->id; 
-    $patient_id = $uid;
-    $surgery_id = sanitizeVariable($request->surgery_id);
-    $surgery_date = sanitizeVariable($request->surgery_date);
-    DB::beginTransaction();
-    try{
+        if(session()->get('role')!=2){ 
+            $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
+            $practice_id = sanitizeVariable($request->practice_id);
+        }else{ 
+            $provider_id = session()->get('userid');
+            $get_phy_prac = Providers::where('physician_id',$provider_id)->get();  
+            $provider_id = $get_phy_prac[0]->physician_id;
+            $practice_id = $get_phy_prac[0]->practice_id;
+        }
+        $get_practice_name =  Practices::where('id',$practice_id)->get();
+        
+        $fname =  sanitizeVariable($request->fname);
+        $lname =  sanitizeVariable($request->lname);
+        $mname =  sanitizeVariable($request->mname);
+        $suffix = sanitizeVariable($request->suffix);
+        $gender = sanitizeVariable($request->gender);
+        $email =  sanitizeVariable($request->email);
+        $dob =  sanitizeVariable($request->dob);
+        $mob =  sanitizeVariable($request->mob);
+        $city =  sanitizeVariable($request->city);
+        $state =  sanitizeVariable($request->state); 
+        $address =  sanitizeVariable($request->address);
+        $zipcode =  sanitizeVariable($request->zipcode);
+        $country_code = sanitizeVariable($request->country_code);
+        $data     = DB::select("SELECT patients.generate_patient_uid('" . $fname . "' , '" . $dob . "', '" . $lname . "') AS id");
+        $uid      = $data[0]->id; 
+        $patient_id = $uid;
+        $surgery_id = sanitizeVariable($request->surgery_id);
+        $surgery_date = sanitizeVariable($request->surgery_date);
+        DB::beginTransaction();
+        try{
             $patient_data = array(
                 'fname'                      => $fname, 
                 'mname'                      => $mname,

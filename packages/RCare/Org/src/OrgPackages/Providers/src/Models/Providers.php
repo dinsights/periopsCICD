@@ -249,7 +249,7 @@ class Providers extends Model
         ->where('ren_core.users.status',1)
         ->whereNotNull('ren_core.users.f_name')
         ->orderBy('ren_core.users.f_name','asc')
-        ->select('ren_core.providers.id', 'ren_core.users.f_name', 'ren_core.users.l_name')
+        ->select('ren_core.users.id', 'ren_core.users.f_name', 'ren_core.users.l_name')
         ->get();
     return $providers;
     }

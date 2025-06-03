@@ -54,22 +54,22 @@ class MessageLogController extends Controller
     if($roles[0]->role_name == 'Care Manager'){
      // echo $roles[0]->role_name;
       $query = "select count(distinct patient_id) from ccm.message_log ml where patient_id in (select distinct patient_id 
-      from task_management.user_patients up where user_id = $caremanager and up.status = 1  and read_status = 1) or 
-      patient_id  in (select distinct patient_id from ccm.message_log ml where created_by= $caremanager  and read_status = 1) and read_status = 1";
+      from task_management.user_patients up where user_id = $caremanager and up.status = 1  and read_status IN (2,1)) or 
+      patient_id  in (select distinct patient_id from ccm.message_log ml where created_by= $caremanager  and read_status IN (2,1)) and read_status IN (2,1)";
       $data  = DB::select($query);
      // dd($data[0]->count);
       $count = $data[0]->count;
     }elseif($roles[0]->role_name == 'Team Lead'){
       $query = "select count(distinct patient_id) from ccm.message_log ml where patient_id in (select distinct patient_id 
-      from task_management.user_patients up where user_id = $caremanager and up.status = 1  and read_status = 1) or 
+      from task_management.user_patients up where user_id = $caremanager and up.status = 1  and read_status IN (2,1)) or 
       patient_id in (select distinct  b.patient_id from ren_core.user_practices a join patients.patient_providers b
-      on a.practice_id = b.practice_id join ccm.message_log c on b.patient_id = c.patient_id  where a.user_id = $caremanager and b.is_active = 1 and read_status = 1) or
-      patient_id  in (select distinct patient_id from ccm.message_log ml where created_by= $caremanager  and read_status = 1) and read_status = 1";
+      on a.practice_id = b.practice_id join ccm.message_log c on b.patient_id = c.patient_id  where a.user_id = $caremanager and b.is_active = 1 and read_status IN (2,1)) or
+      patient_id  in (select distinct patient_id from ccm.message_log ml where created_by= $caremanager  and read_status IN (2,1)) and read_status IN (2,1)";
       $data  = DB::select($query);
      // dd($data[0]->count);
       $count = $data[0]->count;
     }else{
-      $count = MessageLog::where('read_status',1)->distinct('patient_id')->count('patient_id');
+      $count = MessageLog::whereIn('read_status', [1, 2])->distinct('patient_id')->count('patient_id');
     }
     
     $messagearray['count'] = $count;
@@ -77,26 +77,101 @@ class MessageLogController extends Controller
     return $messagearray;
   }
 
-  public function getIncomingMessageCount(Request $request){
-    $id = session()->get('userid');
-    $role_id = session()->get('role');
+  // public function getIncomingMessageCount(Request $request){
+  //   $id = session()->get('userid');
+  //   $role_id = session()->get('role');
 
-    if($role_id == 1){
-        $query = "select count(distinct patient_id) from ccm.message_log ml where
-      patient_id  in (select distinct pid from patients.patient_new pn  where status = 1) and read_status = 1";
-    }else{
-      $query = "select count(distinct patient_id) from ccm.message_log ml where
-      patient_id  in (select distinct pid from patients.patient_new pn  where provider_id = $id and status = 1) and read_status = 1";
-    }
+  //   if($role_id == 1){
+  //       $query = "select count(distinct patient_id) from ccm.message_log ml where
+  //     patient_id  in (select distinct pid from patients.patient_new pn  where status = 1) and read_status IN (2,1)";
+  //   }else{
+  //     $query = "select count(distinct patient_id) from ccm.message_log ml where
+  //     patient_id  in (select distinct pid from patients.patient_new pn  where provider_id = $id and status = 1) and read_status IN (2,1)";
+  //   }
    
-        $data  = DB::select($query);
-        $count = $data[0]->count;
-        return $count;
+  //       $data  = DB::select($query);
+  //       $count = $data[0]->count;
+  //       return $count;
+  // }
+
+  public function getIncomingMessageCount(Request $request)
+  {
+      $id = session()->get('userid');
+      $role_id = session()->get('role');
+
+      if ($role_id == 1) {
+          $messageCountQuery = "SELECT COUNT(DISTINCT patient_id) AS messageCount FROM ccm.message_log WHERE 
+                                patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE status = 1) 
+                                AND read_status IN (2,1)";
+
+          // $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
+          //                     patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE status = 1) 
+          //                     AND read_status = 1";
+
+          $notifyCountQuery = "SELECT ml.patient_id,
+                              COUNT(DISTINCT ml.id) AS notifycount, 
+                              CONCAT(pn.fname, ' ', pn.mname, ' ', pn.lname) AS sender_name,
+                              max(ml.created_at) as latest_timestamps 
+                              FROM ccm.message_log ml
+                              JOIN patients.patient_new pn ON ml.patient_id = pn.pid
+                              WHERE pn.status = 1
+                              AND ml.read_status = 1
+                              GROUP BY ml.patient_id, pn.fname, pn.mname, pn.lname";
+          
+      } else {
+          $messageCountQuery = "SELECT COUNT(DISTINCT patient_id) AS messageCount FROM ccm.message_log WHERE 
+                                patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE provider_id = $id AND status = 1) 
+                                AND read_status IN (2,1)";
+
+          // $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
+          //                     patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE provider_id = $id AND status = 1) 
+          //                     AND read_status = 1";
+
+          $notifyCountQuery = "SELECT ml.patient_id,
+                              COUNT(DISTINCT ml.id) AS notifycount, 
+                              CONCAT(pn.fname, ' ', pn.mname, ' ', pn.lname) AS sender_name ,
+                              max(ml.created_at) as latest_timestamps 
+                              FROM ccm.message_log ml
+                              JOIN patients.patient_new pn ON ml.patient_id = pn.pid
+                              WHERE pn.provider_id = $id AND pn.status = 1
+                              AND ml.read_status = 1
+                              GROUP BY ml.patient_id, pn.fname, pn.mname, pn.lname";   
+                              
+      }
+
+      $messageCountData = DB::select($messageCountQuery);
+      $notifyCountData = DB::select($notifyCountQuery); 
+
+      $messageCount = $messageCountData[0]->messagecount ?? 0; 
+
+      $notifications = [];
+
+      foreach ($notifyCountData as $data) {
+          $notifications[] = [
+              'patientId' => $data->patient_id,
+              'notifyCount' => $data->notifycount,
+              'senderName' => $data->sender_name,
+              'number' => 0,
+              'timestamp' => $data->latest_timestamps
+          ];
+      }
+      // dd($notifications);
+      return response()->json([
+          'messageCount' => $messageCount, 
+          'notifications' => $notifications
+      ]);
+  }
+
+
+  public function updateNotifyMessageCount(Request $request){
+    $id = session()->get('userid');
+    MessageLog::where('read_status', 1)->update(['read_status' => 2]);
+    return "success";
   }
 
   public function  getMessageHistory(Request $request){
     $id = sanitizeVariable($request->id);
-    MessageLog::where('patient_id',$id)->where('read_status', 1)->update(['read_status' => 0]);
+    MessageLog::where('patient_id',$id)->whereIn('read_status', [1, 2])->update(['read_status' => 0]);
     $data = MessageLog::where('patient_id',$id)->where('message','!=','')->orderBy('message_date','asc')->get();
     $info = Patients::where('pid',$id)->latest()->first();
     $name = $info->fname.' '.$info->mname.' '.$info->lname;
@@ -205,8 +280,8 @@ class MessageLogController extends Controller
    }
    $number = 0;
    $message_count = '';
-   if($datas->readstatus == 1){
-     $message_count = MessageLog::where('read_status',1)->where('patient_id',$datas->patientid)->count();
+   if($datas->readstatus == 1 || $datas->readstatus == 2){
+     $message_count = MessageLog::whereIn('read_status', [1, 2])->where('patient_id',$datas->patientid)->count();
      $style = 'style="color:black"'; 
      $style1 = 'style="text-align:center;float:right;border-radius: 20px;border: 2px solid #FFF;width: 20px;height: 20px;background-color: #27a8de;position: relative;top: -10px;left: -26px;font-size: 10px;line-height: 20px, sans-serif;font-weight: 400;color: #FFF;font-weight: 700;"';
     }else{
@@ -401,23 +476,22 @@ class MessageLogController extends Controller
   }
 
   public function getPatientNumber(Request $request)
-{
-    $patientId = $request->input('patient_id');
-    
-    // Get the patient number from your database
-    $patient = Patient::find($patientId);
-    
-    if ($patient) {
-        return response()->json([
-            'success' => true,
-            'patient_number' => $patient->phone_number // adjust field name as needed
-        ]);
-    }
-    
-    return response()->json([
-        'success' => false,
-        'message' => 'Patient not found'
-    ]);
-}
-
+  {
+      $patientId = $request->input('patient_id');
+      
+      // Get the patient number from your database
+      $patient = Patient::find($patientId);
+      
+      if ($patient) {
+          return response()->json([
+              'success' => true,
+              'patient_number' => $patient->phone_number // adjust field name as needed
+          ]);
+      }
+      
+      return response()->json([
+          'success' => false,
+          'message' => 'Patient not found'
+      ]);
+  }
 }

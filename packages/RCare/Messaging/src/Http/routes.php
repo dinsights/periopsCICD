@@ -36,5 +36,6 @@ Route::prefix('messaging')->group(function () {
         Route::post('/push-notifications/unsubscribe', [PushNotificationController::class, 'unsubscribe']);
         Route::post('/push-notifications/test', [PushNotificationController::class, 'testNotification']);
         Route::post('/get-patient-number', 'RCare\Messaging\Http\Controllers\MessageLogController@getPatientNumber');
-    }); 
+        Route::post('/update-message-notify-counts', 'RCare\Messaging\Http\Controllers\MessageLogController@updateNotifyMessageCount')->name('update.notify.data');
+    });
 });
