@@ -18,19 +18,20 @@ Route::prefix('org')->group(function () {
     Route::middleware(["auth", "web"])->group(function () {
         Route::middleware(["roleAccess"])->group(function () {
             Route::get("/vendor", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorMain")->name("org_vendor");
-        
         });
         
         Route::get("/org-vendor-list", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorList")->name("org_vendor_list");
         Route::get("/org-vendorlocation-list", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorLocationList")->name("org_vendor_location_list");
         // Route::get("/org-vendorServices-list", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorServiceList")->name("org_vendorServices_list");
         Route::post('create-org-vendor-location', "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@createvendorlocation")->name('create_org_vendor_location');
-        Route::post('update-org-vendor-location', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updatevendolocation')->name('update_org_vendor_location');
+        Route::post('update-org-vendor-location', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updatevendorlocation')->name('update_org_vendor_location');
         Route::post('create-org-vendor', "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@createvendor")->name('create_org_vendor');
         Route::post('update-org-vendor', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updatevendor')->name('update_org_vendor');
         Route::get('/ajax/vendor_populate/{id}/vendorpopulate','RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorpopulate')->name('ajax.vendor.populate');
+        Route::post('/changeVendorLocationstatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeVendorLocationstatus');
         Route::get('/ajax/vendor_populatelocation/{id}/vendorpopulatelocation','RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorpopulatelocation')->name('ajax.vendor.populatelocation');
-        Route::post('/ajax/update-vendor-password', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updatePassword')->name('ajax.vendor.password.update');
+        Route::post('/ajax/update-vendorlocation-password', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updatePassword')->name('ajax.vendorlocation.password.update');
+        Route::post('/changeVendorStatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeVendorStatus');
         Route::post("create-org-vendor-services", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@createvendorservices")->name("create_org_vendor_services");
         Route::post("update-org-vendor-services", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updatevendorspeciality")->name("update_org_vendor_services");
     });

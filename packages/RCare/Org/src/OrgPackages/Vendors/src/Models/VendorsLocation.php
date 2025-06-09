@@ -16,7 +16,7 @@ class VendorsLocation extends Model
     use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     // DatesTimezoneConversion;
 
-    protected $table ='ren_core.vendors';
+    protected $table ='ren_core.vendors_location';
 
     /**
     * The attributes that are mass assignable.
@@ -34,14 +34,20 @@ class VendorsLocation extends Model
 
     protected $fillable = [
         'id',
+        'f_name',
+        'l_name',
+        'm_name',
         'vendor_id',
         'type',
         'tax_id',
         'npi_number',
         'hippa_compliment',
+        'vendor_location_id',
         'address',
         'country_code',
         'mob',
+        'email',
+        'password',
         'status',
         'created_by',
         'updated_by',

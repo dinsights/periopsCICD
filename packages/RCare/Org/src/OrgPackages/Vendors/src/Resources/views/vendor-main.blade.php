@@ -131,8 +131,21 @@
             {
                 data: 'DT_RowIndex',
                 name: 'DT_RowIndex'
-            },
+            },  
+            
+            {data : 'email', name: 'email'},
 
+            {data: 'email', mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        if(data['email'] == 1){
+                            return 'Yes';
+                        }else{
+                            return 'No';
+                        }
+                    }else { return '';}    
+                },orderable: false
+            },
+            
             {data: 'vendors', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['vendor_name'] == null){
@@ -143,7 +156,8 @@
                     }else { return '';}    
                 },orderable: false
             },
-
+            
+            {data : 'hippa_compliment', name: 'hippa_compliment'},
             {
                 data: 'type',
                 name: 'type',
@@ -457,11 +471,11 @@
             return true;
         });
 
-        $('body').on('click', '.updateProviderStatus', function() {
+        $('body').on('click', '.updateVendorLocationStatus', function() {
             var id = $(this).data('id');
             var title = $(this).attr('data-original-title');
 
-            if (confirm("Are you sure you want to " + title + " this physician details")) {
+            if (confirm("Are you sure you want to " + title + " this Vendor location details")) {
                 $.ajaxSetup({
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -469,20 +483,20 @@
                 });
                 $.ajax({
                     type: 'post',
-                    url: '/org/changeProviderstatus/' + id,
+                    url: '/org/changeVendorLocationstatus/' + id,
                     // data: {"_token": "{{ csrf_token() }}","id": id},
                     data: {
                         "id": id
                     },
                     success: function(response) {
                         renderVendorsTable();
-                        $("#provider_success").show();
-                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician ' + response + ' Successfully!</strong></div>';
-                        $("#provider_success").html(txt);
+                        $("#vendor_location_success").show();
+                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>vendor location ' + response + ' Successfully!</strong></div>';
+                        $("#vendor_location_success").html(txt);
                         var scrollPos = $(".main-content").offset().top;
                         $(window).scrollTop(scrollPos);
                         setTimeout(function() {
-                            $("#provider_success").hide();
+                            $("#vendor_location_success").hide();
                         }, 5000);
                     }
                 });
@@ -517,8 +531,10 @@
             // refreshProviderDropdown('services_id');
             $('#edit_vendor_location_modal').modal('show');
             $.get("/org/ajax/vendor_populatelocation" + '/' + id + '/vendorpopulatelocation', function(data) {
-                // alert(data.EditVendorLocationForm[0].vendor_id);
-                $('#id').val(id);
+                // alert(data.EditVendorLocationForm[0].vendor_id); 
+                $('#rowid').val(data.EditVendorLocationForm[0].id);
+                $("#vendor_location_id_change_pwd").val(data.EditVendorLocationForm[0].vendor_location_id);
+                $('#vendor_location_id').val(data.EditVendorLocationForm[0].vendor_location_id);
                 $('#npi_number').val(data.EditVendorLocationForm[0].npi_number);
                 $('#vendor_id').val(data.EditVendorLocationForm[0].vendor_id).trigger('change');
                 $('#type').val(data.EditVendorLocationForm[0].type).trigger('change');
@@ -527,7 +543,12 @@
                 $('#hipaa_compliant').val(data.EditVendorLocationForm[0].hipaa_compliant).trigger('change');
                 $('#country_code').val(data.EditVendorLocationForm[0].country_code);
                 $('#mob').val(data.EditVendorLocationForm[0].mob);
+                $('#email').val(data.EditVendorLocationForm[0].email);
+                $('#f_name').val(data.EditVendorLocationForm[0].f_name);
+                $('#l_name').val(data.EditVendorLocationForm[0].l_name);
+                $('#m_name').val(data.EditVendorLocationForm[0].m_name);
                 $('#address').val(data.EditVendorLocationForm[0].address);
+                
             });
         });
 
@@ -536,7 +557,7 @@
             if (response.status == 200) {
                 renderVendorsLocationTable();
                 $("#vendor_location_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician data saved Successfully!</strong></div>';
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor Location data saved Successfully!</strong></div>';
                 $("#vendor_location_success").html(txt);
                 $('#AddVendorLocationForm').trigger("reset");
                 $('#add_vendor_location_modal').modal('hide');
@@ -556,11 +577,11 @@
 
 
         var onVendorLocationUpdateData = function(formObj, fields, response) {
-            var form_name = 'EditVendorLocationForm'; //fields.values.form_name;
+            var form_name = 'change_password'; //fields.values.form_name;
             if (response.status == 200) {
                 renderVendorsLocationTable();
                 $("#vendor_location_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor data Updated Successfully!</strong></div>';
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor Password Updated Successfully!</strong></div>';
                 $("#vendor_location_success").html(txt);
                 $('#edit_vendor_location_modal').modal('hide');
                 var scrollPos = $(".main-content").offset().top;
@@ -572,15 +593,14 @@
             }
         };
 
-        form.ajaxForm("EditVendorLocationForm", onVendorLocationUpdateData, function() {
+        form.ajaxForm("change_password", onVendorLocationUpdateData, function() {
             return true;
         });
 
-        $('body').on('click', '.updateProviderStatus', function() {
+        $('body').on('click', '.updateVendorsStatus', function() {
             var id = $(this).data('id');
             var title = $(this).attr('data-original-title');
-
-            if (confirm("Are you sure you want to " + title + " this physician details")) {
+            if (confirm("Are you sure you want to " + title + " this vendor details")) {
                 $.ajaxSetup({
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -588,20 +608,20 @@
                 });
                 $.ajax({
                     type: 'post',
-                    url: '/org/changeProviderstatus/' + id,
+                    url: '/org/changeVendorStatus/' + id,
                     // data: {"_token": "{{ csrf_token() }}","id": id},
                     data: {
                         "id": id
                     },
                     success: function(response) {
                         renderVendorsTable();
-                        $("#vendor_location_success").show();
-                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician ' + response + ' Successfully!</strong></div>';
-                        $("#vendor_location_success").html(txt);
+                        $("#vendor_success").show();
+                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>vendor ' + response + ' Successfully!</strong></div>';
+                        $("#vendor_success").html(txt);
                         var scrollPos = $(".main-content").offset().top;
                         $(window).scrollTop(scrollPos);
                         setTimeout(function() {
-                            $("#vendor_location_success").hide();
+                            $("#vendor_success").hide();
                         }, 5000);
                     }
                 });

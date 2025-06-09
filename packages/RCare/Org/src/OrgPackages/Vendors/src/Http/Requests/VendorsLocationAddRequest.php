@@ -1,12 +1,12 @@
 <?php
-namespace RCare\Org\OrgPackages\Providers\src\Http\Requests;
+namespace RCare\Org\OrgPackages\Vendors\src\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 // use Illuminate\Http\Request; 
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Http\Request;
 
-class providersAddRequest extends FormRequest
+class VendorsLocationAddRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -26,12 +26,15 @@ class providersAddRequest extends FormRequest
     public function rules()
     {
         return validationRules(True,
-            [   'practice_id'           => 'required|integer', 
-                'speciality_id'         => 'nullable|integer',
-                // 'address'               => 'required|address|min:3',
+            [  
                 'f_name'                => 'required|alpha_spaces|max:50', 
                 'l_name'                => 'required|alpha_spaces|max:50',
-                // 'email'                 => 'required|email|unique:ren_core.users,email',
+                'vendor_id'           => 'required|integer', 
+                'vendor_type'         => 'nullable|integer',
+                'address'             => 'required|address|min:3',
+                'tax_id'              => 'nullable|integer|min:3',//string|regex:/^[A-Z0-9-\s]{6,15}$/', 
+                'npi_mumber' => 'nullable|string|regex:/^[A-Z0-9-\s]{6,15}$/',  
+                'hippa_compliment' =>'nullable',
                 'email' => [
                     'required',
                     // 'email:rfc,dns',
@@ -43,18 +46,14 @@ class providersAddRequest extends FormRequest
                 ],
                 'password' => [
                     'required',
-                    'confirmed',
-                    Password::min(8) 
+                    Password::min(5) 
                         ->mixedCase() 
                         ->numbers()
                         ->symbols(),
                 ],
-                // 'role'                  => 'required|integer',
-                'country_code'          => 'required',
-                // 'dob'                   => 'nullable',
-                'phone'                 => 'required|regex:/^\(\d{3}\) \d{3}-\d{4}$/',Rule::unique('ren_core.users', 'number'),
-                // 'gender'                => 'nullable',
-                'license_number' => 'nullable|string|regex:/^[A-Z0-9-\s]{6,15}$/',
+                'country_code'   => 'required',
+                'mob'            => 'required|regex:/^\(\d{3}\) \d{3}-\d{4}$/',Rule::unique('ren_core.users', 'number'),
+                
             ]
         );
 

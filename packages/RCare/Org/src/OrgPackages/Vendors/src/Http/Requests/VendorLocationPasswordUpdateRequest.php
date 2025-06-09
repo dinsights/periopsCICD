@@ -1,5 +1,5 @@
 <?php
-namespace RCare\Org\OrgPackages\Providers\src\Http\Requests;
+namespace RCare\Org\OrgPackages\Vendors\src\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
  
-class ProviderPasswordUpdateRequest extends FormRequest
+class VendorLocationPasswordUpdateRequest extends FormRequest
 {
     /**
     * Determine if the user is authorized to make this request.

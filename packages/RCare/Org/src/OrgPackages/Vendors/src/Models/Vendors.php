@@ -15,7 +15,7 @@ class Vendors extends Model
     use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     // DatesTimezoneConversion;
 
-    protected $table ='ren_core.vendors_master';
+    protected $table ='ren_core.vendors';
 
     /**
     * The attributes that are mass assignable.
