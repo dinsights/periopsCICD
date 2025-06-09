@@ -312,7 +312,7 @@
                   </div>
                     
                   <div class="col-md-4 form-group mb-3">
-                    <label for="name">Select Devices</label>
+                    <label for="name">Select Devices</label> 
                     <!-- <span class='error'>*</span> -->
                     @selectservicedevice("device_id", ["id" => "device_id","class"=>"select2","multiple"=>"multiple"])
                   </div>

@@ -434,8 +434,8 @@ class FormServiceProvider extends ServiceProvider
                 $params     = [' . $expression . '];
                 $name       = $params[0];
                 $attributes = defaultParameter($params, 1, []);
-                $selected   = defaultParameter($params, 2, ""); 
-                $options = ["0" => "Select All Devices"]; 
+                $selected   = defaultParameter($params, 2, "");
+                $options = []; 
 
                 foreach (RCare\Org\OrgPackages\Vendors\src\Models\Services::activedevice() as $services) {
                     $deviceNames = json_decode(html_entity_decode($services->device), true);
@@ -451,7 +451,7 @@ class FormServiceProvider extends ServiceProvider
                 // Remove empty string key just in case
                 unset($options[""]);
 
-                echo RCare\System\Support\Form::select("", $name, $options, $attributes, $selected);
+                echo RCare\System\Support\Form::select("Device", $name, $options, $attributes, $selected);
             ?>';
         });
 
