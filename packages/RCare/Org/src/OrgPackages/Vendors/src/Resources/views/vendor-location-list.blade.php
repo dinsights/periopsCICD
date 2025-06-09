@@ -294,28 +294,34 @@
       <form action="{{ route('create_org_vendor_services') }}" method="POST" name="servicesForm" id="servicesForm">
         {{ csrf_field() }}
        <div class="modal-body">
+          <input type="hidden" name="id" id="hidden_vendor_Services_id">
+          <input type="hidden" name="vendor_id" id="hidden_vendor_id">
            <div id="error-msg"></div>
-           <div class="form-group">
-             <div class="row">
-                <div class="col-md-4  form-group mb-3 pl-3">
-                  <label for="name">Service Name</label><span class='error'>*</span>
-                  @selectservice("service_id",["id"=>"service_id"])
-                </div>
-                <div class="col-md-4  form-group mb-3">
-                  <label for="cpt_code">CPT Code<span class='error'>*</span></label>
-                  @text("cpt_code", ["id" => "cpt_code"])
-                </div>
-                  
-                <div class="col-md-4 form-group mb-3">
-                  <label for="name">Select Devices</label><span class='error'>*</span>
-                  @selectservicedevice("device_id", ["id" => "device_id"])
+           
+           <div id="vendor_services_success"></div>
+           <div id="original_service_row">
+            <div class="form-group">
+              <div class="row">
+                  <div class="col-md-4  form-group mb-3 pl-3">
+                    <label for="name">Service Name</label><span class='error'>*</span>
+                    @selectservice("service_id",["id"=>"service_id"])
+                  </div>
+                  <div class="col-md-4  form-group mb-3">
+                    <label for="cpt_code">CPT Code<span class='error'>*</span></label>
+                    @text("cpt_code", ["id" => "cpt_code"])
+                  </div>
+                    
+                  <div class="col-md-4 form-group mb-3">
+                    <label for="name">Select Devices</label>
+                    <!-- <span class='error'>*</span> -->
+                    @selectservicedevice("device_id", ["id" => "device_id","class"=>"select2","multiple"=>"multiple"])
+                  </div>
 
                 </div>
-
-              </div>
-             <div class="col-md-12 form-group mb-3" id="append_services"></div>
-             <i class="plus-icons i-Add" id="plus_icon_service_btn" class="btn btn-sprimary float-left" onclick="additionalService(this)" title="Add Surgeries"></i>
-           </div>
+              <div class="col-md-12 form-group mb-3" id="append_services"></div>
+              <i class="plus-icons i-Add" id="plus_icon_service_btn" class="btn btn-sprimary float-left" onclick="additionalService(this)" title="Add Surgeries"></i>
+            </div>
+          </div>
        </div>
        <div class="card-footer">
          <div class="mc-footer">
@@ -336,11 +342,12 @@
                    <th>Service Name</th>
                    <th>CPT Code</th>
                    <th>Device</th>
+                   <th>Updated By</th>
+                   <th>Updated At</th>
+                   <th>Action</th>
                     <!--<th>Category</th> -->
                  </tr>
                </thead>
-               <tbody id="vendorServicesTable">
-               </tbody>
              </table>
            </div>
          </div>

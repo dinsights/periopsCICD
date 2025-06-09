@@ -435,7 +435,7 @@ class FormServiceProvider extends ServiceProvider
                 $name       = $params[0];
                 $attributes = defaultParameter($params, 1, []);
                 $selected   = defaultParameter($params, 2, ""); 
-                $options    = [];
+                $options = ["0" => "Select All Devices"]; 
 
                 foreach (RCare\Org\OrgPackages\Vendors\src\Models\Services::activedevice() as $services) {
                     $deviceNames = json_decode(html_entity_decode($services->device), true);
@@ -447,13 +447,13 @@ class FormServiceProvider extends ServiceProvider
                 }
 
                 $options = array_unique($options);
-                echo RCare\System\Support\Form::select("Devices", $name, $options, $attributes, $selected);
+
+                // Remove empty string key just in case
+                unset($options[""]);
+
+                echo RCare\System\Support\Form::select("", $name, $options, $attributes, $selected);
             ?>';
         });
-
-
-
-        
 
         Blade::directive("selectrole", function ($expression) {
              return '<?php

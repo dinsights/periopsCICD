@@ -40,6 +40,11 @@ Route::prefix('org')->group(function () {
         Route::post('update-org-services', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updateServices')->name('update_org_services');
         Route::get('/populate-services/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@populateservices');
         Route::post('/changeServicesstatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeServicesstatus');
-
+        Route::get('/get-vendor-services/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@getVendorServices') ->name('get-vendor-services');
+        
+        Route::get('render-service-block/{count}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@renderServiceBlock');
+        Route::get('/populate-vendor-services/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@populateVendorservices');
+        Route::post('/changeVendorServicesstatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeVendorServicesstatus');
+        
     });
 });

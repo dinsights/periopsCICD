@@ -184,12 +184,13 @@
                 data: 'vendor_id',
                 name: 'services',
                 render: function (data, type, row) {
+                    const vendorName = row.vendors?.vendor_name || '';
                     return `
                         <button 
                             class="btn btn-sm btn-info" 
                             data-toggle="modal" 
                             data-target="#servicesModal" 
-                            onclick="loadVendorServices('${row.vendor_name || data}')">
+                            onclick="loadVendorServices('${vendorName}', ${row.id})">
                             View Services
                         </button>`;
                 }
@@ -325,6 +326,59 @@
         util.renderDataTable('vendorList',"{{ route('org_vendor_list') }}",columns,"{{ asset('') }}");
     };
 
+    var rendervendorServicesTable = function(vendorId = null) {
+        var columns = [{
+                data: 'DT_RowIndex',
+                name: 'DT_RowIndex'
+            },
+
+            { data: 'service_name', title: 'Service Name' },
+            { data: 'cpd_code', title: 'CPD Code' },
+            {
+                data: 'device',
+                name: 'device',
+                mRender: function(data, type, full, meta) {
+                    if (typeof data === 'string') {
+                        try {
+                            // Decode HTML entities (e.g., &quot; to ")
+                            const decoded = data.replace(/&quot;/g, '"');
+
+                            const parsed = JSON.parse(decoded);
+
+                            if (Array.isArray(parsed)) {
+                                return parsed.join(', ');
+                            }
+
+                            return data;
+                        } catch (e) {
+                            // Fallback if JSON.parse fails
+                            return data;
+                        }
+                    }
+                    return '';
+                }
+            },
+            {
+                data: 'updated_at',
+                name: 'updated_at',
+                render: function (value) {
+                    if (!value) return "";
+                    return util.viewsDateFormatWithTime(value);
+                }
+            },
+            {
+                data: 'action',
+                name: 'action',
+                orderable: false,
+                searchable: false
+            }
+        ];
+        
+        if(vendorId==''){vendorId=null;}    
+        util.renderDataTable('service-list',"/org/get-vendor-services/" + vendorId , columns, "{{ asset('') }}");  
+   
+    };
+
 
     function refreshProviderDropdown(dropdownIds) {
         console.log(dropdownIds);
@@ -352,100 +406,200 @@
     renderVendorsLocationTable();
     renderServiceTable();
 
-    function loadVendorServices(vendorName) {
+    // function loadVendorServices(vendorName, vendorId) {
+    //     document.getElementById('vendorServicesTitle').innerText = vendorName + ' - Services';
+
+    //     // Fetch vendor services from the backend
+    //     fetch(`/org/get-vendor-services/${vendorId}`)
+    //         .then(response => response.json())
+    //         .then(services => {
+    //             const tableBody = document.getElementById('vendorServicesTable');
+    //             tableBody.innerHTML = ""; // Clear previous entries
+
+    //             services.forEach(service => {
+    //                 const row = `
+    //                     <tr>
+    //                         <td>${service.service_name}</td>
+    //                         <td>${service.cpd_code}</td>
+    //                         <td>${service.device}</td>
+    //                     </tr>`;
+    //                 tableBody.insertAdjacentHTML('beforeend', row);
+    //             });
+    //         })
+    //         .catch(error => {
+    //             console.error('Error loading vendor services:', error);
+    //             document.getElementById('vendorServicesTable').innerHTML = `<tr><td colspan="3">Failed to load services</td></tr>`;
+    //         });
+
+    //     // const mockServices = [{
+    //     //         name: "CBC Test",
+    //     //         cpt: "85025",
+    //     //         devices: "Test device1,Test devices2",
+    //     //         // category: "Pathology"
+    //     //     },
+    //     //     {
+    //     //         name: "Urinalysis",
+    //     //         cpt: "81003",
+    //     //         devices: "Test device,Test Device1",
+    //     //         // category: "Lab"
+    //     //     }
+    //     // ];
+
+    //     // const tableBody = document.getElementById('vendorServicesTable');
+    //     // tableBody.innerHTML = "";
+
+    //     // mockServices.forEach(service => {
+    //     //     const row = `<tr>
+    //     //   <td>${service.name}</td>
+    //     //   <td>${service.cpt}</td>
+    //     //   <td>${service.devices}</td>
+    //     // </tr>`;
+    //     //     tableBody.insertAdjacentHTML('beforeend', row);
+    //     // });
+    // }
+
+    function loadVendorServices(vendorName, vendorId) {
+        currentVendorId = vendorId;
         document.getElementById('vendorServicesTitle').innerText = vendorName + ' - Services';
+        document.getElementById('hidden_vendor_id').value = vendorId;
 
-        // const mockServices = [{
-        //         name: "CBC Test",
-        //         cpt: "85025",
-        //         devices: "Test device1,Test devices2",
-        //         // category: "Pathology"
-        //     },
-        //     {
-        //         name: "Urinalysis",
-        //         cpt: "81003",
-        //         devices: "Test device,Test Device1",
-        //         // category: "Lab"
-        //     }
-        // ];
-
-        // const tableBody = document.getElementById('vendorServicesTable');
-        // tableBody.innerHTML = "";
-
-        // mockServices.forEach(service => {
-        //     const row = `<tr>
-        //   <td>${service.name}</td>
-        //   <td>${service.cpt}</td>
-        //   <td>${service.devices}</td>
-        // </tr>`;
-        //     tableBody.insertAdjacentHTML('beforeend', row);
-        // });
+        
+        $('#servicesForm').trigger("reset");
+        $('#append_services').empty();
+        $('#device_id').val(null).trigger('change');
+        $('.is-invalid').removeClass('is-invalid');        
+        $('.text-danger').remove(); 
+        rendervendorServicesTable(vendorId);
     }
+
 
     var servicecount = 0;
 
-    function additionalService(formsObj) {
-            var formName = $(formsObj).closest(":has(form)").find('form').attr('name');
-            servicecount++;
-            var html = `
-            <div class="row btn_remove mb-2" id="btn_removeService_${servicecount}">
-                <div class="col-md-4 form-group mb-3">
-                    <label for="service_name_${servicecount}">Service Name<span class='error'>*</span></label>
-                    <select id="service_name_${servicecount}" name="service_name[]" class="form-select custom-select show-tick">
-                        <option value="">Select Service</option>
-                        <option value ="1">Home health</option>
-                        <option value ="2">Physical therapy</option> 
-                        <option value ="3">DME</option>
-                        <!-- {{--@foreach($services as $service)
-                        <option value="{{ $service->id }}">{{ $service->name }}</option>
-                        @endforeach--}} -->
+    function additionalService(btn) {
+        servicecount++;
+
+        $.ajax({
+            url: '/org/render-service-block/' + servicecount,
+            type: 'GET',
+            success: function (html) {
+                $("form[name='servicesForm'] #append_services").append(html);
+
+                const currentServiceId = '#service_id_' + servicecount;
+                const currentCptInput = '#cpt_code_' + servicecount;
+                const currentDeviceId = '#device_id_' + servicecount;
+
+                // Re-initialize select2 if needed
+                $(currentDeviceId).select2();
+
+                // Bind change event for newly added service dropdown
+                $(currentServiceId).on('change', function () {
+                    const selectedService = $(this).val();
+
+                    if (selectedService) {
+                        $.ajax({
+                            url: '/org/populate-services/' + selectedService,
+                            type: 'GET',
+                            success: function (response) {
+                                // Set CPT code
+                                
+                                const cptcode = $(currentCptInput);
+                                cptcode.val(response.static.cpd_code);
+
+                                // Clear and repopulate device select
+                                const deviceSelect = $(currentDeviceId);
+                                deviceSelect.empty();
+                                deviceSelect.append('<option value="0">Select All Devices</option>');
+
+                                // Assuming devices are in response.static.device and are JSON-encoded string
+                                let devices = [];
+                                try {
+                                    devices = JSON.parse(response.static.device);
+                                } catch (e) {
+                                    console.error("Invalid device JSON", response.static.device);
+                                }
+
+                                devices.forEach(device => {
+                                    deviceSelect.append(`<option value="${device}">${device}</option>`);
+                                });
+
+                                deviceSelect.trigger('change');
+                            },
+                            error: function () {
+                                alert('Failed to load service details.');
+                            }
+                        });
+                    }
+                });
+            },
+            error: function () {
+                alert('Failed to add service block.');
+            }
+        });
+    }
+
+
+    // function additionalService(formsObj) {
+    //         var formName = $(formsObj).closest(":has(form)").find('form').attr('name');
+    //         servicecount++;
+    //         var html = `
+    //         <div class="row btn_remove mb-2" id="btn_removeService_${servicecount}">
+    //             <div class="col-md-4 form-group mb-3">
+    //                 <label for="service_name_${servicecount}">Service Name<span class='error'>*</span></label>
+    //                 <select id="service_name_${servicecount}" name="service_name[]" class="form-select custom-select show-tick">
+    //                     <option value="">Select Service</option>
+    //                     <option value ="1">Home health</option>
+    //                     <option value ="2">Physical therapy</option> 
+    //                     <option value ="3">DME</option>
+    //                     <!-- {{--@foreach($services as $service)
+    //                     <option value="{{ $service->id }}">{{ $service->name }}</option>
+    //                     @endforeach--}} -->
                         
-                    </select>
-                </div>
-                <div class="col-md-4 form-group mb-3">
-                    <label for="cpt_code_${servicecount}">CPT Code<span class='error'>*</span></label>
-                    <input type="text" name="cpt_code[]" id="cpt_code_${servicecount}" class="form-control" />
-                </div>
+    //                 </select>
+    //             </div>
+    //             <div class="col-md-4 form-group mb-3">
+    //                 <label for="cpt_code_${servicecount}">CPT Code<span class='error'>*</span></label>
+    //                 <input type="text" name="cpt_code[]" id="cpt_code_${servicecount}" class="form-control" />
+    //             </div>
 
-                <div class="col-md-4 form-group mb-3">
-                    <label for="devices_${servicecount}">Select Devices</label><span class='error'>*</span>
-                    <div class="wrapper">
-                        <button class="form-control toggle-next ellipsis" type="button">Select Devices</button>
-                        <div class="checkboxes" id="devices_${servicecount}" style="display:none;">
-                            <div class="inner-wrap">
-                                <label>
-                                    <input type="checkbox" value="1" name="devices_${servicecount}[]" />
-                                    <span>Test device 1 </span>
-                                </label>
-                                <label>
-                                    <input type="checkbox" value="2" name="devices_${servicecount}[]" />
-                                    <span>Test device 2 </span>
-                                </label>
-                                <label>
-                                    <input type="checkbox" value="3" name="devices_${servicecount}[]" />
-                                    <span>Test device 3 </span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    //             <div class="col-md-4 form-group mb-3">
+    //                 <label for="devices_${servicecount}">Select Devices</label><span class='error'>*</span>
+    //                 <div class="wrapper">
+    //                     <button class="form-control toggle-next ellipsis" type="button">Select Devices</button>
+    //                     <div class="checkboxes" id="devices_${servicecount}" style="display:none;">
+    //                         <div class="inner-wrap">
+    //                             <label>
+    //                                 <input type="checkbox" value="1" name="devices_${servicecount}[]" />
+    //                                 <span>Test device 1 </span>
+    //                             </label>
+    //                             <label>
+    //                                 <input type="checkbox" value="2" name="devices_${servicecount}[]" />
+    //                                 <span>Test device 2 </span>
+    //                             </label>
+    //                             <label>
+    //                                 <input type="checkbox" value="3" name="devices_${servicecount}[]" />
+    //                                 <span>Test device 3 </span>
+    //                             </label>
+    //                         </div>
+    //                     </div>
+    //                 </div>
+    //             </div>
 
-                <div class="col-md-1 d-flex align-items-end">
-                    <button type="button" class="btn btn-danger btn-sm removeServiceBtn" onclick="$('#btn_removeService_${servicecount}').remove();" title="Remove Service">
-                        <i class="i-Remove"></i>
-                    </button>
-                </div>
-            </div>
-            `;
+    //             <div class="col-md-1 d-flex align-items-end">
+    //                 <button type="button" class="btn btn-danger btn-sm removeServiceBtn" onclick="$('#btn_removeService_${servicecount}').remove();" title="Remove Service">
+    //                     <i class="i-Remove"></i>
+    //                 </button>
+    //             </div>
+    //         </div>
+    //         `;
 
-            $("form[name='" + formName + "'] #append_services").append(html);
+    //         $("form[name='" + formName + "'] #append_services").append(html);
 
-            // Attach toggle handler for the newly appended block
-            var newBlock = $("#btn_removeService_" + servicecount);
-            newBlock.find('.toggle-next').on('click', function() {
-                $(this).siblings('.checkboxes').toggle();
-            });
-        }
+    //         // Attach toggle handler for the newly appended block
+    //         var newBlock = $("#btn_removeService_" + servicecount);
+    //         newBlock.find('.toggle-next').on('click', function() {
+    //             $(this).siblings('.checkboxes').toggle();
+    //         });
+    //     }
 
         // vendors
 
@@ -813,7 +967,161 @@
             return true;
         });
 
-        $('body').on('click', '.updateVendorsStatus', function() {
+        isPopulatingForm = false;
+        
+        $('#service_id').on('change', function () { 
+
+            if (isPopulatingForm) return;
+
+            var serviceId = $(this).val();
+            if (serviceId) {
+                $.ajax({
+                    url: '/org/populate-services/' + serviceId,
+                    type: 'GET',
+                    success: function (response) {
+                        console.log(response);
+
+                        // Set CPT Code
+                        $('#cpt_code').val(response.static.cpd_code);
+
+                        // Handle Devices
+                        const deviceSelect = $('#device_id');
+                        deviceSelect.empty(); // Clear current options
+
+                        deviceSelect.append('<option value="0">Select All Devices</option>');
+
+                        let devices = [];
+
+                        try {
+                            devices = JSON.parse(response.static.device); // Parse the JSON string
+                        } catch (e) {
+                            console.error("Device parse error:", e);
+                        }
+
+                        $.each(devices, function (index, device) {
+                            deviceSelect.append(`<option value="${device}">${device}</option>`);
+                        });
+
+                        deviceSelect.trigger('change'); // If using select2
+                    },
+                    error: function () {
+                        alert('Failed to load service details.');
+                    }
+                });
+            }
+        });
+
+
+        $(document).on("click", ".editVendorServices", function () {
+            var id = $(this).data("id");
+
+            $.ajax({
+                url: '/org/populate-vendor-services/' + id,
+                type: 'GET',
+                success: function (response) {
+                    console.log(response);
+                    isPopulatingForm = true;
+
+                    // Reset form and validation
+                    $("#servicesForm")[0].reset();
+                    $(".invalid-feedback").text("");
+                    $(".form-control").removeClass("is-invalid");
+
+                    // Fill hidden ID
+                    $("#hidden_vendor_Services_id").val(response.static.id);
+                    $("#hidden_vendor_id").val(response.static.vendor_id);
+
+                    // Set service and CPT code
+                    $("#service_id").val(response.static.service_id).trigger('change'); // trigger for select2
+                    $("#cpt_code").val(response.static.cpd_code);
+
+                    // Populate devices in select2
+                    let devices = [];
+                    try {
+                        devices = JSON.parse(response.static.device || '[]');
+                    } catch (e) {
+                        console.error("Invalid device JSON", response.static.device);
+                    }
+
+                    // Clear and set selected values in #device_id
+                    const deviceSelect = $("#device_id");
+                    deviceSelect.val(null).trigger('change'); // clear
+                    deviceSelect.val(devices).trigger('change'); // set selected values
+
+                    isPopulatingForm = false;
+
+                },
+                error: function () {
+                    alert('Failed to load vendor service details.');
+                }
+            });
+        });
+
+
+        $('body').on('click', '.changeVendorServicesstatus', function() {
+            var id = $(this).data('id');
+            var title = $(this).attr('data-original-title');
+
+            if (confirm("Are you sure you want to " + title + " this Services")) {
+                $.ajaxSetup({
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    }
+                });
+                $.ajax({
+                    type: 'post',
+                    url: '/org/changeVendorServicesstatus/' + id,
+                    // data: {"_token": "{{ csrf_token() }}","id": id},
+                    data: {
+                        "id": id
+                    },
+                    success: function(response) {
+                        rendervendorServicesTable(currentVendorId);
+                        $("#vendor_services_success").show();
+                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor Service ' + response + ' Successfully!</strong></div>';
+                        $("#vendor_services_success").html(txt);
+                        var scrollPos = $(".main-content").offset().top;
+                        $(window).scrollTop(scrollPos);
+                        setTimeout(function () {
+                            $("#vendor_services_success").fadeOut('slow', function () {
+                                $(this).empty(); // Clean up the alert
+                            });
+                        }, 5000);
+                    }
+                });
+            } else {
+                return false;
+            }
+        });
+
+
+        var onVendorServiceData = function(formObj, fields, response) {
+            var form_name = 'servicesForm';
+            if (response.status == 200) {
+                rendervendorServicesTable(currentVendorId);
+                $("#vendor_services_success").show();
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">×</button><strong>Vendor Service data saved successfully!</strong></div>';
+                $("#vendor_services_success").html(txt);
+                $('#servicesForm').trigger("reset");
+                $('#append_services').empty();
+                $('#device_id').val(null).trigger('change');
+                $('.is-invalid').removeClass('is-invalid');        // Remove red borders
+                $('.text-danger').remove(); 
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                setTimeout(function() {
+                    $("#vendor_services_success").hide();
+                }, 5000);
+            }
+        };
+
+
+        form.ajaxForm("servicesForm", onVendorServiceData, function() {
+            return true;
+        });
+
+
+        $('body').on('click', '.updateProviderStatus', function() {
             var id = $(this).data('id');
             var title = $(this).attr('data-original-title');
             if (confirm("Are you sure you want to " + title + " this vendor details")) {
