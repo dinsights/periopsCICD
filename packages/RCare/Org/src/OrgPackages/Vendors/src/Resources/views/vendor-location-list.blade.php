@@ -72,8 +72,8 @@
                 <div class="card mb-4">
                   <div class="card-header">Edit Vendor Details</div>
                   <!-- <div id="edit-vendor-msg"></div> -->
-                  <input type="text" name="id" id="rowid">
-                  <input type="text" name="vendor_location_id" id="vendor_location_id">
+                  <input type="hidden" name="id" id="rowid">
+                  <input type="hidden" name="vendor_location_id" id="vendor_location_id">
                   <div class="card-body">
                     <div class="form-group">
                       <div class="row">
@@ -161,7 +161,7 @@
                   <div id="edit-user-password-msg"></div>
                   <form action="{{ route("ajax.vendorlocation.password.update") }}" id="change_password" name="change_password" method="POST" class="form-horizontal">
                   {{ csrf_field() }} 
-                  <input type="text" name="vendor_location_id" id="vendor_location_id_change_pwd">
+                  <input type="hidden" name="vendor_location_id" id="vendor_location_id_change_pwd">
                       <div class="card-body">
                           <div class="form-row ">
                               <div class="col-md-6 form-group mb-3">
