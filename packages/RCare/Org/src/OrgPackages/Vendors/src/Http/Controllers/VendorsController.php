@@ -402,8 +402,9 @@ class VendorsController extends Controller
             }
     }
 
-    public function renderServiceBlock(){
-        return view('partials.service_block', compact('count'))->render();
+    public function renderServiceBlock($count){
+        
+        return view('Vendors::service_block', compact('count'))->render();
     }
 
      public function createvendorservices(VendorServicesRequest $request)
