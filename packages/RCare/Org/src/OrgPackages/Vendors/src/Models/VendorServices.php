@@ -47,6 +47,10 @@ class VendorServices extends Model
     {   $id = sanitizeVariable($id);
         return self::where('id', $id)->orderBy('created_at', 'desc')->first();
     }
+    public function vendors()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\Vendors', 'vendor_id');
+    }
     public static function activeVendor(){
         return self::where("status", 1)->orderBy('id','asc')->get();
     }    

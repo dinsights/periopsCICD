@@ -312,8 +312,7 @@
                   </div>
                     
                   <div class="col-md-4 form-group mb-3">
-                    <label for="name">Select Devices</label> 
-                    <!-- <span class='error'>*</span> -->
+                    <label for="name">Select Devices</label> <span class='error'>*</span>
                     @selectservicedevice("device_id", ["id" => "device_id","class"=>"select2","multiple"=>"multiple"])
                   </div>
 
@@ -354,69 +353,6 @@
        </div>
       </form>
     </div>
-  </div>
-</div>
-
-<!-- Services Modal -->
-<div class="modal fade" id="servicesModal" tabindex="-1">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title" id="vendorServicesTitle">Vendor Services</h4>
-        <button type="button" class="close" data-dismiss="modal">&times;</button>
-      </div>
-      <form action="{{ route('create_org_vendor_services') }}" method="POST" name="servicesForm" id="servicesForm">
-        {{ csrf_field() }}
-        <div class="modal-body">
-          <div id="error-msg"></div>
-          <div class="form-group">
-            <div class="row">
-              <div class="col-md-4 form-group mb-3 pl-3">
-                <label for="service_name">Service Name<span class='error'>*</span></label>
-                <select id="service_name" name="service_name[]" class="form-select custom-select show-tick">
-                  <option value="">Select Service</option>
-                  <option value="1">Home health</option>
-                  <option value="2">Physical therapy</option>
-                  <option value="3">DME</option>
-                </select>
-              </div>
-              <div class="col-md-4 form-group mb-3">
-                <label for="cpt_code">CPT Code<span class='error'>*</span></label>
-                @text("cpt_code", ["id" => "cpt_code"])
-              </div>
-              <div class="col-md-4 form-group mb-3">
-                <label for="devices">Select Devices<span class='error'>*</span></label>
-                <div class="wrapper">
-                  <button class="form-control toggle-next ellipsis" type="button">Select Devices</button>
-                  <div class="checkboxes" id="Lorems">
-                    <div class="inner-wrap">
-                      <label>
-                        <input type="checkbox" value="dolor" class="ckkBox val" />
-                        <span>Test device 1</span>
-                      </label>
-                      <label>
-                        <input type="checkbox" value="lorem" class="ckkBox val" />
-                        <span>Test device 2</span>
-                      </label>
-                      <!-- Add more devices as needed -->
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="card-footer">
-          <div class="mc-footer">
-            <div class="row">
-              <div class="col-lg-12 text-right">
-                <button type="submit" class="btn btn-primary m-1">Save</button>
-                <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+   </div>
+ </div>
+ 

@@ -1120,34 +1120,6 @@
             return true;
         });
 
-        // form.ajaxForm("servicesForm",onVendorServiceData,function () {
-        //         return true;
-        //     },
-        //     function (response) { 
-        //         console.log('Full AJAX error response:', response);
-        //         const errors = response;
-
-        //         if (errors) {
-        //             // Clear old errors
-        //             $('.is-invalid').removeClass('is-invalid');
-        //             $('.invalid-feedback').remove();
-
-        //             // Display new ones
-        //             $('select, input').each(function () {
-        //                 const name = $(this).attr('name');
-        //                 const normalized = name.replace(/\[\]$/, '');
-
-        //                 if (errors[normalized]) {
-        //                     $(this).addClass('is-invalid');
-        //                     $(this).next('.invalid-feedback').remove();
-        //                     $(this).after(`<div class="invalid-feedback d-block">${errors[normalized][0]}</div>`);
-        //                 }
-        //             });
-        //         }
-        //     }
-        // );
-
-
 
         $('body').on('click', '.updateProviderStatus', function() {
             var id = $(this).data('id');
