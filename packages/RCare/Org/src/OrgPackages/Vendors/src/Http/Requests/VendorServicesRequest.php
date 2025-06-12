@@ -18,6 +18,7 @@ class VendorServicesRequest extends FormRequest
             'service_id' => 'required|integer|exists:ren_core.services,id',
             'cpt_code' => 'required|string|max:50',
             // 'device_id' => 'required|array|min:1',
+
             // 'device_id.*' => 'distinct',
         ];
 
