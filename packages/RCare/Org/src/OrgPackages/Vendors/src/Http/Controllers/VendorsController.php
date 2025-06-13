@@ -346,10 +346,13 @@ class VendorsController extends Controller
 
         $data = VendorServices::join('ren_core.services', 'ren_core.vendors_services.service_id', '=', 'ren_core.services.id')
         ->join('ren_core.vendors', 'ren_core.vendors_services.vendor_id', '=', 'ren_core.vendors.id')
+        ->join('ren_core.users','ren_core.users.id', '=' , 'ren_core.vendors_services.created_by')
         ->where('ren_core.vendors.id', $vendorId)
         ->select(
             'ren_core.vendors_services.*',
             'ren_core.services.service_name as service_name',
+            'ren_core.users.f_name as user_first_name',
+            'ren_core.users.l_name as user_last_name'
         )
         ->get();
 

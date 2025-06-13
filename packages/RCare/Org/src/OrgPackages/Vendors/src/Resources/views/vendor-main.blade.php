@@ -358,6 +358,16 @@
                     return '';
                 }
             },
+           {
+                data: null,
+                title: 'User Name',
+                render: function(data, type, full, meta) {
+                    let fName = full.user_first_name || '';
+                    let lName = full.user_last_name || '';
+                    return fName + ' ' + lName;
+                },
+                orderable: false
+            },           
             {
                 data: 'updated_at',
                 name: 'updated_at',

@@ -339,6 +339,7 @@
              <table id="service-list" class="display table table-striped table-bordered" style="width:95%">
                <thead>
                  <tr>
+                  <th>Sr No.</th>
                    <th>Service Name</th>
                    <th>CPT Code</th>
                    <th>Device</th>
