@@ -6,6 +6,7 @@ use RCare\Messaging\Models\PushSubscription;
 use Illuminate\Support\Facades\Log;
 use Minishlink\WebPush\WebPush;
 use Minishlink\WebPush\Subscription;
+use Minishlink\WebPush\Notification;
 
 class PushNotificationService
 {
@@ -26,39 +27,40 @@ class PushNotificationService
     {
         try {
             Log::info('Attempting to send push notification', [
-                'subscription' => $subscription->toArray(),
-                'title' => $title,
-                'message' => $message
-            ]);
-
-            // Ensure the URL and patient data are set in the data
-            $notificationData = array_merge([
-                'url' => '/messaging/message-log',
-                'patient_id' => $data['patient_id'] ?? null,
-                'patient_name' => $data['patient_name'] ?? null
-            ], $data);
-
-            $payload = json_encode([
+                'subscription_id' => $subscription->id,
                 'title' => $title,
                 'message' => $message,
-                'data' => $notificationData,
-                'timestamp' => now()->timestamp
+                'data' => $data
             ]);
 
-            Log::info('Created payload', ['payload' => $payload]);
+            $payload = [
+                'title' => $title,
+                'message' => $message,
+                'data' => array_merge($data, [
+                    'url' => '/messaging/message-log',
+                    'isSingleUser' => isset($data['patient_id']) && !empty($data['patient_id'])
+                ])
+            ];
 
-            $this->webPush->queueNotification(
-                Subscription::create([
-                    'endpoint' => $subscription->endpoint,
-                    'publicKey' => $subscription->public_key,
-                    'authToken' => $subscription->auth_token,
-                    'contentEncoding' => $subscription->content_encoding,
-                ]),
-                $payload
+            Log::info('Created notification payload', ['payload' => $payload]);
+
+            // Create subscription object
+            $subscriptionObj = Subscription::create([
+                'endpoint' => $subscription->endpoint,
+                'publicKey' => $subscription->public_key,
+                'authToken' => $subscription->auth_token,
+                'contentEncoding' => $subscription->content_encoding
+            ]);
+
+            // Queue the notification
+            $result = $this->webPush->queueNotification(
+                $subscriptionObj,
+                json_encode($payload)
             );
 
-            Log::info('Notification queued successfully');
+            Log::info('Queued notification', ['result' => $result]);
 
+            // Flush the queue to send the notification
             $results = $this->webPush->flush();
             
             Log::info('Push notification results', ['results' => $results]);
@@ -74,11 +76,11 @@ class PushNotificationService
 
             return true;
         } catch (\Exception $e) {
-            Log::error('Push notification failed: ' . $e->getMessage(), [
-                'exception' => $e,
+            Log::error('Error sending push notification', [
+                'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return false;
+            throw $e;
         }
     }
 
