@@ -5,13 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    
-    <!-- <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico')}}">-->
-	<!-- <meta http-equiv="cache-control" content="max-age=0" />
-<meta http-equiv="cache-control" content="no-cache" />
-<meta http-equiv="expires" content="0" />
-<meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" /> 
-<meta http-equiv="pragma" content="no-cache" /> -->
     <title>Periop Ortho</title> 
     <!-- <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,400i,600,700,800,900" rel="stylesheet"> -->
     <link rel="stylesheet" href="{{ asset('assets/styles/external-css/fonts-googleapis.css')}}">
@@ -26,13 +19,13 @@
 </head>
 
 <body>
-    <div class="auth-layout-login" style="background:#55b6d2;">
+    <div class="auth-layout-wrap" style="background:#55b6d2;">
         <div class="auth-content" id="hd_login"> 
             <div class="card o-hidden">
                 <div class="row">
                     <div class="col-md-12">
                         <div class="mt-4">
-                        <meta name="csrf-token" content="{{ csrf_token() }}">
+                            <meta name="csrf-token" content="{{ csrf_token() }}">
                             <div class="auth-logo text-center mb-4">
                                 <img src="{{asset('assets/images/logo.png')}}" alt="">
                             </div>
@@ -114,9 +107,6 @@
                                             <button type="button" id="login_btn" class="btn btn-primary">
                                                 {{ __('Login') }}
                                             </button>
-<!--                                             <button type="button" id="otp_code_btn" class="btn btn-primary" disabled>
-                                                {{ __('Send Verification Code') }}
-                                            </button> -->
                                             @if (Route::has('password_requestform'))
                                                 <a class="btn btn-link" href="{{route('password_requestform')}}">
                                                     {{ __('Forgot Your Password?') }}
@@ -134,63 +124,63 @@
         </div>
 
    
-<!---2FA otp screen--->
-<div id="hd_otp" style="display: none">
-    <div class="">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header"> <!--<img src="{{asset('assets/images/logo.png')}}" alt="">--> <b>Multifactor authentication<b/></div>
-                    <!-- <form method="POST" action="{{ route('2fapost') }}"> -->
-                <form id="2faotp">
-                @csrf
-                <div class="card-body"> 
-                	<p class="alert alert-danger" id="otp_danger" style= "display:none"; ></p>
-                    <p class="alert alert-success" id="otp_success" style= "display:none"; ></p> 
-                    <!-- <span id= "otp_success"></span> -->
-                        <p class="text-center">We have sent authentication code to you on  : <b id="otp_num"></b> from RCARE system </p>
-                        <div class="form-group row">
-                            <label for="code" class="col-md-4 col-form-label text-md-right">Security Code : </label>
-                              <div class="col-md-6">
+        <!---2FA otp screen--->
+        <div  class="container" id="hd_otp" style="display: none">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header"> <!--<img src="{{asset('assets/images/logo.png')}}" alt="">--> <b>Multifactor authentication<b/></div>
+                            <!-- <form method="POST" action="{{ route('2fapost') }}"> -->
+                        <form id="2faotp">
+                        @csrf
+                        <div class="card-body"> 
+                            <p class="alert alert-danger" id="otp_danger" style= "display:none"; ></p>
+                            <p class="alert alert-success" id="otp_success" style= "display:none"; ></p> 
+                            <!-- <span id= "otp_success"></span> -->
+                                <p class="text-center">We have sent authentication code to you on  : <b id="otp_num"></b> from PeriOp Ortho system </p>
+                                <div class="form-group row">
+                                    <label for="code" class="col-md-4 col-form-label text-md-right">Security Code : </label>
+                                    <div class="col-md-6">
 
-                                <input type="text" id="code" name="code" minlength="1" class="form-control"> 
-                                <!-- " onkeypress="return isNumber(event)"  required>  -->
-                                <!-- autocomplete="code" autofocus -->
+                                        <input type="text" id="code" name="code" minlength="1" class="form-control"> 
+                                        <!-- " onkeypress="return isNumber(event)"  required>  -->
+                                        <!-- autocomplete="code" autofocus -->
 
-                                <span class="invalid-feedback" id="otp_feedback" role="alert">
-                                        <strong id="otp_error_msg"></strong>
-                                </span>
-                                <span class="error" id="mfa_msg_status"></span>
-                                <input type="hidden" id="number" name="number" >
-  						        <input type="hidden" id="userid" name="userid" >
-                                <input type="hidden"  class = "timezone"  id="timezone" name="timezone" value ="<?php echo config('app.timezone_US');?>">
-                                <input type="hidden" id="role" name="role" >
-                                <input type="hidden" id="page_name" name="page_name" value='login'>
-                                <input type="hidden" id="mfa_method" name="mfa_method">
+                                        <span class="invalid-feedback" id="otp_feedback" role="alert">
+                                                <strong id="otp_error_msg"></strong>
+                                        </span>
+                                        <span class="error" id="mfa_msg_status"></span>
+                                        <input type="hidden" id="number" name="number" >
+                                        <input type="hidden" id="userid" name="userid" >
+                                        <input type="hidden"  class = "timezone"  id="timezone" name="timezone" value ="<?php echo config('app.timezone_US');?>">
+                                        <input type="hidden" id="role" name="role" >
+                                        <input type="hidden" id="page_name" name="page_name" value='login'>
+                                        <input type="hidden" id="mfa_method" name="mfa_method">
+                                    </div>
+                                </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="mc-footer">
+                                <div class="row">
+                                    <div class="col-lg-12 text-center">
+                                    <button type="button" id="opt_save" class="btn btn-primary">Submit</button>
+                                    <button type="button" id="resend_otp" class="btn btn-primary">Resend</button>
+                                    <a class="btn btn-link change_method_email" id="change_method_email" href="" style="display: none">Sent MFA Code on Email.</a>
+                                    <a class="btn btn-link change_method_sms"  id="change_method_sms" href="" style="display: none">Sent MFA Code on Text.</a>
+                                    
+                                    <!-- <button type="button" id="back_login" class="btn btn-primary">Back</button> -->
+                                    <!-- <a class="btn btn-link" id="resend_otp" href="">Resend Code?</a> -->
+                                    </div>
+                                </div>    
                             </div>
                         </div>
-                </div>
-                <div class="card-footer">
-                    <div class="mc-footer">
-                        <div class="row">
-                            <div class="col-lg-12 text-center">
-                            <button type="button" id="opt_save" class="btn btn-primary">Submit</button>
-                            <button type="button" id="resend_otp" class="btn btn-primary">Resend</button>
-                            <a class="btn btn-link change_method_email" id="change_method_email" href="" style="display: none">Sent MFA Code on Email.</a>
-                            <a class="btn btn-link change_method_sms"  id="change_method_sms" href="" style="display: none">Sent MFA Code on Text.</a>
-                            
-                            <!-- <button type="button" id="back_login" class="btn btn-primary">Back</button> -->
-                            <!-- <a class="btn btn-link" id="resend_otp" href="">Resend Code?</a> -->
-                            </div>
-                        </div>    
+                        </form>
                     </div>
                 </div>
-                </form>
             </div>
         </div>
+        <!--=============================================================================-->
     </div>
-</div>
-<!--=============================================================================-->
-</div>
 
 <div id="confirm_url" class="modal fade" role="dialog">
     <div class="modal-dialog">

@@ -137,18 +137,18 @@ class LoginController extends Controller
         $role_type = $role_details[0]->role_type;
         $timezone    =   !empty(sanitizeVariable($request->input('timezone')))? sanitizeVariable($request->input('timezone')) : config('app.timezone');
         $base_url_data = URL::to('/');
-        $base_url = strtolower(URL::to('/').'/login');  
+        $base_url = strtolower(URL::to('/'));  
         if(sanitizeVariable($request->input('page_name')=='login')){
             $request->validate([
                 'code'=>'required', 
             ]);
             $DomainFeatures = DomainFeatures::where('features','2FA')
-            ->where(DB::raw('lower(url)'), $base_url)
+            ->where(DB::raw('lower(url)'), $base_url)->where('status',1)
             ->first();
             $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
             $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
             // dd($DomainFeatures);
-            // print_r($chk_attempts->max_attempts .'='. $DomainFeatures->otp_max_attempts);
+            // print_r($chk_attempts->max_attempts .'='. $DomainFeatures->otp_max_attempts); 
             if($chk_attempts->max_attempts > $DomainFeatures->otp_max_attempts){//2
                 Users::where('id',sanitizeVariable($request->userid))->update(['temp_lock_time' => Carbon::now()]);  //'block_unblock_status' =>1,'blocked_via'=>'otp_attempt' 
                 $block_time = $DomainFeatures->block_time;
@@ -185,7 +185,7 @@ class LoginController extends Controller
             $chk_attempts = Users::where('id',$request->userid)->first();
             
             $DomainFeatures= DomainFeatures::where('features','2FA')
-            ->where(DB::raw('lower(url)'), $base_url)    
+            ->where(DB::raw('lower(url)'), $base_url)     
             ->first();
             $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
             $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
@@ -230,7 +230,7 @@ class LoginController extends Controller
                             'message' => 'A password request has been requested for this account. If you did not request a password reset, it is encouraged that you change your password in order to prevent any malicious attacks on your account. Otherwise, proceed by clicking the link below. ',
                             'button_text' => 'Reset Password',
                             'button_url' => $data["url"],
-                            'link' => 'Team Renova'
+                            'link' => 'Team periOp Ortho'
                         ];
                 
                         Mail::to($data['email'])->send(new MailPHP($mailData));
@@ -260,16 +260,13 @@ class LoginController extends Controller
 
     public function generateCode($id,$user_level_sms,$user_level_email){   
         try {
-            $base_url = URL::to('/').'/login'; 
-            // dd($base_url);
-            //strtolower(URL::to('/').'/login');
+            $base_url = URL::to('/');
             $userlevelmfa = Users::where('id',$id)->first();
             $user_level_sms = isset($user_level_sms)?$user_level_sms:0;
             $user_level_email =isset($user_level_email)?$user_level_email:0;
             $server_domain = DomainFeatures::where('features','2FA')
             ->where(DB::raw('lower(url)'), strtolower($base_url))
             ->where('status',1)->first();
-            // dd($server_domain);
             $otp_digit = $server_domain->digit_in_otp; 
             $otp_by_sms = $user_level_sms;//$server_domain->otp_text ;
             $otp_by_email = $user_level_email;//$server_domain->otp_email;
@@ -288,9 +285,9 @@ class LoginController extends Controller
                     return array(['sucsses'=>"n",'msg'=>"Please ask administrator to add your contact number with country code for Multifactor authentication."]);
                 }else{
                     $receiverNumber =$MobileNo->country_code.$MobileNo->number;
-                    $text_message = "Multifactor Authentication login code is ". $code ." from RCARE ";
+                    $text_message = "Multifactor Authentication login code is ". $code ." from PeriOp Ortho.";
                     $sms = Configurations::where('config_type','sms')->orderBy('created_at', 'desc')->first();
-                    // dd($sms);
+                    dd($sms);
                     if(isset($sms->configurations)){
                         $sms_detail = json_decode($sms->configurations);
                         $account_sid = $sms_detail->username;
@@ -325,6 +322,7 @@ class LoginController extends Controller
                 // return array(['mob'=>$receiverNumber.'/','userid_otp'=>$id,'sucsses'=>$response['success'],'msg'=>$response['message']]);
             }
             else if($otp_by_email==1 && ($otp_by_sms== 0 ||$otp_by_sms==null ||$otp_by_sms=='null')){//otp sent in email
+                // dd('saasasaaaa0');
                 if($email=="" || $email==null){
                     return array(['sucsses'=>"n",'msg'=>"Please ask administrator to add your email-id for Multifactor authentication."]);
                 }
@@ -340,20 +338,20 @@ class LoginController extends Controller
                         $data['message'] = 'Hi '. $data["name"];
                        
                         $mailData = [
-                            'title' => 'RCARE Multifactor Authentication Code',
+                            'title' => 'PeriOp Ortho Multifactor Authentication Code',
                             'body' => $data['message'],
-                            'message' => 'Multifactor authentication login code is '.$data["otp"].' from RCARE.',
+                            'message' => 'Multifactor authentication login code is '.$data["otp"].' from PeriOp Ortho.',
                             'button_text' => '',
                             'button_url' => '',
-                            'link' => 'Team Renova'
+                            'link' => 'Team periOp Ortho'
                         ];
                 
                         Mail::to($data['email'])->send(new MailPHP($mailData));
 
                         $type = 'MFA';
                         $email_msg  = '<h5>Hi  ' . $data["name"].', </h5> 
-                        <p>Multifactor authentication forget password code is '.$data["otp"].' from RCARE "</p> 
-                        <a>Team Renova</a>';
+                        <p>Multifactor authentication forget password code is '.$data["otp"].' from PeriOp Ortho."</p> 
+                        <a>Team periOp Ortho</a>';
                         $content = strip_tags($email_msg);
                         $sent_type = 'email'; 
                         $sent_to = $email;
@@ -385,7 +383,7 @@ class LoginController extends Controller
                 return array(['sucsses'=>"n",'msg'=>"Please ask administrator to add your Email Id for Multifactor authentication."]);
                 }else{
                     $receiverNumber =$MobileNo->country_code.$MobileNo->number;
-                    $text_message = "Multifactor Authentication login code is ". $code ." from RCARE ";
+                    $text_message = "Multifactor Authentication login code is ". $code ." from PeriOp Ortho.";
                     $sms = Configurations::where('config_type','sms')->orderBy('created_at', 'desc')->first();
                     if(isset($sms->configurations)){
                         $sms_detail = json_decode($sms->configurations);
@@ -428,20 +426,20 @@ class LoginController extends Controller
                         $data['message'] = 'Hi '. $data["name"];
                        
                         $mailData = [
-                            'title' => 'RCARE Multifactor Authentication Code',
+                            'title' => 'PeriOp Ortho Multifactor Authentication Code',
                             'body' => $data['message'],
-                            'message' => 'Multifactor authentication login code is '.$data["otp"].' from RCARE.',
+                            'message' => 'Multifactor authentication login code is '.$data["otp"].' from PeriOp Ortho.',
                             'button_text' => '',
                             'button_url' => '',
-                            'link' => 'Team Renova'
+                            'link' => 'Team periOp Ortho'
                         ];
                 
                         Mail::to($data['email'])->send(new MailPHP($mailData));
 
                             $type = 'MFA';
                             $email_msg  = '<h5>Hi  ' . $data["name"].', </h5> 
-                            <p>Multifactor authentication forget password code is '.$data["otp"].' from RCARE "</p> 
-                            <a>Team Renova</a>';
+                            <p>Multifactor authentication forget password code is '.$data["otp"].' from PeriOp Ortho."</p> 
+                            <a>Team periOp Ortho</a>';
                             $content = strip_tags($email_msg);
                             $sent_type = 'email'; 
                             $sent_to = $email;
@@ -548,6 +546,7 @@ class LoginController extends Controller
     {
         $id = sanitizeVariable($request->userid); 
         $mfa_method =  sanitizeVariable($request->input('mfa_method'));
+        // dd($mfa_method);
         if($mfa_method==1){
             $user_level_sms = 1;
             $user_level_email ='';
@@ -575,296 +574,7 @@ class LoginController extends Controller
         // echo '{ "data":[ '. json_encode( $response) .']}'; 
       
     }
-
-    public function login(Request $request)
-    {  //dd($password_attempts);  
-        $base_url = strtolower(URL::to('/').'/login'); 
-        // dd($base_url); 
-        $remember    =    sanitizeVariable($request->input('remember'));
-        $credentials =    sanitizeVariable($request->only('email', 'password')); 
-        $email       =    sanitizeVariable($request->input('email'));
-        $password    =    sanitizeVariable($request->input('password')); 
-        $role = 2; 
-        // $configTZ    = config('app.timezone');
-		// $userTZ       = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
-        $timezone    =    !empty(sanitizeVariable($request->input('timezone')))? sanitizeVariable($request->input('timezone')) : config('app.timezone');
-        $response = array();
-        $DomainFeatures= DomainFeatures::where('features','2FA')
-        ->whereRaw('LOWER(url) like ?', [$base_url])
-        // ->where('status',1)
-        ->first();
-        // dd($DomainFeatures);
-        // dd($DomainFeatures->password_attempts); 
-        $no_of_days  =  !empty($DomainFeatures) ? $DomainFeatures->no_of_days:''; 
-        $pwd_attempts = !empty($DomainFeatures) ? $DomainFeatures->password_attempts:'3';
-        $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
-        $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
-
-        $user_level_sms = sanitizeVariable($request->input('otp_text'));
-        $user_level_email = sanitizeVariable($request->input('otp_email'));
-            $eid_exists = Users::where('email',$email)->exists(); 
-            // dd($eid_exists); 
-            if($eid_exists == true){ 
-                $eid = Users::where('email',$email)->first();
-                $id = $eid['id'];
-                $chk_attempts = Users::where('id',$id)->first();
-                $userlockStatus = Users::where('email',$email)->where('id', $id )->first();
-                $today = carbon::now();//date("m-d-Y");
-                if($userlockStatus->otp_date=='' || $userlockStatus->otp_date==null|| $userlockStatus->otp_date=='null'){
-                        $current_date='';
-                }else{
-                    $current_date = Carbon::parse($userlockStatus->otp_date)->addDay($no_of_days); 
-                }
-                ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-                // dd(Auth::guard('renCore_user')->attempt($credentials,$remember));
-                if(Auth::guard('renCore_user')->attempt($credentials,$remember)==true){
-                    if($DomainFeatures!=null){
-                        // dd('saaa'); 
-                        $domainFeatures_status = DomainFeatures::where('features','2FA')
-                        ->whereRaw('LOWER(url) like ?', [$base_url])
-                        //DomainFeatures::where('features','2FA')->where('url',$base_url)
-                        ->where('status',1)->first();
-                        // dd($domainFeatures_status->status);
-                        if(isset($domainFeatures_status)){
-                            if($userlockStatus->status==0){
-                                $this->setLogInLog_renCore($id,$email);
-                                //  echo "string0";
-                                $response['success']='n';
-                                $response['url']=''; 
-                                $response['error']='You are temparary deactivated. Please contact to admin.';
-                            }
-                            if($userlockStatus->block_unblock_status==1){ // block by otp
-                                $this->setLogInLog_renCore($id,$email);
-                                // echo "string1";
-                                $response['success']='n'; 
-                                $response['url']=''; 
-                                $response['error']='You are temparary block. Please contact to admin.';
-                            }
-                            else if($userlockStatus->status==2){ //to chk user block or not
-                                // echo "string2";
-                                $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-                                $this->setLogInLog_renCore($id,$email);
-                                $response['success']='n';
-                                $response['url']='';
-                                $response['error']='You are deactivated user. Please contact to admin.';
-                            }else if($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null){ //if temp_lock_time
-                                ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ?
-                                $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-                                // $userExist = Users::where('email',$email)->where('password', $password)->exists();
-                                // dd($userExist);  
-                                $h1=strtotime($userlockStatus->temp_lock_time);
-                                $h2=strtotime(Carbon::now());
-                                $h=$h2-$h1; 
-                                $m=$h/60;
-                                // $remaining_time= round(3-$m, 2);
-
-                                $block_time = $DomainFeatures->block_time;
-                                $remaining_time= round($block_time-$m, 2);
-
-                                $this->setLogInLog_renCore($id,$email);
-                                if($m>$remaining_time){  
-                                    Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0,'blocked_via'=>'']);  
-                                }else{
-                                    $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
-                                } 
-                            }else if(($current_date=='')&& $pwd_attempts > $userlockStatus->max_attempts 
-                            && ($userlockStatus->block_unblock_status==0 ||$userlockStatus->block_unblock_status=='') 
-                            && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){
-                                //otp date is empty....
-                                $this->setLogInLog_renCore($id,$email);
-                                        // $this->clearLoginAttempts($request);
-                                    Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-                                    // $generateOtp= $this->generateCode($id);
-                                    $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
-                                    // dd($generateOtp);
-                                        if($generateOtp[0]['sucsses']=='n'){
-                                            // echo "string5.2";
-                                            $response['error']=$generateOtp[0]['msg'];
-                                        }else{ 
-                                            // echo "string5.3";
-                                            $response['success']='y';
-                                            $response['url'] = 'login-otp';
-                                            $response['mob'] = $generateOtp[0]['mob'];
-                                            $response['userid_otp'] = $generateOtp[0]['userid_otp'];
-                                            $response['timezone'] = $timezone;
-                                            $response['role'] = $role;
-                                            $response['error']='';
-                                            $response['message_id']=$generateOtp[0]['message_id'];
-                                        } 
-                            }else if(($current_date->gt($today)==true) && $pwd_attempts > $userlockStatus->max_attempts 
-                            && ($userlockStatus->block_unblock_status==0 ||$userlockStatus->block_unblock_status=='')
-                            && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){
-                                //once login between 24 hrs not required pwd....
-                                // dd('haaa88888');
-                                $roleId = Auth::guard('renCore_user')->user()->role;
-                                $role_details = RolesTypes::userRoleType($roleId);   
-                                $role_type = $role_details[0]->role_type;
-                                    session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
-                                    'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
-                                    $userStatus = Auth::guard('renCore_user')->user()->status;
-                                    $id=Auth::guard('renCore_user')->user()->id;
-                                    if($userStatus=='1'){
-                                        $this->setAfterLogInLog_renCore($id,$email);
-                                        // $this->clearLoginAttempts($request);
-                                        $response['success']='y';
-                                        $response['url'] = 'patients/patients';
-                                        $response['error']='';
-                                        // return redirect()->route("org_users_list");
-                                    }else{
-                                        ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-                                        $this->setLogInLog_renCore($id,$email); 
-                                        if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-                                        //echo "string".$userlockStatus->max_attempts.'=='.$DomainFeatures->password_attempts;
-                                        $this->setLogInLog_renCore($id,$email);
-                                        Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
-                                        $h1=strtotime($userlockStatus->temp_lock_time);
-                                        $h2=strtotime(Carbon::now());
-                                        $h=$h2-$h1; 
-                                        $m=$h/60;
-                                        $block_time = $DomainFeatures->block_time;
-                                        $remaining_time= round($block_time-$m, 2);
-                                        $response['error']="Too many login attempts. Please try again after $remaining_time minutes.";
-                                        } 
-                                        Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-                                        $response['error']='Incorrect username or password. Please try again.';
-                                    }
-                
-                            }else{ 
-                                $userStatus = Auth::guard('renCore_user')->user()->status;
-                                $id=Auth::guard('renCore_user')->user()->id;
-                                    if($userStatus=='1'){
-                                        $this->setLogInLog_renCore($id,$email);
-                                        // $this->clearLoginAttempts($request);
-                                    Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-                                    // $generateOtp= $this->generateCode($id);
-                                    $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
-                                    // dd($generateOtp);
-                                        if($generateOtp[0]['sucsses']=='n'){
-                                            // echo "string5.2";
-                                            $response['error']=$generateOtp[0]['msg'];
-                                        }else{ 
-                                            // echo "string5.3";
-                                            $response['success']='y'; 
-                                            $response['url'] = 'login-otp';
-                                            $response['mob'] = $generateOtp[0]['mob'];
-                                            $response['userid_otp'] = $generateOtp[0]['userid_otp'];
-                                            $response['timezone'] = $timezone;
-                                            $response['role'] = $role;
-                                            $response['error']='';
-                                            $response['message_id']=$generateOtp[0]['message_id']; 
-                                        }
-                                    }else{
-                                        ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-                                        Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-                                        $this->setLogInLog_renCore($id,$email); 
-                                        if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-                                        // echo "ssss".$userlockStatus->max_attempts.'='.$DomainFeatures->password_attempts;
-                                            Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
-                                            $h1=strtotime($userlockStatus->temp_lock_time);
-                                            $h2=strtotime(Carbon::now());
-                                            $h=$h2-$h1; 
-                                            $m=$h/60;
-                                            $block_time = $DomainFeatures->block_time;
-                                            $remaining_time= round($block_time-$m, 2);
-                                            $response['error']="Too many login attempts. Please try again after $remaining_time minutes.";
-                                        } 
-                                            $response['success']='n';
-                                            $response['url']='';
-                                            $response['error']='Incorrect username or password. Please try again.';
-                                        // return redirect()->route('login')->with('message','Incorrect username or password. Please try again.');
-                                    }
-                            }
-                        }else{//without 2FA
-                                //  dd('saaa-else');
-                            $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-                                session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
-                                'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
-                                $userStatus = Auth::guard('renCore_user')->user()->status;
-                                // dd($userStatus)
-                                $id=Auth::guard('renCore_user')->user()->id;
-                                if($userStatus=='1'){
-                                    // dd('in userstatus');
-                                    $this->setAfterLogInLog_renCore($id,$email);
-                                    // $this->clearLoginAttempts($request);
-                                        $response['success']='y';
-                                        $response['url'] = 'patients/patients';
-                                        $response['error']='';
-                                }else{
-                                    // dd('ELSE-else');
-                                    $this->setLogInLog_renCore($id,$email);
-                                    Auth::logout();
-                                    $response['success']='n';
-                                    $response['url']='';
-                                    $response['error']='You are temporary blocked. please contact to admin';
-                                } 
-                        }
-                    }else{
-                        $this->setLogInLog_renCore($id,$email);
-                        session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
-                        'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone]);
-                       
-                        // Auth::logout();
-                       /* $response['success']='n';
-                        $response['url']='';
-                        $response['error']='Your URL Domain Not Valid';*/
-                        $response['success']='y';
-                        $response['url'] = 'patients/patients';
-                        $response['error']='';
-                        session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
-
-                                'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
-
-                                $userStatus = Auth::guard('renCore_user')->user()->status;
-                    }
-                }else{
-                    ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-                        $this->setLogInLog_renCore($id,$email);
-                        $this->setLogInLog($id,$email);
-                        // $this->incrementLoginAttempts($request);
-                        if($userlockStatus->max_attempts >= $pwd_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-                            Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
-                            $h1=strtotime($userlockStatus->temp_lock_time);
-                            $h2=strtotime(Carbon::now());
-                            $h=$h2-$h1; 
-                            $m=$h/60;
-                            $block_time = $DomainFeatures->block_time;
-                            // dd($block_time);
-                            // $remaining_time= round($block_time-$m, 2);
-                            // dd($block_time-$m, 2);
-                            $response['error']="Too many login attempts. Please try again after $block_time minutes.";
-                        }else if($userlockStatus->max_attempts >= $pwd_attempts && ($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null ||$userlockStatus->temp_lock_time!='00:00:00') ){
-                            $h1=strtotime($userlockStatus->temp_lock_time);
-                            $h2=strtotime(Carbon::now());
-                            $h=$h2-$h1;
-                            $m=$h/60;
-                            // $remaining_time= round(3-$m, 2);
-                            // echo $m.'<=>'.$remaining_time;die;
-                            $block_time = $DomainFeatures->block_time;
-                            $remaining_time= round($block_time-$m, 2);
-
-                            if($m>$remaining_time){
-                             Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
-                            }else{
-                              $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
-                            }
-                        }else{ 
-                            Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-                            $response['error']='Incorrect username or password. Please try again.';
-                        }
-                }
-            }else{ 
-                $response['success']='n';
-                $response['url']='';
-                $response['error']='Incorrect Username.';
-            }
-
-        echo '{ "data":[ '. json_encode( $response) .']}';  
-    }
-
-
-
-
-
+    
     public function loginVerify(Request $request){ //not in use
         $remember    =    sanitizeVariable($request->input('remember'));
         $credentials =    sanitizeVariable($request->only('email', 'password')); 
@@ -913,554 +623,316 @@ class LoginController extends Controller
         }
         echo '{ "data":[ '. json_encode( $response) .']}';  
     }
-    // public function loginVerify(Request $request){ --cmnted on 3rd march 22
-    //     $remember    =    sanitizeVariable($request->input('remember'));
-    //     $credentials =    sanitizeVariable($request->only('email', 'password')); 
-    //     $email       =    sanitizeVariable($request->input('email'));
-    //     $password    =    sanitizeVariable($request->input('password')); 
-    //     $role = 2; 
-    //     $timezone    =    sanitizeVariable($request->input('timezone'));
-    //     $response = array();
-    //     $DomainFeatures= DomainFeatures::where('features','2FA')->first();
-    //     $domainFeatures_status = $DomainFeatures->status;
-    //     $no_of_days  =  $DomainFeatures->no_of_days;
-    //     $pwd_attempts = $DomainFeatures->password_attempts;
-    //     $eid_exists = Users::where('email',$email)->exists();
-    //         // dd($eid_exists);
-    //         if($eid_exists === true ){
-    //             $eid = Users::where('email',$email)->first();
-    //             $id = $eid['id'];
-    //             $chk_attempts = Users::where('id',$id)->first();
-    //             $userlockStatus = Users::where('email',$email)->where('id', $id )->first();
-    //             $today = carbon::now();//date("m-d-Y");
-    //             ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //             if($userlockStatus->otp_date=='' || $userlockStatus->otp_date==null|| $userlockStatus->otp_date=='null'){
-    //                     $current_date='';
-    //             }else{
-    //                    $current_date = Carbon::parse($userlockStatus->otp_date)->addDay($no_of_days); 
-    //             }
-    //             if($domainFeatures_status==1 && $current_date==''){
-    //                     $response['success']='otp_screen';
-    //             }elseif($domainFeatures_status==1 && $current_date->gt($today)==true){
-    //                     $response['success']='login_screen';
-    //             }else{
-    //                 $response['success']='otp_screen';
-    //             }                
-    //         }else{
-    //             $response['success']='n';
-    //             $response['url']='';
-    //             $response['error']='Incorrect Username.';
-    //         }
 
-    //     echo '{ "data":[ '. json_encode( $response) .']}';  
-    // }
-    // public function loginWithOtp(Request $request){  //not in use
-    //     $remember    =    sanitizeVariable($request->input('remember'));
-    //     $credentials =    sanitizeVariable($request->only('email', 'password')); 
-    //     $email       =    sanitizeVariable($request->input('email'));
-    //     $password    =    sanitizeVariable($request->input('password')); 
-    //     $role = 2; 
-    //     $timezone    =    sanitizeVariable($request->input('timezone'));
-    //     $response = array();
-    //     $user_level_sms = sanitizeVariable($request->input('otp_text'));
-    //     $user_level_email = sanitizeVariable($request->input('otp_email'));
-    //     $DomainFeatures= DomainFeatures::where('features','2FA')->first();
-    //     $no_of_days  =  $DomainFeatures->no_of_days;
-    //     $pwd_attempts = $DomainFeatures->password_attempts;
-    //     $eid_exists = Users::where('email',$email)->exists();
-    //         if($eid_exists === true){
-    //             // echo "string";
-    //             $eid = Users::where('email',$email)->first();
-    //             $id = $eid['id'];
-    //             $chk_attempts = Users::where('id',$id)->first();
-    //             $userlockStatus = Users::where('email',$email)->where('id', $id )->first();
-    //             $today = carbon::now();//date("m-d-Y");
-    //             ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //             if(Auth::guard('renCore_user')->attempt($credentials,$remember)==true){
-    //                 if($userlockStatus->status==0){ //chck user Inctive
-    //                     // echo "string1";
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     $response['success']='n';
-    //                     $response['url']=''; 
-    //                     $response['error']='You are temparary deactivated. Please contact to admin.';
-    //                 }else if($userlockStatus->block_unblock_status==1){ // block by otp
-    //                     // echo "string2";
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     $response['success']='n';
-    //                     $response['url']=''; 
-    //                     $response['error']='You are temparary block. Please contact to admin.';
-    //                 }else if($userlockStatus->status==2){ //to chk user permanent block or not
-    //                     // echo "string3";
-    //                     $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     $response['success']='n';
-    //                     $response['url']='';
-    //                     $response['error']='You are deactivated user. Please contact to admin.';
-    //                 }else if($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null){ //if temp_lock_time
-    //                 // echo "string4";
-    //                     ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //                     $userExist = Users::where('email',$email)->where('password', $password)->exists();
-    //                     $h1=strtotime($userlockStatus->temp_lock_time);
-    //                     $h2=strtotime(Carbon::now());
-    //                     $h=$h2-$h1;
-    //                     $m=$h/60;
-    //                     $remaining_time= round(3-$m, 2);
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     if($m>3){
-    //                       Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
-    //                       if($userExist!=true){
-    //                         Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-    //                          $response['error']='Incorrect Username and Password';
-    //                       }
-    //                     }else{
-    //                       $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
-    //                     }
-    //                 }else if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
-    //                     $response['error']="Too many login attempts. Please try again after 3 minutes."; 
-    //                 }
-    //                 // else if($pwd_attempts > $userlockStatus->max_attempts && ($userlockStatus->block_unblock_status==0 ||$userlockStatus->block_unblock_status=='') && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){//otp date is empty....
-    //                 //     // echo "string5";
-    //                 //     $this->setLogInLog_renCore($id,$email);
-    //                 //     Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-    //                 //     $generateOtp= $this->generateCode($id,$mfa_status);
-    //                 //     if($generateOtp[0]['sucsses']=='n'){
-    //                 //         $response['error']=$generateOtp[0]['msg'];
-    //                 //     }else{
-    //                 //         $response['success']='y';
-    //                 //         $response['url'] = 'login-otp';
-    //                 //         $response['mob'] = $generateOtp[0]['mob'];
-    //                 //         $response['userid_otp'] = $generateOtp[0]['userid_otp'];
-    //                 //         $response['timezone'] = $timezone;
-    //                 //         $response['role'] = $role;
-    //                 //         $response['error']='';
-    //                 //     } 
-    //                 // }
-    //                 else{
-    //                     // echo "do something"; 
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-    //                     $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
-    //                     if($generateOtp[0]['sucsses']=='n'){
-    //                         $response['error']=$generateOtp[0]['msg'];
-    //                     }else{
-    //                         $response['success']='y';
-    //                         $response['url'] = 'login-otp';
-    //                         $response['mob'] = $generateOtp[0]['mob'];
-    //                         $response['userid_otp'] = $generateOtp[0]['userid_otp'];
-    //                         $response['timezone'] = $timezone;
-    //                         $response['role'] = $role;
-    //                         $response['error']='';
-    //                         $response['message_id']=$generateOtp[0]['message_id'];
-    //                     }
-    //                 }
-    //             }else{
-    //                 ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //                 $this->setLogInLog_renCore($id,$email);
-    //                 $this->setLogInLog($id,$email);
-    //                 // $this->incrementLoginAttempts($request);
-    //                 if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-    //                     Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
-    //                     $response['error']="Too many login attempts. Please try again after 3 minutes.";
-    //                 }else if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null ||$userlockStatus->temp_lock_time!='00:00:00') ){
-    //                     $h1=strtotime($userlockStatus->temp_lock_time);
-    //                     $h2=strtotime(Carbon::now());
-    //                     $h=$h2-$h1;
-    //                     $m=$h/60;
-    //                     $remaining_time= round(3-$m, 2);
-    //                     // echo $m.'<=>'.$remaining_time;die;
-    //                     if($m>3){
-    //                      Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
-    //                     }else{
-    //                       $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
-    //                     }
-    //                 }else{ 
-    //                     Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-    //                     $response['error']='Incorrect username or password. Please try again.';
-    //                 }
-    //             }   
-    //         }else{
-    //             $response['success']='n';
-    //             $response['url']='';
-    //             $response['error']='Incorrect Username.';
-    //         } 
-    //     echo '{ "data":[ '. json_encode( $response) .']}';  
-    // }
-    // public function loginWithoutOtp(Request $request){ //not in use
+      public function login(Request $request)
+    {  
+        $base_url = strtolower(URL::to('/')); 
+        $remember    =    sanitizeVariable($request->input('remember'));
+        $credentials =    sanitizeVariable($request->only('email', 'password')); 
+        $email       =    sanitizeVariable($request->input('email'));
+        $password    =    sanitizeVariable($request->input('password')); 
+        $role = 2; 
+        $timezone    =    !empty(sanitizeVariable($request->input('timezone')))? sanitizeVariable($request->input('timezone')) : config('app.timezone');
+        $response = array();
+        $DomainFeatures= DomainFeatures::where('features','2FA')
+        ->where(DB::raw('lower(url)'), $base_url)
+        ->where('status',1)->first(); 
+        // dd($DomainFeatures);
+        $no_of_days  =  !empty($DomainFeatures) ? $DomainFeatures->no_of_days:''; 
+        $pwd_attempts = !empty($DomainFeatures) ? $DomainFeatures->password_attempts:'3';
+        $user_level_sms = sanitizeVariable($request->input('otp_text'));
+        $user_level_email = sanitizeVariable($request->input('otp_email'));
+            $eid_exists = Users::where('email',$email)->exists(); 
+            // dd($eid_exists); 
+            if($eid_exists == true){ 
+                $eid = Users::where('email',$email)->first();
+                $id = $eid['id'];
+                $chk_attempts = Users::where('id',$id)->first();
+                $userlockStatus = Users::where('email',$email)->where('id', $id )->first();
+                $today = carbon::now();//date("m-d-Y");
+                if($userlockStatus->otp_date=='' || $userlockStatus->otp_date==null|| $userlockStatus->otp_date=='null'){
+                        $current_date='';
+                    }else{
+                       $current_date = Carbon::parse($userlockStatus->otp_date)->addDay($no_of_days); 
+                    }
+                ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
+                // dd(Auth::guard('renCore_user')->attempt($credentials,$remember));
+                if(Auth::guard('renCore_user')->attempt($credentials,$remember)==true){
+                    if($DomainFeatures!=null){
+                        // dd('saaa');  
+                        $domainFeatures_status = DomainFeatures::where('features','2FA')
+                        ->whereRaw('LOWER(url) like ?', [$base_url])
+                        //DomainFeatures::where('features','2FA')->where('url',$base_url)
+                        ->where('status',1)->first();
+                        // dd($domainFeatures_status);
+                        if(isset($domainFeatures_status)){ //dd("saa-if");
+                            if($userlockStatus->status==0){
+                                $this->setLogInLog_renCore($id,$email);
+                                //  echo "userlockStatus 0 string1";
+                                $response['success']='n';
+                                $response['url']=''; 
+                                $response['error']='You are temparary deactivated. Please contact to admin.';
+                            }
+                            if($userlockStatus->block_unblock_status==1){ // block by otp
+                                $this->setLogInLog_renCore($id,$email);
+                                // echo "userlockStatus 1 string1";
+                                $response['success']='n'; 
+                                $response['url']=''; 
+                                $response['error']='You are temparary block. Please contact to admin.';
+                            }
+                            else if($userlockStatus->status==2){ //to chk user block or not
+                                // echo "userlockStatus 2 string2";
+                                $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
+                                $this->setLogInLog_renCore($id,$email);
+                                $response['success']='n';
+                                $response['url']='';
+                                $response['error']='You are deactivated user. Please contact to admin.';
+                            }else if($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null){ //if temp_lock_time
+                                ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ?
+                                $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
+                                // echo "in elseif condition temp_lock_time";
+                                // $userExist = Users::where('email',$email)->where('password', $password)->exists();
+                                // dd($userExist);  
+                                $h1=strtotime($userlockStatus->temp_lock_time);
+                                $h2=strtotime(Carbon::now());
+                                $h=$h2-$h1; 
+                                $m=$h/60;
+                                // $remaining_time= round(3-$m, 2);
 
-    //     $remember    =    sanitizeVariable($request->input('remember'));
-    //     $credentials =    sanitizeVariable($request->only('email', 'password')); 
-    //     $email       =    sanitizeVariable($request->input('email'));
-    //     $password    =    sanitizeVariable($request->input('password')); 
-    //     $role = 2; 
-    //     $timezone    =    sanitizeVariable($request->input('timezone'));
-    //     $response = array();
-    //     $DomainFeatures= DomainFeatures::where('features','2FA')->first();
-    //     $no_of_days  =  $DomainFeatures->no_of_days;
-    //     $pwd_attempts = $DomainFeatures->password_attempts;
-    //     $eid_exists = Users::where('email',$email)->exists();
+                                $block_time = $DomainFeatures->block_time;
+                                $remaining_time= round($block_time-$m, 2);
 
-    //         // dd($eid_exists);
-    //         if($eid_exists === true){
-    //             // echo "string";
-    //             $eid = Users::where('email',$email)->first();
-    //             $id = $eid['id'];
-    //             $chk_attempts = Users::where('id',$id)->first();
-    //             $userlockStatus = Users::where('email',$email)->where('id', $id )->first();
-    //             $today = carbon::now();//date("m-d-Y");
-    //             ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //             if(Auth::guard('renCore_user')->attempt($credentials,$remember)==true){
-    //                 if($userlockStatus->status==0){ //chck user Inctive
-    //                     // echo "string1";
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     $response['success']='n';
-    //                     $response['url']=''; 
-    //                     $response['error']='You are temparary deactivated. Please contact to admin.';
-    //                 }else if($userlockStatus->block_unblock_status==1){ // block by otp
-    //                     // echo "string2";
-    //                     $h1=strtotime($userlockStatus->temp_lock_time);
-    //                     $h2=strtotime(Carbon::now());
-    //                     $h=$h2-$h1;
-    //                     $m=$h/60; 
-    //                     $remaining_time= round(30-$m, 2);
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     $response['success']='n';
-    //                     $response['url']=''; 
-    //                     if($m>30){
-    //                         Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
-    //                         if($userExist!=true){
-    //                           Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-    //                            $response['error']='Incorrect Username and Password';
-    //                         }
-    //                       }else{
-    //                         $response['error']="Too many otp attempts. Please try again in $remaining_time minutes.";
-    //                       }
-    //                     //$response['error']="You are temparary block. Please contact to admin. OR Please try again in $remaining_time minutes.";
-    //                 }else if($userlockStatus->status==2){ //to chk user permanent block or not
-    //                     // echo "string3";
-    //                     $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     $response['success']='n';
-    //                     $response['url']='';
-    //                     $response['error']='You are deactivated user. Please contact to admin.';
-    //                 }else if($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null){ //if temp_lock_time
-    //                 // echo "string4";
-    //                     ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //                     $userExist = Users::where('email',$email)->where('password', $password)->exists();
-    //                     $h1=strtotime($userlockStatus->temp_lock_time);
-    //                     $h2=strtotime(Carbon::now());
-    //                     $h=$h2-$h1;
-    //                     $m=$h/60;
-    //                     $remaining_time= round(3-$m, 2);
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     if($m>3){
-    //                       Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
-    //                       if($userExist!=true){
-    //                         Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-    //                          $response['error']='Incorrect Username and Password';
-    //                       }
-    //                     }else{
-    //                       $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
-    //                     }
-    //                 }else if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]); 
-    //                     $response['error']="Too many login attempts. Please try again after 3 minutes."; 
-    //                 }else{
-    //                     $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-    //                         session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone]);
-    //                         $userStatus = Auth::guard('renCore_user')->user()->status;
-    //                         // dd($userStatus)
-    //                         $id=Auth::guard('renCore_user')->user()->id;
-    //                         if($userStatus=='1'){
-    //                             // dd('in userstatus');
-    //                             $this->setAfterLogInLog_renCore($id,$email); 
-    //                             // $this->clearLoginAttempts($request);
-    //                              $response['success']='y';
-    //                              $response['url'] = 'patients/patients';
-    //                              $response['error']='';
-    //                         }else{
-    //                             $this->setLogInLog_renCore($id,$email);
-    //                             Auth::logout();
-    //                             $response['success']='n';
-    //                             $response['url']='';
-    //                             $response['error']='You are temporary blocked. please contact to admin';
-    //                         } 
-    //                 }
-    //             }else{
-    //                 ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //                 $this->setLogInLog_renCore($id,$email);
-    //                 $this->setLogInLog($id,$email);
-    //                 // $this->incrementLoginAttempts($request);
-    //                 if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-    //                     Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
-    //                     $response['error']="Too many login attempts. Please try again after 3 minutes.";
-    //                 }else if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null ||$userlockStatus->temp_lock_time!='00:00:00') ){
-    //                     $h1=strtotime($userlockStatus->temp_lock_time);
-    //                     $h2=strtotime(Carbon::now());
-    //                     $h=$h2-$h1;
-    //                     $m=$h/60;
-    //                     $remaining_time= round(3-$m, 2);
-    //                     // echo $m.'<=>'.$remaining_time;die;
-    //                     if($m>3){
-    //                      Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
-    //                     }else{
-    //                       $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
-    //                     }
-    //                 }else{ 
-    //                     Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-    //                     $response['error']='Incorrect username or password. Please try again.';
-    //                 }
-    //             }   
-    //         }else{
-    //             $response['success']='n';
-    //             $response['url']='';
-    //             $response['error']='Incorrect Username.';
-    //         }
-    //     echo '{ "data":[ '. json_encode( $response) .']}';  
-    // } 
-    
-    // public function login25thnov22(Request $request)
-    // {  // dd($password_attempts); 
-    //     $remember    =    sanitizeVariable($request->input('remember'));
-    //     $credentials =    sanitizeVariable($request->only('email', 'password')); 
-    //     $email       =    sanitizeVariable($request->input('email'));
-    //     $password    =    sanitizeVariable($request->input('password')); 
-    //     $role = 2; 
-    //     // $configTZ    = config('app.timezone');
-	// 	// $userTZ       = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
-    //     $timezone    =    !empty(sanitizeVariable($request->input('timezone')))? sanitizeVariable($request->input('timezone')) : config('app.timezone');
-    //     $response = array();
-    //     $DomainFeatures= DomainFeatures::where('features','2FA')->first();
-    //     $no_of_days  =  $DomainFeatures->no_of_days;
-    //     $pwd_attempts = $DomainFeatures->password_attempts;
-    //     $user_level_sms = sanitizeVariable($request->input('otp_text'));
-    //     $user_level_email = sanitizeVariable($request->input('otp_email'));
-    //         $eid_exists = Users::where('email',$email)->exists();
-    //         // dd($eid_exists);
-    //         if($eid_exists == true){
-    //             $eid = Users::where('email',$email)->first();
-    //             $id = $eid['id'];
-    //             $chk_attempts = Users::where('id',$id)->first();
-    //             $userlockStatus = Users::where('email',$email)->where('id', $id )->first();
-    //             $today = carbon::now();//date("m-d-Y");
-    //             if($userlockStatus->otp_date=='' || $userlockStatus->otp_date==null|| $userlockStatus->otp_date=='null'){
-    //                     $current_date='';
-    //                 }else{
-    //                    $current_date = Carbon::parse($userlockStatus->otp_date)->addDay($no_of_days); 
-    //                 }
-    //             ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //             // dd(Auth::guard('renCore_user')->attempt($credentials,$remember));
-    //             if(Auth::guard('renCore_user')->attempt($credentials,$remember)==true){
-    //                 if($DomainFeatures->status==1){ 
-    //                     // dd('saaa');
-    //                     if($userlockStatus->status==0){
-    //                         $this->setLogInLog_renCore($id,$email);
-    //                         // echo "string1";
-    //                         $response['success']='n';
-    //                         $response['url']=''; 
-    //                         $response['error']='You are tempararily deactivated. Please contact to admin.';
-    //                     }if($userlockStatus->block_unblock_status==1){ // block by otp
-    //                         $this->setLogInLog_renCore($id,$email);
-    //                         // echo "string1";
-    //                         $response['success']='n';
-    //                         $response['url']=''; 
-    //                         $response['error']='You are tempararily blocked. Please contact to admin.';
-    //                     }else if($userlockStatus->status==2){ //to chk user block or not
-    //                         // echo "string2";
-    //                         $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-    //                         $this->setLogInLog_renCore($id,$email);
-    //                         $response['success']='n';
-    //                         $response['url']='';
-    //                         $response['error']='Your account is deactivated. Please contact to admin.';
-    //                     }else if($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null){ //if temp_lock_time
-    //                         ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //                         $userExist = Users::where('email',$email)->where('password', $password)->exists();
-    //                         $h1=strtotime($userlockStatus->temp_lock_time);
-    //                         $h2=strtotime(Carbon::now());
-    //                         $h=$h2-$h1;
-    //                         $m=$h/60;
-    //                         $remaining_time= round(3-$m, 2);
-    //                         $this->setLogInLog_renCore($id,$email);
-    //                         if($m>3){
-    //                           Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
-    //                           if($userExist!=true){
-    //                             Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-    //                              $response['error']='Incorrect Username and Password';
-    //                           }
-    //                         }else{
-    //                           $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
-    //                         }
-    //                     // }
-    //                     // else if($userlockStatus->max_attempts > $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-    //                     //     echo "string4".$userlockStatus->max_attempts .'==='. $DomainFeatures->password_attempts;
-    //                     //     Users::where('email',$email)->where('id',$id )->update(['max_attempts' =>0,'temp_lock_time' => Carbon::now()]);
-    //                     //     $this->setLogInLog_renCore($id,$email);
-    //                     //     $response['error']="Too many login attempts. Please try again after 3 minutes.";
-    //                     }else if(($current_date=='')&& $pwd_attempts > $userlockStatus->max_attempts && ($userlockStatus->block_unblock_status==0 ||$userlockStatus->block_unblock_status=='') && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){
-    //                         //otp date is empty....
-    //                           $this->setLogInLog_renCore($id,$email);
-    //                                 // $this->clearLoginAttempts($request);
-    //                                Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-    //                                // $generateOtp= $this->generateCode($id);
-    //                                $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
-    //                                // dd($generateOtp);
-    //                                 if($generateOtp[0]['sucsses']=='n'){
-    //                                     // echo "string5.2";
-    //                                     $response['error']=$generateOtp[0]['msg'];
-    //                                 }else{ 
-    //                                     // echo "string5.3";
-    //                                     $response['success']='y';
-    //                                     $response['url'] = 'login-otp';
-    //                                     $response['mob'] = $generateOtp[0]['mob'];
-    //                                     $response['userid_otp'] = $generateOtp[0]['userid_otp'];
-    //                                     $response['timezone'] = $timezone;
-    //                                     $response['role'] = $role;
-    //                                     $response['error']='';
-    //                                 } 
-    //                     }else if(($current_date->gt($today)==true)&& $pwd_attempts > $userlockStatus->max_attempts && ($userlockStatus->block_unblock_status==0 ||$userlockStatus->block_unblock_status=='') && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){
-    //                         //once login between 24 hrs not required pwd....
-    //                         // dd('haaa88888');
-	// 						$roleId = Auth::guard('renCore_user')->user()->role;
-	// 						$role_details = RolesTypes::userRoleType($roleId);   
-	// 		                $role_type = $role_details[0]->role_type;
-			
-    //                             session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
-    //                             'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type]);
-    //                             $userStatus = Auth::guard('renCore_user')->user()->status;
-    //                             // dd($userStatus)
-
-    //                             // $userTZ       = Session::get('timezone');
-    //                             // dd($userTZ);   
-
-
-    //                             $id=Auth::guard('renCore_user')->user()->id;
-    //                             if($userStatus=='1'){
-    //                                 $this->setAfterLogInLog_renCore($id,$email);
-    //                                 // $this->clearLoginAttempts($request);
-    //                                  $response['success']='y';
-    //                                  $response['url'] = 'patients/patients';
-    //                                  $response['error']='';
-    //                                  // return redirect()->route("org_users_list");
-    //                             }else{
-    //                                 ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //                                 $this->setLogInLog_renCore($id,$email); 
-    //                                 if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-    //                                 //echo "string".$userlockStatus->max_attempts.'=='.$DomainFeatures->password_attempts;
-    //                                 $this->setLogInLog_renCore($id,$email);
-    //                                 Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
-    //                                 $response['error']="Too many login attempts. Please try again after 3 minutes.";
-    //                                 } 
-    //                                 Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-    //                                 $response['error']='Incorrect username or password. Please try again.';
-    //                             }
-              
-    //                     }else{ 
-    //                         $userStatus = Auth::guard('renCore_user')->user()->status;
-    //                         $id=Auth::guard('renCore_user')->user()->id;
-    //                             if($userStatus=='1'){
-    //                                 $this->setLogInLog_renCore($id,$email);
-    //                                 // $this->clearLoginAttempts($request);
-    //                                Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-    //                                // $generateOtp= $this->generateCode($id);
-    //                                $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
-    //                                // dd($generateOtp);
-    //                                 if($generateOtp[0]['sucsses']=='n'){
-    //                                     // echo "string5.2";
-    //                                     $response['error']=$generateOtp[0]['msg'];
-    //                                 }else{ 
-    //                                     // echo "string5.3";
-    //                                     $response['success']='y';
-    //                                     $response['url'] = 'login-otp';
-    //                                     $response['mob'] = $generateOtp[0]['mob'];
-    //                                     $response['userid_otp'] = $generateOtp[0]['userid_otp'];
-    //                                     $response['timezone'] = $timezone;
-    //                                     $response['role'] = $role;
-    //                                     $response['error']='';
-    //                                 }
-    //                             }else{
-    //                                 ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //                                 Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-    //                                 $this->setLogInLog_renCore($id,$email); 
-    //                                 if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-    //                                    // echo "ssss".$userlockStatus->max_attempts.'='.$DomainFeatures->password_attempts;
-    //                                     Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
-    //                                     $response['error']="Too many login attempts. Please try again after 3 minutes.";
-    //                                 } 
-    //                                     $response['success']='n';
-    //                                     $response['url']='';
-    //                                     $response['error']='Incorrect username or password. Please try again.';
-    //                                 // return redirect()->route('login')->with('message','Incorrect username or password. Please try again.');
-    //                             }
-    //                     }
-    //                 }else{//without 2FA
-    //                     $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-    //                         session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
-    //                         'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone]);
-    //                         $userStatus = Auth::guard('renCore_user')->user()->status;
-    //                         // dd($userStatus)
-    //                         $id=Auth::guard('renCore_user')->user()->id;
-    //                         if($userStatus=='1'){
-    //                             // dd('in userstatus');
-    //                             $this->setAfterLogInLog_renCore($id,$email);
-    //                             // $this->clearLoginAttempts($request);
-    //                              $response['success']='y';
-    //                              $response['url'] = 'patients/patients';
-    //                              $response['error']='';
-    //                         }else{
-    //                             $this->setLogInLog_renCore($id,$email);
-    //                             Auth::logout();
-    //                             $response['success']='n';
-    //                             $response['url']='';
-    //                             $response['error']='You are temporary blocked. please contact to admin';
-    //                         } 
-    //                 }
-    //             }else{
-    //                 ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-    //                     $this->setLogInLog_renCore($id,$email);
-    //                     $this->setLogInLog($id,$email);
-    //                     // $this->incrementLoginAttempts($request);
-    //                     if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-    //                         Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
-    //                         $response['error']="Too many login attempts. Please try again after 3 minutes.";
-    //                     }else if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null ||$userlockStatus->temp_lock_time!='00:00:00') ){
-    //                         $h1=strtotime($userlockStatus->temp_lock_time);
-    //                         $h2=strtotime(Carbon::now());
-    //                         $h=$h2-$h1;
-    //                         $m=$h/60;
-    //                         $remaining_time= round(3-$m, 2);
-    //                         // echo $m.'<=>'.$remaining_time;die;
-    //                         if($m>3){
-    //                          Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
-    //                         }else{
-    //                           $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
-    //                         }
-    //                     }else{ 
-    //                         Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-    //                         $response['error']='Incorrect username or password. Please try again.';
-    //                     }
-    //             }
+                                $this->setLogInLog_renCore($id,$email);
+                                if($m>$remaining_time){  
+                                Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0,'blocked_via'=>'']);
+                                // if($userExist!=true){
+                                //     dd('adasdasdsa'); 
+                                //     Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
+                                //     $response['error']='Incorrect Username and Password';
+                                // }  
+                                // echo "in elseif-if condition remaining_time";
+                                }else{
+                                    // echo "in elseif-else condition remaining_time";
+                                    $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
+                                }
+                            // }
+                            // else if($userlockStatus->max_attempts > $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
+                            //     echo "string4".$userlockStatus->max_attempts .'==='. $DomainFeatures->password_attempts;
+                            //     Users::where('email',$email)->where('id',$id )->update(['max_attempts' =>0,'temp_lock_time' => Carbon::now()]);
+                            //     $this->setLogInLog_renCore($id,$email);
+                            //     $response['error']="Too many login attempts. Please try again after 3 minutes.";
+                            }else if(($current_date=='')&& $pwd_attempts > $userlockStatus->max_attempts 
+                            && ($userlockStatus->block_unblock_status==0 ||$userlockStatus->block_unblock_status=='') 
+                            && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){
+                                //otp date is empty....
+                                // echo "in elseif condition otp date is empty";
+                                $this->setLogInLog_renCore($id,$email);
+                                        // $this->clearLoginAttempts($request);
+                                    Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
+                                    // $generateOtp= $this->generateCode($id);
+                                    $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
+                                    // dd($generateOtp);
+                                        if($generateOtp[0]['sucsses']=='n'){
+                                            // echo "string5.2";
+                                            $response['error']=$generateOtp[0]['msg'];
+                                        }else{ 
+                                            // echo "string5.3";
+                                            $response['success']='y';
+                                            $response['url'] = 'login-otp';
+                                            $response['mob'] = $generateOtp[0]['mob'];
+                                            $response['userid_otp'] = $generateOtp[0]['userid_otp'];
+                                            $response['timezone'] = $timezone;
+                                            $response['role'] = $role;
+                                            $response['error']='';
+                                            $response['message_id']=$generateOtp[0]['message_id'];
+                                        } 
+                            }else if(($current_date->gt($today)==true) && $pwd_attempts > $userlockStatus->max_attempts 
+                            && ($userlockStatus->block_unblock_status==0 ||$userlockStatus->block_unblock_status=='')
+                            && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){
+                                //once login between 24 hrs not required pwd....
+                                // dd('haaa88888');
+                                // echo "in elseif-if condition once login between 24 hrs not required pwd";
+                                $roleId = Auth::guard('renCore_user')->user()->role;
+                                $role_details = RolesTypes::userRoleType($roleId);   
+                                $role_type = $role_details[0]->role_type;
+                                    session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
+                                    'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type]);
+                                    $userStatus = Auth::guard('renCore_user')->user()->status;
+                                    $id=Auth::guard('renCore_user')->user()->id;
+                                    if($userStatus=='1'){
+                                        // echo "in elseif-if condition once login between 24 hrs not required pwd seser status 1";
+                                        $this->setAfterLogInLog_renCore($id,$email);
+                                        // $this->clearLoginAttempts($request);
+                                        
+                                        $response['success']='y';
+                                        $response['id']= $id;////for unlock button
+                                        $response['url'] = 'patients/patients';
+                                        $response['error']='';
+                                        // return redirect()->route("org_users_list");
+                                    }else{
+                                        // echo "in elseif-else condition once login between 24 hrs ";
+                                        ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
+                                        $this->setLogInLog_renCore($id,$email); 
+                                        if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
+                                        // echo "string".$userlockStatus->max_attempts.'=='.$DomainFeatures->password_attempts;
+                                        $this->setLogInLog_renCore($id,$email);
+                                        Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
+                                        $h1=strtotime($userlockStatus->temp_lock_time);
+                                        $h2=strtotime(Carbon::now());
+                                        $h=$h2-$h1; 
+                                        $m=$h/60;
+                                        $block_time = $DomainFeatures->block_time;
+                                        $remaining_time= round($block_time-$m, 2);
+                                        $response['error']="Too many login attempts. Please try again after $remaining_time minutes.";
+                                        $response['remaining_time'] = $remaining_time;
+                                        } 
+                                        Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
+                                        $response['error']='Incorrect username or password. Please try again.';
+                                    }
                 
-    //         }else{
-    //             $response['success']='n';
-    //             $response['url']='';
-    //             $response['error']='Incorrect Username.';
-    //         }
+                            }else{ 
+                                $userStatus = Auth::guard('renCore_user')->user()->status;
+                                $id=Auth::guard('renCore_user')->user()->id;
+                                    if($userStatus=='1'){
+                                        $this->setLogInLog_renCore($id,$email);
+                                        // $this->clearLoginAttempts($request);
+                                    Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
+                                    // $generateOtp= $this->generateCode($id);
+                                    $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
+                                    // dd($generateOtp);
+                                        if($generateOtp[0]['sucsses']=='n'){
+                                            // echo "string5.2";
+                                            $response['error']=$generateOtp[0]['msg'];
+                                        }else{ 
+                                            // echo "string5.3";
+                                            $response['success']='y'; 
+                                            $response['url'] = 'login-otp';
+                                            $response['mob'] = $generateOtp[0]['mob'];
+                                            $response['userid_otp'] = $generateOtp[0]['userid_otp'];
+                                            $response['timezone'] = $timezone;
+                                            $response['role'] = $role;
+                                            $response['error']='';
+                                            $response['message_id']=$generateOtp[0]['message_id']; 
+                                        }
+                                    }else{
+                                        ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
+                                        Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
+                                        $this->setLogInLog_renCore($id,$email); 
+                                        if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
+                                        // echo "ssss".$userlockStatus->max_attempts.'='.$DomainFeatures->password_attempts;
+                                            Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
+                                            $h1=strtotime($userlockStatus->temp_lock_time);
+                                            $h2=strtotime(Carbon::now());
+                                            $h=$h2-$h1; 
+                                            $m=$h/60;
+                                            $block_time = $DomainFeatures->block_time;
+                                            $remaining_time= round($block_time-$m, 2);
+                                            $response['error']="Too many login attempts. Please try again after $remaining_time minutes.";
+                                            $response['remaining_time'] = $remaining_time;
+                                        } 
+                                            $response['success']='n';
+                                            $response['url']='';
+                                            $response['error']='Incorrect username or password. Please try again.';
+                                        // return redirect()->route('rcare-login')->with('message','Incorrect username or password. Please try again.');
+                                    }
+                            }
+                        }else{//without 2FA
+                            // echo "in without 2fa";
+                                //  dd('saaa-else');
+                            $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
+                                session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
+                                'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone]);
+                                $userStatus = Auth::guard('renCore_user')->user()->status;
+                                // dd($userStatus);
+                                // $id=Auth::guard('renCore_user')->user();
+                                // dd($id);
+                                $id=Auth::guard('renCore_user')->user()->id;
+                                if($userStatus=='1'){
+                                    // echo "in without 2fa if";
+                                    // dd('in userstatus');
+                                    $this->setAfterLogInLog_renCore($id,$email);
+                                    // $this->clearLoginAttempts($request);
+                                        $response['success']='y';
+                                        $response['id']= $id;//for unlock button
+                                        $response['url'] = 'patients/worklist';
+                                        $response['error']='';
+                                }else{
+                                    // echo "in without 2fa else";
+                                    // dd('ELSE-else');
+                                    $this->setLogInLog_renCore($id,$email);
+                                    Auth::logout();
+                                    $response['success']='n';
+                                    $response['url']='';
+                                    $response['error']='You are temporary blocked. please contact to admin';
+                                } 
+                        }
+                    }else{ 
+                        //dd("adf");
+                        // echo "in adf";
+                        $this->setLogInLog_renCore($id,$email);
+                        Auth::logout();
+                        $response['success']='n';
+                        $response['url']='';
+                        $response['error']='Your URL Domain Not Valid';
+                        /*comnt by priya 17th jun 2025
+                        $response['success']='y';
+                        $response['id']= $id;//for unlock button
+                        $response['url'] = 'patients/patients';
+                        $response['error']='';*/
+                    }
+                }else{
+                    // echo "in else adf";
+                    ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
+                        $this->setLogInLog_renCore($id,$email);
+                        $this->setLogInLog($id,$email);
+                        // $this->incrementLoginAttempts($request);
+                        if($userlockStatus->max_attempts >= $pwd_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
+                            Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
+                            $h1=strtotime($userlockStatus->temp_lock_time);
+                            $h2=strtotime(Carbon::now());
+                            $h=$h2-$h1; 
+                            $m=$h/60;
+                            $block_time = $DomainFeatures->block_time;
+                            // dd($block_time);
+                            // echo "block time==".$block_time;
+                            // $remaining_time= round($block_time-$m, 2);
+                            // dd($block_time-$m, 2);
+                            $response['error']="Too many login attempts. Please try again after $block_time minutes.";
+                            $response['remaining_time'] = $block_time;
+                        }else if($userlockStatus->max_attempts >= $pwd_attempts && ($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null ||$userlockStatus->temp_lock_time!='00:00:00') ){
+                            $h1=strtotime($userlockStatus->temp_lock_time);
+                            $h2=strtotime(Carbon::now());
+                            $h=$h2-$h1;
+                            $m=$h/60;
+                            // $remaining_time= round(3-$m, 2);
+                            // echo "in else of block time".$m.'<=>'.$remaining_time;die;
+                            $block_time = $DomainFeatures->block_time;
+                            $remaining_time= round($block_time-$m, 2);
 
-    //     echo '{ "data":[ '. json_encode( $response) .']}';  
-    // }
+                            if($m>$remaining_time){
+                             Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
+                            }else{
+                              $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
+                              $response['remaining_time'] = $remaining_time;
+                            }
+                        }else{ 
+                            Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
+                            $response['error']='Incorrect username or password. Please try again.';
+                        }
+                }
+            }else{
+                $response['success']='n';
+                $response['url']='';
+                $response['error']='Incorrect Username.';
+            }
+
+        echo '{ "data":[ '. json_encode( $response) .']}';  
+    }
+
+
     public function logout()// modified by ashvini 14 jan 2023
     {   
         $role  = session()->get('role'); 
-        // if($role == '1')  
-        // {
-        //     $this->setLogOutLog();
-        // }
-        // elseif($role == '2')
-        // {
-        //     $this->setLogOutLog_renCore();
-        // }      
         
         $this->setLogOutLog_renCore();
         Auth::logout();
@@ -1554,7 +1026,7 @@ class LoginController extends Controller
     //'user_email' =>Auth::guard('rcare_user')->user()->email,
             'userid' => $id,
             'user_email' =>$email,
-            'login_time'=>Carbon::now(),
+            'login_time'=>Carbon::now(), 
             'ip_address'=>request()->getClientIp(),  
             // 'mac_address'=>'',
             'login_attempt_status'=>1, 
