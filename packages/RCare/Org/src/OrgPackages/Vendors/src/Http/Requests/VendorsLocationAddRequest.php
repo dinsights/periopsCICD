@@ -32,7 +32,7 @@ class VendorsLocationAddRequest extends FormRequest
                 'vendor_id'           => 'required|integer', 
                 'vendor_type'         => 'nullable|integer',
                 'address'             => 'required|address|min:3',
-                'tax_id'              => 'nullable|integer|min:3',//string|regex:/^[A-Z0-9-\s]{6,15}$/', 
+                'tax_id'              => 'required|integer|min:3',//string|regex:/^[A-Z0-9-\s]{6,15}$/', 
                 'npi_mumber' => 'nullable|string|regex:/^[A-Z0-9-\s]{6,15}$/',  
                 'hippa_compliment' =>'nullable',
                 'email' => [

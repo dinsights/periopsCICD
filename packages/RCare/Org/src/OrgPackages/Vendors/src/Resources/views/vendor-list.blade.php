@@ -55,7 +55,7 @@
                 <div class="form-group">
                   <div class="row">
                     <div class="col-md-12 form-group mb-3">
-                      <label for="vendor_name"> vendor Name</label>
+                      <label for="vendor_name"> vendor Name<span class="error">*<span></label>
                       @text("vendor_name", ["id" => "vendor_name"])
                     </div>
                   </div>

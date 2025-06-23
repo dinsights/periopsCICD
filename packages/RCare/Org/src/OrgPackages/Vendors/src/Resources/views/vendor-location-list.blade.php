@@ -125,7 +125,7 @@
 
                         <div class="col-md-12  form-group mb-3 ">
                             <label for="address">Address <span class='error'>*</span></label>
-                          <textarea name="address" id="address" class="form-select custom-select"></textarea>
+                          @text("address",["id"=>"address", "class"=>"form-select custom-select"])
                         </div>
                         <div class="col-md-6 form-group mb-3">
                           <label for="country_code"><span class="error">*</span>Country Code</label>
@@ -245,7 +245,7 @@
                </div>
                <div class="col-md-12  form-group mb-3 ">
                  <label for="address">Address <span class='error'>*</span></label>
-                 <textarea name="address" id="address" class="form-select custom-select"></textarea>
+                  @text("address", ["id" =>"address", "class" =>"form-select custom-select"])
                </div>
                 <div class="col-md-4 form-group mb-3" >
                   <label for="username"><span class="error">*</span> First Name</label>
