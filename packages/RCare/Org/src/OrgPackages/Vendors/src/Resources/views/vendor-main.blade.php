@@ -434,7 +434,7 @@
                 var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor data saved Successfully!</strong></div>';
                 $("#vendor_success").html(txt);
                 $('#AddVendorForm').trigger("reset");
-                $('#add_provider_modal').modal('hide');
+                $('#AddVendorForm').modal('hide');
                 var scrollPos = $(".main-content").offset().top;
                 $(window).scrollTop(scrollPos);
                 setTimeout(function() {
