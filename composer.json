@@ -30,7 +30,7 @@
         "maatwebsite/excel": "^3.0.1",
         "mews/purifier": "^3.3",
         "mikehaertl/phpwkhtmltopdf": "^2.5",
-        "minishlink/web-push": "^9.0",
+        "minishlink/web-push": "^8.0",
         "nesbot/carbon": "^2.42",
         "php-ds/php-ds": "^1.3",
         "phpoffice/phpword": "^0.18.1",

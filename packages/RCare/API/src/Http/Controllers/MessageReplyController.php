@@ -28,6 +28,7 @@ use RCare\Patients\Models\PatientSurgery;
 use URL;
 use RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations;
 use RCare\Messaging\Services\PushNotificationService;
+use RCare\System\Http\Controllers\CommonFunctionController;
 
 class MessageReplyController extends Controller {
     protected $pushService;

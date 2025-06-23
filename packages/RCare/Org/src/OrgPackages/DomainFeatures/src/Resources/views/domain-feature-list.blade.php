@@ -170,6 +170,25 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-md-6 form-group mb-3"> 
+                            <label for="reminder_frequency">Reminder Frequency:</label>
+                            <select class="form-control" name="reminder_frequency" id="reminder_frequency">
+                                <option value="">-- Select Frequency --</option>
+                                <option value="60">Hourly</option>
+                                <option value="120">Every 2 hours</option>
+                                <option value="360">Every 6 hours</option>
+                                <option value="1440">Daily</option>
+                                <option value="10080">Weekly</option>
+                                <!-- Add more options as needed -->
+                            </select>
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                                <label for="server_name">Template Text</label>
+                                <textarea name="template_text" id="editor" class="form-control template_text" cols="120" rows="15"></textarea>
+                                <div id="editorError" class="invalid-feedback"></div>
+                        </div>
+                    </div>
                 </div>    
             </div>
             <div class="card-footer">

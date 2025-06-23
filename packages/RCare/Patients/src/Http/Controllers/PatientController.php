@@ -392,6 +392,10 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         return view('Patients::patient.patient-list'); 
     }
 
+    public function patientList(){
+        return view('Patients::patient.patient-list-quessonaire'); 
+    }
+
     // public function withoutLoginQuestionnaire(Request $request) {
     //     $patient_id   = sanitizeVariable($request->route('id'));
     //     $temp_id = sanitizeVariable($request->route('temp_id'));
@@ -546,7 +550,8 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         }
         if ($role != 2) {
 
-            $qry = "SELECT DISTINCT 
+
+            $qry = "SELECT DISTINCT
     p.id,
     p.pid,
     p.fname,
@@ -587,7 +592,10 @@ LEFT JOIN (
             ELSE 1                             -- then past surgeries
         END,
         ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
+<<<<<<< HEAD
+=======
 
+>>>>>>> 7340e867b7ca646192410c2bb433b1efa9658131
 ) AS ps1 ON ps1.patient_id = p.pid
 LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
 LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
@@ -719,6 +727,7 @@ WHERE p.status = 1
 
         // dd($qry); 
         $data = DB::select($qry);
+        // dd($data);
         return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) { 
@@ -736,7 +745,7 @@ WHERE p.status = 1
 
             })
             ->addColumn('add', function ($row) {
-                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'" 
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'/'.$row->id.'" 
                 data-original-title="Edit" class="surgeryPatient" id = "surgeryPatient" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
                 return $btn;
             })
@@ -751,8 +760,52 @@ WHERE p.status = 1
             ->make(true); 
     } 
 
-    
-    
+    public function fetchPatientsQuestionnaire(Request $request)
+    {    
+        $patient = sanitizeVariable($request->route('patient_id'));
+        $logged_in_id = session()->get('userid'); 
+        $role = session()->get('role');
+        //   dd($role);
+        if($role != 2){
+        }else{
+        }
+        
+        $qry = "SELECT 
+                    pq.patient_id,
+                    pq.submit_status,
+                    pn.fname,
+                    pn.lname,
+                    pn.email,
+                    pn.mob,
+                    ml.last_reminder,
+                    qt.content_title
+                FROM patients.patient_questionnaire pq 
+                LEFT JOIN patients.patient_new pn ON pn.pid = pq.patient_id
+                LEFT JOIN ren_core.questionnaire_templates qt ON qt.id = pq.template_id
+                LEFT JOIN (
+                    SELECT patient_id, MAX(message_date) AS last_reminder
+                    FROM ccm.message_log
+                    WHERE status = 'delivered'
+                    GROUP BY patient_id
+                ) ml ON ml.patient_id = pq.patient_id
+                WHERE pq.submit_status = 0";
+            // Add search filters conditionally
+            if ($patient != 'null') {
+                $qry .= " AND pq.patient_id = $patient";
+            }
+            
+
+            // Group by clause
+            // $qry .= " ORDER BY pq.patient_id DESC";
+        
+
+        // dd($qry); 
+        $data = DB::select($qry);
+        // dd($data);
+        return Datatables::of($data)
+            ->addIndexColumn()
+            ->make(true); 
+    }  
     
     public function getPopulatepatient(Request $request){    
         $patientId = sanitizeVariable($request->route('id'));
@@ -767,7 +820,7 @@ WHERE p.status = 1
         return $PatientSurgeryEditData;     
     } 
 
-    public function savePatientSurgeryData(PatientSurgeryAddRequest $request) {
+    public function savePatientSurgeryData(PatientSurgeryAddRequest $request) { 
         $surgery_ids = sanitizeVariable($request->surgery_id);
         $surgery_dates = sanitizeVariable($request->surgery_date);
         $patient_id = sanitizeVariable($request->patient_id);
@@ -775,7 +828,7 @@ WHERE p.status = 1
 
         DB::beginTransaction();
 
-        try { 
+        // try { 
             $duplicateSurgeries = [];
             $newlyAdded = false;
 
@@ -787,6 +840,7 @@ WHERE p.status = 1
                 $mob = $patient[0]->country_code.''.$patient[0]->mob;
                 sendTextMessage($mob, $enroll_tex, $patient_id, 8, 0); 
             }
+           
  
             foreach ($surgery_ids as $key => $surgery_id) {
                 CommonFunctionController::mandatoryModulesForLateEnrolledPatientsWithSurgery($patient_id,$surgery_id);
@@ -895,15 +949,15 @@ WHERE p.status = 1
                                 </div>'
                 ]);
             }
-        } catch (\Exception $ex) {
-            DB::rollBack();
-            return response()->json([
-                'html' => '<div class="alert alert-danger alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
-                                <button type="button" class="close" data-dismiss="alert">&times;</button>
-                                <strong>Something went wrong, please try again or contact the administrator!</strong>
-                        </div>'
-            ], 406);
-        }
+        // } catch (\Exception $ex) {
+        //     DB::rollBack();
+        //     return response()->json([
+        //         'html' => '<div class="alert alert-danger alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">
+        //                         <button type="button" class="close" data-dismiss="alert">&times;</button>
+        //                         <strong>Something went wrong, please try again or contact the administrator!</strong>
+        //                 </div>'
+        //     ], 406);
+        // }
     }
 
     public function getPatientSurgeryData(Request $request) {
@@ -920,7 +974,7 @@ WHERE p.status = 1
                 ->select('ps.id', 's.name', 'ps.surgery_date', 'ps.created_at', 'ps.updated_at')
                 ->orderby('ps.surgery_date', 'desc')
                 ->get();
-
+        
         return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {

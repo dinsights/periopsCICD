@@ -295,8 +295,6 @@
         return window.btoa(binary);
     }
 </script>
-    <audio id="notificationSound" src="{{ asset('assets/sounds/notification.mp3') }}" preload="auto"></audio>
-
 
     @yield('page-css')
     <style>
