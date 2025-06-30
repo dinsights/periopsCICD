@@ -546,7 +546,8 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                         $l_name = $patient[0]->providers['l_name'] ?? '';
                         $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
                     }
-                    return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token','medication','scheduler','questionnaireTemplates'));
+                    return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token',
+                    'medication','scheduler','questionnaireTemplates'));
             } else {
                 return redirect()->route('questionnaire_response');
             }
@@ -555,6 +556,57 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         }
     }
     
+     public function schdulerListingQuestionnaire(Request $request) { //dd($request->route());
+        $patient_id      = $request->route('id');
+        if (!empty($patient_id)) {
+                $patient_surgery = DB::table('patients.patient_surgery as ps')
+                    ->select(
+                        'ps.patient_id',
+                        'ps.surgery_id',
+                        'ps.surgery_date',
+                        // DB::raw('(ps.surgery_date::date - CURRENT_DATE) AS days_remaining'),
+                        's.scheduler_type',
+                        's.day_before_surgery',
+                        // 's.time_of_execution',
+                        's.comments',
+                        's.status as scheduler_status'
+                    )
+                    ->join('ren_core.scheduler as s', DB::raw('(ps.surgery_date::date - CURRENT_DATE)'), '=', 's.day_before_surgery')
+                    ->where('ps.patient_id', $patient_id)
+                    ->whereRaw('(ps.surgery_date::date - CURRENT_DATE) > 0') // Only future surgeries
+                    ->distinct()
+                    ->get();
+
+                    $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
+                    $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
+                    if (!empty($patient_surgery)){
+
+                        $questionnaireTemplates = DB::table('ren_core.questionnaire_templates as qt')
+                        ->join('patients.patient_questionnaire as pq', 'qt.id', '=', 'pq.template_id')
+                        ->where('qt.status', 1)
+                        ->selectRaw('DISTINCT ON (qt.module_id) qt.*,  pq.submit_status')
+                        ->orderBy('qt.module_id')
+                        ->orderBy('qt.id')
+                        ->get(); 
+
+                        // dd($questionnaireTemplates);
+                    }else{
+                        $scheduler = null;
+                        $questionnaireTemplates = null;
+                    }
+
+                    // dd($scheduler); 
+                    if (!empty($patient[0]->providers)) {
+                        $f_name = $patient[0]->providers['f_name'] ?? '';
+                        $l_name = $patient[0]->providers['l_name'] ?? '';
+                        $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
+                    }
+                    return view('Patients::components.schduler-listing', compact('patient', 'patient_surgery', 'providers_name','questionnaireTemplates'));
+            
+        } else {
+            return "Something went wrong, Please contact administrator..";
+        }
+    }
 
     public function fetchPatients(Request $request)
     {    

@@ -4,8 +4,8 @@
             <div class="form-row">
                 <div class="col-md-12">
                     <ul class="list-group">
-                       @foreach($scheduler as $index => $item)
-                            @php
+                       @foreach($patient_surgery as $index => $item)
+                            <!-- @php
                                 // Check if any template is pending for this scheduler item
                                 $hasPending = false;
                                 if(isset($questionnaireTemplates)) {
@@ -17,7 +17,7 @@
                                     }
                                 }
                                 $linkColor = $hasPending ? 'text-danger' : 'text-success'; // red for pending, green for complete
-                            @endphp
+                            @endphp -->
 
                             <li class="list-group-item">
                                 <!-- Toggle Button -->
@@ -31,7 +31,7 @@
                                 </a>
 
                                 <!-- Collapsible Content -->
-                                <div class="collapse mt-2" id="module-{{ $index }}">
+                                <!-- <div class="collapse mt-2" id="module-{{ $index }}">
                                     @if(isset($questionnaireTemplates) && count($questionnaireTemplates) > 0)
                                         <ul class="list-group ml-3">
                                             @foreach($questionnaireTemplates as $template)
@@ -46,7 +46,7 @@
                                     @else
                                         <p class="ml-3 text-muted">No questionnaire templates found.</p>
                                     @endif
-                                </div>
+                                </div> -->
                             </li>
                         @endforeach
 
