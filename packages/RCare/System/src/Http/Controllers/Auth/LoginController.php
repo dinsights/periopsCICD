@@ -35,6 +35,7 @@ use RCare\Org\OrgPackages\DomainFeatures\src\Models\DomainFeatures;
 use Illuminate\Support\Str; 
 use URL;
 //use Illuminate\Support\Facades\Auth;
+use PragmaRX\Google2FA\Google2FA;
 use RCare\System\Models\MfaTextingLog;
 use App\Mail\MailPHP;
 
@@ -130,7 +131,7 @@ class LoginController extends Controller
 
     //CODE BY ANAND========================
     public function otpVerify(Request $request)
-    {  
+    { 
         $chk_attempts = Users::where('id',$request->userid)->first();   
         $roleId = $chk_attempts->role;
         $role_details = RolesTypes::userRoleType($roleId);   
@@ -138,6 +139,11 @@ class LoginController extends Controller
         $timezone    =   !empty(sanitizeVariable($request->input('timezone')))? sanitizeVariable($request->input('timezone')) : config('app.timezone');
         $base_url_data = URL::to('/');
         $base_url = strtolower(URL::to('/'));  
+        $currentIp = $request->ip();
+        $userAgent = $request->header('User-Agent');
+        $fingerprintData = $request->input('device_fingerprint');
+        $deviceHash = sha1($currentIp . '|' . $userAgent . '|' . $fingerprintData);
+        // print_r($currentIp . '|' . $userAgent . '|' . $fingerprintData);die;
         if(sanitizeVariable($request->input('page_name')=='login')){
             $request->validate([
                 'code'=>'required', 
@@ -150,7 +156,7 @@ class LoginController extends Controller
             // dd($DomainFeatures);
             // print_r($chk_attempts->max_attempts .'='. $DomainFeatures->otp_max_attempts); 
             if($chk_attempts->max_attempts > $DomainFeatures->otp_max_attempts){//2
-                Users::where('id',sanitizeVariable($request->userid))->update(['temp_lock_time' => Carbon::now()]);  //'block_unblock_status' =>1,'blocked_via'=>'otp_attempt' 
+                Users::where('id',sanitizeVariable($request->userid))->update(['temp_lock_time' => Carbon::now(),'block_unblock_status' =>1,'blocked_via'=>'otp_attempt']); 
                 $block_time = $DomainFeatures->block_time;
                 return response(['sucsses'=>2,'message'=>"You are temporary lock. Please contact to admin OR Try after $block_time minutes."]);
             }else{ 
@@ -170,7 +176,8 @@ class LoginController extends Controller
                        'org_id'=>$chk_attempts->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
                         $userStatus = Auth::guard('renCore_user')->user()->status;
                         Users::where('id',sanitizeVariable($request->userid))->update(['max_attempts' =>0,'otp_date'=>Carbon::now()]);
-                        $this->setAfterLogInLog_renCore($request->userid,$chk_attempts->email);
+                        // print_r($request->userid.' =IP= '.$chk_attempts->email.' =email= '.$currentIp.' =currentIp= '.$userAgent.' =userAgent= '.$fingerprintData.' =fingerprintData= '.$deviceHash);                              
+                        $this->setAfterLogInLog_renCore($request->userid,$chk_attempts->email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                         return response(['sucsses'=>1,'message'=>'patients/patients']);
 
                 }else{
@@ -212,7 +219,7 @@ class LoginController extends Controller
                          // // dd($userStatus);
                         //  dd(Session::get('timezone'));
 
-                        $this->setAfterLogInLog_renCore($request->userid,$chk_attempts->email);
+                        $this->setAfterLogInLog_renCore($request->userid,$chk_attempts->email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                         // Email code
                         $data = array( 
                            'email' => $chk_attempts->email, 
@@ -642,14 +649,27 @@ class LoginController extends Controller
         $pwd_attempts = !empty($DomainFeatures) ? $DomainFeatures->password_attempts:'3';
         $user_level_sms = sanitizeVariable($request->input('otp_text'));
         $user_level_email = sanitizeVariable($request->input('otp_email'));
-            $eid_exists = Users::where('email',$email)->exists(); 
-            // dd($eid_exists); 
+        $eid_exists = Users::where('email',$email)->exists();  
+            $currentIp = $request->ip();
+            $userAgent = $request->header('User-Agent');
+            $fingerprintData = $request->input('device_fingerprint');
+            $deviceHash = sha1($currentIp . '|' . $userAgent . '|' . $fingerprintData);
+            // dd($deviceHash);
+            // print_r($currentIp . 'currentIp ============= userAgent'.$userAgent . '============'. $deviceHash);die;
             if($eid_exists == true){ 
                 $eid = Users::where('email',$email)->first();
                 $id = $eid['id'];
                 $chk_attempts = Users::where('id',$id)->first();
                 $userlockStatus = Users::where('email',$email)->where('id', $id )->first();
                 $today = carbon::now();//date("m-d-Y");
+                 // Check if device is trusted
+                //  print_r($deviceHash);
+                $knownDevice = RenUserLoginHistory::where('userid', $id)
+                        ->where('device_hash', $deviceHash)
+                        ->where('login_attempt_status', true)
+                        ->orderBy('created_at', 'desc')
+                        ->first();
+                // dd($knownDevice);
                 if($userlockStatus->otp_date=='' || $userlockStatus->otp_date==null|| $userlockStatus->otp_date=='null'){
                         $current_date='';
                     }else{
@@ -658,24 +678,19 @@ class LoginController extends Controller
                 ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
                 // dd(Auth::guard('renCore_user')->attempt($credentials,$remember));
                 if(Auth::guard('renCore_user')->attempt($credentials,$remember)==true){
-                    if($DomainFeatures!=null){
-                        // dd('saaa');  
+                    if($DomainFeatures!=null){// dd('saaa');  
                         $domainFeatures_status = DomainFeatures::where('features','2FA')
                         ->whereRaw('LOWER(url) like ?', [$base_url])
-                        //DomainFeatures::where('features','2FA')->where('url',$base_url)
                         ->where('status',1)->first();
-                        // dd($domainFeatures_status);
                         if(isset($domainFeatures_status)){ //dd("saa-if");
                             if($userlockStatus->status==0){
-                                $this->setLogInLog_renCore($id,$email);
-                                //  echo "userlockStatus 0 string1";
+                                $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                 $response['success']='n';
                                 $response['url']=''; 
                                 $response['error']='You are temparary deactivated. Please contact to admin.';
                             }
                             if($userlockStatus->block_unblock_status==1){ // block by otp
-                                $this->setLogInLog_renCore($id,$email);
-                                // echo "userlockStatus 1 string1";
+                                $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                 $response['success']='n'; 
                                 $response['url']=''; 
                                 $response['error']='You are temparary block. Please contact to admin.';
@@ -683,7 +698,7 @@ class LoginController extends Controller
                             else if($userlockStatus->status==2){ //to chk user block or not
                                 // echo "userlockStatus 2 string2";
                                 $userlockStatus = Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
-                                $this->setLogInLog_renCore($id,$email);
+                                $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                 $response['success']='n';
                                 $response['url']='';
                                 $response['error']='You are deactivated user. Please contact to admin.';
@@ -697,39 +712,22 @@ class LoginController extends Controller
                                 $h2=strtotime(Carbon::now());
                                 $h=$h2-$h1; 
                                 $m=$h/60;
-                                // $remaining_time= round(3-$m, 2);
-
                                 $block_time = $DomainFeatures->block_time;
-                                $remaining_time= round($block_time-$m, 2);
-
-                                $this->setLogInLog_renCore($id,$email);
+                                $remaining_time= round($block_time-$m, 2); 
+                                $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                 if($m>$remaining_time){  
                                 Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0,'blocked_via'=>'']);
-                                // if($userExist!=true){
-                                //     dd('adasdasdsa'); 
-                                //     Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-                                //     $response['error']='Incorrect Username and Password';
-                                // }  
-                                // echo "in elseif-if condition remaining_time";
                                 }else{
                                     // echo "in elseif-else condition remaining_time";
                                     $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
                                 }
-                            // }
-                            // else if($userlockStatus->max_attempts > $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-                            //     echo "string4".$userlockStatus->max_attempts .'==='. $DomainFeatures->password_attempts;
-                            //     Users::where('email',$email)->where('id',$id )->update(['max_attempts' =>0,'temp_lock_time' => Carbon::now()]);
-                            //     $this->setLogInLog_renCore($id,$email);
-                            //     $response['error']="Too many login attempts. Please try again after 3 minutes.";
                             }else if(($current_date=='')&& $pwd_attempts > $userlockStatus->max_attempts 
                             && ($userlockStatus->block_unblock_status==0 ||$userlockStatus->block_unblock_status=='') 
-                            && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){
-                                //otp date is empty....
-                                // echo "in elseif condition otp date is empty";
-                                $this->setLogInLog_renCore($id,$email);
-                                        // $this->clearLoginAttempts($request);
+                            && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){//otp date is empty....
+                            // echo "in elseif condition otp date is empty";
                                     Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
                                     // $generateOtp= $this->generateCode($id);
+                                    $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                     $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
                                     // dd($generateOtp);
                                         if($generateOtp[0]['sucsses']=='n'){
@@ -753,30 +751,53 @@ class LoginController extends Controller
                                 // dd('haaa88888');
                                 // echo "in elseif-if condition once login between 24 hrs not required pwd";
                                 $roleId = Auth::guard('renCore_user')->user()->role;
-                                $role_details = RolesTypes::userRoleType($roleId);   
+                                $role_details = RolesTypes::userRoleType($roleId);    
                                 $role_type = $role_details[0]->role_type;
                                     session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
                                     'user_type'=>$role,'org_id'=>Auth::guard('renCore_user')->user()->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type]);
                                     $userStatus = Auth::guard('renCore_user')->user()->status;
                                     $id=Auth::guard('renCore_user')->user()->id;
                                     if($userStatus=='1'){
+                                        if($knownDevice!=null){ //device & IP address checking
+                                            // dd('if knownDevice');
+                                            $this->setAfterLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
+                                            // $this->clearLoginAttempts($request);
+                                            $response['success']='y';
+                                            $response['id']= $id;////for unlock button
+                                            $response['url'] = 'patients/patients';
+                                            $response['error']='';
+                                        }
+                                        else{
+                                            // dd('else knownDevice');
+                                            // print_r($id.' =IP= '.$email.' =email= '.$currentIp.' =currentIp= '.$userAgent.' =userAgent= '.$fingerprintData.' =fingerprintData= '.$deviceHash);
+                                            $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
+                                            $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
+                                        // dd($generateOtp);
+                                            if($generateOtp[0]['sucsses']=='n'){
+                                                // echo "string5.2";
+                                                $response['error']=$generateOtp[0]['msg'];
+                                            }else{ 
+                                                // echo "string5.3";
+                                                $response['success']='y'; 
+                                                $response['url'] = 'login-otp';
+                                                $response['mob'] = $generateOtp[0]['mob'];
+                                                $response['userid_otp'] = $generateOtp[0]['userid_otp'];
+                                                $response['timezone'] = $timezone;
+                                                $response['role'] = $role;
+                                                $response['error']='';
+                                                $response['message_id']=$generateOtp[0]['message_id']; 
+                                            }
+                                        }
                                         // echo "in elseif-if condition once login between 24 hrs not required pwd seser status 1";
-                                        $this->setAfterLogInLog_renCore($id,$email);
-                                        // $this->clearLoginAttempts($request);
-                                        
-                                        $response['success']='y';
-                                        $response['id']= $id;////for unlock button
-                                        $response['url'] = 'patients/patients';
-                                        $response['error']='';
                                         // return redirect()->route("org_users_list");
                                     }else{
                                         // echo "in elseif-else condition once login between 24 hrs ";
                                         ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-                                        $this->setLogInLog_renCore($id,$email); 
+                                        $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash); 
                                         if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
                                         // echo "string".$userlockStatus->max_attempts.'=='.$DomainFeatures->password_attempts;
-                                        $this->setLogInLog_renCore($id,$email);
-                                        Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
+                                        $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
+                                        Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now(),'block_unblock_status' =>1,'blocked_via'=>'pwd_attempt']);
                                         $h1=strtotime($userlockStatus->temp_lock_time);
                                         $h2=strtotime(Carbon::now());
                                         $h=$h2-$h1; 
@@ -794,8 +815,8 @@ class LoginController extends Controller
                                 $userStatus = Auth::guard('renCore_user')->user()->status;
                                 $id=Auth::guard('renCore_user')->user()->id;
                                     if($userStatus=='1'){
-                                        $this->setLogInLog_renCore($id,$email);
-                                        // $this->clearLoginAttempts($request);
+                                    $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
+                                    // $this->clearLoginAttempts($request);
                                     Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>0]);
                                     // $generateOtp= $this->generateCode($id);
                                     $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
@@ -817,13 +838,14 @@ class LoginController extends Controller
                                     }else{
                                         ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
                                         Users::where('email',$email)->where('id', $id )->update(['max_attempts' =>$count_attempts]);
-                                        $this->setLogInLog_renCore($id,$email); 
-                                        if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
+                                        $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash); 
+                                        if($userlockStatus->max_attempts >= $DomainFeatures->password_attempts && 
+                                        ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
                                         // echo "ssss".$userlockStatus->max_attempts.'='.$DomainFeatures->password_attempts;
-                                            Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
+                                            Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now(),'block_unblock_status' =>1,'blocked_via'=>'pwd_attempt']);
                                             $h1=strtotime($userlockStatus->temp_lock_time);
                                             $h2=strtotime(Carbon::now());
-                                            $h=$h2-$h1; 
+                                            $h=$h2-$h1;  
                                             $m=$h/60;
                                             $block_time = $DomainFeatures->block_time;
                                             $remaining_time= round($block_time-$m, 2);
@@ -850,16 +872,16 @@ class LoginController extends Controller
                                 if($userStatus=='1'){
                                     // echo "in without 2fa if";
                                     // dd('in userstatus');
-                                    $this->setAfterLogInLog_renCore($id,$email);
+                                    $this->setAfterLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                     // $this->clearLoginAttempts($request);
                                         $response['success']='y';
                                         $response['id']= $id;//for unlock button
-                                        $response['url'] = 'patients/worklist';
+                                        $response['url'] = 'patients/patients';
                                         $response['error']='';
                                 }else{
                                     // echo "in without 2fa else";
                                     // dd('ELSE-else');
-                                    $this->setLogInLog_renCore($id,$email);
+                                    $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                     Auth::logout();
                                     $response['success']='n';
                                     $response['url']='';
@@ -869,7 +891,7 @@ class LoginController extends Controller
                     }else{ 
                         //dd("adf");
                         // echo "in adf";
-                        $this->setLogInLog_renCore($id,$email);
+                        $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                         Auth::logout();
                         $response['success']='n';
                         $response['url']='';
@@ -883,14 +905,14 @@ class LoginController extends Controller
                 }else{
                     // echo "in else adf";
                     ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-                        $this->setLogInLog_renCore($id,$email);
-                        $this->setLogInLog($id,$email);
+                        $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
+                        // $this->setLogInLog($id,$email); 
                         // $this->incrementLoginAttempts($request);
                         if($userlockStatus->max_attempts >= $pwd_attempts && ($userlockStatus->temp_lock_time=="" && $userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00') ){ 
-                            Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now()]);
+                            Users::where('email',$email)->where('id',$id )->update(['temp_lock_time' => Carbon::now(),'block_unblock_status' =>1,'blocked_via'=>'pwd_attempt']);
                             $h1=strtotime($userlockStatus->temp_lock_time);
                             $h2=strtotime(Carbon::now());
-                            $h=$h2-$h1; 
+                            $h=$h2-$h1;  
                             $m=$h/60;
                             $block_time = $DomainFeatures->block_time;
                             // dd($block_time);
@@ -909,8 +931,8 @@ class LoginController extends Controller
                             $block_time = $DomainFeatures->block_time;
                             $remaining_time= round($block_time-$m, 2);
 
-                            if($m>$remaining_time){
-                             Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0]);
+                            if($m>$remaining_time){ 
+                             Users::where('email',$email)->where('id', $id )->update(['temp_lock_time' => null,'max_attempts' =>0,'block_unblock_status' =>0,'blocked_via'=>'']);
                             }else{
                               $response['error']="Too many login attempts. Please try again in $remaining_time minutes.";
                               $response['remaining_time'] = $remaining_time;
@@ -1007,28 +1029,35 @@ class LoginController extends Controller
 
    
 
-    public function setLogInLog_renCore($id,$email){
+    public function setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash){
     RenUserLoginHistory::create(
         [
         'userid' => $id,
         'user_email' =>$email,
         'login_time'=>Carbon::now(),
-        'ip_address'=>request()->getClientIp(),
+        // 'ip_address'=>request()->getClientIp(),
         // 'mac_address'=>'',
+        'ip_address' =>$currentIp,
+        'user_agent' =>$userAgent,
+        'device_hash' =>$deviceHash, 
+        'fingerprint' =>$fingerprintData,
         'login_attempt_status'=>0,
         ]);  
     }
 
-    public function setAfterLogInLog_renCore($id,$email){
+    public function setAfterLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash){
         RenUserLoginHistory::create(
             [
-            //'userid' => Auth::guard('renCore_user')->user()->id,
-    //'user_email' =>Auth::guard('rcare_user')->user()->email,
+ 
             'userid' => $id,
             'user_email' =>$email,
             'login_time'=>Carbon::now(), 
-            'ip_address'=>request()->getClientIp(),  
+            // 'ip_address'=>request()->getClientIp(),  
             // 'mac_address'=>'',
+            'ip_address' =>$currentIp,
+            'user_agent' =>$userAgent,
+            'device_hash' =>$deviceHash,   
+            'fingerprint'=>$fingerprintData, 
             'login_attempt_status'=>1, 
             ]);
         }

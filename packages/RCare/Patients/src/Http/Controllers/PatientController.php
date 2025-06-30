@@ -70,7 +70,11 @@ class PatientController extends Controller
             'componentId' => $submodule_id,
         ]);
     }
-
+    public function fetchingvendorpatient(Request $request){
+        $patient_id   = sanitizeVariable($request->route('id'));
+        $patient = Patients::where('pid',$patient_id)->get(); 
+        return view('Patients::patient.vendor-patient-details', compact('patient'));
+    }
     public function fetching(Request $request){
         $patient_id   = sanitizeVariable($request->route('id'));
         $patient = Patients::with('practices','providers1')->where('pid',$patient_id)->get(); 
@@ -724,6 +728,7 @@ WHERE p.status = 1
             ->addColumn('action', function ($row) { 
                 $btn = '<a href="patientdetails/'.$row->pid.'" title="Start">
                      <i class="text-20 i-Next1" style="color: #2cb8ea;"></i></a>';
+                     
                 $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->pid.'" class="editPatient" title="Edit Patient">
                             <i class="text-20 i-Pen-4" style="color: #2cb8ea;"></i>
                         </a>';
@@ -747,7 +752,12 @@ WHERE p.status = 1
                 return $btn;
             })
             
-            ->rawColumns(['action', 'add','questions']) 
+            ->addColumn('vendor', function ($row) {
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
+                data-original-title="Select Vendor" class="selectVendor" id = "selectVendor" title="Vendor"><i class="btn btn-success btn-sm">Vendor</i></a>';  
+                return $btn;
+            })
+            ->rawColumns(['action', 'add','questions','vendor']) 
             ->make(true); 
     } 
 

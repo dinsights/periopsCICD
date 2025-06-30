@@ -38,6 +38,8 @@
                                     <span id= "success"></span>.
                                 </p>       
                                     @csrf 
+                                    <input type="hidden" id="device_fingerprint" name="device_fingerprint">
+
                                     <div class="form-group row">
                                         <label for="email" class="col-md-4 col-form-label text-md-right">{{ __('E-Mail Address') }}</label>
 
@@ -127,7 +129,7 @@
         <!---2FA otp screen--->
         <div  class="container" id="hd_otp" style="display: none">
             <div class="row justify-content-center">
-                <div class="col-md-8">
+                <div class="col-md-8"> 
                     <div class="card">
                         <div class="card-header"> <!--<img src="{{asset('assets/images/logo.png')}}" alt="">--> <b>Multifactor authentication<b/></div>
                             <!-- <form method="POST" action="{{ route('2fapost') }}"> -->
@@ -137,11 +139,11 @@
                             <p class="alert alert-danger" id="otp_danger" style= "display:none"; ></p>
                             <p class="alert alert-success" id="otp_success" style= "display:none"; ></p> 
                             <!-- <span id= "otp_success"></span> -->
+                             <input type="hidden" id="device_fingerprint1" name="device_fingerprint">
                                 <p class="text-center">We have sent authentication code to you on  : <b id="otp_num"></b> from PeriOp Ortho system </p>
                                 <div class="form-group row">
                                     <label for="code" class="col-md-4 col-form-label text-md-right">Security Code : </label>
                                     <div class="col-md-6">
-
                                         <input type="text" id="code" name="code" minlength="1" class="form-control"> 
                                         <!-- " onkeypress="return isNumber(event)"  required>  -->
                                         <!-- autocomplete="code" autofocus -->
@@ -231,6 +233,27 @@
 <script src="{{asset('assets/js/script.js')}}"></script>
 <script src="{{asset('assets/js/jquery.validate.min.js')}}"></script> 
 <script src="{{asset('assets/js/moment.min.js')}}"></script> 
+<!-- {{-- Fingerprint Script --}} -->
+<script>
+    async function generateDeviceFingerprint() {
+        const fingerprint = {
+            screen_resolution: window.screen.width + "x" + window.screen.height,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            language: navigator.language,
+            platform: navigator.platform,
+            userAgent: navigator.userAgent,
+            hardwareConcurrency: navigator.hardwareConcurrency || 0,
+            deviceMemory: navigator.deviceMemory || 0,
+            touchSupport: 'ontouchstart' in window,
+        };
+
+        // Store in hidden input
+        document.getElementById('device_fingerprint').value = JSON.stringify(fingerprint);
+        document.getElementById('device_fingerprint1').value = JSON.stringify(fingerprint);
+    }
+
+    window.onload = generateDeviceFingerprint;
+</script>
     <script type="text/javascript">
          $("#password").keypress(function (event) {
             if (event.keyCode === 13) {
@@ -306,9 +329,6 @@
         var timezone = moment.tz.guess();
         // alert(timezone);
 		$('.timezone').val(timezone);
-
-
-
 
             if (window.matchMedia("(max-width: 767px)").matches){
              // window.location.href = "/login-access-denied";// The viewport is less than 768 pixels wide ->mobile
@@ -500,76 +520,7 @@ $(function () {
 });
 
 
-    // $("#otp_code_btn").click(function(event){
-    //     var options_checked = $('#mfa_status:checked').val(); 
-    //     // alert(options_checked);
-    //     if(options_checked!=undefined){
-    //         $('#mfa-valid').hide();
-    //         if($("form[name='login_form']").valid()){
-    //         var base_url = "<?php echo url('').'/'; ?>"; 
-    //         $('#code').val('');
-    //             $.ajax({
-    //             type: "POST",
-    //             url: "/login-with-otp",
-    //             dataType:"json",
-    //             data: $('#login_form').serialize(),
-    //             success: function(response) {
-    //                 success = response.data[0].success;
-    //                 url = response.data[0].url;
-    //                 error = response.data[0].error;
-    //                 if(success=='y'){
-    //                     var otp_verify=response.data[0].userid_otp;
-    //                     var role=response.data[0].role;
-    //                    if(url=="login-otp"){
-    //                         var mob=response.data[0].mob;
-    //                         var myArray = mob.split("/");
-    //                         var s1= myArray[1].substr(0, myArray[1].indexOf('@'));
-    //                         if(myArray[0]!=''){
-    //                             var mob_res = myArray[0].substring(0,7)+"****"+Number(String(myArray[0]).slice(-2));              
-    //                         }else{
-    //                             mob_res='';
-    //                         }
-    //                         if(myArray[1]!=''){
-    //                             var email_res = s1.substring(0, 2)+"****"+String(myArray[1]).slice(10);
-    //                         }else{
-    //                             email_res='';
-    //                         }
-    //                         var res_send = mob_res +' '+email_res;
-    //                         $('#hd_otp').show();
-    //                         $('#hd_login').hide();
-    //                         $('#number').val(mob);
-    //                         $('#userid').val(otp_verify);
-    //                         $('#timezone').val(timezone);
-    //                         $('#role').val(role);
-    //                         $('#otp_num').html(res_send); 
-    //                    }else{
-    //                         $('#hd_otp').hide();
-    //                         $('#hd_login').show();
-    //                         window.location.href=base_url+''+url;
-    //                    }
-                       
-    //                 }
-    //                 else{
-    //                     // alert('eroror');
-    //                         $("#danger").show(0).delay(3000).hide(0);
-    //                         $("#success").html(error);
-    //                 }
-    //             },
-    //             error: function (request, status, error) {
-    //                 if(request.responseJSON.errors !== undefined) {
-    //                     if(request.responseJSON.errors.email) {
-    //                         $("#danger").html(request.responseJSON.errors.email);
-    //                         $("#danger").show(0).delay(150000).hide(0);
-    //                     }
-    //                 }
-    //             }
-    //             });
-    //         }
-    //     }else{
-    //         $('#mfa-valid').show();          
-    //     }
-    // });
-
+    
     $("#login_btn").click(function(event){
       event.preventDefault();
       if($("form[name='login_form']").valid()){

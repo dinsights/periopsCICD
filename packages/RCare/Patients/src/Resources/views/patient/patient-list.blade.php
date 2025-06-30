@@ -97,6 +97,7 @@
             <th>Enrollment Consent</th>
             <th>Text Consent</th>
             <th>Send Questionnaire</th>
+            <th>Vendor</th>
             <th>Action</th> 
             </tr>
             </thead>
@@ -456,6 +457,48 @@
     </div>
 </div>
 
+<!-- select Vendor -->
+<div id="select_vendor_modal" class="modal fade" role="dialog" style="display:none">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title" id="modelHeading1">Vendor</h4>
+            <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form method="POST" name="" id="">
+            {{ csrf_field() }} 
+            <div id ="error-msg"></div>
+            <input type="hidden" name="selectVendorPatient_id" id="selectVendorPatient_id">
+            <div class="row">
+                <div class="form-group">
+                    <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="select_vendor_patient_name"></span></div>
+                </div>
+            </div>
+            <div class="form-group"> 
+                <div class="row">
+                    <div class="col-md-12  form-group mb-3 pl-3">            
+                    <label for="name">Vendor Type</label><span class='error'>*</span>
+                        <select id="service_name" name="service_name" class="form-select custom-select show-tick">
+                            <option value="">Select Service</option>
+                            <option value="1">Home health</option>
+                            <option value="2">Physical therapy</option>
+                            <option value="3">DME</option>
+                        </select>
+                    </div> 
+                </div>
+            </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" onClick="selectVendor()" class="btn  btn-primary m-1">Send</button>
+            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        </div>
+        </div>
+
+    </div>
+</div>
     
     
     @section('page-js')
@@ -840,6 +883,7 @@
                     return ''; 
                 } 
             }, 
+            {data: 'vendor', name: 'vendor', orderable: false, searchable: false},
             // {data: 'questions', name: 'questions', orderable: false, searchable: false},
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ]
@@ -986,6 +1030,21 @@
               
             });
             
+
+            
+            $('body').on('click', '.selectVendor', function () {
+                var id = $(this).data('id');
+                $('#select_vendor_modal').modal('show');
+                var change_date_format = id.split('/');
+                // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
+                var pid = change_date_format[0];
+                $("#selectVendorPatient_id").val(pid);
+                $("#select_vendor_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
+                $("input").removeClass("is-invalid");
+                $("select").removeClass("is-invalid");
+                $('.invalid-feedback').html(''); 
+              
+            });
             // var onSurgerySaveData = function (formObj, fields, response) {
             //     var form_name = 'surgeriesPatientForm'; // fields.values.form_name;
             //     if (response.status == 200) {
