@@ -75,16 +75,16 @@ Route::middleware("web")->group(function () {
         Route::get('/get_module_id', function () {
             $url = $_SERVER['HTTP_REFERER'];
             // Check if the response is cached
-            $cacheKey = 'module_id_' . md5($url);
-            if (Cache::has($cacheKey)) {
-                return Cache::get($cacheKey);
-            }
+    $cacheKey = 'module_id_' . md5($url);
+    if (Cache::has($cacheKey)) {
+        return Cache::get($cacheKey);
+    }
             $moduleID = getPageModuleNameWithUrl($url); // Assuming getPageModuleName() is accessible here
            
               // Cache the response for 1 hour (you can adjust the expiration time as needed)
-            Cache::put($cacheKey, ['moduleID' => $moduleID], now()->addHours(36));
+    Cache::put($cacheKey, ['moduleID' => $moduleID], now()->addHours(36));
 
-            return response()->json(['moduleID' => $moduleID]);
+    return response()->json(['moduleID' => $moduleID]);
         });
 
         Route::get('/get_stage_id/{module_id}/{component_id}/{stage_name}', function ($module_id, $component_id, $stage_name) {
@@ -156,12 +156,5 @@ Route::middleware("web")->group(function () {
 
 
         });
-
-        Route::prefix('reminders')->group(function () {
-            Route::get('settings', [ReminderController::class, 'getReminderSettings']);
-            Route::put('settings', [ReminderController::class, 'updateReminderSettings']);
-            Route::get('logs', [ReminderController::class, 'getReminderLogs']);
-            Route::get('stats', [ReminderController::class, 'getReminderStats']);
-        }); 
     });
 });

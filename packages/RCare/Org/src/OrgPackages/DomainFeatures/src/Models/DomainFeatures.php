@@ -40,9 +40,7 @@ class DomainFeatures extends Model
         'logo',
         'rpm_messages',
         'business_start_time',
-        'business_end_time',
-        'reminder_frequency',
-        'template_text',
+        'business_end_time'
     ];
     
     public function users()

@@ -1215,11 +1215,6 @@
             $token = $sms_detail->password;
             $phone = $sms_detail->phone;
             $client = new Client($sid, $token);
-            // $phone = $sms_detail->phone;
-            // $sid   = "ACe170983ee6606430b241a4b93b32dedd";
-            // $token = "1fb4dac41880b6c667a5c9fb8cb5f0e4";
-            // $phone = '+18442891685';
-            // $client = new Client($sid, $token);
             $record =  RCare\Messaging\Models\MessageLog::where('status_update', 0)->orWhere('status', 'sent')->get();
             foreach ($record as $msaagelog) {
                 //print_r($msaagelog['message_id']);
@@ -1238,10 +1233,10 @@
     //print($record->status);
     echo "<br>";*/
 
-            }
+            // }
 
-       }
-    // }
+        }
+    }
 
     function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $urlToken=null)
     {
