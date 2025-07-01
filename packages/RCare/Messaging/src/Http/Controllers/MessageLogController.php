@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RCare\TaskManagement\Models\UserPatients;
+use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Messaging\Models\MessageLog;
 use RCare\Ccm\Models\CallWrap;
 use RCare\Org\OrgPackages\Modules\src\Models\Module;
