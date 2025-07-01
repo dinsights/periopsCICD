@@ -24,6 +24,8 @@ use RCare\Patients\Models\PatientQuestionnaire;
 use RCare\Patients\Http\Requests\PatientAddRequest;
 use RCare\Patients\Http\Requests\PatientSurgeryAddRequest;
 use RCare\Patients\Http\Requests\PatientUpdateRequest;
+use RCare\Messaging\Models\MessageLog;
+use RCare\Messaging\Models\MessageFileLog;
 use Session;
 use Hash;
 use Validator, Redirect, Response;
@@ -740,6 +742,11 @@ WHERE p.status = 1
                 data-original-title="Edit" class="surgeryPatient" id = "surgeryPatient" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
                 return $btn;
             })
+            ->addColumn('addfile', function ($row) {
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'" 
+                data-original-title="Edit" class="uploadfile" id = "uploadfile" title="Edit"> <i class="btn btn-success btn-sm">Send</i></a>';  
+                return $btn;
+            })
             ->addColumn('questions', function ($row) {
                 // $btn = '<a href="javascript:void(0)" onClick="sentQuestions('.$row->pid.')" data-toggle="tooltip"  data-id="'.$row->pid.'"
                 $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
@@ -747,7 +754,7 @@ WHERE p.status = 1
                 return $btn;
             })
             
-            ->rawColumns(['action', 'add','questions']) 
+            ->rawColumns(['action', 'add','addfile','questions']) 
             ->make(true); 
     } 
 
@@ -766,6 +773,58 @@ WHERE p.status = 1
         // dd($PatientSurgeryEditData); 
         return $PatientSurgeryEditData;     
     } 
+
+    public function uploadFile(Request $request) { 
+        $request->validate([
+            'upload_file.*' => 'required|mimes:pdf,docx,png,jpg|max:5120',  // Max 5MB per file
+            'message_text' => 'required|string|max:5000',
+            'upload_patient_id' => 'required|integer'
+        ]);
+
+        $patientId  = sanitizeVariable($request->upload_patient_id); 
+        $patient_details = Patients::where('pid',$patientId)->where('status',1)->get(); 
+        $message = sanitizeVariable($request->message_text);
+
+        if($patient_details[0]->text_consent != 1){
+            return response(['Message' =>'Patient has not given consent to send text message']);
+        } else if($patient_details[0]->enrollment_consent != 1){
+            return response(['Message' =>'Patient has not given consent to Enrollment']);
+        }
+
+        $patient_name =$patient_details[0]->fname.' '.$patient_details[0]->lname.' '.$patient_details[0]->suffix;
+        $mob = $patient_details[0]->mob;
+        $country_code = $patient_details[0]->country_code;
+
+        $uploadedFiles = [];
+        if ($request->hasFile('upload_file')) {
+            foreach ($request->file('upload_file') as $file) {
+                $destinationPath = public_path('patient-messages-file');
+                $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $file->move($destinationPath, $fileName);
+                $uploadedFiles[] = $fileName;
+            }
+        }
+        
+        if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
+            return response(['Message' =>"Please ask administrator to add the contact number with country code for Question Link."]);
+        }else{
+            $receiverNumber = $country_code.''.$mob;
+            //  $text_message = "Hello ".$patient_name.", please complete the following form to share important medical information with us. This will help us better customize and enhance our services for you.\n\n" .$url;
+             //"Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
+             
+            $text_message = $message;  // Only user message first
+
+            if (!empty($uploadedFiles)) {
+                $fileLinksText = implode("\n", $uploadedFiles);
+                $text_message .= "\n\nUploaded Files:\n" . $fileLinksText;
+            }
+
+            
+            $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
+            return response(['Message' =>$msg]);
+        }
+    }
+
 
     public function savePatientSurgeryData(PatientSurgeryAddRequest $request) {
         $surgery_ids = sanitizeVariable($request->surgery_id);

@@ -58,6 +58,9 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/patient-delete-surgery/{id}/patientSurgerydelete', 'RCare\Patients\Http\Controllers\PatientController@changeStatusPatientSurgeryData')->name("delete.patient.surgeryData");
         Route::get('/patient-edit-surgery/{id}/patientSurgeryedit', 'RCare\Patients\Http\Controllers\PatientController@getPopulatepatientSurgeryData')->name('edit.patient.surgeryData');
 		
+        
+        Route::post('/patient-upload-file', 'RCare\Patients\Http\Controllers\PatientController@uploadFile')->name("patient.message.uploadFile");
+
 		Route::get('/schedulerfunction', 'RCare\Patients\Http\Controllers\PatientController@schedulerfunction')->name('schedulerfunction');
        
         

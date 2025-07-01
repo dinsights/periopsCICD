@@ -23,6 +23,7 @@ use RCare\Ccm\Models\EmrMonthlySummary;
 use RCare\Ccm\Models\CallWrap;
 use Illuminate\Support\Facades\Log;
 use RCare\Messaging\Models\MessageLog;
+use RCare\Messaging\Models\MessageFileLog;
 use RCare\Org\OrgPackages\Roles\src\Models\Roles;
 use RCare\System\Models\MfaTextingLog;
 use RCare\Org\OrgPackages\DomainFeatures\src\Models\DomainFeatures;
@@ -306,7 +307,7 @@ class CommonFunctionController extends Controller
     //     $insert = MessageLog::create($data);
     // }
 
-    public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text)
+    public static function recordMessagesbck($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text)
     {
         $data = array(
             "message_id" => sanitizeVariable($sid),
@@ -323,6 +324,52 @@ class CommonFunctionController extends Controller
         );
         $insert = MessageLog::create($data);
     }
+
+    public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text)
+    {
+        if (strpos($text, 'Uploaded Files:') !== false) {
+            $textParts = explode('Uploaded Files:', $text);
+            $pureTextMessage = $textParts[0];  // Keep original spaces, don't use trim if not needed
+        } else {
+            $pureTextMessage = $text;
+        }
+
+        $data = array(
+            "message_id" => sanitizeVariable($sid),
+            "patient_id" => sanitizeVariable($patient_id),
+            "module_id" => sanitizeVariable($module_id),
+            "stage_id" => sanitizeVariable($stage_id),
+            "from_phone" => sanitizeVariable($from),
+            "to_phone" => sanitizeVariable($to),
+            "status" => sanitizeVariable($status),
+            "message_date" => Carbon::now(),
+            "message" => $pureTextMessage,
+            "created_by"  => session()->get('userid'),
+            "updated_by" => session()->get('userid')
+        );
+
+        $insert = MessageLog::create($data);
+
+        // Handle uploaded files part
+        if (isset($textParts[1])) {
+            $fileSection = trim($textParts[1]);
+
+            // Split by new line to get each file
+            $files = array_filter(explode("\n", $fileSection));  // Remove empty lines
+
+            foreach ($files as $file) {
+                $file = trim($file);
+                if (!empty($file)) {
+                    MessageFileLog::create([
+                        'message_log_id' => $insert->id,
+                        'file_name' => $file,
+                        'created_by' => session()->get('userid'),
+                    ]);
+                }
+            }
+        }
+    }
+
 
     public static function resendMessages($old_sid, $sid, $status)
     {

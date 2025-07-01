@@ -1239,7 +1239,7 @@
     }
 
     function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $urlToken=null)
-    {
+    { 
         $sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
         if (isset($sms->configurations)) {
             $sms_detail = json_decode($sms->configurations);
@@ -1251,6 +1251,13 @@
             //$token = $sms_detail->password;
             $client = new Client($sid, $token);
 
+            if (strpos($text, 'Uploaded Files:') !== false) {
+                $textParts = explode('Uploaded Files:', $text);
+                $pureTextMessage = trim($textParts[0]);  // Only pure text part
+            } else {
+                $pureTextMessage = $text;  // Full original text (no files section)
+            }
+
             // Use the client to do fun stuff like send text messages!
             try {
                 $message = $client->messages->create(
@@ -1260,7 +1267,7 @@
                         // A Twilio phone number you purchased at twilio.com/console
                         'from' => $phone,
                         // the body of the text message you'd like to send
-                        'body' => $text
+                        'body' => $pureTextMessage
                         //"statusCallback" => "https://demo.twilio.com/welcome/sms/reply"
                     ]
                 );
