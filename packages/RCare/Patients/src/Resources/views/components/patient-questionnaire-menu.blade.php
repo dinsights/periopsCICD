@@ -1,58 +1,40 @@
 <div class="col-lg-12 mb-3 mt-3">
     <div class="card grey-bg">
         <div class="card-body">
-            <div class="form-row">
-                <div class="col-md-12">
-                    <ul class="list-group">
-                       @foreach($patient_surgery as $index => $item)
-                            <!-- @php
-                                // Check if any template is pending for this scheduler item
-                                $hasPending = false;
-                                if(isset($questionnaireTemplates)) {
-                                    foreach($questionnaireTemplates as $template) {
-                                        if($template->submit_status == 0) {
-                                            $hasPending = true;
-                                            break;
-                                        }
-                                    }
-                                }
-                                $linkColor = $hasPending ? 'text-danger' : 'text-success'; // red for pending, green for complete
-                            @endphp -->
+            <h5 class="mb-3">Days Before Surgery</h5>
+            <ul class="list-group">
+                @forelse($patientSurgery_distinctDays as $day)
+                    @php
+                        $matchedSchedules = $surgery_rec->where('day_before_surgery', $day->day_before_surgery);
+                    @endphp
 
-                            <li class="list-group-item">
-                                <!-- Toggle Button -->
-                                <a data-toggle="collapse" href="#module-{{ $index }}"
-                                role="button"
-                                aria-expanded="false"
-                                aria-controls="module-{{ $index }}"
-                                class="{{ $linkColor }}">
-                                    {{ $item->day_before_surgery }} Days -
-                                    {{ $item->scheduler_type == 0 ? 'Pre Surgery' : 'Post Surgery' }}
-                                </a>
+                    <li class="list-group-item">
+                        <strong>{{ $day->day_before_surgery }} Day{{ $day->day_before_surgery == 1 ? '' : 's' }} Pre Surgery</strong>
+                        
+                        <div><strong>Surgery Name:</strong> {{ $day->surgery_id ?? 'N/A' }}</div>
 
-                                <!-- Collapsible Content -->
-                                <!-- <div class="collapse mt-2" id="module-{{ $index }}">
-                                    @if(isset($questionnaireTemplates) && count($questionnaireTemplates) > 0)
-                                        <ul class="list-group ml-3">
-                                            @foreach($questionnaireTemplates as $template)
-                                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                    Module title - {{ $template->content_title ?? 'Untitled Template' }}
-                                                </li>
-                                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                    Complete Status - {{ $template->submit_status == 0 ? 'Pending' : 'Complete' }}
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    @else
-                                        <p class="ml-3 text-muted">No questionnaire templates found.</p>
+                        @if($matchedSchedules->count())
+                            <ul class="mt-2 ml-3">
+                                @foreach($matchedSchedules as $item)
+                                    <li>
+                                        <div><strong>Type:</strong> {{ $item->template_type ?? 'N/A' }}</div>
+                                        <div><strong>Time:</strong> {{ $item->time_of_execution ?? 'N/A' }}</div>
+                                        <div><strong>Comments:</strong> {{ $item->comments ?? 'No comments' }}</div>
+                                        <div><strong>Status:</strong> {{ $item->scheduler_status == 1 ? 'Active' : 'Inactive' }}</div>
+                                    </li>
+                                    @if(!$loop->last)
+                                        <hr>
                                     @endif
-                                </div> -->
-                            </li>
-                        @endforeach
-
-                    </ul>
-                </div>
-            </div>
+                                @endforeach
+                            </ul>
+                        @else
+                            <p class="text-muted mt-2">No schedule found for this day.</p>
+                        @endif
+                    </li>
+                @empty
+                    <li class="list-group-item text-muted">No records found.</li>
+                @endforelse
+            </ul>
         </div>
     </div>
 </div>

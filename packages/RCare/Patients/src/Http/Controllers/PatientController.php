@@ -559,24 +559,31 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
      public function schdulerListingQuestionnaire(Request $request) { //dd($request->route());
         $patient_id      = $request->route('id');
         if (!empty($patient_id)) {
-                $patient_surgery = DB::table('patients.patient_surgery as ps')
+               $patientSurgery_distinctDays = DB::table('patients.patient_surgery as ps')
+                    ->select(DB::raw('DISTINCT sch.day_before_surgery'),'ps.surgery_id')
+                    ->crossJoin('ren_core.scheduler as sch')
+                    ->where('ps.patient_id', $patient_id)
+                    ->where('ps.status', 1)
+                    ->whereNotNull('ps.surgery_date') 
+                    ->where('sch.scheduler_type', 0)
+                    ->whereRaw("(ps.surgery_date - (sch.day_before_surgery || ' days')::interval) <= CURRENT_DATE")
+                    ->orderBy('sch.day_before_surgery', 'asc')
+                    ->get();
+                dd($patientSurgery_distinctDays);
+                // ✅ Fix aliasing in $surgery_rec query
+                $surgery_rec = DB::table('ren_core.scheduler as s')
                     ->select(
-                        'ps.patient_id',
-                        'ps.surgery_id',
-                        'ps.surgery_date',
-                        // DB::raw('(ps.surgery_date::date - CURRENT_DATE) AS days_remaining'),
                         's.scheduler_type',
                         's.day_before_surgery',
-                        // 's.time_of_execution',
+                        's.time_of_execution',
                         's.comments',
                         's.status as scheduler_status'
                     )
-                    ->join('ren_core.scheduler as s', DB::raw('(ps.surgery_date::date - CURRENT_DATE)'), '=', 's.day_before_surgery')
-                    ->where('ps.patient_id', $patient_id)
-                    ->whereRaw('(ps.surgery_date::date - CURRENT_DATE) > 0') // Only future surgeries
-                    ->distinct()
+                    ->where('s.scheduler_type', 0)
+                    ->orderBy('s.day_before_surgery', 'asc') // Correct alias 's' used here
                     ->get();
 
+                    
                     $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
                     $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
                     if (!empty($patient_surgery)){
@@ -601,7 +608,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                         $l_name = $patient[0]->providers['l_name'] ?? '';
                         $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
                     }
-                    return view('Patients::components.schduler-listing', compact('patient', 'patient_surgery', 'providers_name','questionnaireTemplates'));
+                    return view('Patients::components.schduler-listing', compact('patient', 'patientSurgery_distinctDays','surgery_rec','providers_name','questionnaireTemplates'));
             
         } else {
             return "Something went wrong, Please contact administrator..";

@@ -75,23 +75,14 @@
                                 <div class="row">
                                     
                                     <!-- Left side menu -->
-                                    @if (!empty($patient_surgery))
                                         <div class="col-md-3">
                                             @include('Patients::components.patient-questionnaire-menu')
                                         </div>
                                         
                                         <!-- Right side content -->
                                         <div class="col-md-9">
-                                    
-                                    @else
-                                        
-                                        <!-- Right abc side content -->
-                                        <div class="col-md-12">
-                                    @endif
+                                            @include('Patients::components.patient-basic-info')
 
-                                        @include('Patients::components.patient-basic-info')
-
-                                    
                                         <div class="col-lg-12 mb-3"> 
                                             {{-- Optional debug line --}}
                                         </div>
