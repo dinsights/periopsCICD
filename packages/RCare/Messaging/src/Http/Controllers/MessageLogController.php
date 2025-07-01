@@ -494,4 +494,36 @@ class MessageLogController extends Controller
           'message' => 'Patient not found'
       ]);
   }
+
+  public function togglemute(Request $request){
+    $id = session()->get('userid');
+    $user = Users::find($id);
+    if (!$user) {
+        return response()->json(['error' => 'User not found'], 404);
+    }
+
+    // $user->notification_mute = $user->notification_mute ? 0 : 1;
+
+    $current = is_null($user->notification_mute) ? 0 : $user->notification_mute;
+    $user->notification_mute = $current ? 0 : 1;
+    $user->save();
+
+    return response()->json([
+        'status' => 'success',
+        'notification_muted' => $user->notification_mute
+    ]);
+  }
+  
+  public function getmutestatus(Request $request){
+    $id = session()->get('userid');
+    $user = Users::find($id);
+
+    // If null, default to 0 (unmuted)
+    $notificationMuted = is_null($user->notification_mute) ? 0 : $user->notification_mute;
+
+    return response()->json([
+        'status' => 'success',
+        'notification_muted' => $notificationMuted
+    ]);
+  }
 }

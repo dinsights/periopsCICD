@@ -37,5 +37,7 @@ Route::prefix('messaging')->group(function () {
         Route::post('/push-notifications/test', [PushNotificationController::class, 'testNotification']);
         Route::post('/get-patient-number', 'RCare\Messaging\Http\Controllers\MessageLogController@getPatientNumber');
         Route::post('/update-message-notify-counts', 'RCare\Messaging\Http\Controllers\MessageLogController@updateNotifyMessageCount')->name('update.notify.data');
+        Route::post('/toggle-mute', 'RCare\Messaging\Http\Controllers\MessageLogController@togglemute')->name('update.mute.unmute');
+        Route::get('/get-mute-status', 'RCare\Messaging\Http\Controllers\MessageLogController@getmutestatus')->name('get.mute.unmute');
     });
 });
