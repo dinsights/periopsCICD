@@ -23,8 +23,6 @@ Route::middleware(["auth", "roleAccess", "web"])->group(function () {
     });
 }); 
  
-
-
 //images back-to-back
  
 Route::get("/periopreminder", function () {
@@ -50,8 +48,6 @@ Route::get("/questionnaire_response", function () {
 // Authenticated user only routes 
 Route::middleware(["auth", "web"])->group(function () {
     Route::prefix('patients')->group(function () { 
-        Route::get('/unanswered_questionnaire_report', 'RCare\Patients\Http\Controllers\PatientController@patientList')->name('list');
-        Route::get('/patients-list-quesstionnaire/{patient_id}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchPatientsQuestionnaire')->name('patients_list'); 
         Route::get('/patients-list/{patient_id}/{practice_id}/{provider_id}/{surgery_date}/{que_status}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         // Route::get('/patients-list/{practices}/{surgerydate}/{questionnairestatus}', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         Route::get('/patient-edit/{id}/patientpopulate', 'RCare\Patients\Http\Controllers\PatientController@getPopulatepatient')->name('patient.edit');

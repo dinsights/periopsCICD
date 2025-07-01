@@ -152,7 +152,6 @@ class ContentTemplateController extends Controller
             $stage_code = '0';
         }
 
-
         $mandatorymodule = sanitizeVariable($request->mandatory_module);
         // dd($mandatorymodule);
         if($mandatorymodule == 'on'){

@@ -38,8 +38,6 @@
     <!-- <link href="https://code.jquery.com/ui/1.10.2/themes/smoothness/jquery-ui.css" rel="Stylesheet" /> -->
     <link rel="Stylesheet" href="{{ asset('assets/styles/external-css/themes-smoothness-jquery-ui.css')}}">
     <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
-    <audio id="notificationSound" src="{{ asset('assets/sounds/notification.mp3') }}" preload="auto"></audio>
-
     <script>
     // Check if service workers and push notifications are supported
     if ('serviceWorker' in navigator) {
@@ -585,7 +583,7 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
         let notificationShown = false;
         let previousCount = 0;
 
-        /* dsd */
+
         /* function setIntervalMCFunctionAgain() {
             var id = $("input[name='patient_id']").val();
             $.ajax({
@@ -616,67 +614,6 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             });
         } */
 
-        let isMuted = false;
-
-        function updateIcon() {
-            const icon = document.getElementById('muteIcon');
-            console.log("mute 1 unmute 0:",isMuted);
-            icon.className = isMuted 
-                ? 'nav-icon mr-2 i-Close'
-                : 'nav-icon mr-2 i-Bell';
-        }
-
-        function fetchMuteStatusFromDB() {
-            $.ajax({
-                url: '/messaging/get-mute-status',
-                type: 'GET',
-                success: function (res) {
-                    isMuted = res.notification_muted === 1;
-                    updateIcon();
-                },
-                error: function () {
-                    console.error("Failed to fetch mute status.");
-                    isMuted = false;
-                    updateIcon();
-                }
-            });
-        }
-
-        document.getElementById('muteToggleBtn').addEventListener('click', () => {
-            isMuted = !isMuted;
-            updateIcon();
-
-            $.ajax({
-                url: '/messaging/toggle-mute',
-                type: 'POST',
-                data: {
-                    _token: $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (res) {
-                    console.log('Updated mute status:', res.notification_muted);
-                },
-                error: function (err) {
-                    console.error('Failed to save mute status', err);
-                }
-            });
-        });
-
-        updateIcon(); 
-
-        function playNotificationSound() { 
-            if (isMuted) return;
-
-            const audio = document.getElementById('notificationSound');
-            if (!audio) return;
-
-            audio.muted = false;
-            audio.volume = 0.5;
-
-            audio.play().catch(function (error) {
-                console.log("Sound play error:", error.message);
-            });
-        }
-
         function setIntervalMCFunctionAgain() { 
             $.ajax({
                 url: "/messaging/get-message-counts",
@@ -694,7 +631,6 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                         // Only show the notification if notifyCount > 0 and it's not closed manually
                         $(".notification-msg").html(''); 
 
-                        
                         // Only show the notification if there are new messages for any patient
                         notifications.forEach(function(notification) {
                             if (notification.notifyCount > 0 ) {
@@ -712,12 +648,6 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                                         <small>${timestamp}</small>
                                     </p>`
                                 );
-
-                                /* playNotificationSound(); */
-                                if (notification.notifyCount > previousCount) {
-                                    console.log("in if conditons:",previousCount);
-                                    playNotificationSound();
-                                }
                             }
                         });
 
@@ -732,8 +662,6 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                         previousCount = Array.isArray(notifications) 
                             ? notifications.reduce((sum, notification) => sum + (notification.notifyCount || 0), 0)
                             : 0;
-
-                        console.log(previousCount);
                     }
 
                     setTimeout(function() {
@@ -792,8 +720,6 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                                         <small>${timestamp}<small>
                                     </p>`
                                 );
-
-                                playNotificationSound();
                             }
                             if ($(".notification-msg").text().trim()) {
                                 $("#notificationPopup").fadeIn();
@@ -825,18 +751,6 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
         });
 
         $(document).ready(function() { 
-            fetchMuteStatusFromDB();
-
-            /* const audio = document.getElementById('notificationSound');
-             if (audio) {
-                audio.play().then(() => {
-                    audio.pause();
-                    audio.currentTime = 0;
-                    console.log("Audio context unlocked");
-                }).catch((err) => {
-                    console.log("Audio still blocked:", err.message);
-                });
-            } */
             localStorage.setItem("idleTime", 0);
             util.getSessionLogoutTimeWithPopupTime();
             var idleInterval = setInterval(checkTimeInterval, 1000); // 1 Seconds
@@ -852,20 +766,6 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             CKEDITOR.replace('email_title_area');
             $('.select2').select2();
             $('.select2-container--default .select2-selection--single').attr('style', 'border-radius: 0.25rem !important');
-
-            $(document).one('click keydown', function () {
-                const audio = document.getElementById('notificationSound');
-                if (audio) {
-                    audio.play().then(() => {
-                        audio.pause();
-                        audio.currentTime = 0;
-                        console.log("Audio context unlocked");
-                    }).catch((err) => {
-                        console.warn("Audio still blocked:", err.message);
-                    });
-                }
-            });
-
 
         });
     
