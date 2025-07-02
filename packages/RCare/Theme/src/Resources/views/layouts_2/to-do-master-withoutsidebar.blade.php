@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge"> 
         <!-- Add these meta tags for push notifications -->
         <meta name="push-notification-public-key" content="{{ config('services.webpush.public_key') }}">
 
