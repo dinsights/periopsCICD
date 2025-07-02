@@ -109,6 +109,16 @@ class UserController extends Controller {
             }else {
                 $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_active" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
             }
+            // Block Toggle Button
+            if ($row->block_unblock_status == 1) {
+                $btn .= '<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_block" data-toggle="tooltip" data-original-title="Unblocked" title="Unblocked">
+                            <i class="i-Lock-User" style="color: red; font-size:20px"></i>
+                        </a>'; 
+            // } else {
+            //     $btn .= '<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_userstatus_block" data-toggle="tooltip" data-original-title="Blocked" title="Blocked">
+            //                 <i class="i-Checked User" style="color: green;"></i>
+            //             </a>';
+            }
             return $btn;
             })
  
@@ -192,20 +202,29 @@ class UserController extends Controller {
         $block_unblock_status =$data[0]->block_unblock_status;
         $temp_lock_time =$data[0]->temp_lock_time;
 
-        if($temp_lock_time!=Null && $temp_lock_time!='' && $temp_lock_time!="00:00:00"){
-             $status =array('temp_lock_time'=>"00:00:00", 'updated_by' =>session()->get('userid'));
-             $update_query = Users::where('id',$id)->orderBy('id', 'desc')->update($status);
-         
-             return "Unblock ";
-        }else if($block_unblock_status==1){
-          $status =array('block_unblock_status'=>0, 'updated_by' =>session()->get('userid'));
-          $update_query = Users::where('id',$id)->orderBy('id', 'desc')->update($status); 
-          return "Unblock ";
+        // if($temp_lock_time!=Null && $temp_lock_time!='' && $temp_lock_time!="00:00:00"){
+        //      $status =array('temp_lock_time'=>"00:00:00", 'updated_by' =>session()->get('userid'));
+        //      $update_query = Users::where('id',$id)->orderBy('id', 'desc')->update($status);
+        //      return "Unblock ";
+        // }else if($block_unblock_status==1){
+        //   $status =array('block_unblock_status'=>0, 'updated_by' =>session()->get('userid'));
+        //   $update_query = Users::where('id',$id)->orderBy('id', 'desc')->update($status); 
+        //   return "Unblock ";
 
-        }else{
-          $status =array('block_unblock_status'=>1, 'updated_by' =>session()->get('userid'));
+        // }else{
+        //   $status =array('block_unblock_status'=>1, 'updated_by' =>session()->get('userid'));
+        //   $update_query = Users::where('id',$id)->orderBy('id', 'desc')->update($status);
+        //   return "block ";
+        // }
+
+        if($block_unblock_status==1){
+          $status =array('block_unblock_status'=>0, 'temp_lock_time'=>"00:00:00", 'updated_by' =>session()->get('userid'));
           $update_query = Users::where('id',$id)->orderBy('id', 'desc')->update($status);
-          return "block ";
+          return "Deactivate";
+        }else{
+          $block_unblock_status =array('block_unblock_status'=>1, 'temp_lock_time'=>"00:00:00", 'updated_by' =>session()->get('userid'));
+          $update_query = Users::where('id',$id)->orderBy('id', 'desc')->update($status);
+          return "Activate";
         }
     }
 
