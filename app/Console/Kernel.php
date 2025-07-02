@@ -24,6 +24,7 @@ class Kernel extends ConsoleKernel
      */
         protected $commands = [
             \App\Console\Commands\SchedulerTest::class,
+			\App\Console\Commands\GenerateVapidKeys::class,
         ];
 
     /**

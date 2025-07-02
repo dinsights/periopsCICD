@@ -374,6 +374,34 @@ Message Log
         var firstDayWithSlashes = date.getFullYear()+ '-' + getmnth + '-' +('0' +(firstDay.getDate())).slice(-2);
 
         $(document).ready(function() {  
+            window.addEventListener('message', function(event) {
+                console.log('Received message:', event.data);
+                if (event.data.type === 'OPEN_CHAT') {
+                    console.log('Opening chat for:', event.data);
+                    if (typeof getHistory === 'function') {
+                        // Get the patient number from the user list
+                        $.ajax({
+                            type: 'post',
+                            url: '/messaging/get-patient-number',
+                            data: {
+                                patient_id: event.data.patientId
+                            },
+                            success: function(response) {
+                                if (response.success) {
+                                    getHistory(event.data.patientId, response.patient_number, event.data.patientName);
+                                } else {
+                                    console.error('Failed to get patient number');
+                                }
+                            },
+                            error: function() {
+                                console.error('Error getting patient number');
+                            }
+                        });
+                    } else {
+                        console.error('getHistory function not found');
+                    }
+                }
+            });
             // var role_id = $("#roleid").val();
             // if(role_id == 2){
             //     var providerVal = $("#caremanagerid").val();
@@ -397,6 +425,15 @@ Message Log
         //     $('#todate').val(currentdate);
         //    // util.getToDoListData(0, {{getPageModuleName()}});
             getChatUserList();
+            const urlParams = new URLSearchParams(window.location.search);
+            console.log(urlParams);
+            const patientId = urlParams.get('patientId');
+            const numberData = urlParams.get('number');
+            const nameData = urlParams.get('name');
+
+            if (patientId && numberData && nameData) {
+                getHistory(patientId, numberData, nameData);
+            }
         });
 
         $('#resetbutton').click(function(){
