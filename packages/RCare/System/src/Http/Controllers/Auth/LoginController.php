@@ -151,6 +151,7 @@ class LoginController extends Controller
             $DomainFeatures = DomainFeatures::where('features','2FA')
             ->where(DB::raw('lower(url)'), $base_url)->where('status',1)
             ->first();
+            // dd($DomainFeatures);
             $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
             $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
             // dd($DomainFeatures);
