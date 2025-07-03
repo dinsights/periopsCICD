@@ -560,31 +560,50 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     
      public function schdulerListingQuestionnaire(Request $request) { //dd($request->route());
         $patient_id      = $request->route('id');
+
+                    $surgeries = DB::table('patients.patient_surgery as ps')
+                        ->join('ren_core.surgery as s', 'ps.surgery_id', '=', 's.id')
+                        ->select(
+                            'ps.surgery_date',
+                            's.name as surgery_name',
+                            DB::raw('(ps.surgery_date::date - CURRENT_DATE) AS days_remaining')
+                        )
+                        ->where('ps.patient_id', $patient_id)
+                        // ->where('ps.status', 1)
+                        ->whereNotNull('ps.surgery_date')
+                        ->orderBy('ps.surgery_date')
+                        ->get()
+                        ->groupBy(function ($item) {
+                            return Carbon::parse($item->surgery_date)->format('Y-m-d'); 
+                        });
+
         if (!empty($patient_id)) {
-               $patientSurgery_distinctDays = DB::table('patients.patient_surgery as ps')
-                    ->select(DB::raw('DISTINCT sch.day_before_surgery'),'ps.surgery_id','s.name','ps.surgery_date')
-                    ->crossJoin('ren_core.scheduler as sch')
-                    ->join('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
-                    ->where('ps.patient_id', $patient_id)
-                    ->where('ps.status', 1)
-                    ->whereNotNull('ps.surgery_date') 
-                    ->where('sch.scheduler_type', 0)
-                    ->whereRaw("(ps.surgery_date - (sch.day_before_surgery || ' days')::interval) <= CURRENT_DATE")
-                    ->orderBy('sch.day_before_surgery', 'asc')
-                    ->get();
-                // dd($patientSurgery_distinctDays);
+                    $patientSurgery_distinctDays = DB::table('patients.patient_surgery as ps')
+                        ->select(DB::raw('DISTINCT sch.day_before_surgery'), 'ps.surgery_id')
+                        ->crossJoin('ren_core.scheduler as sch')
+                        ->where('ps.patient_id', $patient_id)
+                        // ->where('ps.status', 1)
+                        ->whereNotNull('ps.surgery_date') 
+                        ->where('sch.scheduler_type', 0)
+                        ->whereRaw("(ps.surgery_date::date - CURRENT_DATE) = sch.day_before_surgery")
+                        ->orderBy('sch.day_before_surgery', 'asc')
+                        ->get();
+
+
                 // ✅ Fix aliasing in $surgery_rec query
-                $surgery_rec = DB::table('ren_core.scheduler as s')
-                    ->select(
-                        's.scheduler_type',
-                        's.day_before_surgery',
-                        's.time_of_execution',
-                        's.comments',
-                        's.status as scheduler_status'
-                    )
-                    ->where('s.scheduler_type', 0)
-                    ->orderBy('s.day_before_surgery', 'asc') // Correct alias 's' used here
-                    ->get();
+                        $surgery_rec = DB::table('patients.patient_surgery as ps')
+                        ->join('ren_core.surgery as su', 'ps.surgery_id', '=', 'su.id')
+                        ->join('ren_core.scheduler as s', DB::raw("(ps.surgery_date - (s.day_before_surgery || ' days')::interval)"), '<=', DB::raw("CURRENT_DATE"))
+                        ->where('ps.patient_id', $patient_id)
+                        // ->where('ps.status', 1)
+                        ->whereNotNull('ps.surgery_date')
+                        ->where('s.scheduler_type', 0)
+                        ->select(
+                            'ps.surgery_date',
+                            'su.name',
+                            's.day_before_surgery'
+                        )
+                        ->get();
 
                     
                     $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
