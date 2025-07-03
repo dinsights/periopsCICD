@@ -151,6 +151,7 @@ class LoginController extends Controller
             $DomainFeatures = DomainFeatures::where('features','2FA')
             ->where(DB::raw('lower(url)'), $base_url)->where('status',1)
             ->first();
+            // dd($DomainFeatures);
             $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
             $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
             // dd($DomainFeatures);
@@ -294,7 +295,7 @@ class LoginController extends Controller
                     $receiverNumber =$MobileNo->country_code.$MobileNo->number;
                     $text_message = "Multifactor Authentication login code is ". $code ." from PeriOp Ortho.";
                     $sms = Configurations::where('config_type','sms')->orderBy('created_at', 'desc')->first();
-                    dd($sms);
+                    // dd($sms);
                     if(isset($sms->configurations)){
                         $sms_detail = json_decode($sms->configurations);
                         $account_sid = $sms_detail->username;
