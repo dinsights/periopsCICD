@@ -11,7 +11,8 @@
                     <li class="list-group-item">
                         <strong>{{ $day->day_before_surgery }} Day{{ $day->day_before_surgery == 1 ? '' : 's' }} Pre Surgery</strong>
                         
-                        <div><strong>Surgery Name:</strong> {{ $day->surgery_id ?? 'N/A' }}</div>
+                        <div><strong>Surgery Name:</strong> {{ $day->name ?? 'N/A' }}</div>
+                        <div><strong>Date:</strong> {{ $day->surgery_date ?? 'N/A' }}</div> 
 
                         @if($matchedSchedules->count())
                             <ul class="mt-2 ml-3">

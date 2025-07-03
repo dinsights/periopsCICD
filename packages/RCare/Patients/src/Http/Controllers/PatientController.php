@@ -562,8 +562,9 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         $patient_id      = $request->route('id');
         if (!empty($patient_id)) {
                $patientSurgery_distinctDays = DB::table('patients.patient_surgery as ps')
-                    ->select(DB::raw('DISTINCT sch.day_before_surgery'),'ps.surgery_id')
+                    ->select(DB::raw('DISTINCT sch.day_before_surgery'),'ps.surgery_id','s.name','ps.surgery_date')
                     ->crossJoin('ren_core.scheduler as sch')
+                    ->join('ren_core.surgery as s', 's.id', '=', 'ps.surgery_id')
                     ->where('ps.patient_id', $patient_id)
                     ->where('ps.status', 1)
                     ->whereNotNull('ps.surgery_date') 
@@ -571,7 +572,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                     ->whereRaw("(ps.surgery_date - (sch.day_before_surgery || ' days')::interval) <= CURRENT_DATE")
                     ->orderBy('sch.day_before_surgery', 'asc')
                     ->get();
-                dd($patientSurgery_distinctDays);
+                // dd($patientSurgery_distinctDays);
                 // ✅ Fix aliasing in $surgery_rec query
                 $surgery_rec = DB::table('ren_core.scheduler as s')
                     ->select(
