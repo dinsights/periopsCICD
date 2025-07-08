@@ -578,34 +578,53 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                         });
 
         if (!empty($patient_id)) {
-                    $patientSurgery_distinctDays = DB::table('patients.patient_surgery as ps')
-                        ->select(DB::raw('DISTINCT sch.day_before_surgery'), 'ps.surgery_id')
-                        ->crossJoin('ren_core.scheduler as sch')
+                    $patientSurgery_schedulersdays = DB::table('patients.patient_surgery as ps')
+                        ->join('ren_core.scheduler as sch', DB::raw('true'), '=', DB::raw('true'))
+                        ->leftJoin('ren_core.questionnaire_templates as qt', 'qt.id', '=', 'sch.que_temp_id')
+                        ->leftJoin('ren_core.content_templates as ct', 'ct.id', '=', 'sch.content_temp_id')
                         ->where('ps.patient_id', $patient_id)
-                        // ->where('ps.status', 1)
-                        ->whereNotNull('ps.surgery_date') 
-                        ->where('sch.scheduler_type', 0)
-                        ->whereRaw("(ps.surgery_date::date - CURRENT_DATE) = sch.day_before_surgery")
-                        ->orderBy('sch.day_before_surgery', 'asc')
-                        ->get();
-
-
-                // ✅ Fix aliasing in $surgery_rec query
-                        $surgery_rec = DB::table('patients.patient_surgery as ps')
-                        ->join('ren_core.surgery as su', 'ps.surgery_id', '=', 'su.id')
-                        ->join('ren_core.scheduler as s', DB::raw("(ps.surgery_date - (s.day_before_surgery || ' days')::interval)"), '<=', DB::raw("CURRENT_DATE"))
-                        ->where('ps.patient_id', $patient_id)
-                        // ->where('ps.status', 1)
+                        ->where('ps.status', 1)
+                        ->where('sch.status', 1)
                         ->whereNotNull('ps.surgery_date')
-                        ->where('s.scheduler_type', 0)
+                        ->where(function ($query) {
+                            $query->where(function ($q) {
+                                $q->where('sch.scheduler_type', 0)
+                                ->whereRaw("(ps.surgery_date - (sch.day_before_surgery || ' days')::interval) <= current_date");
+                            })->orWhere(function ($q) {
+                                $q->where('sch.scheduler_type', 1)
+                                ->whereRaw("(ps.surgery_date + (sch.day_before_surgery || ' days')::interval) <= current_date");
+                            });
+                        })
                         ->select(
-                            'ps.surgery_date',
-                            'su.name',
-                            's.day_before_surgery'
+                            'sch.id',
+                            'sch.day_before_surgery',
+                            DB::raw("CASE WHEN sch.scheduler_type = 0 THEN sch.day_before_surgery ELSE NULL END AS daysb4surgery"),
+                            DB::raw("CASE WHEN sch.scheduler_type = 1 THEN sch.day_before_surgery ELSE NULL END AS daysaftersurgery"),
+                            'sch.scheduler_type',
+                            'sch.content_temp_id',
+                            'sch.que_temp_id',
+                            'qt.content_title as q_title',
+                            'ct.content_title as ct_title'
                         )
+                        ->orderByRaw("
+                            CASE 
+                                WHEN sch.scheduler_type = 0 THEN -sch.day_before_surgery  -- descending for before
+                                WHEN sch.scheduler_type = 1 THEN sch.day_before_surgery   -- ascending for after
+                            END
+                        ")
                         ->get();
 
-                    
+                        $groupedSchedulers = collect($patientSurgery_schedulersdays)->groupBy(function ($item) {
+                            if ($item->scheduler_type == 0) {
+                                return 'Day ' . $item->daysb4surgery . ' Before Surgery';
+                            } elseif ($item->scheduler_type == 1) {
+                                return 'Day ' . $item->daysaftersurgery . ' After Surgery';
+                            } else {
+                                return 'Unscheduled';
+                            }
+                        });
+
+
                     $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
                     $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
                     if (!empty($patient_surgery)){
@@ -630,7 +649,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                         $l_name = $patient[0]->providers['l_name'] ?? '';
                         $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
                     }
-                    return view('Patients::components.schduler-listing', compact('patient', 'patientSurgery_distinctDays','surgery_rec','providers_name','questionnaireTemplates'));
+                    return view('Patients::components.schduler-listing', compact('patient', 'patientSurgery_schedulersdays','groupedSchedulers','providers_name','questionnaireTemplates'));
             
         } else {
             return "Something went wrong, Please contact administrator..";
