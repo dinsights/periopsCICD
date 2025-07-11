@@ -47,7 +47,8 @@ class MessageLog extends Model
         'status_update',
         'message',
         'read_status',
-        'scheduler_id'
+        'scheduler_id',
+        'template_id'
     
     ]; 
 	

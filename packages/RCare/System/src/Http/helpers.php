@@ -1238,7 +1238,7 @@
         }
     }
 
-    function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $urlToken=null,$scheduler_id=null)
+    function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $urlToken=null,$scheduler_id,$template_id)
     { 
         $sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
         if (isset($sms->configurations)) {
