@@ -1611,7 +1611,7 @@ class CommonFunctionController extends Controller
             $receiverNumber = $countryCode . $mobile;
             $text_message = $append_notifying_text.$clean_text_message;
             Log::info('Mandatory Module Message', ['message' => $text_message, 'patientId' => $patient_id]);
-            $msg = sendTextMessage($receiverNumber, $text_message, $patient_id, 8, 0, $token);
+            $msg = sendTextMessage($receiverNumber, $text_message, $patient_id, 8, 0, $token,0,$temp_id);
 
             Log::info('Message sent', ['message' => $msg, 'patientId' => $patient_id]);
             $allMessages[] = $msg;
