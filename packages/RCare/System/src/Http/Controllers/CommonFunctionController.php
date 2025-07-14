@@ -306,8 +306,8 @@ class CommonFunctionController extends Controller
     //     $insert = MessageLog::create($data);
     // }
 
-    public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text)
-    {
+    public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text, $scheduler_id,$template_id)
+    { 
         $data = array(
             "message_id" => sanitizeVariable($sid),
             "patient_id" => sanitizeVariable($patient_id),
@@ -319,7 +319,9 @@ class CommonFunctionController extends Controller
             "message_date" => Carbon::now(),
             "message" => $text,
             "created_by"  => session()->get('userid'),
-            "updated_by" => session()->get('userid')
+            "updated_by" => session()->get('userid'),
+            'scheduler_id' => sanitizeVariable($scheduler_id ?? null),
+            'template_id' => sanitizeVariable($template_id ?? null)
         );
         $insert = MessageLog::create($data);
     }
@@ -1318,11 +1320,9 @@ class CommonFunctionController extends Controller
         // return $countArray;
     }
 
-
-
-    public static function encodeTokenForQuestionnaireURL($patient_id, $template_id) {
+    public static function encodeTokenForQuestionnaireURL($patient_id, $template_id, $scheduler_id) {
         $textInToken  = bin2hex(random_bytes(8));
-        $token        = "patient_id=$patient_id&template_id=$template_id&token=$textInToken";
+        $token        = "patient_id=$patient_id&template_id=$template_id&token=$textInToken&scheduler_id=$scheduler_id";
         $encodedToken = base64_encode($token);
         return $encodedToken;
     }
@@ -1611,7 +1611,7 @@ class CommonFunctionController extends Controller
             $receiverNumber = $countryCode . $mobile;
             $text_message = $append_notifying_text.$clean_text_message;
             Log::info('Mandatory Module Message', ['message' => $text_message, 'patientId' => $patient_id]);
-            $msg = sendTextMessage($receiverNumber, $text_message, $patient_id, 8, 0, $token);
+            $msg = sendTextMessage($receiverNumber, $text_message, $patient_id, 8, 0, $token,0,$temp_id); // ye dekhna hai
 
             Log::info('Message sent', ['message' => $msg, 'patientId' => $patient_id]);
             $allMessages[] = $msg;
