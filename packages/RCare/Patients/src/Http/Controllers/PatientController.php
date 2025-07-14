@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate;
 use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate;
 use RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory;
+
 //use RCare\Ccm\Models\CallWrap;
 use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
@@ -16,7 +17,7 @@ use RCare\Org\OrgPackages\Practices\src\Models\Practices;
 
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
 use RCare\System\Http\Controllers\CommonFunctionController;
-use RCare\Patients\Models\Patients; 
+use RCare\Patients\Models\Patients;
 use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
 use RCare\Patients\Models\PatientSurgeryHistory;
@@ -596,6 +597,8 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 ->where('ps.status', 1)
                 ->where('sch.status', 1)
                 ->whereNotNull('ps.surgery_date')
+                ->whereNotNull('ct.file_upload_path')
+                ->where('ct.file_upload_path', '!=', '')
 
                 ->where(function ($query) {
                     $query->where(function ($q) {
@@ -676,7 +679,8 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                     'sch.que_temp_id',
                     'qt.content_title as q_title',
                     'ct.content_title as ct_title',
-                    'tc.clinic_id',
+                    'ct.file_upload_path as ct_uploaded_file',
+                    'tc.clinic_id', 
                     'tp.physician_id',
                     'ts.surgery_id',
                     'tc.template_id as tc_template_id',
@@ -696,7 +700,8 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 ->distinct()
                 ->orderBy('sort_order')
                 ->get();
-
+                
+                // dd($patientSurgerySchedulers);
                 $latestSurgery = DB::table('patients.patient_surgery')
                 ->where('patient_id', $patient_id)
                 ->whereNotNull('surgery_date')
@@ -707,6 +712,16 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 if ($latestSurgery && \Carbon\Carbon::parse($latestSurgery)->isPast()) {
                     $isSurgeryInPast = true;
                 }
+
+            foreach ($patientSurgerySchedulers as $item) {
+                if ($item->que_temp_id) {
+                    $item->questionnaire_token = CommonFunctionController::encodeTokenForQuestionnaireURL(
+                        $patient_id,
+                        $item->que_temp_id,
+                        $item->id
+                    );
+                }
+            }
 
             $groupedSchedulers = collect($patientSurgerySchedulers)
                 ->groupBy(function ($item) {
@@ -745,8 +760,8 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 } else {
                     return str_contains($key, 'Before Surgery');
                 }
-            });
-
+            })
+            
             $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
             $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
             if (!empty($patient_surgery)){
