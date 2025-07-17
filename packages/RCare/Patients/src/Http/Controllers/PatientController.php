@@ -760,7 +760,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 } else {
                     return str_contains($key, 'Before Surgery');
                 }
-            })
+            });
             
             $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
             $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
