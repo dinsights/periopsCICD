@@ -247,7 +247,7 @@ class PatientController extends Controller
              $receiverNumber = $country_code.''.$mob;
              $text_message = "Hello ".$patient_name.", please complete the following form to share important medical information with us. This will help us better customize and enhance our services for you.\n\n" .$url;
              //"Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
-             $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0,$token);
+             $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0,$token,$scheduler_id=null,$temp_id=null);
              return response(['Message' =>$msg]);
         }
     }
