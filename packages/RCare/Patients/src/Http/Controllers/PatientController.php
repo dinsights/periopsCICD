@@ -474,6 +474,32 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     //     return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id','patient_surgery','providers_name','token')); 
     // }
 
+
+public function trackContentPdf($fileUploadPath, $token)
+{
+    // Find the message by token
+    $template = DB::table('ccm.message_log')  // make sure you're using the right table
+        ->where('token', $token)
+        ->first();
+
+    if ($template && $template->message) {
+        // Mark as read
+        DB::table('ccm.message_log')
+            ->where('token', $token)
+            ->update([
+                'is_read' => true,
+                'read_at' => now(),
+            ]);
+
+        Log::info("PDF viewed for token: " . $token);
+
+        // Redirect to the actual file
+        return redirect(url('/uploaded-doc-file/' . $fileUploadPath));
+    }
+
+    return abort(404, 'File not found');
+}
+
     public function withoutLoginQuestionnaire(Request $request) { //dd($request->route());
         $id      = $request->route('id');
         $temp_id = $request->route('temp_id');
@@ -572,6 +598,11 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 ->leftJoin('patients.patient_questionnaire as pmc', function ($join) {
                     $join->on('pmc.template_id', '=', 'sch.id')
                         ->whereColumn('pmc.patient_id', 'ps.patient_id');
+                })
+                // ✅ Add this immediately after sch join
+                ->leftJoin('ccm.message_log as ml', function ($join) {
+                    $join->on('ml.scheduler_id', '=', 'sch.id')
+                        ->whereColumn('ml.patient_id', 'ps.patient_id');
                 })
                 // Template joins
                 ->leftJoin('ren_core.template_clinics as tc', function ($join) {
@@ -690,6 +721,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                     'pr.f_name as provider_name',
                     's.name as surgery_name',
                     'pmc.submit_status',
+                    'ml.is_read',
                     DB::raw("
                         CASE 
                             WHEN sch.scheduler_type = 0 THEN -sch.day_before_surgery 
@@ -760,8 +792,8 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 } else {
                     return str_contains($key, 'Before Surgery');
                 }
-            })
-            
+            });
+
             $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
             $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
             if (!empty($patient_surgery)){
