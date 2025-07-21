@@ -48,6 +48,7 @@ use Inertia\Inertia;
 
 //for token encrypt
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
 
 class PatientController extends Controller
 {
@@ -472,29 +473,41 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     //     // }
         
     //     return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id','patient_surgery','providers_name','token')); 
-    // }
+//     // }
 
-
-public function trackContentPdf($fileUploadPath, $token)
+public function trackContentPdf(Request $request,$fileUploadPath) 
 {
+
+    // dd($fileUploadPath);
+    $token = $request->query('token'); // get ?token=... from query string
+    // dd($token);
     // Find the message by token
     $template = DB::table('ccm.message_log')  // make sure you're using the right table
         ->where('token', $token)
         ->first();
-
-    if ($template && $template->message) {
-        // Mark as read
+    // dd($template);
+    if ($template && $template->message && now()->diffInSeconds($template->created_at) > 40) {
+        // Mark as read 
         DB::table('ccm.message_log')
             ->where('token', $token)
-            ->update([
-                'is_read' => true,
+            ->update([ 
+                'is_read' => true, 
                 'read_at' => now(),
             ]);
-
-        Log::info("PDF viewed for token: " . $token);
-
+        
+        $fileWithoutExt = 'https://periopsfs.blr1.digitaloceanspaces.com/Contentfolder/'.$fileUploadPath;
+        // Try checking the file without extension first
+        $response = Http::head($fileWithoutExt);
+        // dd($response);
+        if ($response->ok()) {
+            $digital_ocean = $fileWithoutExt;
+        } else {
+            $digital_ocean = $fileWithoutExt.'.pdf';
+        }
+        Log::info("PDF viewed for token: " . $digital_ocean); 
+        
         // Redirect to the actual file
-        return redirect(url('/uploaded-doc-file/' . $fileUploadPath));
+         return redirect(url($digital_ocean));
     }
 
     return abort(404, 'File not found');
@@ -595,14 +608,26 @@ public function trackContentPdf($fileUploadPath, $token)
                 ->leftJoin('patients.patient_new as pn', 'pn.pid', '=', 'ps.patient_id')
                 ->leftJoin('ren_core.users as p', 'p.id', '=', 'pn.provider_id')
                 // ✅ Add this immediately after sch join
-                ->leftJoin('patients.patient_questionnaire as pmc', function ($join) {
-                    $join->on('pmc.template_id', '=', 'sch.id')
-                        ->whereColumn('pmc.patient_id', 'ps.patient_id');
+                
+                // Latest patient_questionnaire per template_id
+                ->leftJoin(DB::raw('(
+                    SELECT DISTINCT ON (template_id)
+                        *
+                    FROM patients.patient_questionnaire
+                    WHERE patient_id = ' . $patient_id . '
+                    ORDER BY template_id, updated_at DESC
+                ) as pmc'), function ($join) {
+                    $join->on('pmc.template_id', '=', 'sch.que_temp_id');
                 })
-                // ✅ Add this immediately after sch join
-                ->leftJoin('ccm.message_log as ml', function ($join) {
-                    $join->on('ml.scheduler_id', '=', 'sch.id')
-                        ->whereColumn('ml.patient_id', 'ps.patient_id');
+                // ✅ Add this latest record join for content tempssssss
+                ->leftJoin(DB::raw('(
+                    SELECT DISTINCT ON (scheduler_id)
+                        *
+                    FROM ccm.message_log
+                    WHERE patient_id = ' . $patient_id . '
+                    ORDER BY scheduler_id, updated_at DESC
+                ) as ml'), function ($join) {
+                    $join->on('ml.scheduler_id', '=', 'sch.id');
                 })
                 // Template joins
                 ->leftJoin('ren_core.template_clinics as tc', function ($join) {
@@ -628,8 +653,8 @@ public function trackContentPdf($fileUploadPath, $token)
                 ->where('ps.status', 1)
                 ->where('sch.status', 1)
                 ->whereNotNull('ps.surgery_date')
-                ->whereNotNull('ct.file_upload_path')
-                ->where('ct.file_upload_path', '!=', '')
+                // ->whereNotNull('ct.file_upload_path')
+                // ->where('ct.file_upload_path', '!=', '')
 
                 ->where(function ($query) {
                     $query->where(function ($q) {
@@ -721,6 +746,7 @@ public function trackContentPdf($fileUploadPath, $token)
                     'pr.f_name as provider_name',
                     's.name as surgery_name',
                     'pmc.submit_status',
+                    'pmc.updated_at as submit_time',
                     'ml.is_read',
                     DB::raw("
                         CASE 
@@ -818,7 +844,6 @@ public function trackContentPdf($fileUploadPath, $token)
                 $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
             }
             return view('Patients::components.schduler-listing', compact('patient', 'patientSurgerySchedulers','groupedSchedulers','filteredSchedulers','providers_name','questionnaireTemplates'));
-    
         } else {
             return "Something went wrong, Please contact administrator..";
         }
