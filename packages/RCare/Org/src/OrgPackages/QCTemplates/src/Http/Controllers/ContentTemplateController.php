@@ -18,6 +18,7 @@ use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Rpm\Models\Devices;
 use Illuminate\Http\Request;
 use RCare\Org\OrgPackages\QCTemplates\src\Http\Requests\SaveContentTemplateRequest;
+use Illuminate\Support\Facades\Storage;
 use DataTables;
 use PDF;
 use DB;
@@ -214,24 +215,46 @@ class ContentTemplateController extends Controller
         } else { 
             if (sanitizeVariable($request->has('add'))) {
                 // Handle file upload
-                $docs_new_name = '';
-                if ($request->hasFile('pdf_file')) { 
+                if ($request->hasFile('pdf_file')) {
                     $uploadedFile = sanitizeVariable($request->file('pdf_file'));
+
+                    // Extract base filename and extension
                     $originalName = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
+                    $extension = $uploadedFile->getClientOriginalExtension();
+
+                    // Sanitize and timestamp
                     $cleanName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $originalName));
-                    $docs_new_name = $cleanName . '_' . now()->format('YmdHis') . '.pdf';
-                    $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
-                } else {
-                    $docs_new_name = sanitizeVariable($request->input('pdf_file', ''));
-                }
-            
-                // Create main record
-                $data['file_upload_path'] = $docs_new_name;
-                $data['created_by'] = session()->get('userid');
-                $data['updated_by'] = session()->get('userid');
-                // dd($data);
+                    $timestampedBaseName = $cleanName . '_' . now()->format('YmdHis'); // e.g. report_20250717162000
+
+                    // Final file name with extension
+                    $storageFileName = $timestampedBaseName . '.' . $extension;
+
+                    // Path in Contentfolder/YYYY/MM/DD
+                    $folderPath = 'Contentfolder/';
+                    $fullStoragePath = $folderPath . '/' . $storageFileName;
+
+                    // Upload to DigitalOcean Spaces
+                    Storage::disk('spaces')->put($fullStoragePath, file_get_contents($uploadedFile), 'public');
+
+                    // Save both names
+                    $docs_new_name = $storageFileName;           // With extension
+                    $docs_new_name_no_ext = $timestampedBaseName; // Without extension
+                    } else {
+                        // No new file uploaded; fallback to existing value
+                        $docs_new_name = sanitizeVariable($request->input('pdf_file', ''));
+                        // $docs_new_name_no_ext = pathinfo($docs_new_name, PATHINFO_FILENAME); // Extract name without extension
+                    }
+
+                    // Save to database or use the variables
+                    $data['file_upload_path'] = $docs_new_name;
+                    // Save to DB
+                    // $data['file_name_no_ext'] = $docs_new_name_no_ext;        // Save without extension (if needed in DB)
+                    $data['created_by'] = session()->get('userid');
+                    $data['updated_by'] = session()->get('userid');
+
                 $addData = ContentTemplate::create($data);
                 $templateId = $addData->id;
+                
             
                 // Function to handle inserting related data into transaction table
                 function insertTransactionData($selectedIds, $primaryModel, $transactionModel, $foreignKey, $templateId , $dependedIds , $maintable) {
@@ -324,24 +347,40 @@ class ContentTemplateController extends Controller
 
 
                 return $addData ? 'success' : response()->json(['error' => 'Failed to update template.'], 500);
-            }
-                  
-
-            if(sanitizeVariable($request->has('edit'))) { 
+            }                 
+            if (sanitizeVariable($request->has('edit'))) { 
                 if ($request->hasFile('pdf_file')) { 
-                    $uploadedFile = sanitizeVariable($request->file('pdf_file')); // Sanitize the file input
+                    $uploadedFile = sanitizeVariable($request->file('pdf_file'));
+
+                    // Extract filename and extension
                     $originalName = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
-                    // Replace spaces with underscores and remove special characters
+                    $extension = $uploadedFile->getClientOriginalExtension(); // e.g., pdf
+
+                    // Sanitize and build final name
                     $cleanName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $originalName));
-                    $docs_new_name = $cleanName . '_' . now()->format('YmdHis') . '.pdf';
-                    $uploadedFile->move(public_path('uploaded-doc-file'), $docs_new_name);
+                    $timestampedName = $cleanName . '_' . now()->format('YmdHis'); // e.g. docname_20250717122000
+
+                    // Final filename with extension
+                    $finalFileName = $timestampedName . '.' . $extension;
+
+                    // Path: Contentfolder/YYYY/MM/DD
+                    $folderPath = 'Contentfolder/';
+                    $fullStoragePath = $folderPath . '/' . $finalFileName;
+
+                    // Upload to DigitalOcean Spaces
+                    Storage::disk('spaces')->put($fullStoragePath, file_get_contents($uploadedFile), 'public');
+
+                    // Save full filename (with extension)
+                    $docs_new_name = $finalFileName;
                 } else {
-                    $docs_new_name = sanitizeVariable($request->input('hidden_file_upload_path', '')); // Use the existing file path if no new file is uploaded
+                    // Use existing file name from hidden field
+                    $docs_new_name = sanitizeVariable($request->input('hidden_file_upload_path', ''));
                 }
 
-                // Proceed with using $docs_new_name in database update 
+                // Update database
                 $data['updated_by'] = session()->get('userid');
-                $data['file_upload_path'] = $docs_new_name;
+                $data['file_upload_path'] = $docs_new_name; // this will include the extension
+
                 // dd($data);
                 
                 $templateId =  sanitizeVariable($request->temp_id); //dd($templateId);

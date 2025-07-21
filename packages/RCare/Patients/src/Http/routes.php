@@ -32,7 +32,7 @@ Route::get("/periopreminder", function () {
 
 Route::get('/questionnaire/{id}/{temp_id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
 Route::get('/questionnaire/{token}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
-
+Route::get('/uploaded-doc-file/{fileUploadPath}', 'RCare\Patients\Http\Controllers\PatientController@trackContentPdf');
 Route::post('/generate_enrollment_consent/{id}','RCare\Patients\Http\Controllers\PatientController@generateTemporaryUrl');//withoutLoginQuestionnaire
 Route::post('/ajax/save/enrollment_consent/{id}', 'RCare\Patients\Http\Controllers\PatientController@savePatientEnrollmentConsent')->name("ajax.save.enrollment.consent");
 Route::get('/enrollment_consent/{token}', 'RCare\Patients\Http\Controllers\PatientController@getTemporaryUrl')->name('temporary.access');
