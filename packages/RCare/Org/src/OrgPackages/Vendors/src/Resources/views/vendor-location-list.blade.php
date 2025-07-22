@@ -278,81 +278,83 @@
              </div>
            </div>
          </div>
-        <div class="card-footer">
-          <div class="mc-footer">
-            <div class="row">
-              <div class="col-lg-12 text-right">
-                <button type="submit" class="btn btn-primary m-1">Save</button>
-                <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+       </form>
+     </div>
+   </div>
+ </div>
 
-<!-- Services Modal -->
-<div class="modal fade" id="servicesModal" tabindex="-1">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title" id="vendorServicesTitle">Vendor Services</h4>
-        <button type="button" class="close" data-dismiss="modal">&times;</button>
-      </div>
+ <!-- Services Modal -->
+ <div class="modal fade" id="servicesModal" tabindex="-1">
+   <div class="modal-dialog modal-lg">
+     <div class="modal-content">
+       <div class="modal-header">
+         <h4 class="modal-title" id="vendorServicesTitle">Vendor Services</h4>
+         <button type="button" class="close" data-dismiss="modal">&times;</button>
+       </div>
       <form action="{{ route('create_org_vendor_services') }}" method="POST" name="servicesForm" id="servicesForm">
         {{ csrf_field() }}
-        <div class="modal-body">
-          <div id="error-msg"></div>
-          <div class="form-group">
-            <div class="row">
-              <div class="col-md-4 form-group mb-3 pl-3">
-                <label for="service_name">Service Name<span class='error'>*</span></label>
-                <select id="service_name" name="service_name[]" class="form-select custom-select show-tick">
-                  <option value="">Select Service</option>
-                  <option value="1">Home health</option>
-                  <option value="2">Physical therapy</option>
-                  <option value="3">DME</option>
-                </select>
-              </div>
-              <div class="col-md-4 form-group mb-3">
-                <label for="cpt_code">CPT Code<span class='error'>*</span></label>
-                @text("cpt_code", ["id" => "cpt_code"])
-              </div>
-              <div class="col-md-4 form-group mb-3">
-                <label for="devices">Select Devices<span class='error'>*</span></label>
-                <div class="wrapper">
-                  <button class="form-control toggle-next ellipsis" type="button">Select Devices</button>
-                  <div class="checkboxes" id="Lorems">
-                    <div class="inner-wrap">
-                      <label>
-                        <input type="checkbox" value="dolor" class="ckkBox val" />
-                        <span>Test device 1</span>
-                      </label>
-                      <label>
-                        <input type="checkbox" value="lorem" class="ckkBox val" />
-                        <span>Test device 2</span>
-                      </label>
-                      <!-- Add more devices as needed -->
-                    </div>
+       <div class="modal-body">
+          <input type="hidden" name="id" id="hidden_vendor_Services_id">
+          <input type="hidden" name="vendor_id" id="hidden_vendor_id">
+           <div id="error-msg"></div>
+           
+           <div id="vendor_services_success"></div>
+           <div id="original_service_row">
+            <div class="form-group">
+              <div class="row">
+                  <div class="col-md-4  form-group mb-3 pl-3">
+                    <label for="name">Service Name</label><span class='error'>*</span>
+                    @selectservice("service_id",["id"=>"service_id"])
                   </div>
+                  <div class="col-md-4  form-group mb-3">
+                    <label for="cpt_code">CPT Code<span class='error'>*</span></label>
+                    @text("cpt_code", ["id" => "cpt_code"])
+                  </div>
+                    
+                  <div class="col-md-4 form-group mb-3">
+                    <label for="name">Select Devices</label> 
+                    <!-- <span class='error'>*</span> -->
+                    @selectservicedevice("device_id", ["id" => "device_id","class"=>"select2","multiple"=>"multiple"])
+                  </div>
+
                 </div>
-              </div>
+              <div class="col-md-12 form-group mb-3" id="append_services"></div>
+              <i class="plus-icons i-Add" id="plus_icon_service_btn" class="btn btn-sprimary float-left" onclick="additionalService(this)" title="Add Surgeries"></i>
             </div>
           </div>
-        </div>
-        <div class="card-footer">
-          <div class="mc-footer">
-            <div class="row">
-              <div class="col-lg-12 text-right">
-                <button type="submit" class="btn btn-primary m-1">Save</button>
-                <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-              </div>
-            </div>
-          </div>
-        </div>
+       </div>
+       <div class="card-footer">
+         <div class="mc-footer">
+           <div class="row">
+             <div class="col-lg-12 text-right">
+               <button type="submit" class="btn  btn-primary m-1">Save</button>
+               <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+             </div>
+           </div>
+         </div>
+       </div>
+       <div class="row">
+         <div class="col-lg-12 ">
+           <div class="table-responsive" style="margin:10px;">
+             <table id="service-list" class="display table table-striped table-bordered" style="width:95%">
+               <thead>
+                 <tr>
+                  <th>Sr No.</th>
+                   <th>Service Name</th>
+                   <th>CPT Code</th>
+                   <th>Device</th>
+                   <th>Updated By</th>
+                   <th>Updated At</th>
+                   <th>Action</th>
+                    <!--<th>Category</th> -->
+                 </tr>
+               </thead>
+             </table>
+           </div>
+         </div>
+       </div>
       </form>
     </div>
-  </div>
-</div>
+   </div>
+ </div>
+ 

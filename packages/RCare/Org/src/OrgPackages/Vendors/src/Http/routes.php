@@ -34,5 +34,17 @@ Route::prefix('org')->group(function () {
         Route::post('/changeVendorStatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeVendorStatus');
         Route::post("create-org-vendor-services", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@createvendorservices")->name("create_org_vendor_services");
         Route::post("update-org-vendor-services", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updatevendorspeciality")->name("update_org_vendor_services");
+    
+        Route::post("create-org-services", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@createservices")->name("create_org_services");
+        Route::get("/org-services-list", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@servicesList")->name("org_services_list");
+        Route::post('update-org-services', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updateServices')->name('update_org_services');
+        Route::get('/populate-services/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@populateservices');
+        Route::post('/changeServicesstatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeServicesstatus');
+        Route::get('/get-vendor-services/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@getVendorServices') ->name('get-vendor-services');
+        
+        Route::get('render-service-block/{count}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@renderServiceBlock');
+        Route::get('/populate-vendor-services/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@populateVendorservices');
+        Route::post('/changeVendorServicesstatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeVendorServicesstatus');
+        
     });
 });

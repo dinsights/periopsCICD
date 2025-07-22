@@ -961,9 +961,9 @@
                 var practice_id = $('#practices').val();
                 var provider_id = $('#provider').val();
                 var surgery_date = $('#surgery_date').val();
-                var que_status =  $('#questionstatus').val(); 
+                // var que_status =  $('#questionstatus').val(); 
             // alert(surgery_date);
-            getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status);
+            getPatientList(patient_id,practice_id,provider_id,surgery_date,null);
             
             $("#addPatient").click(function() {
                 $("#patient_registration_form")[0].reset(),
@@ -977,8 +977,8 @@
                 var practice_id = $('#practices').val();
                 var provider_id = $('#provider').val();
                 var surgery_date = $('#filtersurgery_date').val();
-                var que_status = $('#questionstatus').val(); 
-                getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status);
+                // var que_status = $('#questionstatus').val(); 
+                getPatientList(patient_id,practice_id,provider_id,surgery_date,null);
             });
 
             $("#reset").click(function(){
@@ -986,7 +986,7 @@
                 $('#patient').val('').trigger('change');
                 $('#practices').val('').trigger('change');
                 $('#filtersurgery_date').val('');
-                $('#questionstatus').val('').trigger('change'); 
+                // $('#questionstatus').val('').trigger('change'); 
                 getPatientList(null,null,null,null,null);
             }); 
 
@@ -1262,7 +1262,7 @@
                 });
             }
             
-            $("#provider").change(function(){
+            $("#provider").change(function(){ 
                 var providerVal = $("#provider").val();
                 var practiceVal = null;
                 var filter = 1;
