@@ -478,14 +478,8 @@
             </div>
             <div class="form-group"> 
                 <div class="row">
-                    <div class="col-md-12  form-group mb-3 pl-3">            
-                    <label for="name">Vendor Type</label><span class='error'>*</span>
-                        <select id="service_name" name="service_name" class="form-select custom-select show-tick">
-                            <option value="">Select Service</option>
-                            <option value="1">Home health</option>
-                            <option value="2">Physical therapy</option>
-                            <option value="3">DME</option>
-                        </select>
+                    <div class="col-md-12  form-group mb-3 pl-3">      
+                        @include('Patients::components.SubVendors.vendor-main')      
                     </div> 
                 </div>
             </div>
