@@ -23,6 +23,7 @@ use RCare\Ccm\Models\EmrMonthlySummary;
 use RCare\Ccm\Models\CallWrap;
 use Illuminate\Support\Facades\Log;
 use RCare\Messaging\Models\MessageLog;
+use RCare\Messaging\Models\MessageFileLog;
 use RCare\Org\OrgPackages\Roles\src\Models\Roles;
 use RCare\System\Models\MfaTextingLog;
 use RCare\Org\OrgPackages\DomainFeatures\src\Models\DomainFeatures;
@@ -307,6 +308,7 @@ class CommonFunctionController extends Controller
     //     $insert = MessageLog::create($data);
     // }
 
+
     public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text, $scheduler_id, $template_id=null)
     {  
     
@@ -334,8 +336,29 @@ class CommonFunctionController extends Controller
             'template_id' => sanitizeVariable($template_id ?? null),
             'token' =>sanitizeVariable($token ?? null),
         );
+
         $insert = MessageLog::create($data);
+
+        // Handle uploaded files part
+        if (isset($textParts[1])) {
+            $fileSection = trim($textParts[1]);
+
+            // Split by new line to get each file
+            $files = array_filter(explode("\n", $fileSection));  // Remove empty lines
+
+            foreach ($files as $file) {
+                $file = trim($file);
+                if (!empty($file)) {
+                    MessageFileLog::create([
+                        'message_log_id' => $insert->id,
+                        'file_name' => $file,
+                        'created_by' => session()->get('userid'),
+                    ]);
+                }
+            }
+        }
     }
+
 
     public static function resendMessages($old_sid, $sid, $status)
     {

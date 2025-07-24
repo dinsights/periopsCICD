@@ -597,6 +597,13 @@ public function trackContentPdf(Request $request,$fileUploadPath)
             return "Something went wrong, Please contact administrator..";
         }
     }
+    public function Vendorsearchbar(Request $request)
+    {
+        $query = $request->input('search');
+        $results = Vendor::where('name', 'like', '%' . $query . '%')->get(['id', 'name']);
+
+        return response()->json($results);
+    }
     
      public function schdulerListingQuestionnaire(Request $request) { //dd($request->route());
         $patient_id      = $request->route('id');

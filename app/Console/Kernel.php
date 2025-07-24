@@ -25,6 +25,7 @@ class Kernel extends ConsoleKernel
         protected $commands = [
             \App\Console\Commands\SchedulerTest::class,
 			\App\Console\Commands\GenerateVapidKeys::class,
+            \App\Console\Commands\DeleteExpiredFiles::class,
         ];
 
     /**
@@ -49,6 +50,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('test:message')->everyFiveMinutes();
         $currentdate = now()->format('Y-m-d');
         $currenttime = now()->format('H:i:s');
+
+       //$schedule->command('app:delete-expired')->everyMinute(); // ✅ CORRECT
+       $schedule->command('app:delete-expired')->twiceDaily(1, 13);
+
+
         
         // $schedulerDataList = DB::table('ren_core.scheduler')
         //     ->join('patients.patient_surgery', function ($join) {
