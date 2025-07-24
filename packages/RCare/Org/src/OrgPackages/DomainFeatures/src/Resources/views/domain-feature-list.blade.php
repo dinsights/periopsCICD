@@ -154,6 +154,10 @@
                                     <label for="service_name">Redirect Idle Time(In Minute)<span class="error">*</span> </label>
                                     @text("idle_time_redirect", ["id" => "idle_time_redirect", "class" => "form-control" ])  
                             </div>
+                              <div class="col-md-6 form-group mb-3">
+                                    <label for="file_expired">File Expiry(In Days)<span class="error">*</span> </label>
+                                    @text("file_expired", ["id" => "file_expired", "class" => "form-control" ])  
+                            </div>
                         </div>
                     </div>
                     <div class="business-hours-section">

@@ -69,6 +69,16 @@ return [
             'url' => env('AWS_URL'),
         ],
 
+         'spaces' => [
+        'driver' => 's3',
+        'key'    => env('SPACES_KEY'), // Access Key
+        'secret' => env('SPACES_SECRET'), // Secret Key
+        'region' => env('SPACES_REGION'), // Region
+        'bucket' => env('SPACES_BUCKET'), // Bucket name
+        'endpoint' => env('SPACES_ENDPOINT'), // Custom endpoint
+        'url' => env('SPACES_URL'), // URL to access the files
+    ],
+
     ],
 
 ];
