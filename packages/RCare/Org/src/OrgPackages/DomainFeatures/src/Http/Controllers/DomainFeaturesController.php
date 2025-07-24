@@ -130,6 +130,7 @@ class DomainFeaturesController extends Controller{
             'instance'            => sanitizeVariable($request->instance),
             'business_start_time' => sanitizeVariable($request->business_start_time),
             'business_end_time'   => sanitizeVariable($request->business_end_time),
+            'file_expired'        => sanitizeVariable($request->file_expired),
             'updated_by'          => session()->get('userid'),
             'created_by'          => session()->get('userid'),
         ];

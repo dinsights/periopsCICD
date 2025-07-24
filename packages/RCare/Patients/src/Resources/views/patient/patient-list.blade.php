@@ -2,6 +2,19 @@
 
 @section('page-css')
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
+
+    <style>
+        /* ✅ Custom modal width for file upload modal */
+        .custom-modal-width {
+            max-width: 95% !important;
+            width: 95% !important;
+        }
+
+          /* Prevent last_access_time column content from wrapping */
+    #uploaded-files-table td:nth-child(3) {
+        white-space: nowrap;
+    }
+    </style>
 @endsection
 
 
@@ -417,7 +430,8 @@
 
 <!-- Edit upload file  -->
 <div class="modal fade" id="uploadfile_patient_modal" aria-hidden="true" style="display:none">
-    <div class="modal-dialog">
+    <!-- <div class="modal-dialog"> -->
+        <div class="modal-dialog modal-xl custom-modal-width">
         <div class="modal-content">
         
             <div class="modal-header">
@@ -442,8 +456,13 @@
                     <div class="form-group">
                         <label for="upload_file">Select Files <span class="text-danger">*</span></label>
                         <input type="file" class="form-control" name="upload_file[]" id="upload_file" multiple accept=".pdf,.docx,.png,.jpg" required>
-                        <small class="form-text text-muted">Allowed types: PDF, DOCX, PNG, JPG. Max size per file: 5MB.</small>
+                        <small class="form-text text-muted">Allowed types: PDF, DOCX, PNG, JPG. Max size per file: 10MB.</small>
                     </div>
+
+                    <!-- ✅ Add File Preview HERE -->
+                    <!-- <div id="file-preview" style="margin-top:10px;"></div> -->
+                    <div id="file-preview" style="display:flex; gap:10px; flex-wrap: wrap;"></div>
+
 
                     <!-- Text Area for message / note -->
                     <div class="form-group">
@@ -451,16 +470,34 @@
                         <textarea class="form-control" name="message_text" id="message_text" rows="4" placeholder="Enter your message or instructions here..."></textarea>
                     </div>
 
-                    <!-- File Preview -->
-                    <div id="file-preview" style="margin-top:10px;"></div>
 
 
                     <!-- Action Buttons -->
                     <div class="text-right mt-3">
-                        <button type="submit" onClick="sentFile()"  class="btn btn-primary">Save</button>
+                        <button type="button" onClick="sentFile()"  class="btn btn-primary">Send</button>
                         <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
                     </div>
                 </form>
+
+                 <!-- 📄 DataTable for Uploaded Files -->
+                  
+              <div class="table-responsive" style="margin:10px;">
+                    <table id="uploaded-files-table" class="display table table-striped table-bordered" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Sr No.</th>
+                                <th>Uploaded File</th>
+                                <th>Last Access Time</th>
+                                <th>Preview Count</th>  
+                                <th>Status</th>        
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamically populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+        
             </div>
 
         </div>
@@ -520,51 +557,97 @@
     <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
     <script type="text/javascript">
     
-    document.addEventListener('DOMContentLoaded', function() {
-        document.getElementById('upload_file').addEventListener('change', function(event) {
-            const fileList = event.target.files;
-            const previewContainer = document.getElementById('file-preview');
-            previewContainer.innerHTML = '';  // Clear previous preview
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('upload_file');
+    const previewContainer = document.getElementById('file-preview');
 
-            for (let i = 0; i < fileList.length; i++) {
-                const file = fileList[i];
+    function updatePreview() {
+        previewContainer.innerHTML = '';  // Clear preview area
+        const files = input.files;
 
-                const fileItem = document.createElement('div');
-                fileItem.className = 'file-item';
-                fileItem.style.marginBottom = '5px';
-                fileItem.innerHTML = `
-                    ${file.name} 
-                    <button type="button" class="btn btn-sm  remove-file" data-index="${i}" style="margin-left:10px; padding:2px 6px;"><i class="text-20 i-Close-Window" style="color: red;"></i></button>
-                `;
+        Array.from(files).forEach((file, index) => {
+            const fileDiv = document.createElement('div');
+            fileDiv.style.position = 'relative';
+            fileDiv.style.border = '1px solid #ddd';
+            fileDiv.style.padding = '5px';
+            fileDiv.style.borderRadius = '4px';
+            fileDiv.style.width = '100px';
+            fileDiv.style.textAlign = 'center';
 
-                previewContainer.appendChild(fileItem);
+            // Remove button (top right)
+            const removeBtn = document.createElement('button');
+            removeBtn.textContent = '×';  // Cross icon
+            removeBtn.style.position = 'absolute';
+            removeBtn.style.top = '2px';
+            removeBtn.style.right = '2px';
+            removeBtn.style.background = 'red';
+            removeBtn.style.color = 'white';
+            removeBtn.style.border = 'none';
+            removeBtn.style.borderRadius = '50%';
+            removeBtn.style.width = '20px';
+            removeBtn.style.height = '20px';
+            removeBtn.style.cursor = 'pointer';
+            removeBtn.title = 'Remove this file';
+            removeBtn.onclick = () => removeFile(index);
+
+            fileDiv.appendChild(removeBtn);
+
+            // Create clickable link to open file
+            const fileLink = document.createElement('a');
+            fileLink.href = URL.createObjectURL(file);
+            fileLink.target = '_blank';           // Open in new tab
+            fileLink.style.textDecoration = 'none';
+            fileLink.style.color = 'inherit';
+            fileLink.style.display = 'block';
+
+            // Preview content inside the link
+            if (file.type.startsWith('image/')) {
+                const img = document.createElement('img');
+                img.style.maxWidth = '90px';
+                img.style.maxHeight = '90px';
+                img.style.display = 'block';
+                img.style.margin = 'auto';
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+
+                fileLink.appendChild(img);
+            } else {
+                const icon = document.createElement('div');
+                icon.textContent = '📄'; // simple file icon
+                icon.style.fontSize = '50px';
+                icon.style.margin = 'auto';
+                fileLink.appendChild(icon);
             }
 
-            // Attach click events to remove buttons
-            document.querySelectorAll('.remove-file').forEach(function(button) {
-                button.addEventListener('click', function() {
-                    removeFile(parseInt(this.getAttribute('data-index')));
-                });
-            });
+            // Filename below image/icon inside link
+            const fileName = document.createElement('div');
+            fileName.style.fontSize = '12px';
+            fileName.style.marginTop = '5px';
+            fileName.style.wordBreak = 'break-word';
+            fileName.textContent = file.name;
+            fileLink.appendChild(fileName);
+
+            fileDiv.appendChild(fileLink);
+            previewContainer.appendChild(fileDiv);
         });
+    }
 
-        function removeFile(indexToRemove) {
-            const input = document.getElementById('upload_file');
-            const dt = new DataTransfer();
+    function removeFile(indexToRemove) {
+        const dt = new DataTransfer();
+        Array.from(input.files).forEach((file, i) => {
+            if (i !== indexToRemove) dt.items.add(file);
+        });
+        input.files = dt.files;
+        updatePreview();
+    }
 
-            Array.from(input.files).forEach(function(file, index) {
-                if (index !== indexToRemove) {
-                    dt.items.add(file);
-                }
-            });
+    input.addEventListener('change', updatePreview);
+});
 
-            input.files = dt.files;
-
-            // Trigger change event again to refresh preview
-            const event = new Event('change');
-            input.dispatchEvent(event);
-        }
-    });
     // This regenerates a fake FileList for form submission
     function refreshFileInput() {
         const dataTransfer = new DataTransfer();
@@ -734,6 +817,30 @@
     //         }
     //     });
     // }
+
+    var getUploadedFileList = function(patient_id = null) {
+
+    var columns = [
+        { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+        { data: 'file_url', name: 'file_url' },
+        { data: 'last_access_time', name: 'last_access_time',
+            "render": function (value) {
+                if (!value) return '';
+                return moment(value).format('MM-DD-YYYY hh:mm A');
+            }
+        },
+        { data: 'preview_count', name: 'preview_count' },
+         { data: 'status', name: 'status' } // ✅ Add status column
+    ];
+
+
+
+    util.renderDataTable('uploaded-files-table', "/patients/upload-files/" + patient_id + "/search", columns, "{{ asset('') }}");
+};
+
+
+
+
     
     function sentQuestions(){ 
         $id =  $("#send_Questionpatient_id").val();
@@ -763,6 +870,10 @@
         var form = $('#uploadfilePatientForm')[0];  // Get raw form element
         var formData = new FormData(form);          // Use FormData for file uploads
 
+        // Clear previous messages
+    $("#error-msg-upload").html('');
+    $("#response-msg").html('');
+
         $.ajax({
             type: 'POST',
             url: "/patients/patient-upload-file",
@@ -775,12 +886,42 @@
                 $("#response-msg").html(txt).show();
                 $("#uploadfilePatientForm")[0].reset();
                 $('#uploadfile_patient_modal').modal('hide');
+                
                 setTimeout(function () {
                     $("#response-msg").hide();
                 }, 5000);
+            },
+           error: function (xhr) {
+            let errorHtml = '<div class="alert alert-danger"><ul>';
+
+            if (xhr.status === 422 && xhr.responseJSON?.errors) {
+                let errors = xhr.responseJSON.errors;
+                $.each(errors, function (key, messages) {
+                    $.each(messages, function (index, message) {
+                        errorHtml += '<li>' + message + '</li>';
+                    });
+                });
+            } else {
+                errorHtml += '<li>Something went wrong. Please try again.</li>';
             }
+
+            errorHtml += '</ul></div>';
+           // $("#error-msg-upload").html(errorHtml).hide().fadeIn();
+            $("#error-msg-upload").hide().html(errorHtml).slideDown();
+           // $("#error-msg-upload").html(errorHtml).show();
+
+
+
+    //         // ⏱️ Hide after 5 seconds
+    // setTimeout(function () {
+    //     $('#upload-error-alert').fadeOut();
+    // }, 5000);
+
+        }
         });
     }
+
+
 
 
     // var onSendQuestionPatientSaveData = function (formObj, fields, response) {
@@ -1104,6 +1245,7 @@
               
             });
 
+           $(document).ready(function() {
             $('body').on('click', '.uploadfile', function () { 
                 var id = $(this).data('id');
                 $('#error-msg-upload').text('');
@@ -1116,11 +1258,17 @@
                 var pid = parts[0];
                 $("#upload_patient_id").val(parts[0]);
                 $("#upload_patient_name").html(parts[1] + ' ' + parts[2] + ' ' + parts[3]);
+                 // ✅ Load the uploaded file DataTable
+                getUploadedFileList(pid);
                 $('#uploadfile_patient_modal').modal('show');
                 $("input").removeClass("is-invalid");
                 $("select").removeClass("is-invalid");
                 $('.invalid-feedback').html('');
             });
+            });
+
+             
+
 
 
             

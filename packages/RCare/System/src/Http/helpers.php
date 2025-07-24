@@ -1251,12 +1251,12 @@
             //$token = $sms_detail->password;
             $client = new Client($sid, $token);
 
-            if (strpos($text, 'Uploaded Files:') !== false) {
-                $textParts = explode('Uploaded Files:', $text);
-                $pureTextMessage = trim($textParts[0]);  // Only pure text part
-            } else {
-                $pureTextMessage = $text;  // Full original text (no files section)
-            }
+            // if (strpos($text, 'Uploaded Files:') !== false) {
+            //     $textParts = explode('Uploaded Files:', $text);
+            //     $pureTextMessage = trim($textParts[0]);  
+            // } else {
+            //     $pureTextMessage = $text;  
+            // }
 
             // Use the client to do fun stuff like send text messages!
             try {
@@ -1267,7 +1267,8 @@
                         // A Twilio phone number you purchased at twilio.com/console
                         'from' => $phone,
                         // the body of the text message you'd like to send
-                        'body' => $pureTextMessage
+                        // 'body' => $pureTextMessage
+                        'body' => $text
                         //"statusCallback" => "https://demo.twilio.com/welcome/sms/reply"
                     ]
                 );
@@ -1278,17 +1279,17 @@
 
                 $saveDataInDB     = CommonFunctionController::saveTokenWithPatientIdAndTemplateId($urlToken);
 
-                $messagestatus['sending'] = 'Message status is ';
-                $messagestatus['queued'] = 'Message has been ';
-                $messagestatus['sent'] = 'Message has been ';
-                $messagestatus['accepted'] = 'Message has been ';
-                $messagestatus['failed'] = 'Message has been ';
-                $messagestatus['delivered'] = 'Message has been ';
-                $messagestatus['undelivered'] = 'Message is ';
-                $messagestatus['receiving'] = 'Message status is ';
-                $messagestatus['received'] = 'Message has been ';
+                $messagestatus['sending'] = 'Message is currently being sent. ';
+                $messagestatus['queued'] = 'Message has been queued. ';
+                $messagestatus['sent'] = 'Message has been sent. ';
+                $messagestatus['accepted'] = 'Message has been accepted.';
+                $messagestatus['failed'] = 'Message delivery failed. ';
+                $messagestatus['delivered'] = 'Message has been delivered. ';
+                $messagestatus['undelivered'] = 'Message was not delivered. ';
+                $messagestatus['receiving'] = 'Message is currently being received. ';
+                $messagestatus['received'] = 'Message has been received.';
                 //print_r($messagestatus[strtolower($message1->status)]."".$message1->status);
-                return $messagestatus[strtolower($message1->status)] . "" . $message1->status;
+                return $messagestatus[strtolower($message1->status)];
             } catch (TwilioException $e) {
                 return ($e->getCode() . ' : ' . $e->getMessage());
             }

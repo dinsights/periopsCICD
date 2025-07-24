@@ -3,6 +3,7 @@
 use RCare\Patients\Models\Patients;
 use RCare\System\Support\Form;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
+use RCare\Patients\Models\PatientUploadFile;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers;
 
 /*
@@ -29,9 +30,21 @@ Route::get("/periopreminder", function () {
     return view('Theme::layouts_2.periop_reminder');
 })->name("periop.reminder");
 
+//Route::get('/view-file/{uuid}', 'RCare\Patients\Http\Controllers\PatientController@redirectToFile'); //file upload for count
+
+Route::get('/view-file/{uuid}', 'RCare\Patients\Http\Controllers\PatientController@redirectToFile')
+    ->name('view-file')
+    ->middleware('signed');
+
+
 
 Route::get('/questionnaire/{id}/{temp_id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
 Route::get('/questionnaire/{token}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
+
+Route::post('/confirm-file-view',  'RCare\Patients\Http\Controllers\PatientController@confirmFileView')->name('confirm-file-view');
+
+
+
 
 Route::post('/generate_enrollment_consent/{id}','RCare\Patients\Http\Controllers\PatientController@generateTemporaryUrl');//withoutLoginQuestionnaire
 Route::post('/ajax/save/enrollment_consent/{id}', 'RCare\Patients\Http\Controllers\PatientController@savePatientEnrollmentConsent')->name("ajax.save.enrollment.consent");
@@ -58,6 +71,9 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/patient-delete-surgery/{id}/patientSurgerydelete', 'RCare\Patients\Http\Controllers\PatientController@changeStatusPatientSurgeryData')->name("delete.patient.surgeryData");
         Route::get('/patient-edit-surgery/{id}/patientSurgeryedit', 'RCare\Patients\Http\Controllers\PatientController@getPopulatepatientSurgeryData')->name('edit.patient.surgeryData');
 		
+       Route::get('/upload-files/{id}/search', 'RCare\Patients\Http\Controllers\PatientController@getUploadedFiles')
+    ->name('patients.upload-files.search');
+
         
         Route::post('/patient-upload-file', 'RCare\Patients\Http\Controllers\PatientController@uploadFile')->name("patient.message.uploadFile");
 

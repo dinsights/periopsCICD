@@ -327,12 +327,12 @@ class CommonFunctionController extends Controller
 
     public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text)
     {
-        if (strpos($text, 'Uploaded Files:') !== false) {
-            $textParts = explode('Uploaded Files:', $text);
-            $pureTextMessage = $textParts[0];  // Keep original spaces, don't use trim if not needed
-        } else {
-            $pureTextMessage = $text;
-        }
+        // if (strpos($text, 'Uploaded Files:') !== false) {
+        //     $textParts = explode('Uploaded Files:', $text);
+        //     $pureTextMessage = $textParts[0];  // Keep original spaces, don't use trim if not needed
+        // } else {
+        //     $pureTextMessage = $text;
+        // }
 
         $data = array(
             "message_id" => sanitizeVariable($sid),
@@ -343,7 +343,7 @@ class CommonFunctionController extends Controller
             "to_phone" => sanitizeVariable($to),
             "status" => sanitizeVariable($status),
             "message_date" => Carbon::now(),
-            "message" => $pureTextMessage,
+            "message" => $text,
             "created_by"  => session()->get('userid'),
             "updated_by" => session()->get('userid')
         );
