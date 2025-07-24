@@ -28,18 +28,36 @@ class SchedulerTest extends Command
     }
 
     public function handle()
-    {
+    { 
         $schedulerId = $this->argument('schedulerId');
         $patientId = $this->argument('patient_id');
         $content_temp_id = $this->argument('content_temp_id');
         $que_temp_id = $this->argument('que_temp_id');
+        
+        Log::info('Raw schedulerId argument:', [$this->argument('schedulerId')]);
 
-
+    
         // Validate and handle null or empty que_temp_id
         $que_temp_id = !empty($que_temp_id) && $que_temp_id !== 'null' ? $que_temp_id : null;
 
+        
+        $schedulerId = !empty($schedulerId) && $schedulerId !== 'null' ? $schedulerId : null;
+        // dd($schedulerId);
 
         $patient_details = Patients::where('pid', $patientId)->where('status', 1)->first();
+
+        if ($schedulerId) {
+            $scheduler = Scheduler::find($schedulerId);
+        
+            if (!$scheduler) {
+                Log::error("Scheduler ID $schedulerId not found.");
+                $this->error("Scheduler ID $schedulerId not found.");
+                return 1; // Exit with error
+            }
+        
+            Log::info("Scheduler ID $schedulerId found: ".$scheduler->id);
+        }
+        
 
         if (!$patient_details) {
             Log::error('Patient not found or inactive - '.$patientId);
@@ -60,8 +78,8 @@ class SchedulerTest extends Command
         $mob = $patient_details->mob ?? '(766) 652-5828';
         $country_code = $patient_details->country_code ?? '+91';
          // Get the content template from the database
-		 if(empty($que_temp_id)&& !empty($content_temp_id)){
-			$templateData = DB::table('ren_core.content_templates')
+		 if(empty($que_temp_id)&& !empty($content_temp_id)){ 
+        	$templateData = DB::table('ren_core.content_templates')
 				->where('id', $content_temp_id)
 				->select('content', 'file_upload_path')
 				->first();
@@ -98,25 +116,28 @@ class SchedulerTest extends Command
 
 			if(empty($que_temp_id)&& !empty($content_temp_id)){
             // Get the file upload path 
-            $fileUploadPath = $templateData->file_upload_path;
+            $fileUploadPath = $templateData->file_upload_path; 
+             
 				if(!empty($fileUploadPath)){
+                    $token = CommonFunctionController::encodeTokenForQuestionnaireURL($patient_details->pid, $content_temp_id, $schedulerId);
 					// Base URL (you can customize this if needed)
 					$baseURL = url('/');
-					// Append the encoded file upload path to the message with the base URL
-					$finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
+					// Append the encoded file upload path to the message with the base URL 
+					$finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath. '?token=' . $token;
 				}else{
 					$finalMessage = $msg_with_name;
-				}
-				}else{
+				} 
+				}else{  
 					$finalMessage = $msg_with_name;
 				}
+ 
 
-            Log::info($finalMessage);
+                Log::info($finalMessage);
             // Display or use the final message as needed
 				echo nl2br($finalMessage); // Use nl2br() to preserve line breaks in HTML 
 
 
-            // Debug or process further 
+        // Debug or process further 
         //     dd($finalMessage); 
         // } else {
         //     // Handle case where the template is not found
@@ -126,7 +147,7 @@ class SchedulerTest extends Command
         // Query for decision tree if que_temp_id is not null
         $token = "";
         if (!empty($que_temp_id) && $que_temp_id!=null) {
-			$token = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id);
+			$token = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id, $schedulerId);
             $take_template_decision_tree = DB::select("
                 SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
                 FROM ren_core.questionnaire_templates qt
@@ -166,11 +187,15 @@ class SchedulerTest extends Command
             Log::info( 'Please add the contact number with country code for of the Patient.');
         } else {
             $receiverNumber = $country_code . $mob;
-            $text_message = $clean_text_message;
+            $text_message = $clean_text_message; 
             // dd($text_message);
+            if($content_temp_id!=''){
+                $temp_id = $content_temp_id;
+            }else{
+                $temp_id = $que_temp_id; 
+            }
             // Assuming sendTextMessage is a globally accessible function
-            $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0, $token);
-
+            $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0, $token,$schedulerId,$temp_id);
             Log::info('Message sent', ['message' => $msg, 'patientId' => $patientId ]); 
             return $msg;
         }

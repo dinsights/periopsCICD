@@ -40,6 +40,8 @@ Route::get('/view-file/{uuid}', 'RCare\Patients\Http\Controllers\PatientControll
 
 Route::get('/questionnaire/{id}/{temp_id}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
 Route::get('/questionnaire/{token}','RCare\Patients\Http\Controllers\PatientController@withoutLoginQuestionnaire');//withoutLoginQuestionnaire
+Route::get('/uploaded-doc-file/{fileUploadPath}/{token}', 'RCare\Patients\Http\Controllers\PatientController@trackContentPdf');
+
 
 Route::post('/confirm-file-view',  'RCare\Patients\Http\Controllers\PatientController@confirmFileView')->name('confirm-file-view');
 
@@ -61,6 +63,8 @@ Route::get("/questionnaire_response", function () {
 // Authenticated user only routes 
 Route::middleware(["auth", "web"])->group(function () {
     Route::prefix('patients')->group(function () { 
+        Route::get('/questionnaire-listing/{id}','RCare\Patients\Http\Controllers\PatientController@schdulerListingQuestionnaire');//withoutLoginQuestionnaire
+
         Route::get('/patients-list/{patient_id}/{practice_id}/{provider_id}/{surgery_date}/{que_status}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         // Route::get('/patients-list/{practices}/{surgerydate}/{questionnairestatus}', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         Route::get('/patient-edit/{id}/patientpopulate', 'RCare\Patients\Http\Controllers\PatientController@getPopulatepatient')->name('patient.edit');

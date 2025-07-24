@@ -10,8 +10,8 @@
     <h5>{{ $mailData['body'] }}</h5> 
     <p>{{ $mailData['message'] }}</p>   
     <p><a href="{{ $mailData['link'] }}"></a></p>
-    <p>{{ $mailData['message1'] }}</p>
-    <p>{{ $mailData['message2'] }}</p>
+    <p>{{ $mailData['message1'] ?? '' }}</p>
+    <p>{{ $mailData['message2'] ?? '' }}</p>
     <p>Regards</p>
     <span> <b> <a href="{{ $mailData['button_url'] }}">{{ $mailData['button_text'] }} </a></b></span> 
 </body>

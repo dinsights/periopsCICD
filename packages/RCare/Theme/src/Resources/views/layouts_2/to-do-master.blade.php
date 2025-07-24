@@ -38,6 +38,7 @@
     <!-- <link href="https://code.jquery.com/ui/1.10.2/themes/smoothness/jquery-ui.css" rel="Stylesheet" /> -->
     <link rel="Stylesheet" href="{{ asset('assets/styles/external-css/themes-smoothness-jquery-ui.css')}}">
     <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
+    <audio id="notificationSound" src="{{ asset('assets/sounds/notification.mp3') }}" preload="auto"></audio>
     <script>
     // Check if service workers and push notifications are supported
     if ('serviceWorker' in navigator) {
@@ -735,6 +736,66 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             });
         }
 
+        let isMuted = false;
+
+        function updateIcon() {
+            const icon = document.getElementById('muteIcon');
+            console.log("mute 1 unmute 0:",isMuted);
+            icon.className = isMuted 
+                ? 'nav-icon mr-2 i-Close'
+                : 'nav-icon mr-2 i-Bell';
+        }
+
+        function fetchMuteStatusFromDB() {
+            $.ajax({
+                url: '/messaging/get-mute-status',
+                type: 'GET',
+                success: function (res) {
+                    isMuted = res.notification_muted === 1;
+                    updateIcon();
+                },
+                error: function () {
+                    console.error("Failed to fetch mute status.");
+                    isMuted = false;
+                    updateIcon();
+                }
+            });
+        }
+
+        document.getElementById('muteToggleBtn').addEventListener('click', () => {
+            isMuted = !isMuted;
+            updateIcon();
+
+            $.ajax({
+                url: '/messaging/toggle-mute',
+                type: 'POST',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (res) {
+                    console.log('Updated mute status:', res.notification_muted);
+                },
+                error: function (err) {
+                    console.error('Failed to save mute status', err);
+                }
+            });
+        });
+
+        updateIcon(); 
+
+        function playNotificationSound() { 
+            if (isMuted) return;
+
+            const audio = document.getElementById('notificationSound');
+            if (!audio) return;
+
+            audio.muted = false;
+            audio.volume = 0.5;
+
+            audio.play().catch(function (error) {
+                console.log("Sound play error:", error.message);
+            });
+        }
 
         /* $("#notificationPopup").on("click", function() {  */
         $(document).on("click", ".notification-item", function() {
@@ -766,6 +827,20 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             CKEDITOR.replace('email_title_area');
             $('.select2').select2();
             $('.select2-container--default .select2-selection--single').attr('style', 'border-radius: 0.25rem !important');
+
+            fetchMuteStatusFromDB();
+            $(document).one('click keydown', function () {
+                const audio = document.getElementById('notificationSound');
+                if (audio) {
+                    audio.play().then(() => {
+                        audio.pause();
+                        audio.currentTime = 0;
+                        console.log("Audio context unlocked");
+                    }).catch((err) => {
+                        console.warn("Audio still blocked:", err.message);
+                    });
+                }
+            });
 
         });
     
@@ -881,9 +956,9 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
 
         var warningTimeout = (sessionLifetime - warningTime) * 60 * 1000;
         var logoutTimeout = sessionLifetime * 60 * 1000;
-console.log('sessionLifetime',sessionLifetime);
-console.log('warningTimeout',warningTimeout);
-console.log('logoutTimeout',logoutTimeout);
+        console.log('sessionLifetime',sessionLifetime);
+        console.log('warningTimeout',warningTimeout);
+        console.log('logoutTimeout',logoutTimeout);
         setTimeout(function () {
             if (confirm('Your session is about to expire. Click "OK" to extend your session or "Cancel" to log out.')) {
                 // Extend session

@@ -1238,7 +1238,9 @@
         }
     }
 
-    function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $urlToken=null)
+
+    function sendTextMessage($phoneNumber, $text, $patient_id, $module_id, $stage_id, $urlToken=null,$scheduler_id=null,$temp_id=null)
+
     { 
         $sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->orderBy('created_at', 'desc')->first();
         if (isset($sms->configurations)) {
@@ -1274,8 +1276,8 @@
                 );
                 $sid = $message->sid;
 
-                $message1 = $client->messages($sid)->fetch();
-                $record_messages  = CommonFunctionController::recordMessages($patient_id, $module_id, $stage_id, $sid, $phone, $phoneNumber, $message1->status, $text);
+                $message1 = $client->messages($sid)->fetch(); 
+                $record_messages  = CommonFunctionController::recordMessages($patient_id, $module_id, $stage_id, $sid, $phone, $phoneNumber, $message1->status, $text,$scheduler_id,$temp_id);
 
                 $saveDataInDB     = CommonFunctionController::saveTokenWithPatientIdAndTemplateId($urlToken);
 
