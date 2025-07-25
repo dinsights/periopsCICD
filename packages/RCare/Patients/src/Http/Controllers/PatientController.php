@@ -75,6 +75,7 @@ class PatientController extends Controller
         $patient = Patients::where('pid',$patient_id)->get(); 
         return view('Patients::patient.vendor-patient-details', compact('patient'));
     }
+
     public function fetching(Request $request){
         $patient_id   = sanitizeVariable($request->route('id'));
         $patient = Patients::with('practices','providers1')->where('pid',$patient_id)->get(); 

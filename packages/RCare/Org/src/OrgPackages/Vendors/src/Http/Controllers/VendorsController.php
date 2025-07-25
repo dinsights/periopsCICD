@@ -169,6 +169,7 @@ class VendorsController extends Controller
         $country_code     = sanitizeVariable($request->input('country_code'));
         $mob              = sanitizeVariable($request->input('mob'));
         $email            = sanitizeVariable($request->input('email'));
+        $fax_number       = sanitizeVariable($request->input('fax_number'));
         $vendor_id        = sanitizeVariable($request->input('vendor_id'));
         $vendor_type      = sanitizeVariable($request->input('vendor_type'));
         $tax_id           = sanitizeVariable($request->input('tax_id'));
@@ -210,6 +211,7 @@ class VendorsController extends Controller
                 'country_code'       => $country_code,
                 'mob'                => $mob,
                 'email'              => $email,
+                'fax_number'         => $fax_number,
                 'status'             => $status,
                 'created_by'         => $created_by,
                 'updated_by'         => $updated_by,
@@ -255,6 +257,7 @@ class VendorsController extends Controller
             'country_code' => sanitizeVariable($request->country_code),
             'mob' => sanitizeVariable($request->mob),
             'email' => sanitizeVariable($request->email),
+            'fax_number' => sanitizeVariable($request->fax_number),
             );
         VendorsLocation::where('id',$id)->where('vendor_location_id',$vendor_location_id)->update($vendersData);
 
@@ -318,10 +321,25 @@ class VendorsController extends Controller
         return view('Vendors::vendor-list');
     }
 
+    public function vendorSearchBar(Request $request)
+    {
+        $query = $request->input('search');
+        $results = Vendors::with('vendor_type_name_list', 'users')
+            ->whereHas('vendor_type_name_list', function ($q) use ($query) {
+                $q->where('f_name', 'like', '%' . $query . '%')
+                ->orWhere('l_name', 'like', '%' . $query . '%') 
+                ->orWhere('fax_number', 'like', '%' . $query . '%');
+            })
+            ->get();
+
+        return response()->json($results);
+    }
+
+
     public function vendorLocationList(Request $request)
     {
-        $data = VendorsLocation::with('users', 'vendors')->get();
-        //dd($data);
+        $data = VendorsLocation::with('vendor_location_name','users', 'vendors')->get();
+        // dd($data);
         return Datatables::of($data)
             ->addIndexColumn() 
             ->addColumn('action', function ($row) {

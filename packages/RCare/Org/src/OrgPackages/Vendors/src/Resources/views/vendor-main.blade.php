@@ -131,20 +131,21 @@
                 data: 'DT_RowIndex',
                 name: 'DT_RowIndex'
             },  
-            
-            {data : 'email', name: 'email'},
-
-            {data: 'email', mRender: function(data, type, full, meta){
+            {data: 'vendor_location_name', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
-                        if(data['email'] == 1){
-                            return 'Yes';
+                        if(data['l_name'] == null && data['f_name'] == null){
+                            return '';
                         }else{
-                            return 'No';
+                            return data['f_name'] + ' ' + data['l_name'];
                         }
                     }else { return '';}    
                 },orderable: false
             },
             
+            {data : 'email', name: 'email'},
+
+            {data : 'fax_number', name: 'fax_number'},
+
             {data: 'vendors', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['vendor_name'] == null){

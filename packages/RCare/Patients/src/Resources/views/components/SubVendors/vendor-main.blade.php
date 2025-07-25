@@ -1,758 +1,281 @@
-@extends('Theme::layouts_2.to-do-master')
-@section('main-content')
-
-<!-- Bootstrap Select CSS -->
 <style>
-  .wrapper {
-    position: relative;
-    width: 250px;
-  }
-  .toggle-next {
-    width: 100%;
-    cursor: pointer;
-  }
-  .checkboxes {
-    display: none; /* hide by default */
-    position: absolute;
-    background: white;
-    border: 1px solid #ccc;
-    width: 100%;
-    max-height: 200px;
-    overflow-y: auto;
-    padding: 10px;
-    box-sizing: border-box;
-    z-index: 10;
-    border-radius: 4px;
-  }
-  .checkboxes.show {
-    display: block;
-  }
-  .checkboxes label {
-    display: block;
-    cursor: pointer;
-    user-select: none;
-    margin-bottom: 5px;
-  }
+    /* .tab-content, .tab-pane {
+        overflow: visible !important;
+        position: relative !important;
+    }
+    .modal {
+        z-index: 1055 !important;
+    }
+    .modal-backdrop {
+        z-index: 1050 !important;
+    }
+ */
+
 </style>
-
-<div class="row mb-4" id="call-sub-steps">
-    <div class="col-md-12">
-        <div class="card12">
-            <div class="row ">
-                <div class="col-md-12 ">
-                    <div class="card text-left">
-                        <div class="card-body">
-                            <!-- <h4 class="card-title mb-3">Physician</h4> -->
-                            <ul class="nav nav-tabs" id="myIconTab" role="tablist">
-                                <li class="nav-item">
-                                    <a class="nav-link active" id="vendor-icon-tab" data-toggle="tab" href="#vendor" role="tab" aria-controls="vendor" aria-selected="true">
-                                        <i class="nav-icon color-icon i-Telephone mr-1"></i>Vendors</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" id="vendor-icon-tab" data-toggle="tab" href="#vendor-location" role="tab" aria-controls="vendor-location" aria-selected="true">
-                                        <i class="nav-icon color-icon i-Telephone mr-1"></i>Vendors Location</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" id="vendor-services-icon-tab" data-toggle="tab" href="#vendor-services" role="tab" aria-controls="vendor-services" aria-selected="false">
-                                        <i class="nav-icon color-icon i-Home1 mr-1"></i>Services</a>
-                                </li>
-                            </ul>
-                            <div class="tab-content" id="myIconTabContent">
-                                <div class="tab-pane show active" id="vendor" role="tabpanel" aria-labelledby="vendor-icon-tab">
-                                    @include('Vendors::vendor-list') 
-                                </div>
-                                
-                                <div class="tab-pane" id="vendor-location" role="tabpanel" aria-labelledby="vendor-location-icon-tab">
-                                    @include('Vendors::vendor-location-list')
-                                </div>
-
-                                <div class="tab-pane" id="vendor-services" role="tabpanel" aria-labelledby="vendor-services-icon-tab">
-                                    @include('Vendors::vendor-services-list') 
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div class="card-body">
+    <!-- <h4 class="card-title mb-3">Physician</h4> -->
+    <ul class="nav nav-tabs" id="myIconTab" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="dme-icon-tab" data-toggle="tab" href="#dme" role="tab" aria-controls="dme" aria-selected="true">
+                <i class="nav-icon color-icon i-Telephone mr-1"></i>DME</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="vendor-location-icon-tab" data-toggle="tab" href="#home-health" role="tab" aria-controls="home-health" aria-selected="true">
+                <i class="nav-icon color-icon i-Fax mr-1"></i>Home Health</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="physical-therapy-icon-tab" data-toggle="tab" href="#physical-therapy" role="tab" aria-controls="physical-therapy" aria-selected="false">
+                <i class="nav-icon color-icon i-Home1 mr-1"></i>Physical Therapy</a>
+        </li>
+    </ul>
+    
+    <div class="tab-content" id="myIconTabContent">
+        <div class="tab-pane show active" id="dme" role="tabpanel" aria-labelledby="dme-icon-tab">
+            <!-- <input type="text" id="dme-input" class="vendor_type_list" value="1"> -->
+            @include('Patients::components.SubVendors.vendor-list', ['vendor_type_id' => 1])
         </div>
+        
+        <div class="tab-pane" id="home-health" role="tabpanel" aria-labelledby="home-health-icon-tab">
+            <!-- <input type="text" id="home-health-input" class="vendor_type_list" value="2"> -->
+            @include('Patients::components.SubVendors.vendor-list', ['vendor_type_id' => 2])
+        </div>
+
+        <div class="tab-pane" id="physical-therapy" role="tabpanel" aria-labelledby="physical-therapy-icon-tab">
+            <!-- <input type="text" id="physical-therapy-input" class="vendor_type_list" value="3"> -->
+            @include('Patients::components.SubVendors.vendor-list', ['vendor_type_id' => 3])
+        </div>
+        
+<!-- Add Vendor Location Modal --> 
+<div id="add_vendor_location_container" style="display: none;">
+  <div class="card">
+    <div class="card-body">
+      <div class="modal-header">
+        <h4 class="modal-title" id="modelHeading1">Add Vendor Location</h4>
+        <button type="button" class="close">&times;</button>
+      </div>
+      <form action="{{ route('create_org_vendor_location') }}" name="AddVendorLocationForm" id="AddVendorLocationForm" method="post">
+        {{ csrf_field() }}
+         <div class="modal-body"> 
+           <div class="form-group">
+             <div class="row">
+               <!-- <div class="col-md-6 form-group mb-3">
+                 <label for="name"><span class="error">*</span> Vendor Name</label>
+                 @selectvendor("vendor_id",["id"=>"vendor_id"])
+               </div> -->
+               <!-- <div class="col-md-6  form-group mb-3">
+                <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
+                <select name="vendor_type" id="vendor_type" class="form-select custom-select show-tick">
+                <option value ="1">Hospital</option>
+                <option value ="2">Pharmacy</option> 
+                <option value ="3">Lab</option>
+                </select>
+               </div> -->
+                <input type="text" name="vendor_id" id="vendor_id">
+                <input type="text" name="vendor_type" id="vendor_type">
+
+               <div class="col-md-6 form-group mb-3">
+                 <label for="NPI_number"> NPI Number</label>
+                 @text("npi_number", ["id" => "npi_number"])
+               </div>
+               <div class="col-md-6 form-group mb-3">
+                 <label for="tax_id"><span class="error">*</span> Tax ID</label>
+                 @text("tax_id", ["id" => "tax_id"])
+               </div>
+
+               <div class="col-md-6 form-group mb-3 ">
+                 <label for="status">Status <span class='error'>*</span></label>
+                 <select name="status" id="status" class="form-select custom-select show-tick">
+                   <option value="1">Active</option>
+                   <option value="0">Inactive</option>
+                   <option value="2">Suspended</option>
+                 </select>
+               </div>
+               <div class="col-md-6 form-group mb-3">
+                 <label for="hipaa_compliant"><span class="error">*</span> HIPAA Compliant</label>
+                 <select name="hippa_compliment" id="hippa_compliment" class="form-select custom-select show-tick">
+                   <option value="1">Yes</option>
+                   <option value="0">No</option>
+                 </select>
+               </div>
+               <div class="col-md-12  form-group mb-3 ">
+                 <label for="address">Address <span class='error'>*</span></label>
+                  @text("address", ["id" =>"address", "class" =>"form-select custom-select"])
+               </div>
+                <div class="col-md-4 form-group mb-3" >
+                  <label for="username"><span class="error">*</span> First Name</label>
+                  @text("f_name", ["id" => "f_name", "class" => "capital-first "])
+                </div>
+                <div class="col-md-4 form-group mb-3">
+                    <label for="username">Middle Name</label>
+                    @text("m_name", ["id" => "m_name","class" => "capital-first"])
+                </div>
+                <div class="col-md-4 form-group mb-3">
+                    <label for="username"><span class="error">*</span> Last Name</label>
+                    @text("l_name", ["id" => "l_name","class" => "capital-first"])
+                </div>
+               <div class="col-md-4 form-group mb-3">
+                 <label for="country_code"><span class="error">*</span>Country Code</label>
+                 @selectcountrycode("country_code", ["id" => "country_code"])
+               </div>
+               <div class="col-md-4  form-group mb-3 ">
+                 <label for="phone">Phone Number<span class='error'>*</span></label>
+                 @phone('mob',["id"=>"mob"])
+               </div>
+                <div class="col-md-4  form-group mb-3">
+                    <label for="fax_number">Fax Number</label>
+                    @text("fax_number", ["id" => "fax_number"])
+                </div>
+                <div class="col-md-6  form-group mb-3 ">
+                 <label for="email">Email<span class='error'>*</span></label>
+                 @text('email',["id"=>"email"])
+               </div>
+               <div class="col-md-6  form-group mb-3 ">
+                 <label for="phone">Password<span class='error'>*</span></label>
+                 @text('password',["id"=>"password"])
+               </div>
+             </div>
+           </div>
+         </div>
+        <div class="card-footer">
+          <div class="mc-footer">
+            <div class="row">
+              <div class="col-lg-12 text-right">
+                <button type="submit" class="btn btn-primary m-1">Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
     </div>
 </div>
-<div id="app"></div>
-@endsection
-@section('page-js')
-<script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
-<script src="{{asset('assets/js/datatables.script.js')}}"></script>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
 <script type="text/javascript">
+    
+    //$(document).ready(function() { 
+        // $('a[data-toggle="tab"], a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        //     const tabText = $(e.target).text().trim();  // Current tab text
+        //     alert('Activated tab: ' + tabText);
+        // });
+    $('#vendor_search').on('input', function () {
+        const query = $(this).val();
 
-     
-    var renderVendorsTable = function () {
-        var columns = [
-            {
-                data: 'DT_RowIndex',
-                name: 'DT_RowIndex'
-            },
-
-            {
-                data: 'vendor_name',
-                name: 'vendor_name'
-            },
-            
-            {data: 'users', mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        if(data['l_name'] == null && data['f_name'] == null){
-                            return '';
-                        }else{
-                            return data['f_name'] + ' ' + data['l_name'];
-                        }
-                    }else { return '';}    
-                },orderable: false},
-            {
-                data: 'updated_at',
-                name: 'updated_at',
-                render: function (value) {
-                    if (!value) return "";
-                    return util.viewsDateFormatWithTime(value);
+        if (query.length >= 2) {
+            $.ajax({
+                url: '/org/vendor_searchbar', 
+                type: 'GET',
+                data: { search: query },
+                success: function (data) {
+                    let suggestions = '';
+                    data.forEach(function (item) {
+                        suggestions += `<div class='suggestion-item'>${item.name}</div>`;
+                    });
+                    $('#suggestion-box').html(suggestions).show();
                 }
-            },
-            {
-                data: 'action',
-                name: 'action',
-                orderable: false,
-                searchable: false
-            }
-        ];
-
-        util.renderDataTable('vendorList',"{{ route('org_vendor_list') }}",columns,"{{ asset('') }}");
-    };
-
-    var renderVendorsLocationTable = function () {
-        var columns = [
-            {
-                data: 'DT_RowIndex',
-                name: 'DT_RowIndex'
-            },  
-            
-            {data : 'email', name: 'email'},
-
-            {data: 'email', mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        if(data['email'] == 1){
-                            return 'Yes';
-                        }else{
-                            return 'No';
-                        }
-                    }else { return '';}    
-                },orderable: false
-            },
-            
-            {data: 'vendors', mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        if(data['vendor_name'] == null){
-                            return '';
-                        }else{
-                            return data['vendor_name'];
-                        }
-                    }else { return '';}    
-                },orderable: false
-            },
-            
-            {data : 'hippa_compliment', name: 'hippa_compliment'},
-            {
-                data: 'type',
-                name: 'type',
-                render: function (data, type, row) {
-                    if (data == 1) return 'Hospital';
-                    if (data == 2) return 'Pharmacy';
-                    if (data == 3) return 'Lab';
-                    return 'Unknown';
-                }
-            },
-
-            {
-                data: 'npi_number',
-                name: 'npi_number'
-            },
-            {
-                data: 'address',
-                name: 'address'
-            },
-            {
-                data: 'mob',
-                name: 'mob'
-            },
-            {
-                data: 'vendor_id',
-                name: 'services',
-                render: function (data, type, row) {
-                    return `
-                        <button 
-                            class="btn btn-sm btn-info" 
-                            data-toggle="modal" 
-                            data-target="#servicesModal" 
-                            onclick="loadVendorServices('${row.vendor_name || data}')">
-                            View Services
-                        </button>`;
-                }
-            },
-            {data: 'users', mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        if(data['l_name'] == null && data['f_name'] == null){
-                            return '';
-                        }else{
-                            return data['f_name'] + ' ' + data['l_name'];
-                        }
-                    }else { return '';}    
-                },orderable: false},
-            {
-                data: 'updated_at',
-                name: 'updated_at',
-                render: function (value) {
-                    if (!value) return "";
-                    return util.viewsDateFormatWithTime(value);
-                }
-            },
-            {
-                data: 'action',
-                name: 'action',
-                orderable: false,
-                searchable: false
-            }
-        ];
-
-        util.renderDataTable('vendorLocationList',"{{ route('org_vendor_location_list') }}",columns,"{{ asset('') }}");
-    };
-
-    // var renderServicesTable = function() {
-    //     var columns = [{
-    //             data: 'DT_RowIndex',
-    //             name: 'DT_RowIndex'
-    //         },
-    //         {
-    //             data: 'services',
-    //             name: 'services'
-    //         },
-    //         {
-    //             data: 'users.f_name',
-    //             name: 'users.f_name',
-    //             render: function(data, type, full, meta) {
-    //                 if (data != '' && data != 'NULL' && data != undefined) {
-    //                     return data + ' ' + full.users.l_name;
-    //                 } else {
-    //                     return '';
-    //                 }
-    //             }
-    //         },
-    //         {
-    //             data: 'updated_at',
-    //             name: 'updated_at'
-    //         },
-    //         {
-    //             data: 'updated_at',
-    //             name: 'updated_at'
-    //         },
-    //         {
-    //             data: 'action',
-    //             name: 'action',
-    //             orderable: false,
-    //             searchable: false
-    //         },
-    //     ];
-    //     
-    // }; org_vendorServices_list
-
-    function refreshProviderDropdown(dropdownIds) {
-        console.log(dropdownIds);
-        $.ajax({
-            url: '/org/get-specialities', // Replace with your actual route
-            type: 'GET',
-            success: function(data) {
-                var $dropdown = $('#' + dropdownIds);
-                $dropdown.empty(); // Clear existing options
-                $dropdown.append('<option value="">Select  Services</option>'); // Default option
-
-                $.each(data, function(index, soeciality) {
-                    console.log(soeciality); // Debugging each object
-                    $dropdown.append('<option value="' + soeciality.id + '">' + soeciality.services + '</option>');
-                });
-            },
-            error: function() {
-                console.error("Error fetching updated Services.");
-            }
-        });
-    }
-
-     $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
-        renderVendorsTable();
-        renderVendorsLocationTable();
-        // renderServicesTable();
-
-    function loadVendorServices(vendorName) {
-        document.getElementById('vendorServicesTitle').innerText = vendorName + ' - Services';
-
-        const mockServices = [{
-                name: "CBC Test",
-                cpt: "85025",
-                devices: "Test device1,Test devices2",
-                // category: "Pathology"
-            },
-            {
-                name: "Urinalysis",
-                cpt: "81003",
-                devices: "Test device,Test Device1",
-                // category: "Lab"
-            }
-        ];
-
-        const tableBody = document.getElementById('vendorServicesTable');
-        tableBody.innerHTML = "";
-
-        mockServices.forEach(service => {
-            const row = `<tr>
-          <td>${service.name}</td>
-          <td>${service.cpt}</td>
-          <td>${service.devices}</td>
-        </tr>`;
-            tableBody.insertAdjacentHTML('beforeend', row);
-        });
-    }
-
-    // Toggle dropdown on button click multi select start
-        const toggleBtn = document.querySelector('.toggle-next');
-        const checkboxesDiv = document.querySelector('.checkboxes');
-
-        toggleBtn.addEventListener('click', () => {
-            checkboxesDiv.classList.toggle('show');
-        });
-
-        // Optional: Close dropdown if clicking outside
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.wrapper')) {
-            checkboxesDiv.classList.remove('show');
-            }
-        });
-    //multi select end
-        
-    var servicecount = 0;
-
-        function additionalService(formsObj) {
-            var formName = $(formsObj).closest(":has(form)").find('form').attr('name');
-            servicecount++;
-            var html = `
-            <div class="row btn_remove mb-2" id="btn_removeService_${servicecount}">
-                <div class="col-md-4 form-group mb-3">
-                    <label for="service_name_${servicecount}">Service Name<span class='error'>*</span></label>
-                    <select id="service_name_${servicecount}" name="service_name[]" class="form-select custom-select show-tick">
-                        <option value="">Select Service</option>
-                        <option value ="1">Home health</option>
-                        <option value ="2">Physical therapy</option> 
-                        <option value ="3">DME</option>
-                        <!-- {{--@foreach($services as $service)
-                        <option value="{{ $service->id }}">{{ $service->name }}</option>
-                        @endforeach--}} -->
-                        
-                    </select>
-                </div>
-                <div class="col-md-4 form-group mb-3">
-                    <label for="cpt_code_${servicecount}">CPT Code<span class='error'>*</span></label>
-                    <input type="text" name="cpt_code[]" id="cpt_code_${servicecount}" class="form-control" />
-                </div>
-
-                <div class="col-md-4 form-group mb-3">
-                    <label for="devices_${servicecount}">Select Devices</label><span class='error'>*</span>
-                    <div class="wrapper">
-                        <button class="form-control toggle-next ellipsis" type="button">Select Devices</button>
-                        <div class="checkboxes" id="devices_${servicecount}" style="display:none;">
-                            <div class="inner-wrap">
-                                <label>
-                                    <input type="checkbox" value="1" name="devices_${servicecount}[]" />
-                                    <span>Test device 1 </span>
-                                </label>
-                                <label>
-                                    <input type="checkbox" value="2" name="devices_${servicecount}[]" />
-                                    <span>Test device 2 </span>
-                                </label>
-                                <label>
-                                    <input type="checkbox" value="3" name="devices_${servicecount}[]" />
-                                    <span>Test device 3 </span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-1 d-flex align-items-end">
-                    <button type="button" class="btn btn-danger btn-sm removeServiceBtn" onclick="$('#btn_removeService_${servicecount}').remove();" title="Remove Service">
-                        <i class="i-Remove"></i>
-                    </button>
-                </div>
-            </div>
-            `;
-
-            $("form[name='" + formName + "'] #append_services").append(html);
-
-            // Attach toggle handler for the newly appended block
-            var newBlock = $("#btn_removeService_" + servicecount);
-            newBlock.find('.toggle-next').on('click', function() {
-                $(this).siblings('.checkboxes').toggle();
             });
+        } else {
+            $('#suggestion-box').hide();
         }
+    });
 
-        // vendors
 
-        $("#addVendor").click(function() {
-            $("#AddVendorForm")[0].reset(),
-                $(".invalid-feedback").text(""),
-                $(".form-control").removeClass("is-invalid"),
-                $("#add_vendor_modal").modal("show");
-        });
-        $("#editVendor").click(function() {
-            $("#EditVendorForm")[0].reset(),
-                $(".invalid-feedback").text(""),
-                $(".form-control").removeClass("is-invalid"),
-                $("#edit_vendor_modal").modal("show");
-        });
-        
-        $('body').on('click', '.editVendor', function() {
-            var id = $(this).data('id');
-            $("input").removeClass("is-invalid");
-            $("select").removeClass("is-invalid");
-            $('.invalid-feedback').html('');
-            refreshProviderDropdown('services_id');
-            $('#edit_vendor_modal').modal('show');
-            $.get("/org/ajax/vendor_populate" + '/' + id + '/vendorpopulate', function(data) {
-                $('#id').val(id);
-                $('#vendor_name').val(data.EditVendorForm[0].vendor_name);
-            });
-        });
+    $(document).ready(function () {
+            $('#vendor_id').val($('#selected_vendor_id').val());
+            // Get active tab text on page load
+            const activeTab = $('a[data-toggle="tab"].active, a[data-bs-toggle="tab"].active').text().trim();
+            let vendorTypeValue = '';
 
-        var onVendorSaveData = function(formObj, fields, response) {
-            var form_name = 'AddVendorForm'; //fields.values.form_name;
-            if (response.status == 200) {
-                renderVendorsTable();
-                $("#vendor_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor data saved Successfully!</strong></div>';
-                $("#vendor_success").html(txt);
-                $('#AddVendorForm').trigger("reset");
-                $('#AddVendorForm').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function() {
-                    $("#vendor_success").hide();
-                }, 5000);
+            if (activeTab === 'DME') {
 
+                vendorTypeValue = '1';
+            } else if (activeTab === 'Home Health') {
+                vendorTypeValue = '2';
+            } else if (activeTab === 'Physical Therapy') {
+                vendorTypeValue = '3';
             }
-        };
 
-
-        form.ajaxForm("AddVendorForm", onVendorSaveData, function() {
-            return true;
-        });
-
-
-        var onVendorUpdateData = function(formObj, fields, response) {
-            var form_name = 'EditVendorForm'; //fields.values.form_name;
-            if (response.status == 200) {
-                renderVendorsTable();
-                $("#vendor_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor data Updated Successfully!</strong></div>';
-                $("#vendor_success").html(txt);
-                $('#edit_vendor_modal').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function() {
-                    $("#vendor_success").hide();
-                }, 5000);
-
+            if (vendorTypeValue !== '') {
+                $('#vendor_type').val(vendorTypeValue);
             }
-        };
 
-        form.ajaxForm("EditVendorForm", onVendorUpdateData, function() {
-            return true;
-        });
+            console.log('Page Load: Active tab is', activeTab, '=> vendor_type set to', vendorTypeValue);
 
-        $('body').on('click', '.updateVendorLocationStatus', function() {
-            var id = $(this).data('id');
-            var title = $(this).attr('data-original-title');
-
-            if (confirm("Are you sure you want to " + title + " this Vendor location details")) {
-                $.ajaxSetup({
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    }
-                });
-                $.ajax({
-                    type: 'post',
-                    url: '/org/changeVendorLocationstatus/' + id,
-                    // data: {"_token": "{{ csrf_token() }}","id": id},
-                    data: {
-                        "id": id
-                    },
-                    success: function(response) {
-                        renderVendorsTable();
-                        $("#vendor_location_success").show();
-                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>vendor location ' + response + ' Successfully!</strong></div>';
-                        $("#vendor_location_success").html(txt);
-                        var scrollPos = $(".main-content").offset().top;
-                        $(window).scrollTop(scrollPos);
-                        setTimeout(function() {
-                            $("#vendor_location_success").hide();
-                        }, 5000);
-                    }
-                });
-            } else {
-                return false;
+        // Optional: Triggered when a tab is *clicked* (even if already active)
+        $('a[data-toggle="tab"], a[data-bs-toggle="tab"]').on('click', function (e) {
+            const tabText = $(this).text().trim();
+            // alert(tabText);
+            // Mapping tab text to vendor_type values
+            let vendorTypeValue = '';
+            if (tabText === 'DME') {
+                vendorTypeValue = '1'; //Lab
+            } else if (tabText === 'Home Health') {
+                vendorTypeValue = '2'; //Hospital
+            } else if (tabText === 'Physical Therapy') {
+                vendorTypeValue = '3'; // Pharmacy 
             }
-        });
 
-
-        //======================vendorLocation===========================================================================================\\
-        
-        $("#addVendorLocation").click(function() {
-            $("#AddVendorLocationForm")[0].reset(),
-                $(".invalid-feedback").text(""),
-                $(".form-control").removeClass("is-invalid"),
-                $("#add_vendor_location_modal").modal("show");
-        });
-        $("#editVendorLocation").click(function() {
-            $("#EditVendorLocationForm")[0].reset(),
-                $(".invalid-feedback").text(""),
-                $(".form-control").removeClass("is-invalid"),
-                $("#edit_vendor_location_modal").modal("show");
-        });
-
-        
-
-        $('body').on('click', '.editVendorLocation', function() {
-            var id = $(this).data('id');
-            $("input").removeClass("is-invalid");
-            $("select").removeClass("is-invalid");
-            $('.invalid-feedback').html('');
-            // refreshProviderDropdown('services_id');
-            $('#edit_vendor_location_modal').modal('show');
-            $.get("/org/ajax/vendor_populatelocation" + '/' + id + '/vendorpopulatelocation', function(data) {
-                // alert(data.EditVendorLocationForm[0].vendor_id); 
-                $('#rowid').val(data.EditVendorLocationForm[0].id);
-                $("#vendor_location_id_change_pwd").val(data.EditVendorLocationForm[0].vendor_location_id);
-                $('#vendor_location_id').val(data.EditVendorLocationForm[0].vendor_location_id);
-                $('#npi_number').val(data.EditVendorLocationForm[0].npi_number);
-                $('#vendor_id').val(data.EditVendorLocationForm[0].vendor_id).trigger('change');
-                $('#type').val(data.EditVendorLocationForm[0].type).trigger('change');
-                $('#tax_id').val(data.EditVendorLocationForm[0].tax_id);
-                $('#status').val(data.EditVendorLocationForm[0].status).trigger('change');
-                $('#hipaa_compliant').val(data.EditVendorLocationForm[0].hipaa_compliant).trigger('change');
-                $('#country_code').val(data.EditVendorLocationForm[0].country_code);
-                $('#mob').val(data.EditVendorLocationForm[0].mob);
-                $('#email').val(data.EditVendorLocationForm[0].email);
-                $('#f_name').val(data.EditVendorLocationForm[0].f_name);
-                $('#l_name').val(data.EditVendorLocationForm[0].l_name);
-                $('#m_name').val(data.EditVendorLocationForm[0].m_name);
-                $('#address').val(data.EditVendorLocationForm[0].address);
-                
-            });
-        });
-
-        var onVendorLocationSaveData = function(formObj, fields, response) {
-            var form_name = 'AddVendorLocationForm'; //fields.values.form_name;
-            if (response.status == 200) {
-                renderVendorsLocationTable();
-                $("#vendor_location_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor Location data saved Successfully!</strong></div>';
-                $("#vendor_location_success").html(txt);
-                $('#AddVendorLocationForm').trigger("reset");
-                $('#add_vendor_location_modal').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function() {
-                    $("#vendor_location_success").hide();
-                }, 5000);
-
+            if (vendorTypeValue !== '') {
+                $('#vendor_type').val(vendorTypeValue);
             }
-        };
-
-
-        form.ajaxForm("AddVendorLocationForm", onVendorLocationSaveData, function() {
-            return true;
+            // 🔄 Reset the #questionstatus select box to default (All)
+            $('#selected_vendor_id').val('').trigger('change'); // if you're using any plugins like Select2
+            // or simply:
+            // $('#questionstatus').val('');
+            // alert(vendorTypeValue);
+            console.log('Clicked tab:', tabText, '=> vendor_type set to', vendorTypeValue);
         });
 
+    });
+    
+    $('#selected_vendor_id').on('change', function () {
+        const selectedValue = $(this).val();
+        $('#vendor_id').val(selectedValue);
+    });
 
-        var onVendorLocationUpdateData = function(formObj, fields, response) {
-            var form_name = 'change_password'; //fields.values.form_name;
-            if (response.status == 200) {
-                renderVendorsLocationTable();
-                $("#vendor_location_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor Password Updated Successfully!</strong></div>';
-                $("#vendor_location_success").html(txt);
-                $('#edit_vendor_location_modal').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function() {
-                    $("#vendor_location_success").hide();
-                }, 5000);
+    // $("#addVendorLocation").click(function() {
+    $(document).on("click", ".toggleVendorLocationForm", function() {
+        alert($("#vendor_type").val());
+        alert($("#vendor_id").val());
+        // $('#AddVendorLocationForm')[0].reset(); // reset the form
+        $(".invalid-feedback").text(""),
+        $(".form-control").removeClass("is-invalid"),
+        $("#add_vendor_location_container").slideToggle();
+    });
 
-            }
-        };
+    $(document).on("click", ".close", function() {
+        // $('#AddVendorLocationForm')[0].reset(); // reset the form
+        $(".invalid-feedback").text(""),
+        $(".form-control").removeClass("is-invalid"),
+        $("#add_vendor_location_container").slideToggle();
+    });
 
-        form.ajaxForm("change_password", onVendorLocationUpdateData, function() {
-            return true;
-        });
+    var onVendorLocationSaveData = function(formObj, fields, response) {
+        var form_name = 'AddVendorLocationForm'; //fields.values.form_name;
+        if (response.status == 200) {
+            renderVendorsLocationTable();
+            $("#vendor_location_success").show();
+            var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor Location data saved Successfully!</strong></div>';
+            $("#vendor_location_success").html(txt);
+            $('#AddVendorLocationForm').trigger("reset");
+            $('#add_vendor_location_container').modal('hide');
+            var scrollPos = $(".main-content").offset().top;
+            $(window).scrollTop(scrollPos);
+            setTimeout(function() {
+                $("#vendor_location_success").hide();
+            }, 5000);
 
-        $('body').on('click', '.updateVendorsStatus', function() {
-            var id = $(this).data('id');
-            var title = $(this).attr('data-original-title');
-            if (confirm("Are you sure you want to " + title + " this vendor details")) {
-                $.ajaxSetup({
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    }
-                });
-                $.ajax({
-                    type: 'post',
-                    url: '/org/changeVendorStatus/' + id,
-                    // data: {"_token": "{{ csrf_token() }}","id": id},
-                    data: {
-                        "id": id
-                    },
-                    success: function(response) {
-                        renderVendorsTable();
-                        $("#vendor_success").show();
-                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>vendor ' + response + ' Successfully!</strong></div>';
-                        $("#vendor_success").html(txt);
-                        var scrollPos = $(".main-content").offset().top;
-                        $(window).scrollTop(scrollPos);
-                        setTimeout(function() {
-                            $("#vendor_success").hide();
-                        }, 5000);
-                    }
-                });
-            } else {
-                return false;
-            }
-        });
+        }
+    };
 
+    form.ajaxForm("AddVendorLocationForm", onVendorLocationSaveData, function() {
+        return true;
+    });
 
-        //==============================================================Services JS========================================================
-        
-        
-        //services
-        
-
-        $("#addServices").click(function() {
-            $("#AddServicesForm")[0].reset(),
-                $(".invalid-feedback").text(""),
-                $(".form-control").removeClass("is-invalid"),
-                $("#add_services_modal").modal("show");
-        });
-
-
-        $("#addservices").click(function() {
-            $("#AddProviderServicesForm")[0].reset(),
-                $(".invalid-feedback").text(""),
-                $(".form-control").removeClass("is-invalid"),
-                $("#add_provider_services_modal").modal("show")
-        });
-
-
-        var onServicesSaveData = function(formObj, fields, response) {
-            var form_name = 'AddProviderServicesForm'; //fields.values.form_name;
-            if (response.status == 200) {
-                // renderServicesTable();
-                $("#provider_services_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Services Added Successfully!</strong></div>';
-                $("#provider_services_success").html(txt);
-                // $("#success").html('<strong>User Saved Successfully!</strong>');
-                $('#AddProviderServicesForm').trigger("reset");
-                $('#add_provider_services_modal').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function() {
-                    $("#provider_services_success").hide();
-                }, 5000);
-
-            }
-        };
-
-        form.ajaxForm("AddProviderServicesForm", onServicesSaveData, function() {
-            return true;
-        });
-
-        $('body').on('click', '.editServices', function() {
-            var id = $(this).data('id');
-            $("input").removeClass("is-invalid");
-            $("select").removeClass("is-invalid");
-            $('.invalid-feedback').html('');
-            $('#edit_provider_services_modal').modal('show');
-            $.get("/org/ajax/provider_services_populate" + '/' + id + '/servicespopulate', function(data) {
-                // alert(data.static.services);
-                $('#hidden_providerservices_id').val(id);
-                $('#services').val(data.static.services);
-            });
-        });
-
-
-        var onServicesUpdate = function(formObj, fields, response) {
-            var form_name = 'EditProviderServicesForm'; //fields.values.form_name;
-            if (response.status == 200) {
-                // renderServicesTable();
-                $("#provider_services_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Services data Updated Successfully!</strong></div>';
-                $("#provider_services_success").html(txt);
-                //$('#user_details').trigger("reset");
-                $('#edit_provider_services_modal').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function() {
-                    $("#provider_services_success").hide();
-                }, 5000);
-
-            }
-        };
-
-        form.ajaxForm("EditProviderServicesForm", onServicesUpdate, function() {
-            return true;
-        });
-
-
-        $('body').on('click', '.changeServicesstatus', function() {
-            var id = $(this).data('id');
-            var title = $(this).attr('data-original-title');
-
-            if (confirm("Are you sure you want to " + title + " this Specialities")) {
-                $.ajaxSetup({
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    }
-                });
-                $.ajax({
-                    type: 'post',
-                    url: '/org/changeServicesstatus/' + id,
-                    // data: {"_token": "{{ csrf_token() }}","id": id},
-                    data: {
-                        "id": id
-                    },
-                    success: function(response) {
-                        // renderServicesTable();
-                        $("#provider_services_success").show();
-                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Services ' + response + ' Successfully!</strong></div>';
-                        $("#provider_services_success").html(txt);
-                        var scrollPos = $(".main-content").offset().top;
-                        $(window).scrollTop(scrollPos);
-                        setTimeout(function() {
-                            $("#provider_services_success").hide();
-                        }, 5000);
-                    }
-                });
-            } else {
-                return false;
-            }
-        });
-
-
-        $.ajaxSetup({
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
-        });
-
+    //End Vendor JS
 </script>
-@endsection

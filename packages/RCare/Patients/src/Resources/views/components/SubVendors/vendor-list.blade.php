@@ -1,111 +1,53 @@
- @section('page-css')
- <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
- @endsection
- <div class="row">
-   <div class="col-lg-12 mb-3">
-     <div class="card">
-       <div class=" card-body">
-         <div class="row">
-           <div class="col-md-10">
-             <div class="alert alert-success" id="success-alert" style="display: none;">
-               <button type="button" class="close" data-dismiss="alert">x</button>
-               <strong>Vendor Data saved successfully! </strong><span id="text"></span>
-             </div>
-             <div id="vendor_success"></div>
-           </div>
-           <div class="col-md-2">
-             <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addVendor">Add Vendor</a>
-           </div>
-           <div class="separator-breadcrumb border-top"></div>
-           <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->
-           @include('Theme::layouts.flash-message')
-           <div class="table-responsive">
-             <table id="vendorList" class="display table table-striped table-bordered" style="width:100%">
-               <thead> 
-                 <tr>
-                   <th width='10px'>Sr No.</th>
-                   <th width='10px'>Vendor Name </th>
-                   <th width='10px'>Last Modifed By</th>
-                   <th width='10px'>Last Modifed On</th>
-                   <th width='10px'>Action</th>
-                 </tr>
-               </thead>
-             </table>
-           </div>
-         </div>
-       </div>
-     </div>
-   </div>
- </div>
+@section('page-css')
+<link rel="stylesheet" href="{{ asset('assets/styles/vendor/datatables.min.css') }}">
+<style>
+  .suggestion-box {
+    border: 1px solid #ccc;
+    position: absolute;
+    background: white;
+    z-index: 999;
+    width: 100%;
+  }
+  .suggestion-item {
+      padding: 5px;
+      cursor: pointer;
+  }
+  .suggestion-item:hover {
+      background: #eee;
+  }
 
- <!-- Modal -->
-<div class="modal fade" id="edit_vendor_modal" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-        <div class="modal-header">
-         <h4 class="modal-title" id="user_modal_heading">Edit Vendor</h4>
-         <button type="button" class="close" data-dismiss="modal">&times;</button>
+</style>
+@endsection
+
+<div class="row">
+  <div class="col-lg-12 mb-3">
+    <div class="card">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-10">
+            <div class="alert alert-success" id="success-alert" style="display: none;">
+              <button type="button" class="close" data-dismiss="alert">x</button>
+              <strong>Vendor Data saved successfully! </strong><span id="text"></span>
+            </div>
+            <div id="vendor_location_success"></div>
+          </div>
+          <div class="col-md-2">
+            <button type="button" id="toggleVendorLocationForm" class="btn btn-primary toggleVendorLocationForm">Add Vendor Location</button>
+          </div>
+          <div class="separator-breadcrumb border-top"></div>
+          @include('Theme::layouts.flash-message')
+          <!-- selected_vendor_id -->
+          <div class="col-md-12 form-group mb-6">
+            <?php //echo ($vendor_type_id);?>
+            <input type="text" id="vendor_search" name="vendor_search" class="form-control" placeholder="Search vendor..." autocomplete="off">
+            <div id="suggestion-box" class="suggestion-box"></div>
+              <label for="vendor_name">Select Vendor Name</label>
+                @selectVendorTypeList("vendor_temp_id", ["id" => "vendor_temp_id", "class" => "select2"], $vendor_type_id)
+          </div>
         </div>
-          <form action="{{ route('update_org_vendor') }}" method="POST" id="EditVendorForm" name="EditVendorForm" class="form-horizontal">
-            {{ csrf_field() }}
-            <!--begin::form-->
-            <div class="modal-body">
-              <input type="hidden" name="id" id="id">
-              <div class="card-body">
-                <div class="form-group">
-                  <div class="row">
-                    <div class="col-md-12 form-group mb-3">
-                      <label for="vendor_name"> vendor Name<span class="error">*<span></label>
-                      @text("vendor_name", ["id" => "vendor_name"])
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="card-footer">
-                <div class="row">
-                  <div class="col-lg-12 text-right">
-                    <button type="submit" class="btn  btn-primary m-1">Update</button>
-                    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-                  </div>
-              </div>
-            </div>
-              <!-- end::form -->
-          </form>
+      </div>
     </div>
   </div>
 </div>
- 
- <div class="modal fade" id="add_vendor_modal" aria-hidden="true">
-   <div class="modal-dialog">
-     <div class="modal-content">
-       <div class="modal-header">
-         <h4 class="modal-title" id="modelHeading1">Add Vendor</h4>
-         <button type="button" class="close" data-dismiss="modal">&times;</button>
-       </div>
-       <form action="{{ route('create_org_vendor') }}" name="AddVendorForm" id="AddVendorForm" method="post">
-         {{ csrf_field() }} 
-         <div class="modal-body"> 
-           <div class="form-group">
-            <div class="row">
-               <div class="col-md-12 form-group mb-3">
-                 <label for="vendor_name"> Vendor Name</label>
-                 @text("vendor_name", ["id" => "vendor_name"])
-               </div>
-            </div>
-           </div>
-         </div>
-         <div class="card-footer">
-           <div class="mc-footer">
-             <div class="row">
-               <div class="col-lg-12 text-right">
-                 <button type="submit" class="btn  btn-primary m-1">Save</button>
-                 <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-               </div>
-             </div>
-           </div>
-         </div>
-       </form>
-     </div>
-   </div>
- </div>
+
+
