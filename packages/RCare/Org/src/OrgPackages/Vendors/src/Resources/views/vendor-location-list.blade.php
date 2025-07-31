@@ -124,9 +124,9 @@
                             @text("l_name", ["id" => "l_name","class" => "capital-first"])
                         </div>
 
-                        <div class="col-md-6  form-group mb-3 ">
+                        <div class="col-md-12  form-group mb-3 ">
                             <label for="address">Address <span class='error'>*</span></label>
-                          @text("address",["id"=>"address", "class"=>"form-select custom-select"])
+                          <textarea name="address" id="address" class="form-select custom-select"></textarea>
                         </div>
                         <div class="col-md-6 form-group mb-3">
                           <label for="country_code"><span class="error">*</span>Country Code</label>
@@ -136,9 +136,13 @@
                           <label for="phone">Phone Number<span class='error'>*</span></label>
                           @phone('mob',["id"=>"mob"])
                         </div>
-                        <div class="col-md-6  form-group mb-3">
-                            <label for="fax_number">Fax Number</label>
-                            @text("fax_number", ["id" => "fax_number"])
+                        <div class="col-md-6  form-group mb-3 ">
+                          <label for="fax_number">Fax Number<span class='error'>*</span></label>
+                          @text('fax_number',["id"=>"fax_number"])
+                        </div>
+                        <div class="col-md-6  form-group mb-3 ">
+                          <label for="email">Email<span class='error'>*</span></label>
+                          @text('email',["id"=>"email"])
                         </div>
                       </div>
                     </div>
@@ -223,6 +227,7 @@
                     <option value ="3">Lab</option>
                  </select>
                </div>
+
                <div class="col-md-6 form-group mb-3">
                  <label for="NPI_number"> NPI Number</label>
                  @text("npi_number", ["id" => "npi_number"])
@@ -231,6 +236,7 @@
                  <label for="tax_id"><span class="error">*</span> Tax ID</label>
                  @text("tax_id", ["id" => "tax_id"])
                </div>
+
                <div class="col-md-6 form-group mb-3 ">
                  <label for="status">Status <span class='error'>*</span></label>
                  <select name="status" id="status" class="form-select custom-select show-tick">
@@ -246,6 +252,10 @@
                    <option value="0">No</option>
                  </select>
                </div>
+               <div class="col-md-12  form-group mb-3 ">
+                 <label for="address">Address <span class='error'>*</span></label>
+                 <textarea name="address" id="address" class="form-select custom-select"></textarea>
+               </div>
                 <div class="col-md-4 form-group mb-3" >
                   <label for="username"><span class="error">*</span> First Name</label>
                   @text("f_name", ["id" => "f_name", "class" => "capital-first "])
@@ -258,22 +268,18 @@
                     <label for="username"><span class="error">*</span> Last Name</label>
                     @text("l_name", ["id" => "l_name","class" => "capital-first"])
                 </div>
-                <div class="col-md-6  form-group mb-3 ">
-                 <label for="address">Address <span class='error'>*</span></label>
-                  @text("address", ["id" =>"address", "class" =>"form-select custom-select"])
-               </div>
                <div class="col-md-6 form-group mb-3">
                  <label for="country_code"><span class="error">*</span>Country Code</label>
                  @selectcountrycode("country_code", ["id" => "country_code"])
                </div>
-               <div class="col-md-6  form-group mb-3 ">
+               <div class="col-md-3  form-group mb-3 ">
                  <label for="phone">Phone Number<span class='error'>*</span></label>
                  @phone('mob',["id"=>"mob"])
                </div>
-                <div class="col-md-6  form-group mb-3">
-                    <label for="fax_number">Fax Number</label>
-                    @text("fax_number", ["id" => "fax_number"])
-                </div>
+                <div class="col-md-3  form-group mb-3 ">
+                 <label for="fax_number">Fax Number<span class='error'>*</span></label>
+                 @text('fax_number',["id"=>"fax_number"])
+               </div>
                 <div class="col-md-6  form-group mb-3 ">
                  <label for="email">Email<span class='error'>*</span></label>
                  @text('email',["id"=>"email"])
@@ -282,17 +288,15 @@
                  <label for="phone">Password<span class='error'>*</span></label>
                  @text('password',["id"=>"password"])
                </div>
-             </div>
-              <div class="card-footer">
-                <div class="mc-footer">
+               <div class="card-footer">
                   <div class="row">
                     <div class="col-lg-12 text-right">
-                      <button type="submit" class="btn btn-primary m-1">Save</button>
-                      <button type="button" class="close" data-dismiss="modal">Cancel</button>
+                      <button type="submit" class="btn  btn-primary m-1">Save</button>
+                      <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
                     </div>
                   </div>
-                </div>
               </div>
+             </div>
            </div>
          </div>
        </form>

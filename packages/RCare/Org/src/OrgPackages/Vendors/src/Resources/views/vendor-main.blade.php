@@ -131,6 +131,7 @@
                 data: 'DT_RowIndex',
                 name: 'DT_RowIndex'
             },  
+
             {data: 'vendor_location_name', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['l_name'] == null && data['f_name'] == null){
@@ -143,9 +144,8 @@
             },
             
             {data : 'email', name: 'email'},
-
             {data : 'fax_number', name: 'fax_number'},
-
+            
             {data: 'vendors', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['vendor_name'] == null){
@@ -157,7 +157,17 @@
                 },orderable: false
             },
             
-            {data : 'hippa_compliment', name: 'hippa_compliment'},
+            {data: 'hippa_compliment', mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        if(data['hippa_compliment'] == 1){
+                            return 'Yes';
+                        }else{
+                            return 'No';
+                        }
+                    }else { return '';}    
+                },orderable: false
+            },
+            
             {
                 data: 'type',
                 name: 'type',
@@ -646,7 +656,7 @@
             if (response.status == 200) {
                 renderVendorsTable();
                 $("#vendor_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor data saved Successfully!</strong></div>';
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Physician data saved Successfully!</strong></div>';
                 $("#vendor_success").html(txt);
                 $('#AddVendorForm').trigger("reset");
                 $('#add_vendor_modal').modal('hide');
@@ -929,6 +939,7 @@
                 $('#l_name').val(data.EditVendorLocationForm[0].l_name);
                 $('#m_name').val(data.EditVendorLocationForm[0].m_name);
                 $('#address').val(data.EditVendorLocationForm[0].address);
+                $('#fax_number').val(data.EditVendorLocationForm[0].fax_number);
                 
             });
         });
@@ -1031,13 +1042,13 @@
                 type: 'GET',
                 success: function (response) {
                     console.log(response);
-                    isPopulatingForm = true;
+                    isPopulatingForm = true; 
 
-                    // Reset form and validation
+                    // Reset form and validation 
                     $("#servicesForm")[0].reset();
                     $(".invalid-feedback").text("");
                     $(".form-control").removeClass("is-invalid");
-
+ 
                     // Fill hidden ID
                     $("#hidden_vendor_Services_id").val(response.static.id);
                     $("#hidden_vendor_id").val(response.static.vendor_id);

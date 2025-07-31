@@ -169,11 +169,11 @@ class VendorsController extends Controller
         $country_code     = sanitizeVariable($request->input('country_code'));
         $mob              = sanitizeVariable($request->input('mob'));
         $email            = sanitizeVariable($request->input('email'));
-        $fax_number       = sanitizeVariable($request->input('fax_number'));
         $vendor_id        = sanitizeVariable($request->input('vendor_id'));
         $vendor_type      = sanitizeVariable($request->input('vendor_type'));
         $tax_id           = sanitizeVariable($request->input('tax_id'));
         $npi_number       = sanitizeVariable($request->input('npi_number'));
+        $fax_number       = sanitizeVariable($request->input('fax_number'));
         $hippa_compliment = sanitizeVariable($request->input('hippa_compliment'));
         $status           = sanitizeVariable($request->input('status'));
         $password         = Hash::make(sanitizeVariable($request->input('password')));
@@ -210,8 +210,8 @@ class VendorsController extends Controller
                 'address'            => $address,
                 'country_code'       => $country_code,
                 'mob'                => $mob,
-                'email'              => $email,
                 'fax_number'         => $fax_number,
+                'email'              => $email,
                 'status'             => $status,
                 'created_by'         => $created_by,
                 'updated_by'         => $updated_by,
@@ -251,16 +251,15 @@ class VendorsController extends Controller
             'vendor_id' => sanitizeVariable($request->vendor_id),
             'type' => sanitizeVariable($request->vendor_type),
             'tax_id' => sanitizeVariable($request->tax_id),
+            'fax_number' => sanitizeVariable($request->fax_number),
             'npi_number' => sanitizeVariable($request->npi_number),
             'hippa_compliment' => sanitizeVariable($request->hippa_compliment),
             'address' => sanitizeVariable($request->address),
             'country_code' => sanitizeVariable($request->country_code),
             'mob' => sanitizeVariable($request->mob),
             'email' => sanitizeVariable($request->email),
-            'fax_number' => sanitizeVariable($request->fax_number),
             );
         VendorsLocation::where('id',$id)->where('vendor_location_id',$vendor_location_id)->update($vendersData);
-
 
         return redirect()->back()->with('success', 'Vendor updated successfully.');
     }
@@ -321,25 +320,41 @@ class VendorsController extends Controller
         return view('Vendors::vendor-list');
     }
 
-    public function vendorSearchBar(Request $request)
+ public function vendorSearchBar(Request $request)
     {
-        $query = $request->input('search');
-        $results = Vendors::with('vendor_type_name_list', 'users')
-            ->whereHas('vendor_type_name_list', function ($q) use ($query) {
-                $q->where('f_name', 'like', '%' . $query . '%')
-                ->orWhere('l_name', 'like', '%' . $query . '%') 
-                ->orWhere('fax_number', 'like', '%' . $query . '%');
+        $query = $request->input('search'); // from search bar input
+        $type = $request->input('type'); // from selected tab
+        $results = VendorsLocation::with(['vendor_location_name', 'vendors', 'vendor_services'])
+            ->where('status', 1)
+            // ->whereHas('vendor_services', function ($q) use ($type) {
+            //     $q->where('service_id', $type);
+            // })
+            ->whereHas('vendors', function ($q) {
+                $q->where('status', 1);
+            })
+            ->where(function ($q) use ($query) {
+                $q->whereHas('vendor_location_name', function ($q2) use ($query) {
+                    $q2->where('f_name', 'ILIKE', "%{$query}%")
+                    ->orWhere('l_name', 'ILIKE', "%{$query}%");
+                })
+                ->orWhere('fax_number', 'ILIKE', "%{$query}%");
             })
             ->get();
-
-        return response()->json($results);
+        // return response()->json($results);
+        return response()->json($results->map(function ($item) { 
+        return [ 
+            'id' => $item->id,
+            'name' => $item->vendor_location_name->f_name . ' ' . $item->vendor_location_name->l_name,
+            'vendor' => $item->vendors->vendor_name,
+            'fax_number' => $item->fax_number
+        ];
+        }));
     }
 
 
     public function vendorLocationList(Request $request)
     {
         $data = VendorsLocation::with('vendor_location_name','users', 'vendors')->get();
-        // dd($data);
         return Datatables::of($data)
             ->addIndexColumn() 
             ->addColumn('action', function ($row) {
@@ -355,7 +370,6 @@ class VendorsController extends Controller
             ->make(true);
         return view('Vendors::vendor-location-list');
     }
-
 
     public function getVendorServices($vendorId){
         
@@ -431,7 +445,6 @@ class VendorsController extends Controller
      public function createvendorservices(VendorServicesRequest $request)
     {
         $data = $request->all();
-
         $userId = session()->get('userid');
 
         // Collect primary service
@@ -553,22 +566,22 @@ class VendorsController extends Controller
 
 
 
-    public function changeVendorLocationstatus($id){
-        $id = sanitizeVariable($id);
-        $search = vendorLocation::find($id);
+    public function changeVendorLocationstatus($id){  
+        $id = sanitizeVariable($id); 
+        $search = VendorsLocation::find($id);
         $vendor_location_id  = $search->vendor_location_id;
         $row = Users::find($vendor_location_id);
-        $status = $row->status;
+        $status = $row->status; 
         if ($status == 1) {
             $status = array('status' => 0, 'updated_by' => session()->get('userid'));
             $status1 = array('status' => 0, 'updated_by' => session()->get('userid'));
             $update_query = Users::where('id', $vendor_location_id)->orderBy('id', 'desc')->update($status);
-            $update_query = vendorLocation::where('id', $id)->orderBy('id', 'desc')->update($status1);
+            $update_query = VendorsLocation::where('id', $id)->orderBy('id', 'desc')->update($status1);
             return "Deactivate";
         } else {
             $status1 = array('status' => 1, 'updated_by' => session()->get('userid'));
             $status = array('status' => 1, 'updated_by' => session()->get('userid'));
-            $update_query = vendorLocation::where('id', $id)->orderBy('id', 'desc')->update($status1);
+            $update_query = VendorsLocation::where('id', $id)->orderBy('id', 'desc')->update($status1);
 
             $update_query = Users::where('id', $vendor_location_id)->orderBy('id', 'desc')->update($status);
             return "Activate";

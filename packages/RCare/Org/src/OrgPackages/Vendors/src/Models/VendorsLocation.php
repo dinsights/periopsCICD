@@ -37,7 +37,6 @@ class VendorsLocation extends Model
         // 'f_name',
         // 'l_name',
         // 'm_name',
-        // 'email',
         // 'password',
         'vendor_id',
         'type',
@@ -49,6 +48,7 @@ class VendorsLocation extends Model
         'country_code',
         'mob',
         'fax_number',
+        'email',
         'status',
         'created_by',
         'updated_by',
@@ -66,15 +66,23 @@ class VendorsLocation extends Model
     }
     public function users()
     {
-        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
+         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
     }
+
     public function vendor_location_name()
     {
-        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','vendor_location_id');
-    } 
-    public static function vendor_type_name_list($vendor_type)
-    {    
-        $vendor_type = sanitizeVariable($vendor_type); 
-        return VendorsLocation::with('vendor_location_name')->where("type", $vendor_type)->where('status',1)->get(); 
+         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','vendor_location_id');
+    }
+    public function vendor_services()
+    {
+         return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\VendorServices','id');
+    }
+   
+    
+
+    public static function vendor_type_name_list($vendor_type_id)
+    {
+        $type = sanitizeVariable($vendor_type_id);
+        return self::where('type', $type)->get();
     }
 }

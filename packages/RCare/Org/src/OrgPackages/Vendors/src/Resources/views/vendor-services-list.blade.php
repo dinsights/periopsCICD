@@ -62,6 +62,7 @@
         {{ csrf_field() }}
         <div class="modal-body">
           <input type="hidden" name="id" id="hidden_Services_id">
+          <input type="hidden" name="vendor_id" id="hidden_vendor_id">
           <div class="form-group">
             <div class="row">
               <div class="col-md-6 form-group mb-3">

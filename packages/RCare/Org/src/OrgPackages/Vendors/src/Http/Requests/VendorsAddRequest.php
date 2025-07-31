@@ -1,9 +1,6 @@
 <?php
 namespace RCare\Org\OrgPackages\Vendors\src\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-
 // use Illuminate\Http\Request; 
 
 class VendorsAddRequest extends FormRequest

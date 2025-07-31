@@ -30,7 +30,7 @@ class VendorsLocationUpdateRequest extends FormRequest
                 'vendor_id'          =>'required|integer', 
                 'vendor_type'        => 'required|integer',
                 'address'             => 'required|address|min:3',
-                'tax_id'              => 'required|string|regex:/^[A-Z0-9-\s]{6,15}$/', 
+                'tax_id'              => 'nullable|string|regex:/^[A-Z0-9-\s]{6,15}$/', 
                 'npi_mumber' => 'nullable|string|regex:/^[A-Z0-9-\s]{6,15}$/',
                 'hippa_compliment' =>'nullable',
                 'email' => 'required',Rule::unique('ren_core.users', 'email')->ignore($request->id, 'id'), 

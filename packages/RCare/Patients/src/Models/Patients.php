@@ -65,8 +65,9 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
        'blood_presure',
        'smoke',
        'any_medications',
-       'text_consent',
-       'suffix'
+       'text_consent',  
+       'suffix',
+       'mrn'
     ];
 
 	

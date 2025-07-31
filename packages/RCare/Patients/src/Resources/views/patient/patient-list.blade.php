@@ -467,9 +467,6 @@
             <button type="button" class="close" data-dismiss="modal">&times;</button>
         </div>
         <div class="modal-body">
-            <form method="POST" name="" id="">
-            {{ csrf_field() }} 
-            <div id ="error-msg"></div>
             <input type="hidden" name="selectVendorPatient_id" id="selectVendorPatient_id">
             <div class="row">
                 <div class="form-group">
@@ -486,11 +483,10 @@
             </form>
         </div>
         <div class="modal-footer">
-            <button type="button" onClick="selectVendor()" class="btn  btn-primary m-1">Send</button>
+            <button type="button" class="btn  btn-primary m-1 selectVendorServices">Next</button>
             <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
         </div>
         </div>
-
     </div>
 </div>
     
@@ -948,8 +944,7 @@
             getSurgeryPatientList(pid);
             $("input").removeClass("is-invalid");
             $("select").removeClass("is-invalid");
-            $('.invalid-feedback').html(''); 
-            
+            $('.invalid-feedback').html('');             
         });
 
         
@@ -979,7 +974,7 @@
             $("#select_vendor_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
             $("input").removeClass("is-invalid");
             $("select").removeClass("is-invalid");
-            $('.invalid-feedback').html(''); 
+            $('.invalid-feedback').html('');
             
         });
 
@@ -1204,5 +1199,20 @@
         });
         
     });
+
+    //vendor next page
+    $('body').on('click', '.selectVendorServices', function () {   
+        var patientId = $("#selectVendorPatient_id").val();
+        var serviceId = $('.vendor_service_type').val();
+        var selectedVendorId = $('.vendor_service_type_vednor_id').val();
+        // alert(serviceId);
+        if (patientId) { 
+            const url = `/patients/vendorpatientdetails/${patientId}/${serviceId}/${selectedVendorId}`;
+            window.open(url, '_blank'); // Open in new tab
+        } else {
+            alert("Patient ID not found.");
+        }
+    });
+
     </script>
     @endsection     
