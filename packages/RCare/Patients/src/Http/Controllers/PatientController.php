@@ -1394,6 +1394,7 @@ WHERE p.status = 1
         $userDetails = Users::where('id',$userId)->get();
         $vendor_Mail = $userDetails[0]->email;
         $vendor_Name = $userDetails[0]->f_name.' '.$userDetails[0]->l_name;
+
         $patient_data = array(
             'pid'                        => $patient_Id,
             'fname'                      => $fname, 
@@ -1425,7 +1426,8 @@ WHERE p.status = 1
        // dd($patient_data);
        $data = array( 
         'email' => $vendor_Mail, 
-        'name'  => $vendor_Name, 
+        'vendor_name'  => $vendor_Name, 
+        'patient_name' => $fname.' '.$lname, 
         'url'   => '', //$base_url_data.'/password/reset?token='.$chk_attempts->token.'&login_as=2',
         // 'link'  => $base_url_data.'/login'
          );

@@ -25,9 +25,9 @@
     <div class="card">
     <form action="{{ route('ajax.patient.vendor')}}" method="post" name ="patient_vendor_form"  id="patient_vendor_form">
         <div class="card-body">
-            <input type="text" id="patient_id" name="patient_id" value="{{$patient_id}}">
-            <input type="text" id="vendor_service_id" name="vendor_service_id" value="">
-            <input type="text" id="vendor_service_location_id" name="vendor_service_location_id" value="">
+            <input type="hidden" id="patient_id" name="patient_id" value="{{$patient_id}}">
+            <input type="hidden" id="vendor_service_id" name="vendor_service_id" value=""> 
+            <input type="hidden" id="vendor_service_location_id" name="vendor_service_location_id" value="">
             <div class="row">
                 <div class="col-md-6">
                     <label for="fname" data-toggle="tooltip" title="First Name">First Name</label>
@@ -112,7 +112,7 @@
                 </div>
             @endforeach
         </div>
-        <input type="text" name="selectedcheckbox" id="selectedcheckbox">
+        <input type="hidden" name="selectedcheckbox" id="selectedcheckbox">
         <div class="card-footer">
             <div class="mc-footer">
                 <div class="row">
