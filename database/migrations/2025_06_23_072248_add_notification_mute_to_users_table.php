@@ -11,13 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
+          // Drop the column if it already exists (to avoid error)
+        DB::statement("ALTER TABLE ren_core.users DROP COLUMN IF EXISTS notification_mute");
+
+        // Add the column
         Schema::table('ren_core.users', function (Blueprint $table) {
-            $table->boolean('notification_mute')->default(1);
+            $table->boolean('notification_mute')->default(true)->after('updated_by');
         });
     }
 
     /**
-     * Reverse the migrations.
+     * Reverse the migrations. 
      */
     public function down(): void
     {

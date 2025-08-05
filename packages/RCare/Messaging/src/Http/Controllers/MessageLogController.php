@@ -431,7 +431,6 @@ class MessageLogController extends Controller
     //print_r($data->to_phone);
     sendTextMessage($number, $content, $id, $module_id, $stage_id); 
     //$record_time  = CommonFunctionController::recordTimeSpent($start_time, $end_time, $id, $module_id, $component_id, $stage_id, $billable, $id, $step_id, $form_name);
-
     $text_note = array(
       'uid'                 => $id,
       'record_date'         => Carbon::now(),
