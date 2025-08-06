@@ -23,6 +23,7 @@ use RCare\Ccm\Models\EmrMonthlySummary;
 use RCare\Ccm\Models\CallWrap;
 use Illuminate\Support\Facades\Log;
 use RCare\Messaging\Models\MessageLog;
+use RCare\Messaging\Models\MessageFileLog;
 use RCare\Org\OrgPackages\Roles\src\Models\Roles;
 use RCare\System\Models\MfaTextingLog;
 use RCare\Org\OrgPackages\DomainFeatures\src\Models\DomainFeatures;
@@ -306,9 +307,19 @@ class CommonFunctionController extends Controller
     //     $insert = MessageLog::create($data);
     // }
 
-    public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text, $scheduler_id,$template_id)
-    { 
-        $data = array(
+
+    public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text, $scheduler_id, $template_id=null)
+    {  
+    
+       $parsedUrl = parse_url($text); // $text is your full URL
+        if (isset($parsedUrl['query'])) {
+            parse_str($parsedUrl['query'], $queryParams);
+            $token = $queryParams['token'] ?? null;
+        } else {
+            $token = null;
+        }
+
+        $data = array( 
             "message_id" => sanitizeVariable($sid),
             "patient_id" => sanitizeVariable($patient_id),
             "module_id" => sanitizeVariable($module_id),
@@ -321,10 +332,32 @@ class CommonFunctionController extends Controller
             "created_by"  => session()->get('userid'),
             "updated_by" => session()->get('userid'),
             'scheduler_id' => sanitizeVariable($scheduler_id ?? null),
-            'template_id' => sanitizeVariable($template_id ?? null)
+            'template_id' => sanitizeVariable($template_id ?? null),
+            'token' =>sanitizeVariable($token ?? null),
         );
+
         $insert = MessageLog::create($data);
+
+        // Handle uploaded files part
+        if (isset($textParts[1])) {
+            $fileSection = trim($textParts[1]);
+
+            // Split by new line to get each file
+            $files = array_filter(explode("\n", $fileSection));  // Remove empty lines
+
+            foreach ($files as $file) {
+                $file = trim($file);
+                if (!empty($file)) {
+                    MessageFileLog::create([
+                        'message_log_id' => $insert->id,
+                        'file_name' => $file,
+                        'created_by' => session()->get('userid'),
+                    ]);
+                }
+            }
+        }
     }
+
 
     public static function resendMessages($old_sid, $sid, $status)
     {
@@ -1323,7 +1356,7 @@ class CommonFunctionController extends Controller
     public static function encodeTokenForQuestionnaireURL($patient_id, $template_id, $scheduler_id) {
         $textInToken  = bin2hex(random_bytes(8));
         $token        = "patient_id=$patient_id&template_id=$template_id&token=$textInToken&scheduler_id=$scheduler_id";
-        $encodedToken = base64_encode($token);
+        $encodedToken = base64_encode($token); 
         return $encodedToken;
     }
 
@@ -1555,6 +1588,7 @@ class CommonFunctionController extends Controller
             $msg_with_name = str_replace('[patient_name]', $patientName, $cleanMessage);
 
             if (empty($que_temp_id) && !empty($content_temp_id)) {
+                
                 $fileUploadPath = $data->ct_only_file_upload_path;
                 if (!empty($fileUploadPath)) {
                     $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
@@ -1611,7 +1645,7 @@ class CommonFunctionController extends Controller
             $receiverNumber = $countryCode . $mobile;
             $text_message = $append_notifying_text.$clean_text_message;
             Log::info('Mandatory Module Message', ['message' => $text_message, 'patientId' => $patient_id]);
-            $msg = sendTextMessage($receiverNumber, $text_message, $patient_id, 8, 0, $token,0,$temp_id); // ye dekhna hai
+            $msg = sendTextMessage($receiverNumber, $text_message, $patient_id, 8, 0, $token,0,$temp_id);
 
             Log::info('Message sent', ['message' => $msg, 'patientId' => $patient_id]);
             $allMessages[] = $msg;
@@ -1820,9 +1854,11 @@ class CommonFunctionController extends Controller
             $msg_with_name = str_replace('[patient_name]', $patientName, $cleanMessage);
 
             if (empty($que_temp_id) && !empty($content_temp_id)) {
+                $token = CommonFunctionController::encodeTokenForQuestionnaireURL($patient_details->pid, $content_temp_id, $schedulerId);
+					
                 $fileUploadPath = $data->ct_only_file_upload_path;
                 if (!empty($fileUploadPath)) {
-                    $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath;
+                    $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath. '?token=' . $token;;
                 } else {
                     $finalMessage = $msg_with_name;
                 }

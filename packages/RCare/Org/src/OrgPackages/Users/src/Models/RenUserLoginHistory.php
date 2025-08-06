@@ -27,7 +27,7 @@ class RenUserLoginHistory extends Model
          
     ];
 	 
-        protected $fillable = [ 
+    protected $fillable = [ 
         'id',
         'login_time',
         'logout_time',
@@ -37,7 +37,6 @@ class RenUserLoginHistory extends Model
         'ip_address',
         'user_agent',
         'device_hash',
-        'fingerprint',
         'login_attempt_status',
         'created_by',
         'updated_by',  
