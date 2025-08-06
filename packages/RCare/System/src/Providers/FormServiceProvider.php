@@ -399,7 +399,7 @@ class FormServiceProvider extends ServiceProvider
             return Form::select("Discharged To", $name, config("form")["discharged_to"], $attributes, $selected);
         });
 
-         Blade::directive("selectrole", function ($expression) {
+        Blade::directive("selectrole", function ($expression) {
              return '<?php
                 $params     = [' . $expression . '];
                 $name       = $params[0];
@@ -413,6 +413,7 @@ class FormServiceProvider extends ServiceProvider
                 echo RCare\System\Support\Form::select("Role", $name, $options, $attributes, $selected);
             ?>';
         });
+        
          
         Blade::directive("selectUsers", function ($expression) {
             return '<?php

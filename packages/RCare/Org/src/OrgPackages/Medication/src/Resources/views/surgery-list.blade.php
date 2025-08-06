@@ -176,7 +176,7 @@
         <button type="button" class="close" data-dismiss="modal">&times;</button>
       </div>
       <div class="modal-body">
-        <form action="{{ route('save.patient.surgeryData') }}" method="POST" name="surgeriesVendorTypeForm" id="surgeriesVendorTypeForm">
+        <form action="{{ route('SurgeryVendorTypeStore') }}" method="POST" name="surgeriesVendorTypeForm" id="surgeriesVendorTypeForm">
         {{ csrf_field() }} 
         <div id ="error-msg"></div>
         <input type="hidden" name="hidden_edit_surgery_id" id="hidden_edit_surgery_id"> 
@@ -189,16 +189,12 @@
         <div class="form-group">
           <div class="row">
           <div class="col-md-5  form-group mb-3 pl-3">            
-          <label for="name">Surgery Name</label><span class='error'>*</span>
-          @selectsurgery("surgery_id[]",["id" =>"surgery_name","placeholder" => "Enter Surgery Name"])
-          </div>
-          <div class="col-md-5  form-group mb-3">            
-          <label for="description">Date<span class='error'>*</span></label>
-          @date("surgery_date[]", ["placeholder" => "Enter Surgery Date","id"=>"surgery_date"])
+          <label for="name">Vendor Type</label><span class='error'>*</span>
+          @selectsurgery("vendor_type[]",["id" =>"vendor_type","placeholder" => "Enter Vendor Type"])
           </div>     
         </div>
         <div class="col-md-12 form-group mb-3" id="append_surgeries_vendor_type"></div>
-        <i class="plus-icons i-Add" id="plus_icon_surgery_btn" class="btn btn-sprimary float-left"  onclick="additionalSurgery(this)" title="Add Surgeries"></i>
+        <i class="plus-icons i-Add" id="plus_icon_surgery_btn" class="btn btn-sprimary float-left"  onclick="additionalSurgeryVendorType(this)" title="Add Surgeries"></i>
         </div>
         </div>    
         <div class="card-footer"> 
@@ -214,12 +210,11 @@
         <div class="row">
         <div class="col-lg-12 ">
         <div class="table-responsive" style="margin:10px;">
-        <table id="surgeries-list" class="display table table-striped table-bordered" style="width:95%">
+        <table id="vendor-type-list" class="display table table-striped table-bordered" style="width:95%">
             <thead>
                 <tr>
                 <th>Sr No.</th>
-                <th>Surgery</th>
-                <th>Surgery Date</th>
+                <th>Vendor Type</th>
                 <th>Created Date</th>
                 <th>Updated Date</th>
                 <th>Action</th> 
@@ -243,52 +238,60 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script type="text/javascript">
-  var renderSurgeryTable =  function() {
-    var columns= [
-        {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-        {data: 'name', name: 'name'},
-        {data: 'code', name: 'code'},
-        {data: 'description', name: 'description'},
-        {data: 'category.category', name: 'category.category'},
-        {data: 'subcategory.sub_category', name: 'subcategory.sub_category'},
-        {data: 'duration', name: 'duration'}, 
-        {data: 'addVendor', name: 'addVendor', orderable: false, searchable: false},
-        {data: 'created_at',name:'created_at',
-            render: function(data, type, row) {
-            var date = new Date(data);
-            return date.toLocaleDateString(); // Formats the date according to the user's locale
-            }
-        },
-        {data: 'users',
-            mRender: function(data, type, full, meta){
-            if(data!='' && data!='NULL' && data!=undefined){
-            l_name = data['l_name'];
-            if(data['l_name'] == null && data['f_name'] == null){
-            l_name = '';
-            return '';
-            }
-            else
-            {
-
-            return data['f_name'] + ' ' + l_name;
-            }
-            } else { 
-                return ''; 
-            }    
-            },orderable: false
-            }, 
-            {data: 'updated_at',name:'updated_at',
-            render: function(data, type, row) {
-            var date = new Date(data);
-            return date.toLocaleDateString(); // Formats the date according to the user's locale
-            }
-        },
-        {data: 'action', name: 'action', orderable: false, searchable: false},
-        ];
-    var table = util.renderDataTable('MedicationList', "{{ route('org_medication_list') }}", columns, "{{ asset('') }}");   
-  };
-    
+  
+    var surgerycount = 0;
    
+    function additionalSurgeryVendorType(formsObj) {
+        var formName = $(formsObj).closest(":has(form)").find('form').attr('name');
+        surgerycount++;
+        $("form[name='" + formName + "'] #append_surgeries_vendor_type").append('<div class="row btn_remove mb-2" id="btn_removeSuregery_' + surgerycount + '"><div class="col-md-5 form-group mb-3">@selectsurgery("vendor_Type[]",["id" =>"vendor_Type_' + surgerycount + '" ,"placeholder" => "Enter Vendor Type"])<div class="invalid-feedback"></div></div><div class="col-md-5 form-group mb-3"><div class="invalid-feedback"></div></div><i class="col-md-1 remove-icons i-Remove float-right mb-3" id="remove_vendor_type' + surgerycount + '" title="Remove vendor Type"></i></div>');
+    } 
+
+    var renderSurgeryTable =  function() {
+      var columns= [
+          {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+          {data: 'name', name: 'name'},
+          {data: 'code', name: 'code'},
+          {data: 'description', name: 'description'},
+          {data: 'category.category', name: 'category.category'},
+          {data: 'subcategory.sub_category', name: 'subcategory.sub_category'},
+          {data: 'duration', name: 'duration'}, 
+          {data: 'addVendor', name: 'addVendor', orderable: false, searchable: false},
+          {data: 'created_at',name:'created_at',
+              render: function(data, type, row) {
+              var date = new Date(data);
+              return date.toLocaleDateString(); // Formats the date according to the user's locale
+              }
+          },
+          {data: 'users',
+              mRender: function(data, type, full, meta){
+              if(data!='' && data!='NULL' && data!=undefined){
+              l_name = data['l_name'];
+              if(data['l_name'] == null && data['f_name'] == null){
+              l_name = '';
+              return '';
+              }
+              else
+              {
+
+              return data['f_name'] + ' ' + l_name;
+              }
+              } else { 
+                  return ''; 
+              }    
+              },orderable: false
+              }, 
+              {data: 'updated_at',name:'updated_at',
+              render: function(data, type, row) {
+              var date = new Date(data);
+              return date.toLocaleDateString(); // Formats the date according to the user's locale
+              }
+          },
+          {data: 'action', name: 'action', orderable: false, searchable: false},
+          ];
+      var table = util.renderDataTable('MedicationList', "{{ route('org_medication_list') }}", columns, "{{ asset('') }}");   
+    };
+      
     $("#addMedication").click(function(){
         $("#AddMedicationForm")[0].reset(),
         $(".invalid-feedback").text(""),
@@ -483,7 +486,7 @@
       
     });
 
-    var getSurgeryVendorTypeList = function(patient_id = null) {
+    var getSurgeryVendorTypeList = function(surgery_id = null) {
         var columns = [ 
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
 
@@ -510,7 +513,7 @@
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ]
 
-        util.renderDataTable('surgeries-list',"/patients/surgery-list/" + patient_id + "/search", columns, "{{ asset('') }}");  
+        util.renderDataTable('vendor-type-list',"/org/SurgeryVendorType/list" + surgery_id + "/search", columns, "{{ asset('') }}");  
     }
 
 
