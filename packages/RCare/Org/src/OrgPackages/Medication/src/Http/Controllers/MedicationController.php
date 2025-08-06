@@ -79,7 +79,7 @@ class MedicationController extends Controller {
         $data = Medication::with('users','category','subcategory')->orderBy('id', 'DESC')->get();
         // dd($data);
         return Datatables::of($data)
-        ->addIndexColumn()
+        ->addIndexColumn() 
         ->addColumn('action', function($row){
         $btn =    '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->id.'" data-original-title="Edit" class="editMedication" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
         // if($row->status == 1){
@@ -94,7 +94,12 @@ class MedicationController extends Controller {
         }
         return $btn;
         })
-        ->rawColumns(['action'])
+        ->addColumn('addVendor', function ($row) {
+            $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'/'.$row->name.'" 
+            data-original-title="Add Vendors" class="addVendorsType" id = "addVendorsType" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
+            return $btn;
+        })
+        ->rawColumns(['action','addVendor'])
         ->make(true);
         }
         // return view('Medication::surgery-list');
