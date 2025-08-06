@@ -31,15 +31,26 @@ class Vendors extends Model
         'updated_at'
     ];
 
-    protected $fillable = [
-        'id',
-        'vendor_name',
-        'status',
-        'created_by',
-        'updated_by',
-        'created_at',
-        'updated_at',
+   protected $fillable = [
+    'id',
+    'vendor_name',
+    'type',
+    'tax_id',
+    'npi_number',
+    'hippa_compliment',
+    'address_1',
+    'address_2',
+    'city',
+    'state',
+    'zipcode',
+    'fax_number',
+    'status',
+    'created_by',
+    'updated_by',
+    'created_at',
+    'updated_at',
     ];
+
     public static function self($id)
     {   $id = sanitizeVariable($id);
         return self::where('id', $id)->orderBy('created_at', 'desc')->first();

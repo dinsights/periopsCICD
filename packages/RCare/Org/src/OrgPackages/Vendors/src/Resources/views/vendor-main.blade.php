@@ -50,11 +50,11 @@
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" id="vendor-icon-tab" data-toggle="tab" href="#vendor-location" role="tab" aria-controls="vendor-location" aria-selected="true">
-                                        <i class="nav-icon color-icon i-Telephone mr-1"></i>Vendors Location</a>
+                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendors Users</a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" id="vendor-services-icon-tab" data-toggle="tab" href="#vendor-services" role="tab" aria-controls="vendor-services" aria-selected="false">
-                                        <i class="nav-icon color-icon i-Home1 mr-1"></i>Services</a>
+                                        <i class="nav-icon color-icon i-Home1 mr-1"></i>Vendor Type Master</a>
                                 </li>
                             </ul>
                             <div class="tab-content" id="myIconTabContent">
@@ -143,9 +143,6 @@
                 },orderable: false
             },
             
-            {data : 'email', name: 'email'},
-            {data : 'fax_number', name: 'fax_number'},
-            
             {data: 'vendors', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['vendor_name'] == null){
@@ -157,55 +154,13 @@
                 },orderable: false
             },
             
-            {data: 'hippa_compliment', mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        if(data['hippa_compliment'] == 1){
-                            return 'Yes';
-                        }else{
-                            return 'No';
-                        }
-                    }else { return '';}    
-                },orderable: false
-            },
+            {data : 'email', name: 'email'},
             
-            {
-                data: 'type',
-                name: 'type',
-                render: function (data, type, row) {
-                    if (data == 1) return 'Hospital';
-                    if (data == 2) return 'Pharmacy';
-                    if (data == 3) return 'Lab';
-                    return 'Unknown';
-                }
-            },
-
-            {
-                data: 'npi_number',
-                name: 'npi_number'
-            },
-            {
-                data: 'address',
-                name: 'address'
-            },
             {
                 data: 'mob',
                 name: 'mob'
             },
-            {
-                data: 'vendor_id',
-                name: 'services',
-                render: function (data, type, row) {
-                    const vendorName = row.vendors?.vendor_name || '';
-                    return `
-                        <button 
-                            class="btn btn-sm btn-info" 
-                            data-toggle="modal" 
-                            data-target="#servicesModal" 
-                            onclick="loadVendorServices('${vendorName}', ${row.id})">
-                            View Services
-                        </button>`;
-                }
-            },
+            
             {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['l_name'] == null && data['f_name'] == null){
@@ -308,7 +263,31 @@
                 data: 'vendor_name',
                 name: 'vendor_name'
             },
+            {
+                data: 'type',
+                name: 'type'
+            },
+            {
+                data: 'hippa_compliment',
+                name: 'hippa_compliment'
+            },
+            {
+                data: 'tax_id',
+                name: 'tax_id'
+            },
             
+            {
+                data: 'npi_number',
+                name: 'npi_number'
+            },
+            {
+                data: 'address_1',
+                name: 'address_1'
+            },
+            {
+                data: 'fax_number',
+                name: 'fax_number'
+            },
             {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['l_name'] == null && data['f_name'] == null){
@@ -645,8 +624,19 @@
             refreshProviderDropdown('services_id');
             $('#edit_vendor_modal').modal('show');
             $.get("/org/ajax/vendor_populate" + '/' + id + '/vendorpopulate', function(data) {
-                $('#id').val(id);
+                $('#id').val(id); 
+                debugger;
                 $('#vendor_name').val(data.EditVendorForm[0].vendor_name);
+                $('#vendor_type').val(data.EditVendorForm[0].type).trigger('change');
+                $('#fax_number').val(data.EditVendorForm[0].fax_number);
+                $('#npi_number').val(data.EditVendorForm[0].npi_number);
+                $('#tax_id').val(data.EditVendorForm[0].tax_id);
+                $('#hippa_compliment').val(data.EditVendorForm[0].hippa_compliment);
+                $('#address_1').val(data.EditVendorForm[0].address_1);
+                $('#address_2').val(data.EditVendorForm[0].address_2);
+                $('#city').val(data.EditVendorForm[0].city);
+                $('#state').val(data.EditVendorForm[0].state);
+                $('#zipcode').val(data.EditVendorForm[0].zipcode);
             });
         });
 

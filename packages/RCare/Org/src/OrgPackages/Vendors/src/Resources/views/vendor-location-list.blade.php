@@ -25,15 +25,9 @@
                 <tr>
                   <th>Sr No.</th>
                   <th>User Name</th>
-                  <th>Email</th>
-                  <th>Fax Number</th>
                   <th>Vendor Name</th>
-                  <th>Hippa Compliant</th>
-                  <th>Type</th>
-                  <th>NPI</th>
-                  <th>Address</th>
+                  <th>Email</th>
                   <th>Phone</th>
-                  <th>Services</th>
                   <th>Last Modified By</th>
                   <th>Last Modified On</th>
                   <th>Action</th>
@@ -78,39 +72,11 @@
                   <div class="card-body">
                     <div class="form-group">
                       <div class="row">
-                        <div class="col-md-6 form-group mb-3">
+                        <div class="col-md-12 form-group mb-3">
                           <label for="f_name"><span class="error">*</span> Vendor Name</label>
                           @selectvendor("vendor_id",["id"=>"vendor_id"])
                         </div>
-                        <div class="col-md-6  form-group mb-3">
-                          <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
-                          <select name="vendor_type" id="vendor_type" class="form-select custom-select show-tick">
-                            <option value ="1">Hospital</option>
-                            <option value ="2">Pharmacy</option> 
-                            <option value ="3">Lab</option>
-                          </select>
-                        </div>
                         
-                        <div class="col-md-6 form-group mb-3">
-                          <label for="NPI_number"> NPI Number</label>
-                          @text("npi_number", ["id" => "npi_number"])
-                        </div>
-                        <div class="col-md-6 form-group mb-3">
-                          <label for="tax_id"><span class="error">*</span> Tax ID</label>
-                          @text("tax_id", ["id" => "tax_id"])
-                        </div>
-
-                        <div class="col-md-6 form-group mb-3">
-                          <label for="hipaa_compliant"><span class="error">*</span> HIPAA Compliant</label>
-                          <select name="hippa_compliment" id="hippa_compliment" class="form-select custom-select show-tick">
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                          </select>
-                        </div>
-                        <div class="col-md-6  form-group mb-3 ">
-                          <label for="email">Email<span class='error'>*</span></label>
-                          @text('email',["id"=>"email"])
-                        </div>
                         <div class="col-md-4 form-group mb-3" >
                             <label for="username"><span class="error">*</span> First Name</label>
                             @text("f_name", ["id" => "f_name", "class" => "capital-first "])
@@ -124,10 +90,6 @@
                             @text("l_name", ["id" => "l_name","class" => "capital-first"])
                         </div>
 
-                        <div class="col-md-12  form-group mb-3 ">
-                            <label for="address">Address <span class='error'>*</span></label>
-                          <textarea name="address" id="address" class="form-select custom-select"></textarea>
-                        </div>
                         <div class="col-md-6 form-group mb-3">
                           <label for="country_code"><span class="error">*</span>Country Code</label>
                           @selectcountrycode("country_code", ["id" => "country_code"])
@@ -135,10 +97,6 @@
                         <div class="col-md-6  form-group mb-3 ">
                           <label for="phone">Phone Number<span class='error'>*</span></label>
                           @phone('mob',["id"=>"mob"])
-                        </div>
-                        <div class="col-md-6  form-group mb-3 ">
-                          <label for="fax_number">Fax Number<span class='error'>*</span></label>
-                          @text('fax_number',["id"=>"fax_number"])
                         </div>
                         <div class="col-md-6  form-group mb-3 ">
                           <label for="email">Email<span class='error'>*</span></label>
@@ -206,7 +164,7 @@
 <div class="modal fade" id="add_vendor_location_modal" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header">
+      <div class="modal-header">  
         <h4 class="modal-title" id="modelHeading1">Add Vendor Location</h4>
         <button type="button" class="close" data-dismiss="modal">&times;</button>
       </div>
@@ -215,46 +173,9 @@
          <div class="modal-body"> 
            <div class="form-group">
              <div class="row">
-               <div class="col-md-6 form-group mb-3">
+               <div class="col-md-12 form-group mb-3">
                  <label for="name"><span class="error">*</span> Vendor Name</label>
                  @selectvendor("vendor_id",["id"=>"vendor_id"])
-               </div>
-               <div class="col-md-6  form-group mb-3">
-                 <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
-                 <select name="vendor_type" id="vendor_type" class="form-select custom-select show-tick">
-                    <option value ="1">Hospital</option>
-                    <option value ="2">Pharmacy</option> 
-                    <option value ="3">Lab</option>
-                 </select>
-               </div>
-
-               <div class="col-md-6 form-group mb-3">
-                 <label for="NPI_number"> NPI Number</label>
-                 @text("npi_number", ["id" => "npi_number"])
-               </div>
-               <div class="col-md-6 form-group mb-3">
-                 <label for="tax_id"><span class="error">*</span> Tax ID</label>
-                 @text("tax_id", ["id" => "tax_id"])
-               </div>
-
-               <div class="col-md-6 form-group mb-3 ">
-                 <label for="status">Status <span class='error'>*</span></label>
-                 <select name="status" id="status" class="form-select custom-select show-tick">
-                   <option value="1">Active</option>
-                   <option value="0">Inactive</option>
-                   <option value="2">Suspended</option>
-                 </select>
-               </div>
-               <div class="col-md-6 form-group mb-3">
-                 <label for="hipaa_compliant"><span class="error">*</span> HIPAA Compliant</label>
-                 <select name="hippa_compliment" id="hippa_compliment" class="form-select custom-select show-tick">
-                   <option value="1">Yes</option>
-                   <option value="0">No</option>
-                 </select>
-               </div>
-               <div class="col-md-12  form-group mb-3 ">
-                 <label for="address">Address <span class='error'>*</span></label>
-                 <textarea name="address" id="address" class="form-select custom-select"></textarea>
                </div>
                 <div class="col-md-4 form-group mb-3" >
                   <label for="username"><span class="error">*</span> First Name</label>
@@ -272,110 +193,34 @@
                  <label for="country_code"><span class="error">*</span>Country Code</label>
                  @selectcountrycode("country_code", ["id" => "country_code"])
                </div>
-               <div class="col-md-3  form-group mb-3 ">
+               <div class="col-md-6  form-group mb-3 ">
                  <label for="phone">Phone Number<span class='error'>*</span></label>
                  @phone('mob',["id"=>"mob"])
                </div>
-                <div class="col-md-3  form-group mb-3 ">
-                 <label for="fax_number">Fax Number<span class='error'>*</span></label>
-                 @text('fax_number',["id"=>"fax_number"])
-               </div>
-                <div class="col-md-6  form-group mb-3 ">
-                 <label for="email">Email<span class='error'>*</span></label>
-                 @text('email',["id"=>"email"])
-               </div>
+              <div class="col-md-6  form-group mb-3 ">
+                <label for="email">Email<span class='error'>*</span></label>
+                @text('email',["id"=>"email"])
+              </div>
                <div class="col-md-6  form-group mb-3 ">
                  <label for="phone">Password<span class='error'>*</span></label>
                  @text('password',["id"=>"password"])
-               </div>
-               <div class="card-footer">
+               </div> 
+             </div>
+             
+              <div class="card-footer">
+                <div class="mc-footer">
                   <div class="row">
                     <div class="col-lg-12 text-right">
                       <button type="submit" class="btn  btn-primary m-1">Save</button>
                       <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
                     </div>
                   </div>
-              </div>
-             </div>
-           </div>
-         </div>
-       </form>
-     </div>
-   </div>
- </div>
-
- <!-- Services Modal -->
- <div class="modal fade" id="servicesModal" tabindex="-1">
-   <div class="modal-dialog modal-lg">
-     <div class="modal-content">
-       <div class="modal-header">
-         <h4 class="modal-title" id="vendorServicesTitle">Vendor Services</h4>
-         <button type="button" class="close" data-dismiss="modal">&times;</button>
-       </div>
-      <form action="{{ route('create_org_vendor_services') }}" method="POST" name="servicesForm" id="servicesForm">
-        {{ csrf_field() }}
-       <div class="modal-body">
-          <input type="hidden" name="id" id="hidden_vendor_Services_id">
-          <input type="hidden" name="vendor_id" id="hidden_vendor_id">
-           <div id="error-msg"></div>
-           
-           <div id="vendor_services_success"></div>
-           <div id="original_service_row">
-            <div class="form-group">
-              <div class="row">
-                  <div class="col-md-4  form-group mb-3 pl-3">
-                    <label for="name">Service Name</label><span class='error'>*</span>
-                    @selectservice("service_id",["id"=>"service_id"])
-                  </div>
-                  <div class="col-md-4  form-group mb-3">
-                    <label for="cpt_code">CPT Code<span class='error'>*</span></label>
-                    @text("cpt_code", ["id" => "cpt_code"])
-                  </div>
-                    
-                  <div class="col-md-4 form-group mb-3">
-                    <label for="name">Select Devices</label> 
-                    <!-- <span class='error'>*</span> -->
-                    @selectservicedevice("device_id", ["id" => "device_id","class"=>"select2","multiple"=>"multiple"])
-                  </div>
-
                 </div>
-              <div class="col-md-12 form-group mb-3" id="append_services"></div>
-              <i class="plus-icons i-Add" id="plus_icon_service_btn" class="btn btn-sprimary float-left" onclick="additionalService(this)" title="Add Surgeries"></i>
-            </div>
-          </div>
-       </div>
-       <div class="card-footer">
-         <div class="mc-footer">
-           <div class="row">
-             <div class="col-lg-12 text-right">
-               <button type="submit" class="btn  btn-primary m-1">Save</button>
-               <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
-             </div>
+              </div>
            </div>
          </div>
-       </div>
-       <div class="row">
-         <div class="col-lg-12 ">
-           <div class="table-responsive" style="margin:10px;">
-             <table id="service-list" class="display table table-striped table-bordered" style="width:95%">
-               <thead>
-                 <tr>
-                  <th>Sr No.</th>
-                   <th>Service Name</th>
-                   <th>CPT Code</th>
-                   <th>Device</th>
-                   <th>Updated By</th>
-                   <th>Updated At</th>
-                   <th>Action</th>
-                    <!--<th>Category</th> -->
-                 </tr>
-               </thead>
-             </table>
-           </div>
-         </div>
-       </div>
       </form>
     </div>
-   </div>
- </div>
- 
+  </div>
+</div>
+

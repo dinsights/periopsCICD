@@ -22,7 +22,7 @@ class VendorsAddRequest extends FormRequest
      */
     public function rules()
     {
-        return validationRules(True,
+        return validationRules(True, 
             [           
                 'vendor_name' => 'required|min:2|max:50|regex:/^[a-zA-Z\s\#\-\&\/]+$/|unique:ren_core.vendors,vendor_name'
         

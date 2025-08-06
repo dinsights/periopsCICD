@@ -23,11 +23,17 @@
              <table id="vendorList" class="display table table-striped table-bordered" style="width:100%">
                <thead> 
                  <tr>
-                   <th width='10px'>Sr No.</th>
-                   <th width='10px'>Vendor Name </th>
-                   <th width='10px'>Last Modifed By</th>
-                   <th width='10px'>Last Modifed On</th>
-                   <th width='10px'>Action</th>
+                   <th>Sr No.</th>
+                   <th>Vendor Name </th>
+                   <th>Type</th>
+                   <th>Hippa Compliant</th>
+                   <th>Tax Id</th>
+                   <th>NPI</th>
+                   <th>Address</th>
+                   <th>Fax Number</th>
+                   <th>Last Modifed By</th>
+                   <th>Last Modifed On</th>
+                   <th>Action</th>
                  </tr>
                </thead>
              </table>
@@ -39,7 +45,7 @@
  </div>
 
  <!-- Modal -->
-<div class="modal fade" id="edit_vendor_modal" aria-hidden="true">
+<div class="modal fade" id="edit_vendor_modal" aria-hidden="true"> 
   <div class="modal-dialog">
     <div class="modal-content">
         <div class="modal-header">
@@ -51,12 +57,59 @@
             <!--begin::form-->
             <div class="modal-body">
               <input type="hidden" name="id" id="id">
-              <div class="card-body">
+              <div class="card-body"> 
                 <div class="form-group">
                   <div class="row">
                     <div class="col-md-12 form-group mb-3">
-                      <label for="vendor_name"> vendor Name</label>
+                      <label for="vendor_name"> vendor Name</label> 
                       @text("vendor_name", ["id" => "vendor_name"])
+                    </div>
+                    <div class="col-md-6  form-group mb-3">
+                      <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
+                      <select name="vendor_type" id="type" class="form-select custom-select show-tick">
+                          <option value ="1">DME</option>
+                          <option value ="2">Home Health</option> 
+                          <option value ="3">Physical Lab</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6  form-group mb-3 ">
+                      <label for="fax_number">Fax Number<span class='error'>*</span></label>
+                      @text('fax_number',["id"=>"fax_number"])
+                    </div>
+                    <div class="col-md-6 form-group mb-3">
+                      <label for="NPI_number"> NPI Number</label>
+                      @text("npi_number", ["id" => "npi_number"])
+                    </div>
+                    <div class="col-md-6 form-group mb-3">
+                      <label for="tax_id"><span class="error">*</span> Tax ID</label>
+                      @text("tax_id", ["id" => "tax_id"])
+                    </div>
+                    <div class="col-md-6  form-group mb-3 ">
+                      <label for="address1">Address1 <span class='error'>*</span></label>
+                      @text("address_1",["id" => "address_1"])
+                    </div>
+                    <div class="col-md-6  form-group mb-3 ">
+                      <label for="address2">Address2 <span class='error'>*</span></label>
+                      @text("address_2",["id" => "address_2"])
+                    </div>
+                      <div class="col-md-6  form-group mb-3 ">
+                      <label for="city">City <span class='error'>*</span></label>
+                        @text("city", ["id" => "city", "class" => "capitalize"])
+                    </div>
+                    <div class="col-md-6  form-group mb-3 ">
+                      <label for="state">state <span class='error'>*</span></label>
+                          @selectstate("state", request()->input("state"))
+                    </div>
+                      <div class="col-md-6 form-group mb-3">
+                          <label for="zip">Zip Code</label>
+                          @text("zip", ["id" => "zipcode"])
+                      </div>
+                      <div class="col-md-6 form-group mb-3">
+                      <label for="hipaa_compliant"><span class="error">*</span> HIPAA Compliant</label>
+                      <select name="hippa_compliment" id="hippa_compliment" class="form-select custom-select show-tick">
+                        <option value="1">Yes</option>
+                        <option value="0">No</option>
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -90,8 +143,65 @@
             <div class="row">
                <div class="col-md-12 form-group mb-3">
                  <label for="vendor_name"> Vendor Name</label>
-                 @text("vendor_name", ["id" => "vendor_name"])
+                 @text("vendor_name", ["id" => "vendor_name"]) 
                </div>
+               <div class="col-md-6  form-group mb-3">
+                 <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
+                 <select name="vendor_type" id="type" class="form-select custom-select show-tick">
+                    <option value ="1">DME</option>
+                    <option value ="2">Home Health</option> 
+                    <option value ="3">Physical Lab</option>
+                 </select>
+               </div>
+              <div class="col-md-6  form-group mb-3 "> 
+                 <label for="fax_number">Fax Number<span class='error'>*</span></label>
+                 @text('fax_number',["id"=>"fax_number"])
+               </div>
+
+               <div class="col-md-6 form-group mb-3">
+                 <label for="NPI_number"> NPI Number</label>
+                 @text("npi_number", ["id" => "npi_number"]) 
+               </div>
+               <div class="col-md-6 form-group mb-3">
+                 <label for="tax_id"><span class="error">*</span> Tax ID</label>
+                 @text("tax_id", ["id" => "tax_id"])
+               </div>
+
+               <div class="col-md-6 form-group mb-3 ">
+                 <label for="status">Status <span class='error'>*</span></label>
+                 <select name="status" id="status" class="form-select custom-select show-tick">
+                   <option value="1">Active</option>
+                   <option value="0">Inactive</option>
+                   <!-- <option value="2">Suspended</option> -->
+                 </select>
+               </div>
+               <div class="col-md-6 form-group mb-3">
+                 <label for="hipaa_compliant"><span class="error">*</span> HIPAA Compliant</label>
+                 <select name="hippa_compliment" id="hippa_compliment" class="form-select custom-select show-tick">
+                   <option value="1">Yes</option>
+                   <option value="0">No</option>
+                 </select>
+               </div>
+               <div class="col-md-6  form-group mb-3 ">
+                 <label for="address1">Address1 <span class='error'>*</span></label>
+                 @text("address_1",["id" => "address_1"])
+               </div>
+               <div class="col-md-6  form-group mb-3 ">
+                 <label for="address_2">Address2 <span class='error'>*</span></label>
+                 @text("address_2",["id" => "address_2"])
+               </div>
+                <div class="col-md-4  form-group mb-3 ">
+                 <label for="city">City <span class='error'>*</span></label>
+                 	@text("city", ["id" => "city", "class" => "capitalize"])
+               </div>
+               <div class="col-md-4  form-group mb-3 ">
+                 <label for="state">state <span class='error'>*</span></label>
+										@selectstate("state", request()->input("state"))
+               </div>
+                <div class="col-md-4 form-group mb-3">
+                    <label for="zip">Zip Code</label>
+                    @text("zip", ["id" => "zip"])
+                </div>
             </div>
            </div>
          </div>

@@ -165,19 +165,11 @@ class VendorsController extends Controller
         $f_name           = sanitizeVariable($request->input('f_name'));
         $l_name           = sanitizeVariable($request->input('l_name'));
         $m_name           = sanitizeVariable($request->input('m_name'));
-        $address          = sanitizeVariable($request->input('address'));
         $country_code     = sanitizeVariable($request->input('country_code'));
         $mob              = sanitizeVariable($request->input('mob'));
         $email            = sanitizeVariable($request->input('email'));
         $vendor_id        = sanitizeVariable($request->input('vendor_id'));
-        $vendor_type      = sanitizeVariable($request->input('vendor_type'));
-        $tax_id           = sanitizeVariable($request->input('tax_id'));
-        $npi_number       = sanitizeVariable($request->input('npi_number'));
-        $fax_number       = sanitizeVariable($request->input('fax_number'));
-        $hippa_compliment = sanitizeVariable($request->input('hippa_compliment'));
-        $status           = sanitizeVariable($request->input('status'));
         $password         = Hash::make(sanitizeVariable($request->input('password')));
-
         $created_by = session()->get('userid');
         $updated_by = session()->get('userid');
 
@@ -189,7 +181,6 @@ class VendorsController extends Controller
                 'l_name'       => $l_name,
                 'm_name'       => $m_name,
                 'role'         => 2,
-                'address'      => $address,
                 'country_code' => $country_code,
                 'number'       => $mob,
                 'email'        => $email,
@@ -203,16 +194,9 @@ class VendorsController extends Controller
             VendorsLocation::create([
                 'vendor_location_id' => $user->id,
                 'vendor_id'          => $vendor_id,
-                'type'               => $vendor_type,
-                'tax_id'             => $tax_id,
-                'npi_number'         => $npi_number,
-                'hippa_compliment'   => $hippa_compliment,
-                'address'            => $address,
                 'country_code'       => $country_code,
                 'mob'                => $mob,
-                'fax_number'         => $fax_number,
                 'email'              => $email,
-                'status'             => $status,
                 'created_by'         => $created_by,
                 'updated_by'         => $updated_by,
             ]);
@@ -237,7 +221,6 @@ class VendorsController extends Controller
             'l_name'       => sanitizeVariable($request->l_name),
             'm_name'       => sanitizeVariable($request->m_name),
             'role'         => '2',
-            'address' => sanitizeVariable($request->address),
             'country_code' => sanitizeVariable($request->country_code),
             'number' => sanitizeVariable($request->mob),
             'email' => sanitizeVariable($request->email),
@@ -249,12 +232,6 @@ class VendorsController extends Controller
         $vendersData = array(
             // 'vendor_location_id'    => $userId,
             'vendor_id' => sanitizeVariable($request->vendor_id),
-            'type' => sanitizeVariable($request->vendor_type),
-            'tax_id' => sanitizeVariable($request->tax_id),
-            'fax_number' => sanitizeVariable($request->fax_number),
-            'npi_number' => sanitizeVariable($request->npi_number),
-            'hippa_compliment' => sanitizeVariable($request->hippa_compliment),
-            'address' => sanitizeVariable($request->address),
             'country_code' => sanitizeVariable($request->country_code),
             'mob' => sanitizeVariable($request->mob),
             'email' => sanitizeVariable($request->email),
@@ -266,29 +243,42 @@ class VendorsController extends Controller
 
     public function createvendor(VendorsAddRequest $request)
     {
-        $validated = $request->validate([
-            'vendor_name' => 'required|string|max:255',
-        ]);
-
+        
         $data = [
-            'vendor_name' => sanitizeVariable($validated['vendor_name']),
+            'vendor_name' => sanitizeVariable($request->vendor_name),
+            'type' => sanitizeVariable($request->vendor_type),
+            'tax_id' => sanitizeVariable($request->tax_id),
+            'fax_number' => sanitizeVariable($request->fax_number),
+            'npi_number' => sanitizeVariable($request->npi_number),
+            'hippa_compliment' => sanitizeVariable($request->hippa_compliment),
+            'address_1' => sanitizeVariable($request->address_1),
+            'address_2' => sanitizeVariable($request->address_2),
+            'city' => sanitizeVariable($request->city),
+            'state' => sanitizeVariable($request->state),
+            'zipcode' => sanitizeVariable($request->zipcode),
             'created_by' => session()->get('userid'),
             'updated_by' => session()->get('userid'),
         ];
-
         Vendors::create($data);
-
+        
         return redirect()->back()->with('success', 'Vendor created successfully.');
     }
 
     public function updatevendor(VendorsUpdateRequest $request){
         
         $id = sanitizeVariable($request->id);
-        $validated = $request->validate([
-            'vendor_name' => 'required|string|max:255',
-           ]);
         $data = [
             'vendor_name' => sanitizeVariable($validated['vendor_name']),
+            'type' => sanitizeVariable($request->vendor_type),
+            'tax_id' => sanitizeVariable($request->tax_id),
+            'fax_number' => sanitizeVariable($request->fax_number),
+            'npi_number' => sanitizeVariable($request->npi_number),
+            'hippa_compliment' => sanitizeVariable($request->hippa_compliment),
+            'address_1' => sanitizeVariable($request->address_1),
+            'address_2' => sanitizeVariable($request->address_2),
+            'city' => sanitizeVariable($request->city),
+            'state' => sanitizeVariable($request->state),
+            'zipcode' => sanitizeVariable($request->zipcode),
             'updated_by' => session()->get('userid'),
         ];
 
@@ -538,7 +528,6 @@ class VendorsController extends Controller
         $id = sanitizeVariable($id);
         $vendor_data = Vendors::where('id',$id)->get();
         $result['EditVendorForm'] = $vendor_data;
-
         return $result;
     }
 
