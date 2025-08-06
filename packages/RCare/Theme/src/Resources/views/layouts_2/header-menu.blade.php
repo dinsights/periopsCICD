@@ -2,6 +2,11 @@
         <!--div class="logo">
             <img src="{{asset('assets/images/logo.png')}}" alt="">
         </div-->
+        <!-- Notification Popup -->
+        <div id="notificationPopup" class="notification-popup  bg-white justify-content-between p-2">
+            <span class="close-btn" onclick="closeNotification()">&times;</span>
+            <div  class="notification-msg"></div >
+        </div>
         <div class="d-flex align-items-center">
         <div class="menu-toggle mobile-menu-icon">
             <div></div> 
@@ -18,6 +23,9 @@
             <!-- Full screen toggle -->
             <a href="{{ route('message.log') }}"> <em class="nav-icon mr-2 i-Envelope" style="color:#69aac2 !important;">
             <mark class="message-notification">0</mark></em></a>
+            <button id="muteToggleBtn" style="background: #fff; border: none;">
+                <em id="muteIcon" class="nav-icon mr-2 i-Bell" style="color:#69aac2 !important;"></em>
+            </button>
             <em class="i-Full-Screen header-icon text-muted d-sm-inline-block" id="fullscreen" data-fullscreen></em>
             <!-- User avatar dropdown -->
             <div class="dropdown">

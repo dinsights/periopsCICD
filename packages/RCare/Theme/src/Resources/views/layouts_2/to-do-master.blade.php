@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <!-- Add these meta tags for push notifications -->
+    <meta name="push-notification-public-key" content="{{ config('services.webpush.public_key') }}">
+
     <!-- CSRF Token --> 
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('page-title') Periop Ortho</title>
@@ -35,7 +38,262 @@
     <!-- <link href="https://code.jquery.com/ui/1.10.2/themes/smoothness/jquery-ui.css" rel="Stylesheet" /> -->
     <link rel="Stylesheet" href="{{ asset('assets/styles/external-css/themes-smoothness-jquery-ui.css')}}">
     <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
+    <audio id="notificationSound" src="{{ asset('assets/sounds/notification.mp3') }}" preload="auto"></audio>
+    <script>
+    // Check if service workers and push notifications are supported
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', async () => {
+            try {
+                // Register service worker
+                const registration = await navigator.serviceWorker.register('/js/service-worker.js');
+                console.log('Service Worker registered');
 
+                // Check browser support
+                const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+                const isFirefox = navigator.userAgent.toLowerCase().indexOf('firefox') > -1;
+                const isEdge = navigator.userAgent.toLowerCase().indexOf('edg') > -1;
+
+                // Check current permission status
+                const currentPermission = Notification.permission;
+                
+                if (currentPermission === 'denied') {
+                    showPermissionBlockedMessage(isEdge);
+                } else {
+                    // Request notification permission
+                    let permission;
+                    if (isSafari) {
+                        // Safari requires explicit user interaction
+                        const button = document.createElement('button');
+                        button.textContent = 'Enable Notifications';
+                        button.style.cssText = `
+                            position: fixed;
+                            bottom: 20px;
+                            right: 20px;
+                            padding: 10px 20px;
+                            background-color: #007bff;
+                            color: white;
+                            border: none;
+                            border-radius: 5px;
+                            cursor: pointer;
+                            z-index: 1000;
+                        `;
+                        button.onclick = async () => {
+                            try {
+                                permission = await Notification.requestPermission();
+                                if (permission === 'granted') {
+                                    // Get the public VAPID key
+                                    const publicKey = document.querySelector('meta[name="push-notification-public-key"]').content;
+                                    
+                                    // Subscribe to push notifications
+                                    const subscription = await registration.pushManager.subscribe({
+                                        userVisibleOnly: true,
+                                        applicationServerKey: urlBase64ToUint8Array(publicKey)
+                                    });
+
+                                    // Send subscription to server
+                                    const response = await fetch('/messaging/push-notifications/subscribe', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                            'Accept': 'application/json'
+                                        },
+                                        body: JSON.stringify({
+                                            endpoint: subscription.endpoint,
+                                            public_key: arrayBufferToBase64(subscription.getKey('p256dh')),
+                                            auth_token: arrayBufferToBase64(subscription.getKey('auth')),
+                                            content_encoding: 'aesgcm'
+                                        })
+                                    });
+
+                                    if (!response.ok) {
+                                        throw new Error(`HTTP error! status: ${response.status}`);
+                                    }
+
+                                    const result = await response.json();
+                                    if (result.message === 'Subscription successful') {
+                                        button.textContent = 'Notifications Enabled';
+                                        button.disabled = true;
+                                        button.style.backgroundColor = '#28a745';
+                                        // Store the permission state in localStorage
+                                        localStorage.setItem('notificationPermission', 'granted');
+                                    } else {
+                                        throw new Error('Subscription failed');
+                                    }
+                                } else if (permission === 'denied') {
+                                    showPermissionBlockedMessage(isEdge);
+                                    localStorage.setItem('notificationPermission', 'denied');
+                                }
+                            } catch (error) {
+                                console.error('Error setting up notifications:', error);
+                                button.textContent = 'Enable Notifications (Failed)';
+                                button.style.backgroundColor = '#dc3545';
+                                // Remove the button after 5 seconds
+                                setTimeout(() => button.remove(), 5000);
+                            }
+                        };
+                        document.body.appendChild(button);
+                    } else {
+                        // For other browsers, request permission directly
+                        permission = await Notification.requestPermission();
+                        if (permission === 'granted') {
+                            try {
+                                await subscribeToPush(registration);
+                                localStorage.setItem('notificationPermission', 'granted');
+                            } catch (error) {
+                                console.error('Error subscribing to push notifications:', error);
+                            }
+                        } else if (permission === 'denied') {
+                            showPermissionBlockedMessage(isEdge);
+                            localStorage.setItem('notificationPermission', 'denied');
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error setting up push notifications:', error);
+            }
+        });
+    }
+
+    // Function to show permission blocked message
+    function showPermissionBlockedMessage(isEdge) {
+        const messageDiv = document.createElement('div');
+        messageDiv.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 5px;
+            z-index: 1000;
+            max-width: 400px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        `;
+
+        let message;
+        if (isEdge) {
+            message = `
+                <div style="margin-bottom: 10px;">
+                    <strong>Step 1:</strong> Click the tune icon (⚙️) next to the URL in your address bar
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Step 2:</strong> Click "Page Info"
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Step 3:</strong> Find "Notifications" and change it to "Allow"
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Step 4:</strong> Refresh the page
+                </div>
+            `;
+        } else {
+            message = `
+                <div style="margin-bottom: 10px;">
+                    <strong>Step 1:</strong> Click the lock/info icon in the address bar
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Step 2:</strong> Find "Notifications" and change it to "Allow"
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Step 3:</strong> Refresh the page
+                </div>
+            `;
+        }
+
+        messageDiv.innerHTML = `
+            <div style="margin-bottom: 10px; font-weight: bold; font-size: 1.1em;">Notification Permission Blocked</div>
+            <div style="margin-bottom: 15px;">To enable notifications, follow these steps:</div>
+            ${message}
+            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <button onclick="window.location.reload()" style="
+                    background: #28a745;
+                    color: white;
+                    border: none;
+                    padding: 8px 15px;
+                    border-radius: 3px;
+                    cursor: pointer;
+                    margin-right: 10px;
+                ">Refresh Page</button>
+                <button onclick="this.parentElement.parentElement.remove()" style="
+                    background: white;
+                    color: #dc3545;
+                    border: none;
+                    padding: 8px 15px;
+                    border-radius: 3px;
+                    cursor: pointer;
+                ">Dismiss</button>
+            </div>
+        `;
+
+        document.body.appendChild(messageDiv);
+    }
+
+    // Function to subscribe to push notifications
+    async function subscribeToPush(registration) {
+        try {
+            // Get the public VAPID key
+            const publicKey = document.querySelector('meta[name="push-notification-public-key"]').content;
+            
+            // Subscribe to push notifications
+            const subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(publicKey)
+            });
+
+            // Send subscription to server
+            const response = await fetch('/messaging/push-notifications/subscribe', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    endpoint: subscription.endpoint,
+                    public_key: arrayBufferToBase64(subscription.getKey('p256dh')),
+                    auth_token: arrayBufferToBase64(subscription.getKey('auth')),
+                    content_encoding: 'aesgcm'
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            if (result.message !== 'Subscription successful') {
+                throw new Error('Subscription failed');
+            }
+
+            return true;
+        } catch (error) {
+            console.error('Error subscribing to push notifications:', error);
+            throw error;
+        }
+    }
+
+    // Utility functions for VAPID key conversion
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding)
+            .replace(/\-/g, '+')
+            .replace(/_/g, '/');
+
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    }
+
+    function arrayBufferToBase64(buffer) {
+        const binary = String.fromCharCode.apply(null, new Uint8Array(buffer));
+        return window.btoa(binary);
+    }
+</script>
 
     @yield('page-css')
     <style>
@@ -78,6 +336,87 @@
             /* border: 1px solid #ccc !important;*/
             border-radius: 0px !important;
         }
+
+        
+        /* Notification Popup Styling */
+        /* .notification-popup {
+            display: none; 
+            position: fixed;
+            top: 89px; 
+            right: 32px; 
+            text-align: center;
+            font-weight: bold;
+            height: 44px;
+            box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04);
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #fff;
+            z-index: 100;
+            min-width: 300px; */
+
+            
+            /* background: #69aac2; 054175 */
+            /* color: white; */
+            /* padding: 15px; */
+            /* padding-top: 7px; */
+            /* border-radius: 5px; */
+            /* box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); */
+            /* z-index: 1000; */
+            /* min-width: 250px; */
+        /* } */
+
+        /* p.notification-msg{
+            text-align: left;
+            margin-top: 4px;
+        } */
+        /* Close Button */
+        /* .close-btn {
+            position: absolute;
+            top: 9px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        } */
+
+        .notification-popup {
+            display: none;
+            position: fixed;
+            top: 89px;
+            right: 32px;
+            /* text-align: center; */
+            font-weight: bold;
+            height: auto; /* Allow height to adjust based on content */
+            max-height: 200px; /* Optional: to prevent it from getting too tall */
+            overflow-y: auto; /* Allow scrolling if messages exceed max-height */
+            box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04);
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #fff;
+            z-index: 100;
+            min-width: 300px;
+            padding: 10px;
+        }
+
+        p.notification-msg {
+            text-align: left;
+            margin-top: 4px;
+            padding: 4px 0;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 9px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .notification-msg{
+            padding-right: 26px;
+        }
+
     </style>
 
 </head>
@@ -242,8 +581,11 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             }
         });
 
+        let notificationShown = false;
+        let previousCount = 0;
 
-        function setIntervalMCFunctionAgain() {
+
+        /* function setIntervalMCFunctionAgain() {
             var id = $("input[name='patient_id']").val();
             $.ajax({
                 url: "/messaging/get-message-counts",
@@ -271,7 +613,203 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                     }, 10000);
                 }
             });
+        } */
+
+        function setIntervalMCFunctionAgain() { 
+            $.ajax({
+                url: "/messaging/get-message-counts",
+                type: 'GET',
+                success: function(res) {
+                    let messageCount = res.messageCount;
+                    let notifications = res.notifications; 
+                    
+                    $(".message-notification").html('');
+                    $(".message-notification").append(messageCount); // Update UI with message count
+
+                    if (window.location.pathname === '/messaging/message-log') {
+                        return; // If we're on the message log page, skip showing the notification
+                    } else{
+                        // Only show the notification if notifyCount > 0 and it's not closed manually
+                        $(".notification-msg").html(''); 
+
+                        // Only show the notification if there are new messages for any patient
+                        notifications.forEach(function(notification) {
+                            if (notification.notifyCount > 0 ) {
+                                let notificationText;
+                                let timestamp = new Date(notification.timestamp).toLocaleString();
+
+                                notificationText = `${notification.notifyCount} new messages from ${notification.senderName}`;
+                            
+                                $(".notification-msg").append(
+                                    `<p class="notification-item" 
+                                        data-patientid="${notification.patientId}" 
+                                        data-number="${notification.number}" 
+                                        data-name="${notification.senderName}">
+                                        ${notificationText} <br>
+                                        <small>${timestamp}</small>
+                                    </p>`
+                                );
+                            }
+                        });
+
+                        if ($(".notification-msg").text().trim()) {
+                            $("#notificationPopup").fadeIn();
+                        }
+
+                        // Update notificationShown to prevent showing the same notification
+                        /* previousCount = notifications.reduce((sum, notification) => sum + notification.notifyCount, 0); */
+
+                        // Fix: Ensure previousCount is calculated correctly
+                        previousCount = Array.isArray(notifications) 
+                            ? notifications.reduce((sum, notification) => sum + (notification.notifyCount || 0), 0)
+                            : 0;
+                    }
+
+                    setTimeout(function() {
+                        setIntervalMCFunctionAgain();
+                    }, 10000);
+                }
+            });
         }
+
+        function closeNotification() { //alert(notificationShown);
+            $.ajax({
+                url: "/messaging/update-message-notify-counts",
+                type: 'POST',
+                success: function(res) {
+                    $("#notificationPopup").fadeOut();
+                    notificationShown = true;
+                }
+            });
+        }
+
+        function setIntervalMCFunction() {
+            var id = $("input[name='patient_id']").val();
+            $.ajax({
+                url: "/messaging/get-message-counts",
+                type: 'GET',
+                success: function(res) {
+
+                    let messageCount = res.messageCount;
+                    let notifications = res.notifications; // Array of notifications for each patient
+
+                    $(".message-notification").html('');
+                    $(".message-notification").append(messageCount); // Update UI with message count
+                    
+                    if (window.location.pathname === '/messaging/message-log') {
+                        return; // If we're on the message log page, skip showing the notification
+                    } else {
+                        notifications.forEach(function(notification) {
+                            // Ensure notification is not already shown for this patient and there are new messages
+                            if (notification.notifyCount > previousCount) {
+                                notificationShown = false;
+                            }
+
+                            // Only show the notification if notifyCount > 0 and it's not closed manually
+                            if (notification.notifyCount > 0 && !notificationShown) {
+                                let notificationText;
+                                let timestamp = new Date(notification.timestamp).toLocaleString();
+
+                                notificationText = `${notification.notifyCount} new messages from ${notification.senderName}`;
+                            
+                                $(".notification-msg").append(
+                                    `<p class="notification-item" 
+                                        data-patientid="${notification.patientId}" 
+                                        data-number="${notification.number}" 
+                                        data-name="${notification.senderName}">
+                                        ${notificationText} <br>
+                                        <small>${timestamp}<small>
+                                    </p>`
+                                );
+                            }
+                            if ($(".notification-msg").text().trim()) {
+                                $("#notificationPopup").fadeIn();
+                            }
+                        });
+                    }
+
+                    // Call the function again after 10 seconds
+                    setTimeout(function() {
+                        setIntervalMCFunctionAgain();
+                    }, 10000);
+                }
+            });
+        }
+
+        let isMuted = false;
+
+        function updateIcon() {
+            const icon = document.getElementById('muteIcon');
+            console.log("mute 1 unmute 0:",isMuted);
+            icon.className = isMuted 
+                ? 'nav-icon mr-2 i-Close'
+                : 'nav-icon mr-2 i-Bell';
+        }
+
+        function fetchMuteStatusFromDB() {
+            $.ajax({
+                url: '/messaging/get-mute-status',
+                type: 'GET',
+                success: function (res) {
+                    isMuted = res.notification_muted === 1;
+                    updateIcon();
+                },
+                error: function () {
+                    console.error("Failed to fetch mute status.");
+                    isMuted = false;
+                    updateIcon();
+                }
+            });
+        }
+
+        document.getElementById('muteToggleBtn').addEventListener('click', () => {
+            isMuted = !isMuted;
+            updateIcon();
+
+            $.ajax({
+                url: '/messaging/toggle-mute',
+                type: 'POST',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (res) {
+                    console.log('Updated mute status:', res.notification_muted);
+                },
+                error: function (err) {
+                    console.error('Failed to save mute status', err);
+                }
+            });
+        });
+
+        updateIcon(); 
+
+        function playNotificationSound() { 
+            if (isMuted) return;
+
+            const audio = document.getElementById('notificationSound');
+            if (!audio) return;
+
+            audio.muted = false;
+            audio.volume = 0.5;
+
+            audio.play().catch(function (error) {
+                console.log("Sound play error:", error.message);
+            });
+        }
+
+        /* $("#notificationPopup").on("click", function() {  */
+        $(document).on("click", ".notification-item", function() {
+            
+            let patientId = $(this).data("patientid");
+            let number = $(this).data("number");
+            let name = $(this).data("name");
+            closeNotification();
+            /* window.location.href = "/messaging/message-log"; // Redirect to message log route */
+
+            window.location.href = "/messaging/message-log?patientId=" + encodeURIComponent(patientId) + 
+                           "&number=" + encodeURIComponent(number) + 
+                           "&name=" + encodeURIComponent(name);
+        });
 
         $(document).ready(function() { 
             localStorage.setItem("idleTime", 0);
@@ -289,6 +827,20 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
             CKEDITOR.replace('email_title_area');
             $('.select2').select2();
             $('.select2-container--default .select2-selection--single').attr('style', 'border-radius: 0.25rem !important');
+
+            fetchMuteStatusFromDB();
+            $(document).one('click keydown', function () {
+                const audio = document.getElementById('notificationSound');
+                if (audio) {
+                    audio.play().then(() => {
+                        audio.pause();
+                        audio.currentTime = 0;
+                        console.log("Audio context unlocked");
+                    }).catch((err) => {
+                        console.warn("Audio still blocked:", err.message);
+                    });
+                }
+            });
 
         });
     
@@ -404,9 +956,9 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
 
         var warningTimeout = (sessionLifetime - warningTime) * 60 * 1000;
         var logoutTimeout = sessionLifetime * 60 * 1000;
-console.log('sessionLifetime',sessionLifetime);
-console.log('warningTimeout',warningTimeout);
-console.log('logoutTimeout',logoutTimeout);
+        console.log('sessionLifetime',sessionLifetime);
+        console.log('warningTimeout',warningTimeout);
+        console.log('logoutTimeout',logoutTimeout);
         setTimeout(function () {
             if (confirm('Your session is about to expire. Click "OK" to extend your session or "Cancel" to log out.')) {
                 // Extend session

@@ -35,6 +35,8 @@ class RenUserLoginHistory extends Model
         'user_email',
         'mac_address',
         'ip_address',
+        'user_agent',
+        'device_hash',
         'login_attempt_status',
         'created_by',
         'updated_by',  

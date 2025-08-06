@@ -2,6 +2,19 @@
 
 @section('page-css')
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
+
+    <style>
+        /* ✅ Custom modal width for file upload modal */
+        .custom-modal-width {
+            max-width: 95% !important;
+            width: 95% !important;
+        }
+
+          /* Prevent last_access_time column content from wrapping */
+    #uploaded-files-table td:nth-child(3) {
+        white-space: nowrap;
+    }
+    </style>
 @endsection
 
 
@@ -97,6 +110,7 @@
             <th>Enrollment Consent</th>
             <th>Text Consent</th>
             <th>Send Questionnaire</th>
+            <th>Send File</th>
             <th>Action</th> 
             </tr>
             </thead>
@@ -413,6 +427,85 @@
     </div>
 </div>
 
+
+<!-- Edit upload file  -->
+<div class="modal fade" id="uploadfile_patient_modal" aria-hidden="true" style="display:none">
+    <!-- <div class="modal-dialog"> -->
+        <div class="modal-dialog modal-xl custom-modal-width">
+        <div class="modal-content">
+        
+            <div class="modal-header">
+                <h4 class="modal-title">Attach Files & Message for Patient</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <form method="POST" enctype="multipart/form-data" name ="uploadfilePatientForm" id="uploadfilePatientForm">
+                    {{ csrf_field() }}
+
+                    <div id ="error-msg-upload"></div>
+                    <input type="hidden" name="hidden_edit_uploadfile_id" id="hidden_edit_uploadfile_id"> 
+                    <input type="hidden" name="upload_patient_id" id="upload_patient_id">
+                    <div class="row">
+                        <div class="form-group">
+                            <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="upload_patient_name"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Input (Multiple) -->
+                    <div class="form-group">
+                        <label for="upload_file">Select Files <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control" name="upload_file[]" id="upload_file" multiple accept=".pdf,.docx,.png,.jpg" required>
+                        <small class="form-text text-muted">Allowed types: PDF, DOCX, PNG, JPG. Max size per file: 10MB.</small>
+                    </div>
+
+                    <!-- ✅ Add File Preview HERE -->
+                    <!-- <div id="file-preview" style="margin-top:10px;"></div> -->
+                    <div id="file-preview" style="display:flex; gap:10px; flex-wrap: wrap;"></div>
+
+
+                    <!-- Text Area for message / note -->
+                    <div class="form-group">
+                        <label for="message_text">Message<span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="message_text" id="message_text" rows="4" placeholder="Enter your message or instructions here..."></textarea>
+                    </div>
+
+
+
+                    <!-- Action Buttons -->
+                    <div class="text-right mt-3">
+                        <button type="button" onClick="sentFile()"  class="btn btn-primary">Send</button>
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+
+                 <!-- 📄 DataTable for Uploaded Files -->
+                  
+              <div class="table-responsive" style="margin:10px;">
+                    <table id="uploaded-files-table" class="display table table-striped table-bordered" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Sr No.</th>
+                                <th>Uploaded File</th>
+                                <th>Last Access Time</th>
+                                <th>Preview Count</th>  
+                                <th>Status</th>        
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamically populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+        
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
 <!-- edit send Questionnaire -->
 <div id="send_question_modal" class="modal fade" role="dialog" style="display:none">
     <div class="modal-dialog">
@@ -464,6 +557,103 @@
     <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
     <script type="text/javascript">
     
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('upload_file');
+    const previewContainer = document.getElementById('file-preview');
+
+    function updatePreview() {
+        previewContainer.innerHTML = '';  // Clear preview area
+        const files = input.files;
+
+        Array.from(files).forEach((file, index) => {
+            const fileDiv = document.createElement('div');
+            fileDiv.style.position = 'relative';
+            fileDiv.style.border = '1px solid #ddd';
+            fileDiv.style.padding = '5px';
+            fileDiv.style.borderRadius = '4px';
+            fileDiv.style.width = '100px';
+            fileDiv.style.textAlign = 'center';
+
+            // Remove button (top right)
+            const removeBtn = document.createElement('button');
+            removeBtn.textContent = '×';  // Cross icon
+            removeBtn.style.position = 'absolute';
+            removeBtn.style.top = '2px';
+            removeBtn.style.right = '2px';
+            removeBtn.style.background = 'red';
+            removeBtn.style.color = 'white';
+            removeBtn.style.border = 'none';
+            removeBtn.style.borderRadius = '50%';
+            removeBtn.style.width = '20px';
+            removeBtn.style.height = '20px';
+            removeBtn.style.cursor = 'pointer';
+            removeBtn.title = 'Remove this file';
+            removeBtn.onclick = () => removeFile(index);
+
+            fileDiv.appendChild(removeBtn);
+
+            // Create clickable link to open file
+            const fileLink = document.createElement('a');
+            fileLink.href = URL.createObjectURL(file);
+            fileLink.target = '_blank';           // Open in new tab
+            fileLink.style.textDecoration = 'none';
+            fileLink.style.color = 'inherit';
+            fileLink.style.display = 'block';
+
+            // Preview content inside the link
+            if (file.type.startsWith('image/')) {
+                const img = document.createElement('img');
+                img.style.maxWidth = '90px';
+                img.style.maxHeight = '90px';
+                img.style.display = 'block';
+                img.style.margin = 'auto';
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+
+                fileLink.appendChild(img);
+            } else {
+                const icon = document.createElement('div');
+                icon.textContent = '📄'; // simple file icon
+                icon.style.fontSize = '50px';
+                icon.style.margin = 'auto';
+                fileLink.appendChild(icon);
+            }
+
+            // Filename below image/icon inside link
+            const fileName = document.createElement('div');
+            fileName.style.fontSize = '12px';
+            fileName.style.marginTop = '5px';
+            fileName.style.wordBreak = 'break-word';
+            fileName.textContent = file.name;
+            fileLink.appendChild(fileName);
+
+            fileDiv.appendChild(fileLink);
+            previewContainer.appendChild(fileDiv);
+        });
+    }
+
+    function removeFile(indexToRemove) {
+        const dt = new DataTransfer();
+        Array.from(input.files).forEach((file, i) => {
+            if (i !== indexToRemove) dt.items.add(file);
+        });
+        input.files = dt.files;
+        updatePreview();
+    }
+
+    input.addEventListener('change', updatePreview);
+});
+
+    // This regenerates a fake FileList for form submission
+    function refreshFileInput() {
+        const dataTransfer = new DataTransfer();
+        selectedFiles.forEach(file => dataTransfer.items.add(file));
+        document.getElementById('upload_file').files = dataTransfer.files;
+    }
     
     $('body').on('click', '.editPatient', function () {
         $("#edit_patient_modal").modal("show");
@@ -627,8 +817,32 @@
     //         }
     //     });
     // }
+
+    var getUploadedFileList = function(patient_id = null) {
+
+    var columns = [
+        { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+        { data: 'file_url', name: 'file_url' },
+        { data: 'last_access_time', name: 'last_access_time',
+            "render": function (value) {
+                if (!value) return '';
+                return moment(value).format('MM-DD-YYYY hh:mm A');
+            }
+        },
+        { data: 'preview_count', name: 'preview_count' },
+         { data: 'status', name: 'status' } // ✅ Add status column
+    ];
+
+
+
+    util.renderDataTable('uploaded-files-table', "/patients/upload-files/" + patient_id + "/search", columns, "{{ asset('') }}");
+};
+
+
+
+
     
-    function sentQuestions(){
+    function sentQuestions(){ 
         $id =  $("#send_Questionpatient_id").val();
         // e.preventDefault(); // Prevent the form from submitting via the browser
           // Serialize form data
@@ -651,6 +865,64 @@
             }
         });
     }
+
+    function sentFile() {
+        var form = $('#uploadfilePatientForm')[0];  // Get raw form element
+        var formData = new FormData(form);          // Use FormData for file uploads
+
+        // Clear previous messages
+    $("#error-msg-upload").html('');
+    $("#response-msg").html('');
+
+        $.ajax({
+            type: 'POST',
+            url: "/patients/patient-upload-file",
+            data: formData,
+            processData: false,   // Important for FormData
+            contentType: false,   // Important for FormData
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            success: function(data) {
+                var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">×</button><strong>' + data.Message + '</strong></div>';
+                $("#response-msg").html(txt).show();
+                $("#uploadfilePatientForm")[0].reset();
+                $('#uploadfile_patient_modal').modal('hide');
+                
+                setTimeout(function () {
+                    $("#response-msg").hide();
+                }, 5000);
+            },
+           error: function (xhr) {
+            let errorHtml = '<div class="alert alert-danger"><ul>';
+
+            if (xhr.status === 422 && xhr.responseJSON?.errors) {
+                let errors = xhr.responseJSON.errors;
+                $.each(errors, function (key, messages) {
+                    $.each(messages, function (index, message) {
+                        errorHtml += '<li>' + message + '</li>';
+                    });
+                });
+            } else {
+                errorHtml += '<li>Something went wrong. Please try again.</li>';
+            }
+
+            errorHtml += '</ul></div>';
+           // $("#error-msg-upload").html(errorHtml).hide().fadeIn();
+            $("#error-msg-upload").hide().html(errorHtml).slideDown();
+           // $("#error-msg-upload").html(errorHtml).show();
+
+
+
+    //         // ⏱️ Hide after 5 seconds
+    // setTimeout(function () {
+    //     $('#upload-error-alert').fadeOut();
+    // }, 5000);
+
+        }
+        });
+    }
+
+
+
 
     // var onSendQuestionPatientSaveData = function (formObj, fields, response) {
     //     var form_name = 'sendQuestionPatientForm';//fields.values.form_name;
@@ -840,6 +1112,8 @@
                     return ''; 
                 } 
             }, 
+            
+            {data: 'addfile', name: 'addfile', orderable: false, searchable: false},
             // {data: 'questions', name: 'questions', orderable: false, searchable: false},
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ]
@@ -923,9 +1197,9 @@
                 var practice_id = $('#practices').val();
                 var provider_id = $('#provider').val();
                 var surgery_date = $('#surgery_date').val();
-                var que_status =  $('#questionstatus').val(); 
+                // var que_status =  $('#questionstatus').val(); 
             // alert(surgery_date);
-            getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status);
+            getPatientList(patient_id,practice_id,provider_id,surgery_date,null);
             
             $("#addPatient").click(function() {
                 $("#patient_registration_form")[0].reset(),
@@ -939,8 +1213,8 @@
                 var practice_id = $('#practices').val();
                 var provider_id = $('#provider').val();
                 var surgery_date = $('#filtersurgery_date').val();
-                var que_status = $('#questionstatus').val(); 
-                getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status);
+                // var que_status = $('#questionstatus').val(); 
+                getPatientList(patient_id,practice_id,provider_id,surgery_date,null);
             });
 
             $("#reset").click(function(){
@@ -948,7 +1222,7 @@
                 $('#patient').val('').trigger('change');
                 $('#practices').val('').trigger('change');
                 $('#filtersurgery_date').val('');
-                $('#questionstatus').val('').trigger('change'); 
+                // $('#questionstatus').val('').trigger('change'); 
                 getPatientList(null,null,null,null,null);
             }); 
 
@@ -970,6 +1244,32 @@
                 $('.invalid-feedback').html(''); 
               
             });
+
+           $(document).ready(function() {
+            $('body').on('click', '.uploadfile', function () { 
+                var id = $(this).data('id');
+                $('#error-msg-upload').text('');
+                $('#message_text').val('');
+                $('#upload_patient_id').val('');
+                $('#hidden_edit_uploadfile_id').val('');
+                $('#file-preview').html('').show();  // Clear file preview and show again
+                $('#upload_file').val(''); 
+                var parts = id.split('/');
+                var pid = parts[0];
+                $("#upload_patient_id").val(parts[0]);
+                $("#upload_patient_name").html(parts[1] + ' ' + parts[2] + ' ' + parts[3]);
+                 // ✅ Load the uploaded file DataTable
+                getUploadedFileList(pid);
+                $('#uploadfile_patient_modal').modal('show');
+                $("input").removeClass("is-invalid");
+                $("select").removeClass("is-invalid");
+                $('.invalid-feedback').html('');
+            });
+            });
+
+             
+
+
 
             
             $('body').on('click', '.sendQuestion', function () {
@@ -1008,6 +1308,7 @@
             //     }
             // };
              
+
             var onSurgerySaveData = function (formObj, fields, response) {
                 var form_name = 'surgeriesPatientForm';
                 if (response.status == 200) {
@@ -1209,7 +1510,7 @@
                 });
             }
             
-            $("#provider").change(function(){
+            $("#provider").change(function(){ 
                 var providerVal = $("#provider").val();
                 var practiceVal = null;
                 var filter = 1;

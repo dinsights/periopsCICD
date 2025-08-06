@@ -448,11 +448,12 @@ class ProvidersController extends Controller {
         // dd($providerId);
         if($providerId!='null'){
             $physician_id = Providers::where('id', $providerId)->value('physician_id');
-            $practices = Providers::with('practice')->where('physician_id', $physician_id)->where('is_active',1)->get();
+            
+            $practices = Providers::with('practice')->where('physician_id', $providerId)->where('is_active',1)->get();
             //Patients::with('providers','practices')->where('provider_id', $providerId)->get();
             // Create options for dropdown
             // dd($practices);
-            $options = '<option value="">Select Practice</option>';
+            $options = '<option value="">Select Clinic</option>';
             foreach($practices as $practice) {
                 $options .= '<option value="'.$practice->practice['id'].'">'.$practice->practice['name'].'</option>';
             }    
@@ -460,7 +461,7 @@ class ProvidersController extends Controller {
         }else{
             $practices = practices::where('is_active',1)->get();
             // Create options for dropdown
-            $options = '<option value="">Select Practice</option>';
+            $options = '<option value="">Select Clinic</option>';
             foreach($practices as $practice) {
                 $options .= '<option value="'.$practice->id.'">'.$practice->name.'</option>';
             }    

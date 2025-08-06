@@ -29,7 +29,8 @@ class MessageLog extends Model
     protected $dates = [
         'created_at',
         'updated_at',
-        'message_date'
+        'message_date',
+        'read_at'
     ];
  
     protected $fillable = [
@@ -47,7 +48,12 @@ class MessageLog extends Model
         'status_update',
         'message',
         'read_status',
-        'scheduler_id'
+        'scheduler_id',
+        'template_id',
+        'is_read',
+        'read_at',
+        'token'
+        
     
     ]; 
 	
