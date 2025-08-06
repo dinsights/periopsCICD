@@ -399,6 +399,7 @@ class FormServiceProvider extends ServiceProvider
             return Form::select("Discharged To", $name, config("form")["discharged_to"], $attributes, $selected);
         });
 
+        
         Blade::directive("selectvendor", function ($expression) {
              return '<?php  
                 $params     = [' . $expression . '];
@@ -427,7 +428,23 @@ class FormServiceProvider extends ServiceProvider
                 $options = array_unique($options);
                 echo RCare\System\Support\Form::select("Services", $name, $options, $attributes, $selected);
             ?>';
+        });
+        
+        Blade::directive("selectvendortype", function ($expression) {
+             return '<?php  
+                $params     = [' . $expression . '];
+                $name       = $params[0];
+                $attributes = defaultParameter($params, 1, []);
+                $selected   = defaultParameter($params, 2, "");
+                $options    = [];
+                foreach (RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes::active() as $vendor_type) {
+                    $options[$vendor_type->id] = $vendor_type->name; 
+                }
+                $options = array_unique($options);
+                echo RCare\System\Support\Form::select("Vendor Type", $name, $options, $attributes, $selected);
+            ?>';
         }); 
+
 
         Blade::directive("selectservicedevice", function ($expression) {
             return '<?php  

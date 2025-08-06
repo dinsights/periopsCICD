@@ -27,9 +27,9 @@
               <thead>
                 <tr>
                   <th width="20px">Sr No.</th>
-                  <th width="20px">Provider Type</th> 
+                  <th width="20px">Type</th> 
                   <th width="20px">Last Modifed By</th>
-                    <th width="20px">Last Modifed On</th>   
+                  <th width="20px">Last Modifed On</th>   
                   <th width="20px">Action</th>
                 </tr>
               </thead>

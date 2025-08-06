@@ -15,7 +15,7 @@
             <div class="col-md-10">
             </div>
             <div class="col-md-2">
-              <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addServices"> Add Services</a>
+              <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addServices"> Add Devices</a>
             </div>
             <div class="separator-breadcrumb border-top"></div>
 
@@ -25,7 +25,7 @@
                 <thead>
                   <tr>
                     <th width='10px'>Sr No.</th>
-                    <th>Service Name</th>
+                    <th>Vendor Type Name</th>
                     <th>CPT Code</th>
                     <th>Devices</th>
                     <th>Last Modifed By</th>
@@ -62,12 +62,12 @@
         {{ csrf_field() }}
         <div class="modal-body">
           <input type="hidden" name="id" id="hidden_Services_id">
-          <input type="hidden" name="vendor_id" id="hidden_vendor_id">
+          <!-- <input type="hidden" name="vendor_type_id" id="hidden_vendor_type_id"> -->
           <div class="form-group">
             <div class="row">
-              <div class="col-md-6 form-group mb-3">
-                 <label for="f_name"><span class="error">*</span> Service Name</label>
-                 @text("f_name", ["id" => "editf_name", "class" => "capital-first "])
+              <div class="col-md-6 form-group mb-3"> 
+                 <label for="f_name"><span class="error">*</span> Vendor Type</label>
+                  @selectvendortype("vendor_type_id",["id" => "vendor_type_id"])
               </div>
               <div class="col-md-6 form-group mb-3">
                  <label for="cpt_code"> CPT Code</label>
@@ -75,7 +75,6 @@
               </div>
               <div class="col-md-12 form-group mb-3">
                   <label for="devices"><span class="error">*</span> Devices</label>
-                  
                   <div id="device-list-edit">
                     <div class="input-group mb-2 device-input">
                       <input type="text" name="devices[]" class="form-control" placeholder="Enter device name" required>
@@ -117,10 +116,10 @@
              <div class="row">
                <input type="hidden" name="role" value="2">
                <div class="col-md-6 form-group mb-3">
-                 <label for="f_name"><span class="error">*</span> Service Name</label>
-                 @text("f_name", ["id" => "f_name", "class" => "capital-first "])
+                 <label for="f_name"><span class="error">*</span> vendor type</label>
+                    @selectvendortype("vendor_type_id",["id" => "vendor_type_id"])
                </div>
-               
+                
                <div class="col-md-6 form-group mb-3">
                  <label for="cpt_code"> CPT Code</label>
                  @text("cpt_code", ["id" => "cpt_code"])
