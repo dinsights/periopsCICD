@@ -7,10 +7,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Rename table within the same schema
-        DB::statement('ALTER TABLE ren_core.vendors_master RENAME TO ren_core.vendors_type');
+        // Correct: Only rename the table name (not schema-qualified) within same schema
+        DB::statement('ALTER TABLE ren_core.vendors_master RENAME TO vendors_type');
 
-        // Rename column inside the new table
+        // Rename column
         DB::statement('ALTER TABLE ren_core.vendors_type RENAME COLUMN vendor_name TO type');
     }
 
@@ -20,6 +20,6 @@ return new class extends Migration
         DB::statement('ALTER TABLE ren_core.vendors_type RENAME COLUMN type TO vendor_name');
 
         // Rename table back
-        DB::statement('ALTER TABLE ren_core.vendors_type RENAME TO ren_core.vendors_master');
+        DB::statement('ALTER TABLE ren_core.vendors_type RENAME TO vendors_master');
     }
 };

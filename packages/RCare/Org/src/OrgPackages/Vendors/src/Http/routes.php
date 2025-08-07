@@ -20,6 +20,7 @@ Route::prefix('org')->group(function () {
             Route::get("/vendor", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorMain")->name("org_vendor");
         });
         Route::get("/vendor_searchbar","RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorSearchBar")->name("vendor_searchbar");
+        Route::get('/get-devices-by-vendor/{vendorTypeId}','RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@getDevicesByVendor')->name('get_devices_by_vendor');
 
         Route::get("/org-vendor-list", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorList")->name("org_vendor_list");
         Route::get("/org-vendorlocation-list", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorLocationList")->name("org_vendor_location_list");

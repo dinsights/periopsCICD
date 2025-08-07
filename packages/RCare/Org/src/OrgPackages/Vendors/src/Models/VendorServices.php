@@ -33,8 +33,8 @@ class VendorServices extends Model
 
     protected $fillable = [
         'id',
-        'vendor_id',
-        'service_id',
+        'vendor_type_id',
+        // 'service_id',
         'cpd_code',
         'device',
         'status',

@@ -18,6 +18,7 @@ use RCare\Org\OrgPackages\Vendors\src\Models\Services;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation;
 use RCare\Org\OrgPackages\Vendors\src\Models\VendorServices;
+
 use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -42,65 +43,138 @@ class VendorsController extends Controller
         return Inertia::render('Org/Provider/Provider');
     }
 
-    public function createservices(Request $request){
-        // dd($request->all());
+    // public function createservices(Request $request){
+    //     // dd($request->all());
 
-         $validated = $request->validate([
-            'f_name' => 'required|string|max:255',
-            'cpt_code' => 'nullable|string|max:255',
-            'devices' => 'required|array',
-            'devices.*' => 'required|string|max:255',
+    //      $validated = $request->validate([
+    //         'f_name' => 'required|string|max:255',
+    //         'cpt_code' => 'nullable|string|max:255',
+    //         'devices' => 'required|array',
+    //         'devices.*' => 'required|string|max:255',
+    //     ]);
+
+    //      $data = [
+    //         'service_name'     => sanitizeVariable($request->f_name),
+    //         'cpd_code'   => sanitizeVariable($request->cpt_code),
+    //         'device'       => json_encode($request->devices),
+    //         'created_by' => session()->get('userid'),
+    //         'updated_by' => session()->get('userid'),
+    //     ];
+
+    //     // dd($data);
+
+    //     Services::create($data);
+
+    //     return redirect()->back()->with('success', 'Service created successfully.');
+
+    // }
+
+    public function createservices(Request $request)
+{
+    $validated = $request->validate([
+        'vendor_type_id' => 'required|integer|',//exists:ren_core.vendors_type,id',
+        // 'f_name'         => 'required|string|max:255', // for UI only
+        'cpt_code'       => 'nullable|string|max:255',
+        'devices'        => 'required|array',
+        'devices.*'      => 'required|string|max:255',
+    ]);
+
+    $vendorTypeId = sanitizeVariable($request->vendor_type_id);
+    $cpdCode = sanitizeVariable($request->cpt_code);
+    $userId = session()->get('userid');
+
+    foreach ($request->devices as $device) {
+        VendorServices::create([
+            'vendor_type_id' => $vendorTypeId,
+            'cpd_code'       => $cpdCode,
+            'device'         => sanitizeVariable($device),
+            'status'         => 1,
+            'created_by'     => $userId,
+            'updated_by'     => $userId,
+            'created_at'     => now(),
+            'updated_at'     => now(),
         ]);
-
-         $data = [
-            'service_name'     => sanitizeVariable($request->f_name),
-            'cpd_code'   => sanitizeVariable($request->cpt_code),
-            'device'       => json_encode($request->devices),
-            'created_by' => session()->get('userid'),
-            'updated_by' => session()->get('userid'),
-        ];
-
-        // dd($data);
-
-        Services::create($data);
-
-        return redirect()->back()->with('success', 'Service created successfully.');
-
     }
-    public function updateServices(Request $request){ //dd($request->all());
-        $validated = $request->validate([
-            'f_name' => 'required|string|max:255',
-            'cpt_code' => 'nullable|string|max:255',
-            'devices' => 'required|array',
-            'devices.*' => 'required|string|max:255',
-        ]);
 
-         $data = [
-            'service_name'     => sanitizeVariable($request->f_name),
-            'cpd_code'   => sanitizeVariable($request->cpt_code),
-            'device'       => json_encode($request->devices),
-            'created_by' => session()->get('userid'),
-            'updated_by' => session()->get('userid'),
-        ];
+    return redirect()->back()->with('success', 'Services created successfully.');
+}
+
+    // public function updateServices(Request $request){ //dd($request->all());
+    //     $validated = $request->validate([
+    //         'f_name' => 'required|string|max:255',
+    //         'cpt_code' => 'nullable|string|max:255',
+    //         'devices' => 'required|array',
+    //         'devices.*' => 'required|string|max:255',
+    //     ]);
+
+    //      $data = [
+    //         'service_name'     => sanitizeVariable($request->f_name),
+    //         'cpd_code'   => sanitizeVariable($request->cpt_code),
+    //         'device'       => json_encode($request->devices),
+    //         'created_by' => session()->get('userid'),
+    //         'updated_by' => session()->get('userid'),
+    //     ];
 
         
-        $id   = sanitizeVariable($request->id);
-        // dd($data);
+    //     $id   = sanitizeVariable($request->id);
+    //     // dd($data);
 
-        $service = Services::find($request->id);
-        if ($service) {
-            $service->update($data);
-            return redirect()->back()->with('success', 'Service updated successfully.');
-        } else {
-            return redirect()->back()->with('error', 'Service not found.');
+    //     $service = Services::find($request->id);
+    //     if ($service) {
+    //         $service->update($data);
+    //         return redirect()->back()->with('success', 'Service updated successfully.');
+    //     } else {
+    //         return redirect()->back()->with('error', 'Service not found.');
+    //     }
+
+    // }
+    public function updateServices(Request $request)
+    {
+        $validated = $request->validate([
+            'vendor_type_id' => 'required|integer',//|exists:ren_core.vendors_type,id',
+            // 'f_name'         => 'required|string|max:255', // optional if you're using for UI only
+            'cpt_code'       => 'nullable|string|max:255',
+            'devices'        => 'required|array',
+            'devices.*'      => 'required|string|max:255',
+        ]);
+
+        $vendorTypeId = sanitizeVariable($request->vendor_type_id);
+        $cpdCode = sanitizeVariable($request->cpt_code);
+        $userId = session()->get('userid');
+
+        // Step 1: Delete old records for this vendor_type_id
+        VendorServices::where('vendor_type_id', $vendorTypeId)->delete();
+
+        // Step 2: Insert new rows for each device
+        foreach ($request->devices as $device) {
+            VendorServices::create([
+                'vendor_type_id' => $vendorTypeId,
+                'cpd_code'       => $cpdCode,
+                'device'         => sanitizeVariable($device),
+                'status'         => 1,
+                'created_by'     => $userId,
+                'updated_by'     => $userId,
+                'created_at'     => now(),
+                'updated_at'     => now(),
+            ]);
         }
 
+        return redirect()->back()->with('success', 'Service updated successfully.');
     }
+
+    public function getDevicesByVendor($vendorTypeId)
+    {
+         $devices = VendorServices::where('vendor_type_id', $vendorTypeId)
+        ->select('id','device')->get(); // change column name if different
+        return response()->json($devices);
+
+    }
+
 
     public function servicesList(Request $request){
         // dd($request->all());
         
-        $data = Services::with('users')->orderby('id', 'desc')->get();
+        $data = VendorServices::with('users')->orderby('id', 'desc')->get();
         // dd($data);
         return Datatables::of($data)
             ->addIndexColumn()
