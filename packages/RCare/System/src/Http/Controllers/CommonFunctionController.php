@@ -308,7 +308,6 @@ class CommonFunctionController extends Controller
     //     $insert = MessageLog::create($data);
     // }
 
-
     public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text, $scheduler_id, $template_id=null)
     {  
     
