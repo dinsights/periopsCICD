@@ -11,6 +11,8 @@ use RCare\Org\OrgPackages\Providers\src\Http\Requests\SpecialityAddRequest;
 use Illuminate\Http\Request;
 
 use RCare\Org\OrgPackages\Users\src\Models\Users;
+use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
+use RCare\Org\OrgPackages\Providers\src\Models\PhysicianVendor;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers; 
 use RCare\Org\OrgPackages\Practices\src\Models\Practices; 
 // use RCare\Org\OrgPackages\Providers\src\Models\ProviderType;
@@ -166,6 +168,9 @@ class ProvidersController extends Controller {
         ->addIndexColumn()
         ->addColumn('action', function($row){
             $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editProvider" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
+            
+            $btn .=    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Vendor" class="vendorProvider" title="Vendor"><i class=" editform i-Shop"></i></a>'; 
+            
             // if($row->status == 1){
             //     $btn = $btn. '<a href="javascript:void(0)" class="updateProviderStatus" id ="changeProviderstatus_active" data-id="'.$row->id.'"><i class="i-Yess i-Yes" title="Active"></i></a>';
             // } 
@@ -185,8 +190,228 @@ class ProvidersController extends Controller {
         // }
         // return view('Providers::provider-list');
     }
+
+ // Vendors and Physician Id 
+    public function getVendorPhysicianData()
+    {
+        $vendors = DB::table('ren_core.vendors')
+                    ->select('id', 'vendor_name')
+                    ->orderBy('vendor_name', 'asc')
+                    ->get();
+
+        return response()->json([
+            'vendors' => $vendors
+        ]);
+    }
+
+    // Save Functionality Vendors and Physician Id Mapping
+    public function savePhysicianVendors(Request $request)
+{
+    $request->validate([
+       // 'physician_id' => 'required|exists:ren_core.users,id',
+        'vendor_ids'   => 'required|array|min:1',
+        'vendor_ids.*' => 'exists:ren_core.vendors,id',
+    ]);
+
+    try {
+        $physician = Users::findOrFail($request->physician_id);
+
+        // Save vendors (replace old ones)
+        $physician->vendors()->sync($request->vendor_ids);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Vendors assigned successfully.'
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to assign vendors: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+public function getPhysicianVendorsTable(Request $request)
+{
+    $physicianId = $request->physician_id;
+
+    $vendors = DB::table('ren_core.physician_vendor as pv')
+        ->join('ren_core.vendors as v', 'pv.vendor_id', '=', 'v.id')
+        ->where('pv.physician_id', $physicianId)
+        ->select(
+            'pv.id',
+            'pv.physician_id',
+            'pv.vendor_id',
+            'v.vendor_name as vendor_name',
+            'pv.status as status',
+            'pv.created_at',
+            'pv.updated_at'
+        )
+        ->get();
+
+    return DataTables::of($vendors)
+        ->addIndexColumn()
+        ->addColumn('status', function ($row) {
+            return $row->status == 1
+                ? '<span style="color: green; font-weight: bold;">Active</span>'
+                : '<span style="color: red; font-weight: bold;">Inactive</span>';
+        })
+        ->addColumn('action', function ($row) {
+            $btn = '<a href="javascript:void(0)" data-id="'.$row->id.'" data-vendor_id="'.$row->vendor_id.'"  class="editVendor" title="Edit"><i class="editform i-Pen-4"></i></a>';
+
+            if ($row->status == 1) {
+                $btn .= '<a href="javascript:void(0)" data-id="'.$row->id.'" class="updateVendorStatus" title="Deactivate">
+                            <i class="i-Yess i-Yes" style="color: green;"></i>
+                         </a>';
+            } else {
+                $btn .= '<a href="javascript:void(0)" data-id="'.$row->id.'" class="updateVendorStatus" title="Activate">
+                            <i class="i-Closee i-Close" style="color: red;"></i>
+                         </a>';
+            }
+
+            return $btn;
+        })
+        ->rawColumns(['status', 'action'])
+        ->make(true);
+}
+
+
+
+//  public function getPhysicianVendorsTable(Request $request)
+// {
+//     $physicianId = $request->physician_id;
+
+
+//        $vendors = DB::table('ren_core.physician_vendor')
+//         ->where('physician_id', $physicianId)
+//         ->select('id', 'physician_id', 'vendor_id', 'status', 'created_at', 'updated_at')
+//         ->get();
+
+//     // Load physician with vendors and pivot data
+//     // $physician = \RCare\Org\OrgPackages\Users\src\Models\Users::with(['vendors'])->find($physicianId);
+
+//     // if (!$physician) {
+//     //     return response()->json(['data' => []]);
+//     // }
+
+
+//     // // Transform vendors to include pivot 'status'
+//     // $vendors = $physician->vendors->map(function ($vendor) {
+//     //     return [
+//     //         'pivot_id'    => $vendor->pivot->id,
+//     //         'id'          => $vendor->id,
+//     //         'vendor_name' => $vendor->vendor_name,
+//     //         'status'      => $vendor->pivot->status,  
+//     //     ];
+//     // });
+
+
+//     return DataTables::of($vendors)
+//         ->addIndexColumn()
+//         ->addColumn('status', function ($row) {
+//            return $row->status == 1
+//     ? '<span style="color: green; font-weight: bold;">Active</span>'
+//     : '<span style="color: red; font-weight: bold;">Inactive</span>';
+
+//         })
+//         ->addColumn('action', function ($row) {
+//             $btn = '<a href="javascript:void(0)" data-id="'.$row['vendor_id'].'" class="editVendor" title="Edit"><i class="editform i-Pen-4"></i></a>';
+
+//             if ($row['status'] == 1) {
+//                 $btn .= '<a href="javascript:void(0)" data-id="'.$row['pivot_id'].'" class="updateVendorStatus" title="Deactivate">
+//                             <i class="i-Yess i-Yes" style="color: green;"></i>
+//                          </a>';
+//             } else {
+//                 $btn .= '<a href="javascript:void(0)" data-id="'.$row['pivot_id'].'" class="updateVendorStatus" title="Activate">
+//                             <i class="i-Closee i-Close" style="color: red;"></i>
+//                          </a>';
+//             }
+
+//             return $btn;
+//         })
+//         ->rawColumns(['status', 'action'])
+//         ->make(true);
+// }
+
+
+
+// public function updatePhysicianVendor(Request $request)
+// {
     
-    
+//     $request->validate([
+//        // 'id'         => 'required|exists:ren_core.physician_vendor,id',
+//        // 'vendor_id'  => 'required|integer|exists:ren_core.vendors,id',
+//     ]);
+
+//     // Use update() to modify only one column in the targeted row
+//     PhysicianVendor::where('id', $request->id)
+//         ->update(['vendor_id' => $request->vendor_id]);
+
+//     return response()->json([
+//         'success' => true,
+//         'message' => 'Vendor updated successfully for that row.',
+//         'vendor_id' => $request->vendor_id,
+//     ]);
+// }
+
+public function updatePhysicianVendor(Request $request)
+{
+
+//     dd('Updating physician_vendor row', [
+//     'id' => $request->id,
+//     'new_vendor_id' => $request->vendor_ids[0] ?? null,
+//     'physician_id' => $request->physician_id ?? null,
+// ]);
+
+
+    $request->validate([
+       // 'id' => 'required|exists:ren_core.physician_vendor,id',
+        'vendor_ids' => 'required|array|min:1',
+        'vendor_ids.0' => 'required|integer|exists:ren_core.vendors,id',
+    ]);
+
+    $vendorId = $request->vendor_ids[0]; // Take first one for update
+
+    // $affectedRows = PhysicianVendor::where('vendor_id', $request->id)
+    //  ->where('physician_id', $request->physician_id)
+    //     ->update(['vendor_id' => $vendorId]);
+
+    $affectedRows = PhysicianVendor::where('id', $request->id)
+         ->update(['vendor_id' => $vendorId]);
+
+    return response()->json([
+        'success' => $affectedRows > 0,
+        'message' => $affectedRows > 0 
+            ? 'Vendor updated successfully for that row.' 
+            : 'No rows were updated. Check if ID is correct.',
+        'vendor_id' => $vendorId,
+    ]);
+}
+
+
+ public function changeVendorStatus($vendorId)
+    {
+        // Find the record in the pivot table (physician_vendor) by vendor ID
+        // Assuming vendorId uniquely identifies the record in the physician_vendor table
+        $physicianVendor = PhysicianVendor::find($vendorId);
+
+        if (!$physicianVendor) {
+            return response()->json(['message' => 'Record not found'], 404);
+        }
+
+        // Toggle status
+        $physicianVendor->status = $physicianVendor->status == 1 ? 0 : 1;
+        $physicianVendor->save();
+
+        $statusText = $physicianVendor->status == 1 ? 'Activated' : 'Deactivated';
+
+        return response()->json($statusText);
+    }
+
+
+
+
+      
     
     public function SpecialistList(Request $request){
         // if ($request->ajax()) {

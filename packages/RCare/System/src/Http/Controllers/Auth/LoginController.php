@@ -991,8 +991,8 @@ class LoginController extends Controller
 
 
         // Send email
-       // Mail::to($user->email)->send(new MailPHP($mailData));
         Mail::to($user->email)->send(new OtpMail($otp, $user->f_name));
+
 
         return [
             'success' => 'y',
@@ -1131,6 +1131,14 @@ public function resendOtp(Request $request)
         return response()->json([
             'success' => 'n',
             'msg' => 'User not found.'
+        ]);
+    }
+
+     // ✅ Add this block to prevent multiple requests within 30 seconds
+    if ($user->otp_date && \Carbon\Carbon::parse($user->otp_date)->diffInSeconds(now()) < 30) {
+        return response()->json([
+            'success' => 'n',
+            'msg' => 'Please wait before requesting a new OTP.'
         ]);
     }
 
