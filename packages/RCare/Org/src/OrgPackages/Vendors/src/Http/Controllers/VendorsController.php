@@ -302,7 +302,7 @@ class VendorsController extends Controller
         
         $id = sanitizeVariable($request->id);
         $data = [
-            'vendor_name' => sanitizeVariable($validated['vendor_name']),
+            'vendor_name' => sanitizeVariable($request->vendor_name),
             'type' => sanitizeVariable($request->vendor_type),
             'tax_id' => sanitizeVariable($request->tax_id),
             'fax_number' => sanitizeVariable($request->fax_number),
