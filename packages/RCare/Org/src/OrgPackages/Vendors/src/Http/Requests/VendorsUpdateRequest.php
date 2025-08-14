@@ -47,6 +47,11 @@ class VendorsUpdateRequest extends FormRequest
             ],
             'npi_number' => 'nullable|digits:10|regex:/^[1-9][0-9]{9}$/',
             'hippa_compliment' =>'nullable',
+            'zipcode' => [
+                'nullable',
+                'regex:/^\d{5}(-\d{4})?$/',
+            ],
+
         ]);
 
     }

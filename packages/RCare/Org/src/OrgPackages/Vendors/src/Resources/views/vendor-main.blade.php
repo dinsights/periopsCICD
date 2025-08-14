@@ -54,9 +54,9 @@
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" id="vendor-icon-tab" data-toggle="tab" href="#vendor-type" role="tab" aria-controls="vendor-type" aria-selected="true">
-                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendors Type</a>
+                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendor Types</a>
                                 </li>
-                                <li class="nav-item">
+                                <li class="nav-item"> 
                                     <a class="nav-link" id="vendor-services-icon-tab" data-toggle="tab" href="#vendor-services" role="tab" aria-controls="vendor-services" aria-selected="false">
                                         <i class="nav-icon color-icon i-Home1 mr-1"></i>Vendor DME Devices</a>
                                 </li>
@@ -430,10 +430,18 @@
         });
 //================================================================devices/services=================================================================================
 
-        $("#addServices").click(function() { 
-            $("#AddServicesForm")[0].reset(),
-            $(".invalid-feedback").text(""),
-            $(".form-control").removeClass("is-invalid"),
+        $("#addServices").click(function() {
+            $("#AddServicesForm")[0].reset();
+            $(".invalid-feedback").text("");
+            $(".form-control").removeClass("is-invalid");
+
+            // ✅ Keep only the first input field in #device-list
+            let $deviceList = $("#device-list");
+            $deviceList.find(".device-input").not(":first").remove(); // Remove all but first
+
+            // ✅ Clear the first input field value (optional)
+            $deviceList.find(".device-input:first input").val("");
+
             $("#add_services_modal").modal("show");
         });
 
@@ -452,7 +460,6 @@
 
                     // Populate devices array
                     let devices = JSON.parse(response.static.device || '[]'); // fallback for null/empty
-
                     $("#device-list-edit").empty();
                     devices.forEach(function(device) {
                         $("#device-list-edit").append(`

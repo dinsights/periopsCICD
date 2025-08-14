@@ -62,11 +62,7 @@
                     </div>
                     <div class="col-md-6  form-group mb-3">
                       <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
-                      <select name="vendor_type" id="type" class="form-select custom-select show-tick">
-                          <option value ="1">DME</option>
-                          <option value ="2">Home Health</option> 
-                          <option value ="3">Physical Lab</option>
-                      </select>
+                      @selectvendortype("vendor_type",["id" => "type"])
                     </div>
                     <div class="col-md-6  form-group mb-3 ">
                       <label for="fax_number">Fax Number</label>
@@ -143,11 +139,7 @@
                </div>
                <div class="col-md-6  form-group mb-3">
                  <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
-                 <select name="vendor_type" id="type" class="form-select custom-select show-tick">
-                    <option value ="1">DME</option>
-                    <option value ="2">Home Health</option> 
-                    <option value ="3">Physical Lab</option>
-                 </select>
+                 @selectvendortype("vendor_type",["id" => "type"])
                </div>
               <div class="col-md-6  form-group mb-3 "> 
                  <label for="fax_number">Fax Number </label>

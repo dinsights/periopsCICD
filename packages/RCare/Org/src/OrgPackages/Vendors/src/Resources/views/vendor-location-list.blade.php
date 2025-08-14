@@ -11,7 +11,7 @@
             <div id="vendor_location_success"></div>
           </div>
           <div class="col-md-2">
-            <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addVendorLocation">Add User</a>
+            <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addVendorLocation">Add Vendor User</a>
           </div>
           <div class="separator-breadcrumb border-top"></div>
           @include('Theme::layouts.flash-message')
@@ -48,7 +48,7 @@
       <div class="modal-body">
         <ul class="nav nav-tabs" id="editUserTab" role="tablist">
           <li class="nav-item">
-            <a class="nav-link active" id="basic-details-tab" data-toggle="tab" href="#basicDetails" role="tab" aria-controls="basicDetails" aria-selected="true">Vendor Location Details</a>
+            <a class="nav-link active" id="basic-details-tab" data-toggle="tab" href="#basicDetails" role="tab" aria-controls="basicDetails" aria-selected="true">Vendor User Details</a>
           </li>
           <li class="nav-item">
             <a class="nav-link" id="manage-password-tab" data-toggle="tab" href="#managePassword" role="tab" aria-controls="managePassword" aria-selected="false">Change Password</a>

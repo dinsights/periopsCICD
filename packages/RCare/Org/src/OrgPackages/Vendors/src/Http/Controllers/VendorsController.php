@@ -44,12 +44,17 @@ class VendorsController extends Controller
     }
 
     public function createvendortype(Request $request){
-        // dd($request->all());
-         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'min:3',
+                'max:50',
+                'regex:/^[A-Za-z0-9\s]+$/',
+                'unique:ren_core.vendor_type,name',
+            ],
         ]);
-
-         $data = [
+        $data = [
             'name'     => sanitizeVariable($request->name),
             'created_by' => session()->get('userid'),
             'updated_by' => session()->get('userid'),
@@ -63,7 +68,14 @@ class VendorsController extends Controller
     
     public function updatevendortype(Request $request){ //dd($request->all());
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => [
+                'required',
+                'string',
+                'min:3',
+                'max:50',
+                'regex:/^[A-Za-z0-9\s]+$/',
+                Rule::unique('ren_core.vendor_type', 'name')->ignore($request->id, 'id')
+            ],
         ]);
 
          $data = [
@@ -79,7 +91,7 @@ class VendorsController extends Controller
     public function createservices(Request $request)
     {
     $validated = $request->validate([
-        'vendor_type_id' => 'required|integer|',//exists:ren_core.vendors_type,id',
+        'vendor_type_id' => 'required|integer',//exists:ren_core.vendors_type,id',
         // 'f_name'         => 'required|string|max:255', // for UI only
         'cpt_code'       => 'nullable|string|max:255',
         'devices'        => 'required|array',

@@ -16,7 +16,14 @@ class VendorServicesRequest extends FormRequest
         $rules = [
             'vendor_id' => 'required|integer|exists:ren_core.vendors,id',
             'service_id' => 'required|integer|exists:ren_core.services,id',
-            'cpt_code' => 'required|string|max:50',
+            'cpt_code' => [
+                'required',
+                'string',
+                'max:5',
+                'regex:/^[A-Z]?\d{4}$/i', // stricter: exactly 1 letter + 4 digits or 5 digits
+            ],
+
+            // 'cpt_code' => 'required|string|max:50',
             // 'device_id' => 'required|array|min:1',
 
             // 'device_id.*' => 'distinct',
