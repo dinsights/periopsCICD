@@ -32,7 +32,11 @@ class VendorsAddRequest extends FormRequest
                 'city'             => 'required|min:3',
                 'state'             => 'required',
                 // 'tax_id'              => 'nullable|integer|min:3',//string|regex:/^[A-Z0-9-\s]{6,15}$/', 
-                'fax_number'              => 'nullable|integer|min:3',
+                // 'fax_number'              => 'nullable|integer|min:3',
+                'fax_number' => [
+                    'nullable',
+                    'regex:/^(\+1\s?)?(\(?[2-9][0-9]{2}\)?[\s-]?)?[2-9][0-9]{2}[\s-]?[0-9]{4}$/'
+                ],
                 'tax_id' => [
                     'nullable',
                     'regex:/^(?!000|666|9\d\d)(\d{3})-(?!00)(\d{2})-(?!0000)(\d{4})$|^\d{2}-\d{7}$/'
