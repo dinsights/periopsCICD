@@ -50,7 +50,7 @@
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" id="vendor-icon-tab" data-toggle="tab" href="#vendor-location" role="tab" aria-controls="vendor-location" aria-selected="true">
-                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendors Users</a>
+                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendor Users</a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" id="vendor-icon-tab" data-toggle="tab" href="#vendor-type" role="tab" aria-controls="vendor-type" aria-selected="true">

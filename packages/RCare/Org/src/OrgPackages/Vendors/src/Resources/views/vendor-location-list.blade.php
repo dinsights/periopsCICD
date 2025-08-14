@@ -11,7 +11,7 @@
             <div id="vendor_location_success"></div>
           </div>
           <div class="col-md-2">
-            <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addVendorLocation">Add Vendor</a>
+            <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addVendorLocation">Add User</a>
           </div>
           <div class="separator-breadcrumb border-top"></div>
           @include('Theme::layouts.flash-message')
@@ -42,7 +42,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title" id="user_modal_heading">Edit Vendor Location</h4>
+        <h4 class="modal-title" id="user_modal_heading">Edit Vendor User</h4>
         <button type="button" class="close" data-dismiss="modal">&times;</button>
       </div>
       <div class="modal-body">
@@ -161,7 +161,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">  
-        <h4 class="modal-title" id="modelHeading1">Add Vendor Location</h4>
+        <h4 class="modal-title" id="modelHeading1">Add Vendor User</h4>
         <button type="button" class="close" data-dismiss="modal">&times;</button>
       </div>
       <form action="{{ route('create_org_vendor_location') }}" name="AddVendorLocationForm" id="AddVendorLocationForm" method="post">
