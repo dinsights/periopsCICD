@@ -7,11 +7,7 @@
        <div class=" card-body">
          <div class="row">
            <div class="col-md-10">
-             <div class="alert alert-success" id="success-alert" style="display: none;">
-               <button type="button" class="close" data-dismiss="alert">x</button>
-               <strong>Vendor Data saved successfully! </strong><span id="text"></span>
-             </div>
-             <div id="vendor_success"></div>
+            <div id="vendor_success"></div>
            </div>
            <div class="col-md-2">
              <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addVendor">Add Vendor</a>
@@ -61,7 +57,7 @@
                 <div class="form-group">
                   <div class="row">
                     <div class="col-md-12 form-group mb-3">
-                      <label for="vendor_name"> vendor Name</label> 
+                      <label for="vendor_name"> vendor Name <span class='error'>*</span> </label> 
                       @text("vendor_name", ["id" => "vendor_name"])
                     </div>
                     <div class="col-md-6  form-group mb-3">
@@ -73,7 +69,7 @@
                       </select>
                     </div>
                     <div class="col-md-6  form-group mb-3 ">
-                      <label for="fax_number">Fax Number<span class='error'>*</span></label>
+                      <label for="fax_number">Fax Number</label>
                       @text('fax_number',["id"=>"fax_number"])
                     </div>
                     <div class="col-md-6 form-group mb-3">
@@ -81,11 +77,11 @@
                       @text("npi_number", ["id" => "npi_number"])
                     </div>
                     <div class="col-md-6 form-group mb-3">
-                      <label for="tax_id"><span class="error">*</span> Tax ID</label>
+                      <label for="tax_id"> Tax ID</label>
                       @text("tax_id", ["id" => "tax_id"])
                     </div>
                     <div class="col-md-6  form-group mb-3 ">
-                      <label for="address1">Address1 <span class='error'>*</span></label>
+                      <label for="address1">Address1 <span class="error">*</span> </label>
                       @text("address_1",["id" => "address_1"])
                     </div>
                     <div class="col-md-6  form-group mb-3 ">
@@ -105,7 +101,7 @@
                           @text("zip", ["id" => "zipcode"])
                       </div>
                       <div class="col-md-6 form-group mb-3">
-                      <label for="hipaa_compliant"><span class="error">*</span> HIPAA Compliant</label>
+                      <label for="hipaa_compliant">HIPAA Compliant</label>
                       <select name="hippa_compliment" id="hippa_compliment" class="form-select custom-select show-tick">
                         <option value="1">Yes</option>
                         <option value="0">No</option>
@@ -142,7 +138,7 @@
            <div class="form-group">
             <div class="row">
                <div class="col-md-12 form-group mb-3">
-                 <label for="vendor_name"> Vendor Name</label>
+                 <label for="vendor_name"> Vendor Name <span class='error'>*</span> </label>
                  @text("vendor_name", ["id" => "vendor_name"]) 
                </div>
                <div class="col-md-6  form-group mb-3">
@@ -154,7 +150,7 @@
                  </select>
                </div>
               <div class="col-md-6  form-group mb-3 "> 
-                 <label for="fax_number">Fax Number<span class='error'>*</span></label>
+                 <label for="fax_number">Fax Number </label>
                  @text('fax_number',["id"=>"fax_number"])
                </div>
 
@@ -163,7 +159,7 @@
                  @text("npi_number", ["id" => "npi_number"]) 
                </div>
                <div class="col-md-6 form-group mb-3">
-                 <label for="tax_id"><span class="error">*</span> Tax ID</label>
+                 <label for="tax_id">Tax ID</label>
                  @text("tax_id", ["id" => "tax_id"])
                </div>
 
@@ -176,7 +172,7 @@
                  </select>
                </div>
                <div class="col-md-6 form-group mb-3">
-                 <label for="hipaa_compliant"><span class="error">*</span> HIPAA Compliant</label>
+                 <label for="hipaa_compliant"> HIPAA Compliant</label>
                  <select name="hippa_compliment" id="hippa_compliment" class="form-select custom-select show-tick">
                    <option value="1">Yes</option>
                    <option value="0">No</option>

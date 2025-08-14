@@ -177,6 +177,9 @@ return [
         'cc_email' => [
             'required_if' => '* The cc email field is required.'
         ],
+        'device_id' => [
+            'required_if' => '* please select atleast one device.'
+        ],
 
         //ccm validation
 

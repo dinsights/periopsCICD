@@ -13,11 +13,7 @@
 Route::prefix('org')->group(function () {
     Route::middleware(["auth", "web"])->group(function () { 
         Route::middleware(["roleAccess"])->group(function () {
-            Route::get("/org-surgery", function(){
-                    return view('Medication::surgery-main');
-                })->name("org_surgery"); 
-                
-            
+            Route::get("/org-surgery","RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@index")->name("org_surgery");    
         }); 
         Route::get("/org-medication-list", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@MedicationList")->name("org_medication_list");
         Route::post("create-org-medication", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@addMedication")->name("create_org_medication");

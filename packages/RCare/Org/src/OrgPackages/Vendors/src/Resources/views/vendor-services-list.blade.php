@@ -15,7 +15,7 @@
             <div class="col-md-10">
             </div>
             <div class="col-md-2">
-              <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addServices"> Add Devices</a>
+              <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addServices"> Add DME Devices</a>
             </div>
             <div class="separator-breadcrumb border-top"></div>
 
@@ -25,7 +25,7 @@
                 <thead>
                   <tr>
                     <th width='10px'>Sr No.</th>
-                    <th>Vendor Type Name</th>
+                    <!-- <th>Vendor Type Name</th> -->
                     <th>CPT Code</th>
                     <th>Devices</th>
                     <th>Last Modifed By</th>
@@ -55,33 +55,27 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title" id="modelHeading1">Edit services</h4>
+        <h4 class="modal-title" id="modelHeading1">Edit DME Devices</h4>
         <button type="button" class="close" data-dismiss="modal">&times;</button>
       </div>
       <form action="{{ route('update_org_services') }}" method="POST" id="EditServicesForm" name="EditServicesForm" class="form-horizontal">
         {{ csrf_field() }}
         <div class="modal-body">
           <input type="hidden" name="id" id="hidden_Services_id">
-          <!-- <input type="hidden" name="vendor_type_id" id="hidden_vendor_type_id"> -->
+          <input type="hidden" name="vendor_type_id" value="1">
           <div class="form-group">
             <div class="row">
-              <div class="col-md-6 form-group mb-3"> 
+              <!-- <div class="col-md-6 form-group mb-3"> 
                  <label for="f_name"><span class="error">*</span> Vendor Type</label>
                   @selectvendortype("vendor_type_id",["id" => "vendor_type_id"])
-              </div>
-              <div class="col-md-6 form-group mb-3">
+              </div> -->
+              <div class="col-md-12 form-group mb-3">
                  <label for="cpt_code"> CPT Code</label>
-                 @text("cpt_code", ["id" => "editcpt_code"])
+                 @text("cpt_code", ["id" => "cpt_code"])
               </div>
               <div class="col-md-12 form-group mb-3">
-                  <label for="devices"><span class="error">*</span> Devices</label>
-                  <div id="device-list-edit">
-                    <div class="input-group mb-2 device-input">
-                      <input type="text" name="devices[]" class="form-control" placeholder="Enter device name" required>
-                       <!-- <i class="i-Remove btn btn-danger btn-remove-device" title="Remove Devices"></i> -->
-                    </div>
-                  </div>
-                   <i class="plus-icons i-Add" id="add-device-btn-edit" class="btn btn-secondary btn-sm" title="Add Devices"></i>
+                <label for="devices"><span class="error">*</span> Devices</label>
+                    @text('devices',['id' => 'devices'])
               </div>
             </div>
           </div>
@@ -106,7 +100,7 @@
   <div class="modal-dialog">
      <div class="modal-content">
        <div class="modal-header">
-         <h4 class="modal-title" id="modelHeading1">Add Services</h4>
+         <h4 class="modal-title" id="modelHeading1">Add DME Devices</h4>
          <button type="button" class="close" data-dismiss="modal">&times;</button>
        </div>
        <form action="{{ route('create_org_services') }}" name="AddServicesForm" id="AddServicesForm" method="post">
@@ -114,13 +108,13 @@
          <div class="modal-body">
            <div class="form-group">
              <div class="row">
-               <input type="hidden" name="role" value="2">
-               <div class="col-md-6 form-group mb-3">
+               <input type="hidden" name="vendor_type_id" value="1">
+               <!-- <div class="col-md-6 form-group mb-3">
                  <label for="f_name"><span class="error">*</span> vendor type</label>
                     @selectvendortype("vendor_type_id",["id" => "vendor_type_id"])
-               </div>
+               </div> -->
                 
-               <div class="col-md-6 form-group mb-3">
+               <div class="col-md-12 form-group mb-3">
                  <label for="cpt_code"> CPT Code</label>
                  @text("cpt_code", ["id" => "cpt_code"])
                </div>
@@ -130,7 +124,6 @@
                   <div id="device-list">
                     <div class="input-group mb-2 device-input">
                       <input type="text" name="devices[]" class="form-control" placeholder="Enter device name" required>
-                       <!-- <i class="i-Remove btn btn-danger btn-remove-device" title="Remove Devices"></i> -->
                     </div>
                   </div>
                    <i class="plus-icons i-Add" id="add-device-btn" class="btn btn-secondary btn-sm" title="Add Devices"></i>
@@ -171,27 +164,6 @@
     deviceList.addEventListener('click', function (e) {
       if (e.target.classList.contains('btn-remove-device')) {
         const inputGroup = e.target.closest('.device-input');
-        if (inputGroup) inputGroup.remove();
-      }
-    });
-
-
-    const addDeviceBtnEdit = document.getElementById('add-device-btn-edit');
-    const deviceListEdit = document.getElementById('device-list-edit');
-
-    addDeviceBtnEdit.addEventListener('click', function () {
-      const div = document.createElement('div');
-      div.classList.add('input-group', 'mb-2', 'device-input-edit');
-      div.innerHTML = `
-        <input type="text" name="devices[]" class="form-control" placeholder="Enter device name" required>
-          <i class="i-Remove btn btn-danger btn-remove-device-edit" title="Remove Devices"></i>
-      `;
-      deviceListEdit.appendChild(div);
-    });
-
-    deviceListEdit.addEventListener('click', function (e) {
-      if (e.target.classList.contains('btn-remove-device-edit')) {
-        const inputGroup = e.target.closest('.device-input-edit');
         if (inputGroup) inputGroup.remove();
       }
     });

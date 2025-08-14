@@ -26,15 +26,10 @@ class VendorsLocationAddRequest extends FormRequest
     public function rules()
     {
         return validationRules(True,
-            [  
-                'f_name'                => 'required|alpha_spaces|max:50', 
-                'l_name'                => 'required|alpha_spaces|max:50',
-                'vendor_id'           => 'required|integer', 
-                'vendor_type'         => 'nullable|integer',
-                'address'             => 'required|address|min:3',
-                'tax_id'              => 'nullable|integer|min:3',//string|regex:/^[A-Z0-9-\s]{6,15}$/', 
-                'npi_mumber' => 'nullable|string|regex:/^[A-Z0-9-\s]{6,15}$/',  
-                'hippa_compliment' =>'nullable',
+            [   'vendor_id'  => 'required|integer', 
+                'f_name'     => 'required|alpha_spaces|max:50', 
+                'l_name'     => 'required|alpha_spaces|max:50',
+                'm_name'      =>'nullable',
                 'email' => [
                     'required',
                     // 'email:rfc,dns',

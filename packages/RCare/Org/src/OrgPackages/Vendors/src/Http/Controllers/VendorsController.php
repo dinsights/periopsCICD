@@ -18,7 +18,7 @@ use RCare\Org\OrgPackages\Vendors\src\Models\Services;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation;
 use RCare\Org\OrgPackages\Vendors\src\Models\VendorServices;
-
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes;
 use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -43,34 +43,41 @@ class VendorsController extends Controller
         return Inertia::render('Org/Provider/Provider');
     }
 
-    // public function createservices(Request $request){
-    //     // dd($request->all());
+    public function createvendortype(Request $request){
+        // dd($request->all());
+         $validated = $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
 
-    //      $validated = $request->validate([
-    //         'f_name' => 'required|string|max:255',
-    //         'cpt_code' => 'nullable|string|max:255',
-    //         'devices' => 'required|array',
-    //         'devices.*' => 'required|string|max:255',
-    //     ]);
+         $data = [
+            'name'     => sanitizeVariable($request->name),
+            'created_by' => session()->get('userid'),
+            'updated_by' => session()->get('userid'),
+        ];
+        VendorTypes::create($data);
 
-    //      $data = [
-    //         'service_name'     => sanitizeVariable($request->f_name),
-    //         'cpd_code'   => sanitizeVariable($request->cpt_code),
-    //         'device'       => json_encode($request->devices),
-    //         'created_by' => session()->get('userid'),
-    //         'updated_by' => session()->get('userid'),
-    //     ];
+        return redirect()->back()->with('success', 'vendor type created successfully.');
 
-    //     // dd($data);
+    }
 
-    //     Services::create($data);
+    
+    public function updatevendortype(Request $request){ //dd($request->all());
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
 
-    //     return redirect()->back()->with('success', 'Service created successfully.');
-
-    // }
+         $data = [
+            'name'     => sanitizeVariable($request->name),
+            'updated_by' => session()->get('userid'),
+        ];
+        
+        $id   = sanitizeVariable($request->id);
+        VendorTypes::where('id',$id)->update($data);
+        return redirect()->back()->with('success', 'vendor type updated successfully.');
+    }
 
     public function createservices(Request $request)
-{
+    {
     $validated = $request->validate([
         'vendor_type_id' => 'required|integer|',//exists:ren_core.vendors_type,id',
         // 'f_name'         => 'required|string|max:255', // for UI only
@@ -96,70 +103,33 @@ class VendorsController extends Controller
         ]);
     }
 
-    return redirect()->back()->with('success', 'Services created successfully.');
+    return redirect()->back()->with('success', 'Devices created successfully.');
 }
 
-    // public function updateServices(Request $request){ //dd($request->all());
-    //     $validated = $request->validate([
-    //         'f_name' => 'required|string|max:255',
-    //         'cpt_code' => 'nullable|string|max:255',
-    //         'devices' => 'required|array',
-    //         'devices.*' => 'required|string|max:255',
-    //     ]);
-
-    //      $data = [
-    //         'service_name'     => sanitizeVariable($request->f_name),
-    //         'cpd_code'   => sanitizeVariable($request->cpt_code),
-    //         'device'       => json_encode($request->devices),
-    //         'created_by' => session()->get('userid'),
-    //         'updated_by' => session()->get('userid'),
-    //     ];
-
-        
-    //     $id   = sanitizeVariable($request->id);
-    //     // dd($data);
-
-    //     $service = Services::find($request->id);
-    //     if ($service) {
-    //         $service->update($data);
-    //         return redirect()->back()->with('success', 'Service updated successfully.');
-    //     } else {
-    //         return redirect()->back()->with('error', 'Service not found.');
-    //     }
-
-    // }
     public function updateServices(Request $request)
     {
         $validated = $request->validate([
-            'vendor_type_id' => 'required|integer',//|exists:ren_core.vendors_type,id',
-            // 'f_name'         => 'required|string|max:255', // optional if you're using for UI only
             'cpt_code'       => 'nullable|string|max:255',
-            'devices'        => 'required|array',
-            'devices.*'      => 'required|string|max:255',
+            'devices'      => 'required|string|max:255',
         ]);
-
-        $vendorTypeId = sanitizeVariable($request->vendor_type_id);
+        
+        $id   = sanitizeVariable($request->id);
+        $vendor_type_id   = sanitizeVariable($request->vendor_type_id); 
+        $devices = sanitizeVariable($request->devices);
         $cpdCode = sanitizeVariable($request->cpt_code);
         $userId = session()->get('userid');
+        
+        $data = [
+            'vendor_type_id' => $vendor_type_id,
+            'cpd_code'       => $cpdCode,
+            'device'         => $devices,
+            'updated_by'     => $userId        
+        ];
+        
+        $id   = sanitizeVariable($request->id);
+        VendorServices::where('id',$id)->update($data);
 
-        // Step 1: Delete old records for this vendor_type_id
-        VendorServices::where('vendor_type_id', $vendorTypeId)->delete();
-
-        // Step 2: Insert new rows for each device
-        foreach ($request->devices as $device) {
-            VendorServices::create([
-                'vendor_type_id' => $vendorTypeId,
-                'cpd_code'       => $cpdCode,
-                'device'         => sanitizeVariable($device),
-                'status'         => 1,
-                'created_by'     => $userId,
-                'updated_by'     => $userId,
-                'created_at'     => now(),
-                'updated_at'     => now(),
-            ]);
-        }
-
-        return redirect()->back()->with('success', 'Service updated successfully.');
+        return redirect()->back()->with('success', 'Device updated successfully.');
     }
 
     public function getDevicesByVendor($vendorTypeId)
@@ -167,7 +137,6 @@ class VendorsController extends Controller
          $devices = VendorServices::where('vendor_type_id', $vendorTypeId)
         ->select('id','device')->get(); // change column name if different
         return response()->json($devices);
-
     }
 
 
@@ -192,11 +161,15 @@ class VendorsController extends Controller
             ->make(true);
     }
 
-    public function populateservices($id){
+    public function getVendorTypes(Request $request){
+        $result = vendorTypes::where('status',1)->get();
+        return $result;
+    }
+    public function populatevendortype($id){
         $id = sanitizeVariable($id);
-        $services_data = (Services::self($id) ? Services::self($id)->population() : "");
-        // dd($services_data);
-        return $services_data;
+        $vendor_data = vendorTypes::where('id',$id)->get();
+        $result['EditVendorTypeForm'] = $vendor_data; 
+        return $result;
     }
 
     public function changeServicesstatus($id)
@@ -208,26 +181,14 @@ class VendorsController extends Controller
         if ($status == 1) {
             $status = array('status' => 0, 'updated_by' => session()->get('userid'));
             $update_query = Services::where('id', $id)->orderBy('id', 'desc')->update($status);
-            return "Deactivate";
+            return "Deactivated";
         } else {
             $status = array('status' => 1, 'updated_by' => session()->get('userid'));
             $update_query = Services::where('id', $id)->orderBy('id', 'desc')->update($status);
-            return "Activate";
+            return "Activated";
         }
     }
 
-
-    // public function getsubProviders(Request $request){
-    //     $provider_type_id = sanitizeVariable($request->provider_type_id);
-    //     $param = providerSubtype::where('provider_type_id',sanitizeVariable($request->provider_type_id))->get();
-    //     return $param;
-    // }
-
-    // public function vendorMain()
-    // {
-    //     $Medications = Medication::activeMedication();
-    //     return view('Vendors::vender-main', compact('Medications'));
-    // }
     
     public function vendorMain()
     {
@@ -298,7 +259,6 @@ class VendorsController extends Controller
             'country_code' => sanitizeVariable($request->country_code),
             'number' => sanitizeVariable($request->mob),
             'email' => sanitizeVariable($request->email),
-            // 'password'     => Hash::make(sanitizeVariable($$request->input('password'))),
             'updated_by' => session()->get('userid'),
         ];
         Users::where('id',$vendor_location_id)->update($userdata);
@@ -373,9 +333,9 @@ class VendorsController extends Controller
             ->addColumn('action', function ($row) {
                 $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="' . $row->id . '" data-original-title="Edit" class="editVendor" title="Edit"><i class=" editform i-Pen-4"></i></a>';
                 if ($row->status == 1) {
-                    $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="updateVendorsStatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+                    $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="changeVendorsStatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
                 } else {
-                    $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="updateVendorsStatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
+                    $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="changeVendorsStatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
                 }
                 return $btn;
             })
@@ -383,7 +343,25 @@ class VendorsController extends Controller
             ->make(true);
         return view('Vendors::vendor-list');
     }
-
+    public function vendortypeList(Request $request)
+        {
+            $data = vendorTypes::with('users')->get();
+            //dd($data);
+            return Datatables::of($data)
+                ->addIndexColumn() 
+                ->addColumn('action', function ($row) {
+                    $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="' . $row->id . '" data-original-title="Edit Vendor Type" class="editVendorType" title="Edit"><i class=" editform i-Pen-4"></i></a>';
+                    if ($row->status == 1) {
+                        $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="VendorsTypeStatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+                    } else {
+                        $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="VendorsTypeStatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
+                    }
+                    return $btn;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+            return view('Vendors::vendor-type-list');
+        }
  public function vendorSearchBar(Request $request)
     {
         $query = $request->input('search'); // from search bar input
@@ -471,17 +449,8 @@ class VendorsController extends Controller
 
     public function populateVendorservices($id){
         $id = sanitizeVariable($id);
-        
-        $data = VendorServices::join('ren_core.services', 'ren_core.vendors_services.service_id', '=', 'ren_core.services.id')
-        ->join('ren_core.vendors', 'ren_core.vendors_services.vendor_id', '=', 'ren_core.vendors.id')
-        ->where('ren_core.vendors_services.id', $id)
-        ->select(
-            'ren_core.vendors_services.*',
-            'ren_core.services.service_name as service_name',
-        )
-        ->first();
+        $data = VendorServices::where('id', $id)->get();
         $result['static'] = $data;
-
         return $result;
     }
 
@@ -493,7 +462,7 @@ class VendorsController extends Controller
                 $status = array('status' => 0, 'updated_by' => session()->get('userid'));
             
                 $update_query = VendorServices::where('id', $id)->orderBy('id', 'desc')->update($status);
-                return "Deactivate";
+                return "Deactivated";
             } else {
                 $status = array('status' => 1, 'updated_by' => session()->get('userid'));
                 $update_query = VendorServices::where('id', $id)->orderBy('id', 'desc')->update($status);
@@ -607,12 +576,7 @@ class VendorsController extends Controller
 
     public function vendorpopulatelocation($id){
         $id = sanitizeVariable($id);
-        $vendor_data =DB::select("SELECT a.id, a.address, a.email, a.mob, a.npi_number, 
-                a.hippa_compliment, a.tax_id, a.type, a.vendor_id, a.country_code,
-                a.vendor_location_id, u.f_name, u.l_name, u.m_name
-         FROM ren_core.vendors_location AS a
-         INNER JOIN ren_core.users AS u ON a.vendor_location_id = u.id where a.id = $id "); 
-        //  dd($id);
+        $vendor_data = VendorsLocation::with('vendor_location_name')->where('id',$id)->get();
         $result['EditVendorLocationForm'] = $vendor_data;
         return $result;
     }
@@ -640,14 +604,14 @@ class VendorsController extends Controller
             $status1 = array('status' => 0, 'updated_by' => session()->get('userid'));
             $update_query = Users::where('id', $vendor_location_id)->orderBy('id', 'desc')->update($status);
             $update_query = VendorsLocation::where('id', $id)->orderBy('id', 'desc')->update($status1);
-            return "Deactivate";
+            return "Deactivated";
         } else {
             $status1 = array('status' => 1, 'updated_by' => session()->get('userid'));
             $status = array('status' => 1, 'updated_by' => session()->get('userid'));
             $update_query = VendorsLocation::where('id', $id)->orderBy('id', 'desc')->update($status1);
 
             $update_query = Users::where('id', $vendor_location_id)->orderBy('id', 'desc')->update($status);
-            return "Activate";
+            return "Activated";
         }
     }
 
@@ -661,12 +625,30 @@ class VendorsController extends Controller
             $status = array('status' => 0, 'updated_by' => session()->get('userid'));
            
             $update_query = Vendors::where('id', $id)->orderBy('id', 'desc')->update($status);
-            return "Deactivate";
+            return "Deactivated";
         } else {
             $status = array('status' => 1, 'updated_by' => session()->get('userid'));
             $update_query = Vendors::where('id', $id)->orderBy('id', 'desc')->update($status);
-            return "Activate";
+            return "Activated";
         }
     }
+
+    public function changevendortypestatus($id)
+    {
+        $id = sanitizeVariable($id);
+        $row = VendorTypes::find($id);
+        $status = $row->status;
+        if ($status == 1) {
+            $status = array('status' => 0, 'updated_by' => session()->get('userid'));
+           
+            $update_query = VendorTypes::where('id', $id)->orderBy('id', 'desc')->update($status);
+            return "Deactivated";
+        } else {
+            $status = array('status' => 1, 'updated_by' => session()->get('userid'));
+            $update_query = VendorTypes::where('id', $id)->orderBy('id', 'desc')->update($status);
+            return "Activated";
+        }
+    }
+
 
 }

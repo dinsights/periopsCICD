@@ -8,10 +8,6 @@
       <div class="card-body">
         <div class="row">
           <div class="col-md-10">
-            <div class="alert alert-success" id="success-alert" style="display: none;">
-              <button type="button" class="close" data-dismiss="alert">x</button>
-              <strong>Vendor Data saved successfully! </strong><span id="text"></span>
-            </div>
             <div id="vendor_location_success"></div>
           </div>
           <div class="col-md-2">
@@ -61,7 +57,7 @@
         <div class="tab-content" id="editUserTabContent">
           <!-- Basic Details Tab -->
           <div class="tab-pane fade show active" id="basicDetails" role="tabpanel" aria-labelledby="basic-details-tab">
-           <form action="{{ route('update_org_vendor_location') }}" method="POST" id="EditVendorLocationForm" name="EditVendorLocationForm" class="form-horizontal">
+           <form action="{{ route('update_org_vendor_location') }}" method="POST" id="edit_vendor_location_form" name="edit_vendor_location_form" class="form-horizontal">
                 {{ csrf_field() }}
                 <!--begin::form-->
                 <div class="card mb-4">
@@ -98,7 +94,7 @@
                           <label for="phone">Phone Number<span class='error'>*</span></label>
                           @phone('mob',["id"=>"mob"])
                         </div>
-                        <div class="col-md-6  form-group mb-3 ">
+                        <div class="col-md-12  form-group mb-3 ">
                           <label for="email">Email<span class='error'>*</span></label>
                           @text('email',["id"=>"email"])
                         </div>

@@ -34,7 +34,7 @@ class VendorTypes extends Model
 
     protected $fillable = [
         'id',
-        'type',
+        'name',
         'status',
         'created_by',
         'updated_by',

@@ -1,6 +1,7 @@
 <?php
 namespace RCare\Org\OrgPackages\Vendors\src\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 // use Illuminate\Http\Request; 
 
 class VendorsAddRequest extends FormRequest
@@ -24,7 +25,21 @@ class VendorsAddRequest extends FormRequest
     {
         return validationRules(True, 
             [           
-                'vendor_name' => 'required|min:2|max:50|regex:/^[a-zA-Z\s\#\-\&\/]+$/|unique:ren_core.vendors,vendor_name'
+                'vendor_name' => 'required|min:2|max:50|alpha_spaces|unique:ren_core.vendors,vendor_name',
+                'vendor_type'         => 'nullable|integer',
+                'address_1'             => 'required|address|min:3',
+                'address_2'             => 'required|address|min:3',
+                'city'             => 'required|min:3',
+                'state'             => 'required',
+                // 'tax_id'              => 'nullable|integer|min:3',//string|regex:/^[A-Z0-9-\s]{6,15}$/', 
+                'fax_number'              => 'nullable|integer|min:3',
+                'tax_id' => [
+                    'nullable',
+                    'regex:/^(?!000|666|9\d\d)(\d{3})-(?!00)(\d{2})-(?!0000)(\d{4})$|^\d{2}-\d{7}$/'
+                ],
+                'npi_number' => 'nullable|digits:10|regex:/^[1-9][0-9]{9}$/',
+                'hippa_compliment' =>'nullable',
+                
         
             ]
         );
