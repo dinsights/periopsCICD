@@ -32,6 +32,7 @@ use Illuminate\Validation\Rule;
 use Validator;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
+use App\Rules\CaseSensitiveUnique;
 
 
 class VendorsController extends Controller
@@ -51,7 +52,7 @@ class VendorsController extends Controller
                 'min:3',
                 'max:50',
                 'regex:/^[A-Za-z0-9\s]+$/',
-                'unique:ren_core.vendor_type,name',
+                new CaseSensitiveUnique('ren_core.vendor_type','name'),
             ],
         ]);
         $data = [
@@ -74,7 +75,7 @@ class VendorsController extends Controller
                 'min:3',
                 'max:50',
                 'regex:/^[A-Za-z0-9\s]+$/',
-                Rule::unique('ren_core.vendor_type', 'name')->ignore($request->id, 'id')
+                new CaseSensitiveUnique('ren_core.vendor_type', 'name', $request->id),
             ],
         ]);
 
