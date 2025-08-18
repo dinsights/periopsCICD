@@ -41,7 +41,7 @@ class VendorsLocationAddRequest extends FormRequest
                 ],
                 'password' => [
                     'required',
-                    Password::min(5) 
+                    Password::min(8) 
                         ->mixedCase() 
                         ->numbers()
                         ->symbols(),

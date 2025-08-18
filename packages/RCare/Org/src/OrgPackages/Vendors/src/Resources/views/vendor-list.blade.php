@@ -81,7 +81,7 @@
                       @text("address_1",["id" => "address_1"])
                     </div>
                     <div class="col-md-6  form-group mb-3 ">
-                      <label for="address2">Address2 <span class='error'>*</span></label>
+                      <label for="address2">Address2 </label>
                       @text("address_2",["id" => "address_2"])
                     </div>
                       <div class="col-md-6  form-group mb-3 ">
@@ -90,11 +90,12 @@
                     </div>
                     <div class="col-md-6  form-group mb-3 ">
                       <label for="state">state <span class='error'>*</span></label>
-                          @selectstate("state", request()->input("state"))
+                          @selectstate("state", ["id" => "state"])
+                          <!-- request()->input("state") -->
                     </div>
                       <div class="col-md-6 form-group mb-3">
                           <label for="zip">Zip Code</label>
-                          @text("zip", ["id" => "zipcode"])
+                          @text("zipcode", ["id" => "zipcode"])
                       </div>
                       <div class="col-md-6 form-group mb-3">
                       <label for="hipaa_compliant">HIPAA Compliant</label>
@@ -175,7 +176,7 @@
                  @text("address_1",["id" => "address_1"])
                </div>
                <div class="col-md-6  form-group mb-3 ">
-                 <label for="address_2">Address2 <span class='error'>*</span></label>
+                 <label for="address_2">Address2</label>
                  @text("address_2",["id" => "address_2"])
                </div>
                 <div class="col-md-4  form-group mb-3 ">
@@ -188,7 +189,7 @@
                </div>
                 <div class="col-md-4 form-group mb-3">
                     <label for="zip">Zip Code</label>
-                    @text("zip", ["id" => "zip"])
+                    @text("zipcode", ["id" => "zipcode"])
                 </div>
             </div>
            </div>

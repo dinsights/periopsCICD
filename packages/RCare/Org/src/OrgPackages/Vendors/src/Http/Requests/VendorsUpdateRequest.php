@@ -25,7 +25,7 @@ class VendorsUpdateRequest extends FormRequest
                 'required',
                 'min:2',
                 'max:50',
-                'regex:/^[A-Za-z0-9\s]+$/', // Alphanumeric, spaces, no special chars
+                'regex:/^[A-Za-z0-9\s&,\.\'\-\)]+$/', // Alphanumeric, spaces, no special chars, & , . ' - )
                 new CaseSensitiveUnique('ren_core.vendors', 'vendor_name', $this->id)
             ],
             'vendor_type' => 'required|integer',
@@ -33,7 +33,14 @@ class VendorsUpdateRequest extends FormRequest
             'address_1' => 'required|string|min:3',
             'address_2' => 'nullable|string|min:3',
 
-            'city' => 'required|string|min:3',
+            'city' => [
+                'required',
+                'string',
+                'min:3',
+                'max:50',
+                'regex:/^[A-Za-z\s]+$/',
+            ],
+            
             'state' => 'required|string',
 
             'fax_number' => [
@@ -49,11 +56,13 @@ class VendorsUpdateRequest extends FormRequest
             'npi_number' => 'nullable|digits:10|regex:/^[1-9][0-9]{9}$/',
 
             'hippa_compliment' => 'nullable',
-
             'zipcode' => [
                 'nullable',
-                'regex:/^\d{5}(-\d{4})?$/',
+                'regex:/^\d{5}(-\d{4})?$/'
             ],
+
+
+
         ];
     }
 }

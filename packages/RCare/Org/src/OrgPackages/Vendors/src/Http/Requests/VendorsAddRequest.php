@@ -25,7 +25,7 @@ class VendorsAddRequest extends FormRequest
                 'required',
                 'min:2',
                 'max:50',
-                'regex:/^[A-Za-z0-9\s]+$/',
+                'regex:/^[A-Za-z0-9\s&,\.\'\-\)]+$/', // Alphanumeric, spaces, no special chars, & , . ' - )
                 new CaseSensitiveUnique('ren_core.vendors', 'vendor_name')
             ],
             'vendor_type' => 'nullable|integer',
@@ -33,13 +33,20 @@ class VendorsAddRequest extends FormRequest
             'address_1' => 'required|string|min:3',
             'address_2' => 'nullable|string|min:3',
 
-            'city' => 'required|string|min:3',
+            'city' => [
+                'required',
+                'string',
+                'min:3',
+                'max:50',
+                'regex:/^[A-Za-z\s]+$/',
+            ],
+
             'state' => 'required|string',
 
             'fax_number' => [
                 'nullable',
                 'regex:/^(\+1\s?)?(\(?[2-9][0-9]{2}\)?[\s-]?)?[2-9][0-9]{2}[\s-]?[0-9]{4}$/'
-            ],
+            ], 
 
             'tax_id' => [
                 'nullable',
@@ -54,6 +61,8 @@ class VendorsAddRequest extends FormRequest
                 'nullable',
                 'regex:/^\d{5}(-\d{4})?$/'
             ],
+
+
         ];
     }
 }

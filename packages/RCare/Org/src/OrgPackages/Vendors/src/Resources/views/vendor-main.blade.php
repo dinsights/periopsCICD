@@ -338,17 +338,22 @@
             $('.invalid-feedback').html('');
             $('#edit_vendor_modal').modal('show');
             $.get("/org/ajax/vendor_populate" + '/' + id + '/vendorpopulate', function(data) {
+                // console.log(data.EditVendorForm[0] +"VENDOR DATA");
                 $('#id').val(id); 
                 $('#vendor_name').val(data.EditVendorForm[0].vendor_name);
-                $('#vendor_type').val(data.EditVendorForm[0].type).trigger('change');
+                $('#type').val(data.EditVendorForm[0].type).change();
                 $('#fax_number').val(data.EditVendorForm[0].fax_number);
                 $('#npi_number').val(data.EditVendorForm[0].npi_number);
                 $('#tax_id').val(data.EditVendorForm[0].tax_id);
-                $('#hippa_compliment').val(data.EditVendorForm[0].hippa_compliment);
+                if(data.EditVendorForm[0].hippa_compliment == true){
+                    $('#hippa_compliment').val(1).change();
+                }else{
+                    $('#hippa_compliment').val(0).change();
+                }
                 $('#address_1').val(data.EditVendorForm[0].address_1);
                 $('#address_2').val(data.EditVendorForm[0].address_2);
                 $('#city').val(data.EditVendorForm[0].city);
-                $('#state').val(data.EditVendorForm[0].state);
+                $('#state').val(data.EditVendorForm[0].state).change();
                 $('#zipcode').val(data.EditVendorForm[0].zipcode);
             });
         });
@@ -621,7 +626,7 @@
             if (response.status == 200) {
                 renderVendorsLocationTable();
                 $("#vendor_location_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor Location data saved Successfully!</strong></div>';
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor User data saved Successfully!</strong></div>';
                 $("#vendor_location_success").html(txt);
                 $('#AddVendorLocationForm').trigger("reset");
                 $('#add_vendor_location_modal').modal('hide');
@@ -664,7 +669,7 @@
             if (response.status == 200) {
                 renderVendorsLocationTable();
                 $("#vendor_location_success").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor Password Updated Successfully!</strong></div>';
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor User Password Updated Successfully!</strong></div>';
                 $("#vendor_location_success").html(txt);
                 $('#edit_vendor_location_modal').modal('hide');
                 var scrollPos = $(".main-content").offset().top;
@@ -700,7 +705,7 @@
                     success: function(response) {
                         renderVendorsLocationTable();
                         $("#vendor_location_success").show();
-                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>vendor location ' + response + ' Successfully!</strong></div>';
+                        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>vendor user ' + response + ' Successfully!</strong></div>';
                         $("#vendor_location_success").html(txt);
                         var scrollPos = $(".main-content").offset().top;
                         $(window).scrollTop(scrollPos);

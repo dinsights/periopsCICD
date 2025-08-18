@@ -85,11 +85,12 @@
                             <label for="username"><span class="error">*</span> Last Name</label>
                             @text("l_name", ["id" => "l_name","class" => "capital-first"])
                         </div>
-
+                        
                         <div class="col-md-6 form-group mb-3">
                           <label for="country_code"><span class="error">*</span>Country Code</label>
                           @selectcountrycode("country_code", ["id" => "country_code"])
                         </div>
+                        
                         <div class="col-md-6  form-group mb-3 ">
                           <label for="phone">Phone Number<span class='error'>*</span></label>
                           @phone('mob',["id"=>"mob"])

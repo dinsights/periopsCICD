@@ -337,9 +337,9 @@ class VendorsController extends Controller
 
 
     ///showing list of vendors
-    public function vendorList(Request $request)
+    public function vendorList(Request $request) 
     {
-        $data = vendors::with('users')->get();
+        $data = vendors::with('users')->orderBy('id','desc')->get();
         //dd($data);
         return Datatables::of($data)
             ->addIndexColumn() 
@@ -358,7 +358,7 @@ class VendorsController extends Controller
     }
     public function vendortypeList(Request $request)
         {
-            $data = vendorTypes::with('users')->get();
+            $data = vendorTypes::with('users')->orderBy('id','desc')->get();
             //dd($data);
             return Datatables::of($data)
                 ->addIndexColumn() 
@@ -409,7 +409,7 @@ class VendorsController extends Controller
 
     public function vendorLocationList(Request $request)
     {
-        $data = VendorsLocation::with('vendor_location_name','users', 'vendors')->get();
+        $data = VendorsLocation::with('vendor_location_name','users', 'vendors')->orderBy('id','desc')->get();
         return Datatables::of($data)
             ->addIndexColumn() 
             ->addColumn('action', function ($row) {
@@ -440,7 +440,7 @@ class VendorsController extends Controller
             'ren_core.services.service_name as service_name',
             'ren_core.users.f_name as user_first_name',
             'ren_core.users.l_name as user_last_name'
-        )
+        )->orderBy('ren_core.vendors_services.id','desc')
         ->get();
 
             //dd($data);
@@ -576,13 +576,9 @@ class VendorsController extends Controller
         // return redirect()->back()->with('success', 'Vendor services updated successfully.');
     }
 
-
-    
-
-
     public function vendorpopulate($id){
         $id = sanitizeVariable($id);
-        $vendor_data = Vendors::where('id',$id)->get();
+        $vendor_data = Vendors::where('id',$id)->orderBy('id','desc')->get();
         $result['EditVendorForm'] = $vendor_data;
         return $result;
     }
