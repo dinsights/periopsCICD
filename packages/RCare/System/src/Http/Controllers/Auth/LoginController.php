@@ -8,6 +8,8 @@ use DB;
 use Validator;
 use Session;
 
+use App\Mail\OtpMail;
+
 use Twilio\Rest\Client;
 use Twilio\Jwt\ClientToken;
 use Twilio\Exceptions\TwilioException;
@@ -131,10 +133,136 @@ class LoginController extends Controller
 
     //CODE BY ANAND========================
     public function otpVerify(Request $request)
-    {
-        $user = Users::find($request->userid);
-        if (!$user) {
-            return response(['sucsses' => 0, 'message' => 'User not found']);
+    { 
+        $chk_attempts = Users::where('id',$request->userid)->first();   
+        $roleId = $chk_attempts->role;
+        $role_details = RolesTypes::userRoleType($roleId);   
+        $role_type = $role_details[0]->role_type;
+        $timezone    =   !empty(sanitizeVariable($request->input('timezone')))? sanitizeVariable($request->input('timezone')) : config('app.timezone');
+        $base_url_data = URL::to('/');
+        $base_url = strtolower(URL::to('/'));  
+        $currentIp = $request->ip();
+        $userAgent = $request->header('User-Agent');
+        $fingerprintData = $request->input('device_fingerprint');
+        $deviceHash = sha1($currentIp . '|' . $userAgent . '|' . $fingerprintData);
+        // print_r($currentIp . '|' . $userAgent . '|' . $fingerprintData);die;
+        if(sanitizeVariable($request->input('page_name')=='login')){
+            $request->validate([
+                'code'=>'required', 
+            ]);
+            $DomainFeatures = DomainFeatures::where('features','2FA')
+            ->where(DB::raw('lower(url)'), $base_url)->where('status',1)
+            ->first();
+            $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
+            $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
+            // dd($DomainFeatures);
+            // print_r($chk_attempts->max_attempts .'='. $DomainFeatures->otp_max_attempts); 
+            if($chk_attempts->max_attempts > $DomainFeatures->otp_max_attempts){//2
+                Users::where('id',sanitizeVariable($request->userid))->update(['temp_lock_time' => Carbon::now(),'block_unblock_status' =>1,'blocked_via'=>'otp_attempt']); 
+                $block_time = $DomainFeatures->block_time;
+                return response(['sucsses'=>2,'message'=>"You are temporary lock. Please contact to admin OR Try after $block_time minutes."]);
+            }else{ 
+                ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts == 0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
+                Users::where('id',$request->userid)->update(['max_attempts' =>$count_attempts]); 
+                $find = Users::where('id',$request->userid)
+                          ->where('otp_code', $request->code)
+                          ->where('status', 1)
+                          ->first();
+
+                if (!is_null($find)) {
+                   // Session::put('userid', $request->userid);
+                      session()->put(['email'=>$chk_attempts->email,'userid'=>sanitizeVariable($request->userid),
+                       'status'=>$chk_attempts->status,'role'=>$chk_attempts->role,
+                       'f_name'=>$chk_attempts->f_name,'l_name'=>$chk_attempts->l_name,
+                       'profile_img'=>$chk_attempts->profile_img,'user_type'=>sanitizeVariable($request->role),
+                       'org_id'=>$chk_attempts->org_id, 'timezone'=>$timezone, 'role_type'=>$role_type,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]);
+                        $userStatus = Auth::guard('renCore_user')->user()->status;
+                        Users::where('id',sanitizeVariable($request->userid))->update(['max_attempts' =>0,'otp_date'=>Carbon::now()]);
+                        // print_r($request->userid.' =IP= '.$chk_attempts->email.' =email= '.$currentIp.' =currentIp= '.$userAgent.' =userAgent= '.$fingerprintData.' =fingerprintData= '.$deviceHash);                              
+                        $this->setAfterLogInLog_renCore($request->userid,$chk_attempts->email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
+                        return response(['sucsses'=>1,'message'=>'patients/patients']);
+
+                }else{
+                    return response(['sucsses'=>0,'message'=>'You entered wrong authentication code.']);
+                }
+            } 
+        }else if(sanitizeVariable($request->input('page_name')=='forget_pwd')){
+           $request->validate([
+                'code'=>'required',
+            ]);
+            Users::where('id',sanitizeVariable($request->userid))->update(['token' =>Str::random(60)]); 
+            $chk_attempts = Users::where('id',$request->userid)->first();
+            
+            $DomainFeatures= DomainFeatures::where('features','2FA')
+            ->where(DB::raw('lower(url)'), $base_url)     
+            ->first();
+            $businessStartTime = !empty($DomainFeatures) ? $DomainFeatures->business_start_time:'08:00:00';
+            $businessEndTime = !empty($DomainFeatures) ? $DomainFeatures->business_end_time:'17:00:00';
+             // dd($DomainFeatures); 
+            // ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts == 0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1; 
+            if($chk_attempts->max_attempts > $DomainFeatures->otp_max_attempts){//2
+                Users::where('id',sanitizeVariable($request->userid))->update(['block_unblock_status' =>1]);  
+               return response(['sucsses'=>2,'message'=>'You are temporary lock. Please contact to admin.']);
+            }else{ 
+                ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
+            // dd($count_attempts);
+                Users::where('id',$request->userid)->update(['max_attempts' =>$count_attempts]);       
+                $find = Users::where('id',$request->userid)
+                          ->where('otp_code', $request->code)
+                          ->where('status',1)
+                          ->first();
+                if(!is_null($find)) { 
+                   // Session::put('userid', $request->userid);
+                      session()->put(['email'=>$chk_attempts->email,'userid'=>sanitizeVariable($request->userid), 'status'=>$chk_attempts->status,
+                      'role'=>$chk_attempts->role,'f_name'=>$chk_attempts->f_name,'l_name'=>$chk_attempts->l_name,'profile_img'=>$chk_attempts->profile_img,
+                      'user_type'=>sanitizeVariable($request->role),
+                      'org_id'=>$chk_attempts->org_id, 'timezone'=>$timezone,'business_start_time'=>$businessStartTime,'business_end_time'=>$businessEndTime]); 
+                         // $userStatus = Auth::guard('renCore_user')->user()->status;
+                         // // dd($userStatus);
+                        //  dd(Session::get('timezone'));
+
+                        $this->setAfterLogInLog_renCore($request->userid,$chk_attempts->email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
+                        // Email code
+                        $data = array( 
+                           'email' => $chk_attempts->email, 
+                           'name'  => $chk_attempts->f_name, 
+                           'url'   =>  $base_url_data.'/password/reset?token='.$chk_attempts->token.'&login_as=2',
+                           'link'  => $base_url_data.'/login'
+                    );
+                    try{
+
+                        $data['message'] = 'Hi '. $data["name"];
+                       
+                        $mailData = [
+                            'title' => 'RCARE Password Reset',
+                            'body' => $data['message'],
+                            'message' => 'A password request has been requested for this account. If you did not request a password reset, it is encouraged that you change your password in order to prevent any malicious attacks on your account. Otherwise, proceed by clicking the link below. ',
+                            'button_text' => 'Reset Password',
+                            'button_url' => $data["url"],
+                            'link' => 'Team periOp Ortho'
+                        ];
+                
+                        Mail::to($data['email'])->send(new MailPHP($mailData));
+                        
+                        $response['success']='y';
+                        $response['url']='';
+                        $response['message']='Your Password Reset Request is Accepted, Please check your email.';
+                        
+                    }catch(\Exception $e){
+                        // dd($e); 
+                        $response['success']='n';
+                        $response['message_id'] ='';
+                        $response['message']='Sorry we are unable to sent an email, try again';
+                    }
+                    Users::where('id',sanitizeVariable($request->userid))->update(['max_attempts' =>0,'otp_date'=>Carbon::now()]);
+                // Users::where('id',sanitizeVariable($request->userid))->update(['max_attempts' =>0,]);
+                return response(['sucsses'=>1,'message'=>$response['message']]);
+                }else{
+                    return response(['sucsses'=>0,'message'=>'You entered wrong authentication code.']);
+                } 
+            } 
+        }else{
+            return response(['sucsses'=>0,'message'=>'Contact Admin']);
         }
 
         $roleId = $user->role;
@@ -282,7 +410,7 @@ class LoginController extends Controller
                     $receiverNumber =$MobileNo->country_code.$MobileNo->number;
                     $text_message = "Multifactor Authentication login code is ". $code ." from PeriOp Ortho.";
                     $sms = Configurations::where('config_type','sms')->orderBy('created_at', 'desc')->first();
-                    // dd($sms);
+                    dd($sms);
                     if(isset($sms->configurations)){
                         $sms_detail = json_decode($sms->configurations);
                         $account_sid = $sms_detail->username;
@@ -970,9 +1098,15 @@ class LoginController extends Controller
                             }
                             if($userlockStatus->block_unblock_status==1){ // block by otp
                                 $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
-                                $response['success']='n'; 
-                                $response['url']=''; 
-                                $response['error']='You are temparary block. Please contact to admin.';
+
+
+                            // Create unblock link
+                            $unblockUrl = url('/unblock-enter-otp?userid=' . $id);
+
+                            $response['success']='n'; 
+                            $response['url']=''; 
+                            $response['error'] = "You are temporarily blocked. Please contact admin or <a href='$unblockUrl'>Unblock Now</a>";
+                               // $response['error']='You are temparary block. Please contact to admin.';
                             }
                             else if($userlockStatus->status==2){ //to chk user block or not
                                 // echo "userlockStatus 2 string2";
@@ -1229,6 +1363,261 @@ class LoginController extends Controller
 
         echo '{ "data":[ '. json_encode( $response) .']}';  
     }
+
+   //send otp to email for unblock 
+    public function sendOtpToEmail($userId)
+{
+    try {
+        $user = Users::find($userId);
+        
+        if (!$user || !$user->email) {
+            return ['success' => 'n', 'msg' => 'Email not found for the user.'];
+        }
+
+        // Generate 6-digit OTP
+        $otp = rand(100000, 999999);
+
+
+        // Save OTP to user
+        $user->otp_code = $otp;
+        $user->otp_date = Carbon::now();
+        $user->updated_by = $userId;
+        $user->save();
+
+        // Email content
+        $mailData = [
+            'title' => 'Your OTP Code',
+            'body' => 'Hi ' . $user->f_name,
+            'message' => 'Your OTP code is ' . $otp . '. This is valid for a limited time.',
+            'button_text' => '',
+            'button_url' => '',
+            'link' => 'Team PeriOp Ortho'
+        ];
+
+
+        // Send email
+       // Mail::to($user->email)->send(new MailPHP($mailData));
+        Mail::to($user->email)->send(new OtpMail($otp, $user->f_name));
+
+        return [
+            'success' => 'y',
+            'msg' => 'OTP has been sent to your email.',
+            'email' => $user->email,
+            'otp' => $otp // Optional, only for debug/log
+        ];
+
+    } catch (\Exception $e) {
+        return ['success' => 'n', 'msg' => 'Error sending OTP: ' . $e->getMessage()];
+    }
+}
+
+    //Unblock otp code users
+    public function showUnblockOtpScreen(Request $request)
+{
+    $userid = sanitizeVariable($request->input('userid'));
+
+    $user = Users::find($userid);
+
+    if ($user && (!$user->otp_date || Carbon::parse($user->otp_date)->addMinutes(1)->isPast())) {
+        $this->sendOtpToEmail($userid);
+    }
+
+
+    //return view('auth.unblock_otp_form', ['userid' => $userid]);
+    return view('System::unblock_otp_form',['userid' => $userid]);
+}
+
+// public function verifyUnblockOtp(Request $request)
+// {
+//     $request->validate([
+//         'userid' => 'required|numeric',
+//         'otp' => 'required',
+//     ]);
+
+//     // Find user by ID first
+//     $user = Users::where('id', $request->userid)->first();
+
+//     if (!$user) {
+//         if ($request->ajax()) {
+//             return response()->json(['message' => 'User not found.'], 422);
+//         }
+//         return back()->with('error', 'User not found.');
+//     }
+
+//     // Use trimmed string comparison for OTP
+//     $inputOtp = trim($request->otp);
+//     $storedOtp = (string) $user->otp_code;
+
+//     if ($storedOtp !== $inputOtp) {
+//         if ($request->ajax()) {
+//             return response()->json(['message' => 'Invalid OTP.'], 422);
+//         }
+//         return back()->with('error', 'Invalid OTP.');
+//     }
+
+//     // Check OTP expiry
+//     if (!$user->otp_date || Carbon::parse($user->otp_date)->addMinutes(10)->isPast()) {
+//         if ($request->ajax()) {
+//             return response()->json(['message' => 'OTP expired. Please request a new one.'], 422);
+//         }
+//         return back()->with('error', 'OTP expired. Please request a new one.');
+//     }
+
+//     // Unblock user and reset fields
+//     $user->update([
+//         'block_unblock_status' => 0,
+//         'temp_lock_time' => null,
+//         'otp_code' => null,
+//         'otp_date' => null,
+//         'max_attempts' => 0,
+//     ]);
+
+//     if ($request->ajax()) {
+//         return response()->json([
+//             'message' => 'Account unblocked. You can now log in.',
+//             'redirect_url' => url('/login')
+//         ]);
+//     }
+
+//     return redirect('/login')->with('success', 'Account unblocked. You can now log in.');
+// }
+
+public function verifyUnblockOtp(Request $request)
+{
+    $request->validate([
+        'userid' => 'required|numeric',
+        'otp' => 'required',
+    ]);
+
+    $user = Users::where('id', $request->userid)->first();
+
+    if (!$user) {
+        return response()->json(['message' => 'User not found.'], 422);
+    }
+
+    $inputOtp = trim($request->otp);
+    $storedOtp = (string) $user->otp_code;
+
+    // OTP expired
+    if (!$user->otp_date || Carbon::parse($user->otp_date)->addMinutes(10)->isPast()) {
+        return response()->json(['message' => 'OTP expired. Please request a new one.', 'status' => 'expired'], 422);
+    }
+
+    // Invalid OTP
+    if ($storedOtp !== $inputOtp) {
+        return response()->json(['message' => 'Invalid OTP.', 'status' => 'invalid'], 422);
+    }
+
+    // Success - unblock
+    $user->update([
+        'block_unblock_status' => 0,
+        'temp_lock_time' => null,
+        'otp_code' => null,
+        'otp_date' => null,
+        'max_attempts' => 0,
+    ]);
+
+    return response()->json([
+        'message' => 'Account unblocked. You can now log in.',
+        'redirect_url' => url('/login'),
+        'status' => 'success'
+    ]);
+}
+
+public function resendOtp(Request $request)
+{
+    $request->validate([
+        'userid' => 'required|numeric',
+    ]);
+
+    $user = Users::find($request->userid);
+
+    if (!$user) {
+        return response()->json([
+            'success' => 'n',
+            'msg' => 'User not found.'
+        ]);
+    }
+
+    // // Check if OTP was sent less than 10 minutes ago
+    //  $isResend = $user->otp_date && \Carbon\Carbon::parse($user->otp_date)->addMinutes(10)->isPast() === false;
+
+    $response = $this->sendOtpToEmail($request->userid);
+
+    if ($response['success'] === 'y') {
+        return response()->json([
+            'success' => 'y',
+             'msg' => 'OTP resent to your email.'
+        ]);
+    }
+
+    return response()->json([
+        'success' => 'n',
+        'msg' => $response['msg'] ?? 'Failed to send OTP.'
+    ]);
+}
+
+
+
+
+// public function resendOtp(Request $request)
+// {
+//     $request->validate([
+//         'userid' => 'required|numeric',
+//     ]);
+
+//     $response = $this->sendOtpToEmail($request->userid);
+
+//     return response()->json($response);
+// }
+
+
+
+
+// public function verifyUnblockOtp(Request $request)
+// {
+   
+//     $request->validate([
+//         'userid' => 'required|numeric',
+//         'otp' => 'required',
+//     ]);
+
+//     // Fetch the user with matching ID and OTP
+//     $user = Users::where('id', $request->userid)
+//                  ->where('otp_code', $request->otp)
+//                  ->first();
+
+
+//     // If user not found or OTP incorrect
+//     if (!$user) {
+//         //return back()->with('error', 'Invalid OTP or user not found.');
+//         return back()->withErrors(['otp' => 'Invalid OTP or user not found.']);
+//     }
+
+//     // Check if OTP has expired (older than 10 minutes)
+//     if (!$user->otp_date || Carbon::parse($user->otp_date)->addMinutes(10)->isPast()) {
+//         //return back()->with('error', 'OTP expired. Please request a new one.');
+//         return back()->withErrors(['otp' => 'OTP expired. Please request a new one.']);
+//     }
+
+//     // Unblock the user and reset lock info
+//     $user->update([
+//         'block_unblock_status' => 0,
+//         'temp_lock_time' => null,
+//         'otp_code' => null,
+//         'otp_date' => null,
+//         'max_attempts' => 0,
+//     ]);
+
+//     return redirect('/login')->with('success', 'Account unblocked. You can now log in.');
+// }
+
+
+
+
+
+
+
 
 
     public function logout()// modified by ashvini 14 jan 2023

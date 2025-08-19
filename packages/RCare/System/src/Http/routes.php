@@ -51,6 +51,10 @@ Route::middleware("web")->group(function () {
     Route::post('/login-otp/resend', "RCare\System\Http\Controllers\Auth\LoginController@resend")->name('resend');
     Route::post('/login-otp/resend-another-method', "RCare\System\Http\Controllers\Auth\LoginController@resendAnotherMethod")->name('resend-another-method');
 
+        //Login otp admin unblock 
+    Route::get('/unblock-enter-otp', "RCare\System\Http\Controllers\Auth\LoginController@showUnblockOtpScreen")->name('unblock.screen');
+    Route::post('/verify-unblock-otp', "RCare\System\Http\Controllers\Auth\LoginController@verifyUnblockOtp")->name('unblock.verify');
+    Route::post('/resend-otp', "RCare\System\Http\Controllers\Auth\LoginController@resendOtp")->name('unblock.resend');
 
     Route::get("login", "RCare\System\Http\Controllers\Auth\LoginController@index")->name("login");
     Route::post("/login", "RCare\System\Http\Controllers\Auth\LoginController@login");
