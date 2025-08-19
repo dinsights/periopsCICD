@@ -177,6 +177,9 @@ return [
         'cc_email' => [
             'required_if' => '* The cc email field is required.'
         ],
+        'device_id' => [
+            'required_if' => '* please select atleast one device.'
+        ],
 
         //ccm validation
 
@@ -742,8 +745,9 @@ return [
         'pdf_file'                   =>'file',
         'practice_id'                => 'Clinic',
         'provider_id'                => 'Physician',
-        'provider_subtype_id'        => "credential",
-        'specialist_id'              => "specialist",
+        'provider_subtype_id'        => "Credential",
+        'specialist_id'              => "Specialist",
+        'vendor_id'                  => "Vendor Name",
         'f_name'                     => 'First Name',
         'l_name'                     => 'Last Name',
         'fname'                      => 'First Name',

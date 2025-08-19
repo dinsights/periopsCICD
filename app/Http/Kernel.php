@@ -21,6 +21,7 @@ class Kernel extends HttpKernel
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \RCare\System\Http\Middleware\TrustProxies::class,
         \Illuminate\Session\Middleware\StartSession::class,
+
         // \RCare\System\Http\Middleware\SessionTimeoutMiddleware::class,
         
     ];
@@ -68,6 +69,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         '2fa' => \App\Http\Middleware\Check2FA::class,
         'session.timeout' => \RCare\System\Http\Middleware\SessionTimeoutMiddleware::class,        
+        'mfa.device' => \App\Http\Middleware\CheckTrustedDevice::class,
     ];
 
     /**

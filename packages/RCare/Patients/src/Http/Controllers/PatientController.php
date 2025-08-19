@@ -4,28 +4,35 @@ namespace RCare\Patients\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-//use RCare\Rpm\Models\Devices;
+//use RCare\Rpm\Models\Devices; 
 use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate;
 use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate;
 use RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory;
-
 //use RCare\Ccm\Models\CallWrap;
 use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers;
 use RCare\Org\OrgPackages\Practices\src\Models\Practices;
-use Illuminate\Support\Facades\Storage;
+
+
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation;
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorServices;
+use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
+use RCare\Org\OrgPackages\Vendors\src\Models\Services;
+
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
 use RCare\System\Http\Controllers\CommonFunctionController;
-use RCare\Patients\Models\Patients;
-use RCare\Patients\Models\PatientUploadFile;
+use RCare\Patients\Models\Patients; 
 use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
 use RCare\Patients\Models\PatientSurgeryHistory;
 use RCare\Patients\Models\PatientQuestionnaire;
+use RCare\Patients\Models\PatientVendorServices;
 use RCare\Patients\Http\Requests\PatientAddRequest;
 use RCare\Patients\Http\Requests\PatientSurgeryAddRequest;
 use RCare\Patients\Http\Requests\PatientUpdateRequest;
+use RCare\Patients\Http\Requests\PatientUpdateVendorRequest;
+use RCare\Patients\Http\Requests\PatientVendorsLocationAddRequest;
 use Session;
 use Hash;
 use Validator, Redirect, Response;
@@ -49,7 +56,6 @@ use Inertia\Inertia;
 
 //for token encrypt
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Http;
 
 class PatientController extends Controller
 {
@@ -72,6 +78,32 @@ class PatientController extends Controller
             'moduleId' => $module_id,
             'componentId' => $submodule_id,
         ]);
+    }
+    public function fetchingvendorpatient(Request $request){
+        $patient_id   = sanitizeVariable($request->route('id'));
+        $patient = Patients::where('pid',$patient_id)->get(); 
+        $selectedVendorId = sanitizeVariable($request->route ('selectedVendorId'));
+        $type = sanitizeVariable($request->route('serviceId')); // from selected tab
+        $locations= DB::table('ren_core.vendors_location as vl')
+                ->join('ren_core.vendors_services as vs', 'vl.vendor_id', '=', 'vs.vendor_id')
+                ->where('vl.status',1)
+                // ->where('vl.vendor_id',$selectedVendorId)
+                ->where('vs.service_id',$type)
+                ->get();
+            $selected_Device = isset($locations[0]->device)? $locations[0]->device :'';
+            // dd($selected_Device);
+            $allServiceDevices = Services::where('id',$type)->pluck('device')->toArray();
+            // dd($allServiceDevices);
+            // Flatten all devices into a single array
+            $allDevices = [];
+            foreach ($allServiceDevices as $json) {
+                $decoded = json_decode($json, true); 
+                if (is_array($decoded)) {
+                    $allDevices = array_merge($allDevices, $decoded);
+                }
+            }
+            $allDevices = array_unique($allDevices); // optional: remove duplicates
+        return view('Patients::patient.vendor-patient-details', compact('patient','locations','allDevices','selected_Device'));
     }
 
     public function fetching(Request $request){
@@ -238,8 +270,7 @@ class PatientController extends Controller
         $mob = $patient_details[0]->mob;
         $country_code = $patient_details[0]->country_code;
         // $url = $base_url.'/questionnaire/'.$patientId.'/'.$que_temp_id; 
-        $schedulerId = null;
-        $token        = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id, $schedulerId);
+        $token        = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id);
         // dd($token);
         $url          = $base_url.'/questionnaire/'.$token;
         // dd($url);
@@ -249,7 +280,7 @@ class PatientController extends Controller
              $receiverNumber = $country_code.''.$mob;
              $text_message = "Hello ".$patient_name.", please complete the following form to share important medical information with us. This will help us better customize and enhance our services for you.\n\n" .$url;
              //"Please answer the following questions. Url - .'/patients/send-questions-render/'.$patientId.' from PeriOps.";
-             $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0,$token,$scheduler_id=null,$temp_id=null);
+             $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0,$token);
              return response(['Message' =>$msg]);
         }
     }
@@ -474,47 +505,9 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     //     // }
         
     //     return view('Theme::layouts_2.to-do-master-withoutsidebar',compact('patient','temp_id','patient_surgery','providers_name','token')); 
-//     // }
+    // }
 
-public function trackContentPdf(Request $request,$fileUploadPath) 
-{
-
-    // dd($fileUploadPath);
-    $token = $request->query('token'); // get ?token=... from query string
-    // dd($token);
-    // Find the message by token
-    $template = DB::table('ccm.message_log')  // make sure you're using the right table
-        ->where('token', $token)
-        ->first();
-    // dd($template);
-    if ($template && $template->message && now()->diffInSeconds($template->created_at) > 40) {
-        // Mark as read 
-        DB::table('ccm.message_log')
-            ->where('token', $token)
-            ->update([ 
-                'is_read' => true, 
-                'read_at' => now(),
-            ]);
-        
-        $fileWithoutExt = 'https://periopsfs.blr1.digitaloceanspaces.com/Contentfolder/'.$fileUploadPath;
-        // Try checking the file without extension first
-        $response = Http::head($fileWithoutExt);
-        // dd($response);
-        if ($response->ok()) {
-            $digital_ocean = $fileWithoutExt;
-        } else {
-            $digital_ocean = $fileWithoutExt.'.pdf';
-        }
-        Log::info("PDF viewed for token: " . $digital_ocean); 
-        
-        // Redirect to the actual file
-         return redirect(url($digital_ocean));
-    }
-
-    return abort(404, 'File not found');
-}
-
-    public function withoutLoginQuestionnaire(Request $request) { //dd($request->route());
+    public function withoutLoginQuestionnaire(Request $request) {
         $id      = $request->route('id');
         $temp_id = $request->route('temp_id');
         $token1  = $request->route('token');
@@ -527,14 +520,10 @@ public function trackContentPdf(Request $request,$fileUploadPath)
         } elseif ($token1) {
             // URL pattern: /questionnaire/{token}
             $decodeData  = CommonFunctionController::decodeTokenFromQuestionnaireURL($token1);
-        //    dd($decodeData);
             parse_str($decodeData, $params);
             $patient_id  = $params['patient_id'] ?? null;
             $temp_id     = $params['template_id'] ?? null;
             $token       = $params['token'] ?? null;
-            //changes
-            $scheduler_id= $params['scheduler_id'] ?? null; 
-
         }
         if (!empty($patient_id) && !empty($temp_id)) {
             $existingRecord = DB::table('patients.patient_questionnaire')
@@ -559,38 +548,12 @@ public function trackContentPdf(Request $request,$fileUploadPath)
                     $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
                     $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
                     $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
-
-                    if (!empty($scheduler_id)){
-                        $scheduler = DB::table('ren_core.scheduler')
-                        ->selectRaw('DISTINCT ON (day_before_surgery) *')
-                        ->where('status', 1)
-                        ->where('id', $scheduler_id)
-                        ->orderBy('day_before_surgery')
-                        ->orderBy('id') // controls which row to return per day
-                        ->get();
-
-                        $questionnaireTemplates = DB::table('ren_core.questionnaire_templates as qt')
-                        ->join('patients.patient_questionnaire as pq', 'qt.id', '=', 'pq.template_id')
-                        ->where('qt.status', 1)
-                        ->selectRaw('DISTINCT ON (qt.module_id) qt.*,  pq.submit_status')
-                        ->orderBy('qt.module_id')
-                        ->orderBy('qt.id')
-                        ->get();
-
-                        // dd($questionnaireTemplates);
-                    }else{
-                        $scheduler = null;
-                        $questionnaireTemplates = null;
-                    }
-
-                    // dd($scheduler);
                     if (!empty($patient[0]->providers)) {
                         $f_name = $patient[0]->providers['f_name'] ?? '';
                         $l_name = $patient[0]->providers['l_name'] ?? '';
                         $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
                     }
-                    return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token',
-                    'medication','scheduler','questionnaireTemplates'));
+                    return view('Theme::layouts_2.to-do-master-withoutsidebar', compact('patient', 'temp_id', 'patient_surgery', 'providers_name', 'token','medication'));
             } else {
                 return redirect()->route('questionnaire_response');
             }
@@ -599,222 +562,6 @@ public function trackContentPdf(Request $request,$fileUploadPath)
         }
     }
     
-     public function schdulerListingQuestionnaire(Request $request) { //dd($request->route());
-        $patient_id      = $request->route('id');
-        if(isset($patient_id)){
-        $patientSurgerySchedulers = DB::table('patients.patient_surgery as ps')
-            ->join('ren_core.scheduler as sch', DB::raw('true'), '=', DB::raw('true'))
-            ->leftJoin('ren_core.questionnaire_templates as qt', 'qt.id', '=', 'sch.que_temp_id')
-            ->leftJoin('ren_core.content_templates as ct', 'ct.id', '=', 'sch.content_temp_id')
-            ->leftJoin('patients.patient_new as pn', 'pn.pid', '=', 'ps.patient_id')
-            ->leftJoin('ren_core.users as p', 'p.id', '=', 'pn.provider_id')
-
-            // Latest patient_questionnaire per template_id
-            // ->leftJoin(DB::raw("
-            //     (
-            //         SELECT DISTINCT ON (template_id) *
-            //         FROM patients.patient_questionnaire
-            //         WHERE patient_id = $patient_id
-            //         ORDER BY template_id, updated_at DESC
-            //     ) as pmc
-            // "), 'pmc.template_id', '=', 'sch.que_temp_id')
-
-            // Latest message log per scheduler
-            ->leftJoin(DB::raw("
-                (
-                    SELECT DISTINCT ON (scheduler_id) *
-                    FROM ccm.message_log
-                    WHERE patient_id = $patient_id
-                    ORDER BY scheduler_id, updated_at DESC
-                ) as ml
-            "), 'ml.scheduler_id', '=', 'sch.id')
-
-            ->leftJoin('ren_core.template_clinics as tc', function ($join) {
-                $join->on('tc.template_id', '=', DB::raw('COALESCE(sch.content_temp_id, sch.que_temp_id)'))
-                    ->where('tc.status', 1);
-            })
-            ->leftJoin('ren_core.template_physicians as tp', function ($join) {
-                $join->on('tp.template_id', '=', DB::raw('COALESCE(sch.content_temp_id, sch.que_temp_id)'))
-                    ->where('tp.status', 1);
-            })
-            ->leftJoin('ren_core.providers as p2', 'tp.physician_id', '=', 'p2.id')
-            ->leftJoin('ren_core.template_surgeries as ts', function ($join) {
-                $join->on('ts.template_id', '=', DB::raw('COALESCE(sch.content_temp_id, sch.que_temp_id)'))
-                    ->where('ts.status', 1);
-            })
-            ->leftJoin('ren_core.practices as c', 'tc.clinic_id', '=', 'c.id')
-            ->leftJoin('ren_core.users as pr', 'p2.physician_id', '=', 'pr.id')
-            ->leftJoin('ren_core.surgery as s', 'ts.surgery_id', '=', 's.id')
-
-            ->where('ps.patient_id', $patient_id)
-            ->where('ps.status', 1)
-            ->where('sch.status', 1)
-            ->whereNotNull('ps.surgery_date')
-
-            ->where(function ($query) {
-                $query->where(function ($q) {
-                    $q->where('sch.scheduler_type', 0)
-                    ->whereRaw("(ps.surgery_date - (sch.day_before_surgery || ' days')::interval) <= current_date");
-                })->orWhere(function ($q) {
-                    $q->where('sch.scheduler_type', 1)
-                    ->whereRaw("(ps.surgery_date + (sch.day_before_surgery || ' days')::interval) <= current_date");
-                });
-            })
-
-            ->where(function ($query) {
-                $query->where(function ($q) {
-                    $q->whereNull('tc.template_id')
-                    ->whereNull('tp.template_id')
-                    ->whereNull('ts.template_id');
-                })->orWhere(function ($q) {
-                    $q->whereNotNull('ts.template_id')
-                    ->whereNotNull('tp.template_id')
-                    ->whereNotNull('tc.template_id')
-                    ->whereColumn('ts.surgery_id', 'ps.surgery_id')
-                    ->whereColumn('tc.clinic_id', 'pn.practice_id')
-                    ->whereColumn('tp.physician_id', 'p2.id')
-                    ->whereColumn('p2.physician_id', 'pn.provider_id');
-                })->orWhere(function ($q) {
-                    $q->whereNotNull('tc.template_id')
-                    ->whereNotNull('tp.physician_id')
-                    ->whereNull('ts.template_id')
-                    ->whereColumn('tc.clinic_id', 'pn.practice_id')
-                    ->whereColumn('tp.physician_id', 'p2.id')
-                    ->whereColumn('p2.physician_id', 'pn.provider_id');
-                })->orWhere(function ($q) {
-                    $q->whereNull('tc.template_id')
-                    ->whereNotNull('tp.physician_id')
-                    ->whereNotNull('ts.template_id')
-                    ->whereColumn('ts.surgery_id', 'ps.surgery_id')
-                    ->whereColumn('tp.physician_id', 'p2.id')
-                    ->whereColumn('p2.physician_id', 'pn.provider_id');
-                })->orWhere(function ($q) {
-                    $q->whereNotNull('tc.template_id')
-                    ->whereNull('tp.template_id')
-                    ->whereNotNull('ts.template_id')
-                    ->whereColumn('tc.clinic_id', 'pn.practice_id')
-                    ->whereColumn('ts.surgery_id', 'ps.surgery_id');
-                })->orWhere(function ($q) {
-                    $q->whereNotNull('tc.template_id')
-                    ->whereNull('tp.template_id')
-                    ->whereNull('ts.template_id')
-                    ->whereColumn('tc.clinic_id', 'pn.practice_id');
-                })->orWhere(function ($q) {
-                    $q->whereNull('tc.template_id')
-                    ->whereNotNull('tp.template_id')
-                    ->whereNull('ts.template_id')
-                    ->whereColumn('tp.physician_id', 'p2.id')
-                    ->whereColumn('p2.physician_id', 'pn.provider_id');
-                })->orWhere(function ($q) {
-                    $q->whereNotNull('tc.template_id')
-                    ->whereNotNull('tp.template_id')
-                    ->whereNotNull('ts.template_id')
-                    ->whereColumn('ts.surgery_id', 'ps.surgery_id');
-                });
-            })
-
-            ->select([
-                'sch.id',
-                'sch.day_before_surgery',
-                DB::raw("CASE WHEN sch.scheduler_type = 0 THEN sch.day_before_surgery ELSE NULL END AS daysb4surgery"),
-                DB::raw("CASE WHEN sch.scheduler_type = 1 THEN sch.day_before_surgery ELSE NULL END AS daysaftersurgery"),
-                'sch.scheduler_type',
-                'sch.content_temp_id',
-                'sch.que_temp_id',
-                'qt.content_title as q_title',
-                'ct.content_title as ct_title',
-                'ct.file_upload_path as ct_uploaded_file',
-                'tc.clinic_id', 
-                'tp.physician_id',
-                'ts.surgery_id',
-                'tc.template_id as tc_template_id',
-                'tp.template_id as tp_template_id',
-                'ts.template_id as ts_template_id',
-                'c.name as clinic_name',
-                'pr.f_name as provider_name',
-                's.name as surgery_name',
-                'pmc.submit_status',
-                'pmc.updated_at as submit_time',
-                'ml.is_read',
-                DB::raw("
-                    CASE 
-                        WHEN sch.scheduler_type = 0 THEN -sch.day_before_surgery 
-                        WHEN sch.scheduler_type = 1 THEN sch.day_before_surgery 
-                    END as sort_order
-                "),
-            ])
-            ->distinct()
-            ->orderBy('sort_order')
-            ->get();
-
-                // dd($patientSurgerySchedulers);
-                $latestSurgery = DB::table('patients.patient_surgery')
-                ->where('patient_id', $patient_id)
-                ->whereNotNull('surgery_date')
-                ->orderByDesc('surgery_date')
-                ->value('surgery_date');
-
-                $isSurgeryInPast = false;
-                if ($latestSurgery && \Carbon\Carbon::parse($latestSurgery)->isPast()) {
-                    $isSurgeryInPast = true;
-                }
-
-            $groupedSchedulers = collect($patientSurgerySchedulers)
-                ->groupBy(function ($item) {
-                    if ($item->scheduler_type == 0) {
-                        return 'Day ' . $item->daysb4surgery . ' Before Surgery';
-                    } elseif ($item->scheduler_type == 1) {
-                        return 'Day ' . $item->daysaftersurgery . ' After Surgery';
-                    } else {
-                        return 'Unscheduled';
-                    }
-                })
-                ->sortBy(function ($value, $key) {
-                    // Extract the numeric part from the key like "Day 0 Before Surgery"
-                    preg_match('/Day (\d+)/', $key, $matches);
-                    $number = isset($matches[1]) ? (int)$matches[1] : 999;
-
-                    // Give priority to Day 0 Before Surgery
-                    if (str_contains($key, 'Before') && $number === 0) {
-                        return -1; // comes first
-                    }
-
-                    // Give less priority to after-surgery days
-                    if (str_contains($key, 'After')) {
-                        return 1000 + $number;
-                    }
-
-                    // Default sorting for before-surgery days
-                    return $number;
-                }
-            );
-
-            
-            $filteredSchedulers = $groupedSchedulers->filter(function ($items, $key) use ($isSurgeryInPast) {
-                if ($isSurgeryInPast) {
-                    return str_contains($key, 'After Surgery');
-                } else {
-                    return str_contains($key, 'Before Surgery');
-                }
-            });
-            $patient = Patients::with(['practices', 'providers'])->where('pid', $patient_id)->get();
-            $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
-            if (empty($patient_surgery)){
-                $scheduler = null;
-            }
-
-            // dd($scheduler); 
-            if (!empty($patient[0]->providers)) {
-                $f_name = $patient[0]->providers['f_name'] ?? '';
-                $l_name = $patient[0]->providers['l_name'] ?? '';
-                $providers_name = trim($f_name . ' ' . $l_name) ?: 'No Provider Name Available';
-            }
-            return view('Patients::components.schduler-listing', compact('patient', 'patientSurgerySchedulers','groupedSchedulers',
-            'filteredSchedulers','providers_name'));
-        } else {
-            return "Something went wrong, Please contact administrator..";
-        }
-    }
 
     public function fetchPatients(Request $request)
     {    
@@ -1012,6 +759,7 @@ WHERE p.status = 1
             ->addColumn('action', function ($row) { 
                 $btn = '<a href="patientdetails/'.$row->pid.'" title="Start">
                      <i class="text-20 i-Next1" style="color: #2cb8ea;"></i></a>';
+                     
                 $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->pid.'" class="editPatient" title="Edit Patient">
                             <i class="text-20 i-Pen-4" style="color: #2cb8ea;"></i>
                         </a>';
@@ -1028,11 +776,6 @@ WHERE p.status = 1
                 data-original-title="Edit" class="surgeryPatient" id = "surgeryPatient" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
                 return $btn;
             })
-            ->addColumn('addfile', function ($row) {
-                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'" 
-                data-original-title="Send" class="uploadfile" id = "uploadfile" title="Send"> <i class="btn btn-success btn-sm">Send</i></a>';  
-                return $btn;
-            })
             ->addColumn('questions', function ($row) {
                 // $btn = '<a href="javascript:void(0)" onClick="sentQuestions('.$row->pid.')" data-toggle="tooltip"  data-id="'.$row->pid.'"
                 $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
@@ -1040,308 +783,16 @@ WHERE p.status = 1
                 return $btn;
             })
             
-            ->rawColumns(['action', 'add','addfile','questions']) 
+            ->addColumn('vendor', function ($row) {
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
+                data-original-title="Select Vendor" class="selectVendor" id = "selectVendor" title="Vendor"><i class="btn btn-success btn-sm">Vendor</i></a>';  
+                return $btn;
+            })
+            ->rawColumns(['action', 'add','questions','vendor']) 
             ->make(true); 
     } 
 
-    public function redirectToFile(Request $request, $uuid)
-{
-    if (!$request->hasValidSignature()) {
-        abort(401, 'Unauthorized or expired link.');
-    }
-
-    $file = PatientUploadFile::where('file_name', $uuid)->first();
-
-    if (!$file || !$file->file_url) {
-        abort(404, 'File not found.');
-    }
-
-     // Get domain and check file_expired config
-    $base_url = strtolower(URL::to('/'));
-
-    $expiryDays = DB::table('ren_core.domain_features')
-        ->where('url', $base_url)
-        ->value('file_expired');
-
-
-
-    if ($expiryDays === null) {
-        abort(500, "Missing 'file_expired' configuration for domain: {$base_url}");
-    }
-
-    // Check file expiry
-    if ($file->created_at->addDays($expiryDays)->isPast()) {
-        // abort(410, 'This file has expired.');
-         return response("
-        <html>
-            <head><title>419 | Page Expired</title></head>
-            <body style='text-align: center; padding: 100px; font-family: sans-serif;'>
-                <h1 style='font-size: 72px; color: #e3342f;'>419</h1>
-                <h2>File Expired</h2>
-                <p>The file you’re trying to access is no longer available or has expired.</p>
-            </body>
-        </html>
-    ", 410);
-    }
-
-   // <a href='/' style='display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #3490dc; color: white; text-decoration: none; border-radius: 5px;'>Go Home</a>
-
-    // Only increment preview if accessed more than 30 seconds after creation
-    // if ($file->last_access_time === null || now()->diffInSeconds($file->last_access_time) > 30) {
-    //     $file->update([
-    //         'last_access_time' => now(),
-    //         'preview_count' => $file->preview_count + 1,
-    //     ]);
-    // }
-
-    //return redirect()->away($file->file_url);
-    return view('Patients::patient.confirm-preview', ['file' => $file]);
-
-}
-
-
-
-
-
-
-    public function uploadFile(Request $request)
-     {
-
-        $errors = [];
-
-        if (!$request->hasFile('upload_file')) {
-            $errors['upload_file'] = ['At least one file is required.'];
-        }
-
-        if (!$request->filled('message_text')) {
-            $errors['message_text'] = ['The message field is required.'];
-        }
-
-        // If there are any validation errors, return them
-        if (!empty($errors)) {
-            return response()->json([
-                'errors' => $errors
-            ], 422);
-        }
-
-
-        // Validate inputs
-        $request->validate([
-            'upload_file.*' => 'required|mimes:pdf,docx,png,jpg|max:10240',  // Max 5MB per file
-            'message_text' => 'required|string|max:5000',
-            'upload_patient_id' => 'required|integer'
-        ]
-        , [
-    'upload_file.*.required' => 'The Upload file is required.',
-    'upload_file.*.mimes'    => 'The Upload file must be a file of type: pdf, docx, png, jpg.',
-    'upload_file.*.max'      => 'Each Upload file must not be greater than 10MB.',
-    // 'message_text.required'  => 'The message field is required.',
-    // 'upload_patient_id.required' => 'The patient ID is required.',
-    ]);
-
-     $base_url = strtolower(URL::to('/')); 
-
-
-        // Retrieve patient info
-        $patientId  = sanitizeVariable($request->upload_patient_id); 
-        $patient_details = Patients::where('pid', $patientId)->where('status', 1)->get(); 
-        $message = sanitizeVariable($request->message_text);
-       
-
-        // Check consents
-        if ($patient_details[0]->text_consent != 1) {
-            return response(['Message' => 'Patient has not given consent to send text message']);
-        } else if ($patient_details[0]->enrollment_consent != 1) {
-            return response(['Message' => 'Patient has not given consent to Enrollment']);
-        }
-
-        // Patient details
-        $patient_name = $patient_details[0]->fname.' '.$patient_details[0]->lname.' '.$patient_details[0]->suffix;
-        $mob = $patient_details[0]->mob;
-        $country_code = $patient_details[0]->country_code;
-
-        // Validate contact info
-        if (($country_code == "" || $country_code == null) || ($mob == "" || $mob == null)) {
-            return response(['Message' => "Please ask administrator to add the contact number with country code for Question Link."]);
-        }
-
-        // Prepare the file upload path
-        $uploadedFiles = [];
-        if ($request->hasFile('upload_file')) {
-            foreach ($request->file('upload_file') as $file) {
-                // Generate the folder structure based on the current year/month/day
-                $year = now()->year;
-                // $month = now()->month;
-                $month = now()->format('F');
-                $day = now()->day;
-
-                // Generate a unique file name
-                
-                $uuid = time() . '_' . uniqid();
-                $fileName = $uuid . '.' . $file->getClientOriginalExtension();
-
-                 // Original file name from user upload
-                $originalFileName = $file->getClientOriginalName();
-
-                // Define the file path on the Space
-                $filePath = "uploads/{$year}/{$month}/{$day}/" . $fileName;
-
-                 // Upload file to DigitalOcean Space using the 'spaces' disk
-            $uploadedFile = Storage::disk('spaces')->put($filePath, file_get_contents($file), 'public');
-
-            // Check for upload success
-            if (!$uploadedFile) {
-                Log::error('File upload failed for ' . $file->getClientOriginalName());
-                 return response(['Message' => 'File upload failed'], 500);
-            }
-
-
-             // Store the file's URL in the array
-            $uploadedFiles[] = Storage::disk('spaces')->url($filePath);
-
-            //$uploadedFilesUrl[] = $base_url.'/view-file/'. $uuid;
-
-            $signedUrl = URL::signedRoute('view-file', ['uuid' => $uuid]);
-            $uploadedFilesUrl[] = $signedUrl;
-
-            $fileData = [
-                     'file_url' => Storage::disk('spaces')->url($filePath),
-                    // 'file_name' => $originalFileName,
-                    'file_name' => $uuid,
-                    'file_type' => $file->getClientOriginalExtension(),
-                    ];
-
-            
-
-              // Save file info to database
-            PatientUploadFile::create([
-                'patient_id' => $patientId,
-                'file_url' => $fileData['file_url'],
-                'file_name' => $fileData['file_name'],
-                'file_type' => $fileData['file_type'],
-                // 'file_type' => $file->getClientOriginalExtension(),
-                'created_by' => session()->get('userid'),
-                'updated_by' => session()->get('userid'),
-                'preview_count' => 0,
-                'last_access_time' => null,
-            ]);
-
-            }
-        }
-
-
-        // Prepare text message
-        $receiverNumber = $country_code . '' . $mob;
-        $text_message = $message;  // User's message
-
-
-        // Append the file URLs to the message text
-        if (!empty($uploadedFilesUrl)) {
-            $fileLinksText = implode("\n", $uploadedFilesUrl);
-            $text_message .= "\n\nUploaded Files:\n" . $fileLinksText;
-        }
-
-
-        // Send message (assuming sendTextMessage is a helper or service function)
-        $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
-
-        return response(['Message' => $msg]);
-    }
-
-
-    //get uploaded files details 
-    public function getUploadedFiles($id)
-{
-    $files = DB::table('patients.patient_upload_file')
-        ->where('patient_id', $id)
-        ->select('file_url', 'last_access_time', 'preview_count','is_Expired')
-        ->orderBy('created_at', 'desc')  // Sort newest first
-        ->get();
-
-    return DataTables::of($files)
-        ->addIndexColumn()
-
-        // ✅ Show filename as clickable link
-        // ->addColumn('file_url', function ($row) {
-        //     $filename = basename($row->file_url);
-        //     $url = $row->file_url;  // ✅ Use the URL from DB directly
-        //     return '<a href="' . $url . '" target="_blank" title="' . $url . '">' . $filename . '</a>';
-        // })
-
-         // ✅ File URL column: clickable if not expired
-        ->addColumn('file_url', function ($row) {
-            $filename = basename($row->file_url);
-            if ($row->is_Expired == 1) {
-                // Expired: plain text, no link
-                return '<span style="color: #999;">' . e($filename) . '</span>';
-             }
-              else {
-                 // Active: clickable link
-                 return '<a href="' . $row->file_url . '" target="_blank" title="' . $row->file_url . '">' . e($filename) . '</a>';
-             }
-        })
-
-        // ✅ Format last access time properly
-        ->editColumn('last_access_time', function ($row) {
-            return $row->last_access_time
-                ? \Carbon\Carbon::parse($row->last_access_time)->format('Y-m-d H:i')
-                : '';
-        })
-
-        // ✅ Make sure preview_count is returned correctly (if needed)
-        ->editColumn('preview_count', function ($row) {
-            return $row->preview_count ?? 0;
-        })
-
-        // ✅ Add new column for Expiry Status
-        ->addColumn('status', function ($row) {
-            return $row->is_Expired == 1
-                ? '<span style="color: red; font-weight: bold;">Expired</span>'
-                : '<span style="color: green;">Active</span>';
-        })
-
-       // ->rawColumns(['file_url']) 
-         ->rawColumns(['file_url', 'status']) // Mark HTML fields as safe
-        ->make(true);
-}
-
-
-public function confirmFileView(Request $request)
-{
-    $file = PatientUploadFile::findOrFail($request->file_id);
-
-    // Increment only after human confirmation
-    // $file->update([
-    //     'preview_count' => $file->preview_count + 1,
-    //     'last_access_time' => now(),
-    // ]);
-
-    // PatientUploadFile::where('id', $request->file_id)
-    // ->update([
-    //     'preview_count' => DB::raw('preview_count + 1'),
-    //     'last_access_time' => now() 
-    // ]);
-
-//     if (!$file->last_access_time || now()->diffInSeconds($file->last_access_time) > 5) {
-//     $file->update([
-//         'preview_count' => DB::raw('preview_count + 1'),
-//         'last_access_time' => now(),
-//     ]);
-// }
-
-
-     // Prevent increment if already viewed within last 5 seconds
-    if (!$file->last_access_time || now()->diffInSeconds($file->last_access_time) > 5) {
-        $file->increment('preview_count');
-        $file->update(['last_access_time' => now()]);
-    }
-
-    // $file->increment('preview_count');
-    // $file->update(['last_access_time' => now()]);
-
-
-    return redirect()->away($file->file_url);
-}
+    
     
     
     public function getPopulatepatient(Request $request){    
@@ -1838,8 +1289,166 @@ public function confirmFileView(Request $request)
         ); 
         // dd($patient_data);
         Patients::where('pid',$patient_Id)->update($patient_data);
-            
-   
     }   
+    
+    public function createvendorlocationpatient(PatientVendorsLocationAddRequest $request){
+        // Sanitize all input variables
+        $vendor_name      = sanitizeVariable($request->input('vendor_name'));
+        $f_name           = sanitizeVariable($request->input('f_name'));
+        $l_name           = sanitizeVariable($request->input('l_name'));
+        $m_name           = sanitizeVariable($request->input('m_name'));
+        $address          = sanitizeVariable($request->input('address'));
+        $country_code     = sanitizeVariable($request->input('country_code'));
+        $mob              = sanitizeVariable($request->input('mob'));
+        $email            = sanitizeVariable($request->input('email'));
+        // $vendor_id        = sanitizeVariable($request->input('vendor_id'));
+        $vendor_type      = sanitizeVariable($request->input('vendor_type'));
+        $tax_id           = sanitizeVariable($request->input('tax_id'));
+        $npi_number       = sanitizeVariable($request->input('npi_number'));
+        $fax_number       = sanitizeVariable($request->input('fax_number'));
+        $hippa_compliment = sanitizeVariable($request->input('hippa_compliment'));
+        $status           = sanitizeVariable($request->input('status'));
+        $password         = Hash::make(sanitizeVariable($request->input('password')));
+        $created_by = session()->get('userid');
+        $updated_by = session()->get('userid');
+
+        // DB::beginTransaction();
+        // try {
+            //create the vendor
+            $vendor = Vendors::create([
+                'vendor_name' => sanitizeVariable($request->input('vendor_name')),
+                'created_by' => session()->get('userid'),
+                'updated_by' => session()->get('userid'),
+            ]);
+            
+            // Create the user
+            $user = Users::create([
+                'f_name'       => $f_name,
+                'l_name'       => $l_name,
+                'm_name'       => $m_name,
+                'role'         => 2,
+                'address'      => $address,
+                'country_code' => $country_code,
+                'number'       => $mob,
+                'email'        => $email,
+                'password'     => $password,
+                'status'       => 1,
+                'created_by'   => $created_by,
+                'updated_by'   => $updated_by,
+            ]);
+
+            // Create the vendor location record
+            VendorsLocation::create([
+                'vendor_location_id' => $user->id,
+                'vendor_id'          => $vendor->id,
+                'type'               => $vendor_type,
+                'tax_id'             => $tax_id,
+                'npi_number'         => $npi_number,
+                'hippa_compliment'   => $hippa_compliment,
+                'address'            => $address,
+                'country_code'       => $country_code,
+                'mob'                => $mob,
+                'fax_number'         => $fax_number,
+                'email'              => $email,
+                'status'             => $status,
+                'created_by'         => $created_by,
+                'updated_by'         => $updated_by,
+            ]);
+            // dd('submit');
+            // DB::commit();
+            return redirect()->back()->with('success', 'Vendor created successfully.');
+        // } catch (\Exception $e) {
+        //         DB::rollBack();
+        //         // Log error here if needed
+        //         return redirect()->back()->with('error', 'An error occurred while creating the vendor.');
+        // }
+    }
+
+
+    public function updateVendorPatientDetails(PatientUpdateVendorRequest $request) { //dd($request->all());
+        $patient_Id = sanitizeVariable($request->patient_id);
+        $fname =  sanitizeVariable($request->fname);
+        $lname =  sanitizeVariable($request->lname);
+        $mname =  sanitizeVariable($request->mname);
+        $mrn = sanitizeVariable($request->mrn);
+        $gender = sanitizeVariable($request->gender);
+        // $email =  sanitizeVariable($request->email);
+        $dob =  sanitizeVariable($request->dob);
+        $mob =  sanitizeVariable($request->mob);
+        $country_code = sanitizeVariable($request->country_code);
+        $city =  sanitizeVariable($request->city);
+        $state =  sanitizeVariable($request->state); 
+        $address =  sanitizeVariable($request->address);
+        $zipcode =  sanitizeVariable($request->zipcode);
+        $physician_notes =  sanitizeVariable($request->physician_notes);
+        $vendor_service_id =  sanitizeVariable($request->vendor_service_id);
+        $vendor_service_location_id =  sanitizeVariable($request->vendor_service_location_id);
+        $user = session()->get('userid');
+        // $devices = $request->input('devices'); // This will be an array
+        // OR if using the hidden field:
+        $devices = json_decode($request->input('selectedcheckbox'), true);
+
+        //mail details 
+        $fetchVendorUserId = VendorsLocation::where('id',$vendor_service_location_id)->get();
+        $userId = $fetchVendorUserId[0]->vendor_location_id;
+        $userDetails = Users::where('id',$userId)->get();
+        $vendor_Mail = $userDetails[0]->email;
+        $vendor_Name = $userDetails[0]->f_name.' '.$userDetails[0]->l_name;
+
+        $patient_data = array(
+            'pid'                        => $patient_Id,
+            'fname'                      => $fname, 
+            'mname'                      => $mname,
+            'lname'                      => $lname,
+            'country_code'               => $country_code,
+            'mob'                        => $mob, 
+            'dob'                        => $dob,
+            // 'email'                      => $email,
+            'gender'                     => $gender,
+            'city'                       => $city,
+            'state'                      => $state,
+            'address'                    => $address,
+            'zipcode'                    => $zipcode,
+            'mrn'                        => $mrn,
+            'updated_by'                 => $user,
+        ); 
+        // Merge patient data and vendor data
+        $combinedData = array_merge($patient_data, [
+            'patient_id'                 => $patient_Id,
+            'vendor_service_id'          => $vendor_service_id,
+            'vendor_service_location_id' => $vendor_service_location_id,
+            'devices'                    => json_encode($devices), // save as JSON string
+            'physician_notes'            => $physician_notes,
+            // 'status'                     => 1,
+            'created_by'                 => $user,
+        ]);
+
+       // dd($patient_data);
+       $data = array( 
+        'email' => $vendor_Mail, 
+        'vendor_name'  => $vendor_Name, 
+        'patient_name' => $fname.' '.$lname, 
+        'url'   => '', //$base_url_data.'/password/reset?token='.$chk_attempts->token.'&login_as=2',
+        // 'link'  => $base_url_data.'/login'
+         );
+        try{
+
+            $data['message'] = 'Hi '. $data["name"];
+            
+            $mailData = [
+                'title' => 'Vendor Mail',
+                'body' => $data['message'],
+                'message' => json_encode($devices).' this is from periOp',
+                'button_text' => 'Device',
+                'button_url' => $data["url"],
+                'link' => 'Team periOp Ortho'
+            ];
+            Mail::to($data['email'])->send(new MailPHP($mailData));  
+            PatientVendorServices::create($combinedData);
+            Patients::where('pid',$patient_Id)->update($patient_data);
+        }catch(\Exception $e){
+            dd($e);
+        }
+   }   
 
 }

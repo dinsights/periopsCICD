@@ -519,8 +519,6 @@ $(document).ready(function(){
         }
     });
 });   
-
-
  
 </script>
 

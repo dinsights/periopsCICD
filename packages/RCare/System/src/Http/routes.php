@@ -20,7 +20,7 @@ Route::post('/keep-alive', function () {
     return response()->json(['status' => 'Session extended']);
 })->middleware('auth');
 
-Route::middleware("web")->group(function () {
+Route::middleware(['web','mfa.device'])->group(function () {
  
     Route::get("/", function () {
         // if(Auth::check()) {
