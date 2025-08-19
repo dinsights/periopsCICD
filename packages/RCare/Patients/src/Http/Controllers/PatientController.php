@@ -1,6 +1,6 @@
 <?php
 
-namespace RCare\Patients\Http\Controllers;
+namespace RCare\Patients\Http\Controllers; 
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
