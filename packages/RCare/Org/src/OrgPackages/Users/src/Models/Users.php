@@ -60,7 +60,7 @@ class Users extends Authenticatable
         'country_code',
         'otp_code', // add by anand
         'max_attempts', // add by anand
-        'temp_lock_time', // add by anand
+        'temp_lock_time', // add by anand 
         'block_unblock_status', // add by anand
         'token', // add for 2fa forget pwd
         'mfa_status', //add for 2fa
