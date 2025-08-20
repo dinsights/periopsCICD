@@ -196,6 +196,7 @@ class ProvidersController extends Controller {
     {
         $vendors = DB::table('ren_core.vendors')
                     ->select('id', 'vendor_name')
+                    ->where('status', 1)
                     ->orderBy('vendor_name', 'asc')
                     ->get();
 
@@ -216,8 +217,9 @@ class ProvidersController extends Controller {
     try {
         $physician = Users::findOrFail($request->physician_id);
 
-        // Save vendors (replace old ones)
-        $physician->vendors()->sync($request->vendor_ids);
+
+          // ✅ Add vendors without removing existing ones
+        $physician->vendors()->syncWithoutDetaching($request->vendor_ids);
 
         return response()->json([
             'success' => true,
@@ -405,7 +407,12 @@ public function updatePhysicianVendor(Request $request)
 
         $statusText = $physicianVendor->status == 1 ? 'Activated' : 'Deactivated';
 
-        return response()->json($statusText);
+       // $statusText = $physicianVendor->status == 1 ? 'Vendor activated successfully!' : 'Vendor deactivated successfully!';
+
+       // return response()->json($statusText);
+
+        return response()->json(['message' => $statusText]);
+
     }
 
 
