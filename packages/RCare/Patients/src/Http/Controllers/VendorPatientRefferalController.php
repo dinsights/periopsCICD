@@ -1,0 +1,187 @@
+<?php
+
+namespace RCare\Patients\Http\Controllers;
+use App\Http\Controllers\Controller;
+
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation;
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorServices;
+use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
+use RCare\Org\OrgPackages\Vendors\src\Models\Services;
+use RCare\Patients\Models\Patients; 
+use RCare\Patients\Models\PatientSurgery;
+use RCare\Org\OrgPackages\Medication\src\Models\SurgeryVendorDevices;
+use RCare\Patients\Models\PatientVendorRefferal;
+use Barryvdh\DomPDF\Facade\Pdf;
+
+
+use Illuminate\Http\Request;
+
+use Carbon\Carbon;
+use Session;
+use DB;
+use File;
+use DataTables;
+use Validator,Redirect,Response;
+
+
+class VendorPatientRefferalController extends Controller {   
+
+    public function index() {
+        // $modules = \DB::table('ren_core.modules')->where('patients_service',1)->get();  
+        $loggedIn    = session()->get('userid');
+        return view('Patients::vendor-refferal.vendor-patient-list',compact('loggedIn'));  
+    }
+    
+    public function fetchPatients(Request $request)
+    {    
+        $patient = sanitizeVariable($request->route('patient_id'));
+        $surgery_date = sanitizeVariable($request->route('surgery_date'));
+        $status = sanitizeVariable($request->route('status'));
+        $logged_in_id = session()->get('userid'); 
+        $role = session()->get('role');
+            $qry = "SELECT DISTINCT 
+            p.pid,
+            p.id,
+            p.fname,
+            p.lname,
+            p.mname,
+            p.suffix,
+            p.email,
+            p.mob,
+            p.dob,
+            pp.name AS pracname,
+            u.f_name,
+            u.l_name,
+            s.name AS surgery_name,
+            ps1.surgery_date,
+            p.enrollment_consent,
+            p.text_consent
+        FROM patients.patient_new AS p
+        LEFT JOIN (
+            SELECT DISTINCT ON (patient_id)
+                patient_id,
+                surgery_id,
+                surgery_date
+            FROM patients.patient_surgery
+            WHERE status = 1
+        )ps1 ON ps1.patient_id = p.pid
+        LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+        LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+        LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+        WHERE p.status = 1 
+        AND p.enrollment_consent = 1 AND p.text_consent = 1 AND p.provider_id = '" . $logged_in_id . "' 
+        ";
+        // Add search filters conditionally
+        if ($patient != 'null') {
+            $qry .= " AND p.pid = $patient";
+        }
+        // if ($practice != 'null') {
+        //     $qry .= " AND p.practice_id = $practice";
+        // }
+        // if ($provider != 'null') {
+        //     $qry .= " AND p.provider_id = $provider";
+        // }
+        if ($surgery_date != 'null') {
+            $qry .= " AND ps1.surgery_date = '" . $surgery_date . "'";
+        }
+        if ($status != 'null') {
+            $qry .= " AND p.status = $status";
+        }
+        // Group by clause
+        // $qry .= "ORDER BY p.id DESC";
+        $qry .= " ORDER BY p.pid, p.id DESC";
+        // dd($qry); 
+        $data = DB::select($qry);
+        return Datatables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function ($row) { 
+                $btn = '<a href="patientdetails/'.$row->pid.'" title="Start">
+                     <i class="text-20 i-Next1" style="color: #2cb8ea;"></i></a>';
+                     
+                // $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->pid.'" class="editPatient" title="Edit Patient">
+                //             <i class="text-20 i-Pen-4" style="color: #2cb8ea;"></i>
+                //         </a>';
+
+                // $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->pid.'" class="deletePatient" title="Delete Patient">
+                //             <i class="text-20 i-Close-Window" style="color: red;"></i> <!-- Red trash icon -->
+                //     </a>';
+
+            return $btn;
+
+            })
+            ->addColumn('vendor', function ($row) {
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
+                data-original-title="Select Vendor" class="selectVendor" id = "selectVendor" title="Vendor"><i class="btn btn-success btn-sm">Refferal</i></a>';  
+                return $btn;
+            })
+            ->rawColumns(['action', 'vendor']) 
+            ->make(true); 
+    } 
+
+    public function fetchVendorName(Request $request)
+    {
+        $vendor_type = sanitizeVariable($request->route('vendor_type'));
+        
+        // if ($vendor_type == 1 && $vendor_type == 2){
+            
+        // }
+        
+        $vendorNames = DB::table('ren_core.vendors as v')
+            ->join('ren_core.physician_vendor as pv', 'v.id', '=', 'pv.vendor_id')
+            ->where('v.type', $vendor_type)
+            ->where('v.status', 1)
+            ->where('pv.status', 1)
+            ->select('v.id', 'v.vendor_name')
+            ->distinct()
+            ->get();
+
+          $html = '';
+        if ($vendorNames->isEmpty()) {
+            $html .= '<option value="">No vendor found</option>';
+        } else {
+            foreach ($vendorNames as $vendor) {
+                $html .= '<option value="">Select Vendor</option>';
+                $html .= '<option value="' . $vendor->id . '">' . e($vendor->vendor_name) . '</option>';
+            }
+        }
+
+        return response($html);
+    }
+
+    public function getPopulatevendorpatient(Request $request)
+    {
+        $patientId = sanitizeVariable($request->route('id'));
+        $patientData = (patients::getpatient($patientId) ? patients::getpatient($patientId)->population() : "");
+        $surgeryData = (PatientSurgery::latest($patientId) ? PatientSurgery::latest($patientId)->population() : "");
+        $deviceData = SurgeryVendorDevices::all();
+
+        $response = [];
+
+        if ($patientData) {
+            $response['patient'] = $patientData;
+        }
+
+        if ($surgeryData) {
+            $response['surgery'] = $surgeryData; 
+        }
+        
+        if ($deviceData) {
+            $response['devices'] = $deviceData;
+        }
+
+        return response()->json($response);
+    }
+
+    public function printVendorPatient($id)
+    {
+        $patientId = sanitizeVariable($id);
+        $patient = patients::getpatient($patientId)?->population();
+        $surgery = PatientSurgery::with('surgeryName')->where('patient_id',$patientId)->orderBy('created_at', 'desc')->first();
+        $devices = SurgeryVendorDevices::all(); // Adjust if needed
+        $pdf = Pdf::loadView('Patients::vendor-refferal.vendor-patient-details-print', compact('patient', 'surgery', 'devices'));
+        // return $pdf->download('patient_vendor_referral_' . $patientId . '.pdf');
+        return $pdf->stream('patient_vendor_referral_' . $patientId . '.pdf');
+        
+    }
+
+}
