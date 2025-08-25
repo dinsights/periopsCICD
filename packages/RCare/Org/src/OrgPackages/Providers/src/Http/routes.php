@@ -23,7 +23,11 @@ Route::middleware(["auth","roleAccess", "web"])->group(function () {
             //         return view('Providers::provider-main');
             //     })->name("org_provider");  
 
-            Route::get("/org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerMain")->name("org_provider");  
+            Route::get("/org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerMain")->name("org_provider");
+            
+
+            
+
     });
 });
 
@@ -34,6 +38,11 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get("/org-providers-list", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerList")->name("org_providers_list");
         Route::post("create-org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@createprovider")->name("create_org_provider");
         Route::post('update-org-provider','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updateprovider')->name('update_org_provider');
+        Route::post("/save-physician-vendors","RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@savePhysicianVendors")->name("save.physician.vendors");
+        Route::get('/physician-vendors', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPhysicianVendorsTable')->name('get.physician.vendors.table');
+        Route::post('/vendor/update', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updatePhysicianVendor')->name('update.physician.vendor');
+        Route::post('/changeVendorStatus/{vendorId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeVendorStatus')->name('change.vendor.status');
+        Route::get("/getvendorsphysiciandata", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getVendorPhysicianData")->name("getvendorsphysiciandata");
         Route::post('/changeProviderstatus/{id}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@changeProviderstatus');
         Route::get('/ajax/provider_populate/{id}/providerpopulate','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerpopulate')->name('ajax.provider.populate');
         Route::post('/ajax/update-provider-password','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updatePassword')->name('ajax.provider.password.update');
