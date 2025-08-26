@@ -24,6 +24,11 @@ class SurgeryVendorDevices extends Model
     {
          return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
     }
+
+    public function DeviceName()
+    {
+         return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\Services','device_id');
+    }
     // Optional: Define relationships
     // public function surgery()
     // {

@@ -151,9 +151,11 @@ class VendorPatientRefferalController extends Controller {
     public function getPopulatevendorpatient(Request $request)
     {
         $patientId = sanitizeVariable($request->route('id'));
+        $vendorType = 
+        $surgery_id = 
         $patientData = (patients::getpatient($patientId) ? patients::getpatient($patientId)->population() : "");
         $surgeryData = (PatientSurgery::latest($patientId) ? PatientSurgery::latest($patientId)->population() : "");
-        $deviceData = SurgeryVendorDevices::all();
+        $deviceData = SurgeryVendorDevices::with('DeviceName')->get();
 
         $response = [];
 
@@ -172,11 +174,13 @@ class VendorPatientRefferalController extends Controller {
         return response()->json($response);
     }
 
-    public function printVendorPatient($id)
-    {
-        $patientId = sanitizeVariable($id);
+    public function printVendorPatient(Request $request)
+    {   $patientId = sanitizeVariable($request->route('id'));
+        $vendor_type = sanitizeVariable($request->route('vendor_type'));
+        $vendor_id = sanitizeVariable($request->route('$vendor_id'));
         $patient = patients::getpatient($patientId)?->population();
         $surgery = PatientSurgery::with('surgeryName')->where('patient_id',$patientId)->orderBy('created_at', 'desc')->first();
+        // $vandor_name = ;
         $devices = SurgeryVendorDevices::all(); // Adjust if needed
         $pdf = Pdf::loadView('Patients::vendor-refferal.vendor-patient-details-print', compact('patient', 'surgery', 'devices'));
         // return $pdf->download('patient_vendor_referral_' . $patientId . '.pdf');

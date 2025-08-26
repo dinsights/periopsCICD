@@ -69,8 +69,7 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/patients-vendor-list/{patient_id}/{surgery_date}/{status}/patientvendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchPatients')->name('patients_vendor_list'); 
         Route::get('/get-vendor-name/{vendor_type}/vendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchVendorName'); 
         Route::get('/patient-populate/{id}/vendorpatientpopulate', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@getPopulatevendorpatient')->name('vendor.patient.populate');
-        Route::get('/patient-populate/{id}/vendorpatientprint', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@printVendorPatient')->name('patient.vendor.print');
-
+        Route::get('/patient-populate/{id}/{vendor_type}/{vendor_id}/vendorpatientprint', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@printVendorPatient')->name('patient.vendor.print');
 
 
 

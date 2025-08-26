@@ -138,15 +138,15 @@
           </div>
       </div>
     </div>
-  </div>
+  </div> 
 </div>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script type="text/javascript">
+<script type="text/javascript"> 
 $("#patient_vendor_print").click(function(){
-  debugger;
   var patientId = $("#edit_hidden_patient_id").val(); // get dynamically
-  var printUrl = '/patients/patient-populate/' + patientId + '/vendorpatientprint';
+  var vendor_type = $("#type").val();
+  var vendor_id = $("#vendor_id").val();
+  var printUrl = '/patients/patient-populate/' + patientId + '/' + vendor_type + '/' + vendor_id + '/vendorpatientprint';
   window.open(printUrl, '_blank');
-
 });
 </script>
