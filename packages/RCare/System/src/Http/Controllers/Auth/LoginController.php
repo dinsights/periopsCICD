@@ -1733,7 +1733,7 @@ public function resendOtp(Request $request)
         RenUserLoginHistory::create(
         [
         // 'userid' => '',
-        'user_email' =>$email, 
+        'user_email' =>$email,
         'login_time'=>Carbon::now(),
         'ip_address'=>request()->getClientIp(),
         // 'mac_address'=>'',
