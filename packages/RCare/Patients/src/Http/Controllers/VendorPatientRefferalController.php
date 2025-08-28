@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation;
 use RCare\Org\OrgPackages\Vendors\src\Models\VendorServices;
 use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes;
 use RCare\Org\OrgPackages\Vendors\src\Models\Services;
 use RCare\Patients\Models\Patients; 
 use RCare\Patients\Models\PatientSurgery;
@@ -53,6 +54,7 @@ class VendorPatientRefferalController extends Controller {
             u.f_name,
             u.l_name,
             s.name AS surgery_name,
+            ps1.surgery_id,
             ps1.surgery_date,
             p.enrollment_consent,
             p.text_consent
@@ -110,7 +112,7 @@ class VendorPatientRefferalController extends Controller {
 
             })
             ->addColumn('vendor', function ($row) {
-                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->surgery_id.'"
                 data-original-title="Select Vendor" class="selectVendor" id = "selectVendor" title="Vendor"><i class="btn btn-success btn-sm">Refferal</i></a>';  
                 return $btn;
             })
@@ -128,9 +130,12 @@ class VendorPatientRefferalController extends Controller {
         
         $vendorNames = DB::table('ren_core.vendors as v')
             ->join('ren_core.physician_vendor as pv', 'v.id', '=', 'pv.vendor_id')
-            ->where('v.type', $vendor_type)
-            ->where('v.status', 1)
-            ->where('pv.status', 1)
+            ->where(function ($query) use ($vendor_type) {
+            $query->where('v.type', $vendor_type)
+                    ->where('v.status', 1)
+                    ->where('pv.status', 1);
+            })
+            ->orWhere('v.approved_vendor', 1)
             ->select('v.id', 'v.vendor_name')
             ->distinct()
             ->get();
@@ -151,11 +156,12 @@ class VendorPatientRefferalController extends Controller {
     public function getPopulatevendorpatient(Request $request)
     {
         $patientId = sanitizeVariable($request->route('id'));
-        $vendorType = 
-        $surgery_id = 
+        $vendor_type = sanitizeVariable($request->route('vendor_type'));
+        $vendor_id = sanitizeVariable($request->route('vendor_id'));
+        $surgery_id = sanitizeVariable($request->route('surgery_id'));
         $patientData = (patients::getpatient($patientId) ? patients::getpatient($patientId)->population() : "");
         $surgeryData = (PatientSurgery::latest($patientId) ? PatientSurgery::latest($patientId)->population() : "");
-        $deviceData = SurgeryVendorDevices::with('DeviceName')->get();
+        $deviceData = SurgeryVendorDevices::with('DeviceName')->where('suregry_id',$surgery_id)->where('vendor_type_id',$vendor_type)->get();
 
         $response = [];
 
@@ -173,18 +179,58 @@ class VendorPatientRefferalController extends Controller {
 
         return response()->json($response);
     }
-
     public function printVendorPatient(Request $request)
     {   $patientId = sanitizeVariable($request->route('id'));
         $vendor_type = sanitizeVariable($request->route('vendor_type'));
-        $vendor_id = sanitizeVariable($request->route('$vendor_id'));
+        $vendor_id = sanitizeVariable($request->route('vendor_id'));
+        $surgery_id = sanitizeVariable($request->route('surgery_id'));
         $patient = patients::getpatient($patientId)?->population();
         $surgery = PatientSurgery::with('surgeryName')->where('patient_id',$patientId)->orderBy('created_at', 'desc')->first();
-        // $vandor_name = ;
-        $devices = SurgeryVendorDevices::all(); // Adjust if needed
-        $pdf = Pdf::loadView('Patients::vendor-refferal.vendor-patient-details-print', compact('patient', 'surgery', 'devices'));
-        // return $pdf->download('patient_vendor_referral_' . $patientId . '.pdf');
-        return $pdf->stream('patient_vendor_referral_' . $patientId . '.pdf');
+        $devices = SurgeryVendorDevices::with('DeviceName')->where('suregry_id',$surgery_id)->where('vendor_type_id',$vendor_type)->get();
+        $vendorType = VendorTypes::where('id',$vendor_type)->get();
+        $vendorName = Vendors::where('id',$vendor_id)->get();
+        $patientVendorRefferalData = PatientVendorRefferal::where('patient_id',$patientId)->orderby('id','desc')->first();
+        return view('Patients::vendor-refferal.vendor-patient-details-print',compact('patient', 'surgery', 'devices','vendorType','vendorName','patientVendorRefferalData')); 
+
+        // $pdf = Pdf::loadView('Patients::vendor-refferal.vendor-patient-details-print', compact('patient', 'surgery', 'devices'));
+        // // return $pdf->download('patient_vendor_referral_' . $patientId . '.pdf');
+        // return $pdf->stream('patient_vendor_referral_' . $patientId . '.pdf');
+        
+    }
+
+    public function savePatientVendorRefferal(Request $request)
+    {
+        $patient_id          = sanitizeVariable($request->patient_id);
+        $vendor_type_id      = sanitizeVariable($request->vendor_type_id);
+        $vendor_id           = sanitizeVariable($request->vendor_id);
+        $comment             = sanitizeVariable($request->comment);
+        $schedule_start_date   = sanitizeVariable($request->schedule_start_date);
+        $schedule_time            = sanitizeVariable($request->schedule_time);
+        $refferal_status = sanitizeVariable($request->refferal_status);
+        $notes               = sanitizeVariable($request->notes);
+
+         DB::beginTransaction();
+        try{
+            $patient_vendor_reffer_data = array(
+                'patient_id'           => $patient_id, 
+                'vendor_type_id'       => $vendor_type_id,
+                'vendor_id'            => $vendor_id,
+                'comment'              => $comment,
+                'schedule_start_date'  => $schedule_start_date,
+                'schedule_time'        => $schedule_time,
+                'refferal_status'      => $refferal_status,
+                'notes'                => $notes,
+            ); 
+            // dd($patient_vendor_reffer_data);
+            $patient_vendor_reffer_data['created_by'] = session()->get('userid');
+            $patient_vendor_reffer_data['updated_by'] = session()->get('userid');
+            $patient    = PatientVendorRefferal::createFromRequest($patient_data);
+        DB::commit();
+            // return response(['patient_id' =>$patient_id]);
+        } catch (\Exception $ex) {
+            DB::rollBack(); 
+            return response(['message' => 'Something went wrong, please try again or contact administrator.!!'], 406);
+        }
         
     }
 

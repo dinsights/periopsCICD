@@ -112,6 +112,7 @@
             </div>
             <div class="modal-body">
                 <input type="hidden" name="selectVendorPatient_id" id="selectVendorPatient_id">
+                <input type="hidden" name="surgery_id" id="surgery_id">
                 <div class="row">
                     <div class="form-group">
                         <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="select_vendor_patient_name"></span></div>
@@ -176,10 +177,13 @@
         $("#patient_edit_form")[0].reset();
         // var id = $(this).data('id');
         var id = $('#selectVendorPatient_id').val(); 
+        var vendor_type = $("#type").val();
+        var vendor_id = $("#vendor_id").val();
+        var surgery_id = $("#surgery_id").val();
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html(''); 
-        $.get("/patients/patient-populate/"+ id +'/vendorpatientpopulate', function (data) {
+        $.get("/patients/patient-populate/"+ id + '/' + vendor_type + '/' + vendor_id +'/' + surgery_id +'/vendorpatientpopulate', function (data) {
             // alert(data.static.pid);
             $("#edit-surgery-name").val(data.surgery.static.surgery_id).trigger('change');
             if (data.surgery.static.surgery_date && data.surgery.static.surgery_date !== 'null') {
@@ -250,7 +254,6 @@
                         deviceArray.forEach(function (deviceName, j) {
                             var checkboxId = `device_${baseId}_${j}`;
                             var isChecked = preselectedDeviceIds.includes(deviceName) ? 'checked' : '';
-
                             var colDiv = $(`
                                 <div class="col-md-4 mb-2">
                                     <div class="form-check">
@@ -280,7 +283,8 @@
         // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
         var pid = change_date_format[0];
         $("#selectVendorPatient_id").val(pid);
-        $("#select_vendor_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
+        $("#select_vendor_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]);
+        $("#surgery_id").val(change_date_format[3]);
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html('');

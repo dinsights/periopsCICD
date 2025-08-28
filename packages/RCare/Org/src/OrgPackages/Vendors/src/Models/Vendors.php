@@ -43,6 +43,7 @@ class Vendors extends Model
     'city',
     'state',
     'zipcode',
+    'approved_vendor',
     'fax_number',
     'status',
     'created_by',

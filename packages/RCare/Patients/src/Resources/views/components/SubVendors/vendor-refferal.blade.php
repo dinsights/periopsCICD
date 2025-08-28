@@ -102,9 +102,9 @@
                 </div>
             </div>
             <div class="form-group">
-                <form action="{{ route('ajax.patient.update') }}" method="POST" name="patient_edit_form" id="patient_edit_form">
+                <form action="{{ route('patient.vendorpatient.save') }}" method="POST" name="patient_edit_form" id="patient_edit_form">
                     {{ csrf_field() }}
-                    <input type="text" id="edit_hidden_patient_id" name="hidden_patient_id">
+                    <input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
                     <div class="row">
                       <div class="col-md-12 form-group mb-3">
                           <label for="comments">Comments</label><br>
@@ -146,7 +146,8 @@ $("#patient_vendor_print").click(function(){
   var patientId = $("#edit_hidden_patient_id").val(); // get dynamically
   var vendor_type = $("#type").val();
   var vendor_id = $("#vendor_id").val();
-  var printUrl = '/patients/patient-populate/' + patientId + '/' + vendor_type + '/' + vendor_id + '/vendorpatientprint';
+  var surgery_id = $("#edit-surgery-name").val();
+  var printUrl = '/patients/patient-populate/' + patientId + '/' + vendor_type + '/' + vendor_id + '/' + surgery_id +'/vendorpatientprint';
   window.open(printUrl, '_blank');
 });
 </script>
