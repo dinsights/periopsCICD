@@ -70,9 +70,10 @@ class VendorPatientRefferalController extends Controller {
         LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
         LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
         LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
-        WHERE p.status = 1 
+        WHERE p.status = 1  
         AND p.enrollment_consent = 1 AND p.text_consent = 1 AND p.provider_id = '" . $logged_in_id . "' 
         ";
+        //enrollment consent date take as enroll date and add his search input
         // Add search filters conditionally
         if ($patient != 'null') {
             $qry .= " AND p.pid = $patient";
@@ -113,7 +114,7 @@ class VendorPatientRefferalController extends Controller {
             })
             ->addColumn('vendor', function ($row) {
                 $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->surgery_id.'"
-                data-original-title="Select Vendor" class="selectVendor" id = "selectVendor" title="Vendor"><i class="btn btn-success btn-sm">Refferal</i></a>';  
+                data-original-title="Select Vendor" class="selectVendor" id = "selectVendor" title="Vendor"><i class="btn btn-success btn-sm">Referral</i></a>';  
                 return $btn;
             })
             ->rawColumns(['action', 'vendor']) 
@@ -161,7 +162,9 @@ class VendorPatientRefferalController extends Controller {
         $surgery_id = sanitizeVariable($request->route('surgery_id'));
         $patientData = (patients::getpatient($patientId) ? patients::getpatient($patientId)->population() : "");
         $surgeryData = (PatientSurgery::latest($patientId) ? PatientSurgery::latest($patientId)->population() : "");
-        $deviceData = SurgeryVendorDevices::with('DeviceName')->where('suregry_id',$surgery_id)->where('vendor_type_id',$vendor_type)->get();
+        $deviceData = SurgeryVendorDevices::with('DeviceName')->where('suregry_id',$surgery_id)->get();
+        // dd($deviceData);
+        // SurgeryVendorDevices::with('DeviceName')->where('suregry_id',$surgery_id)->where('vendor_type_id',$vendor_type)->get();
 
         $response = [];
 
@@ -190,47 +193,58 @@ class VendorPatientRefferalController extends Controller {
         $vendorType = VendorTypes::where('id',$vendor_type)->get();
         $vendorName = Vendors::where('id',$vendor_id)->get();
         $patientVendorRefferalData = PatientVendorRefferal::where('patient_id',$patientId)->orderby('id','desc')->first();
-        return view('Patients::vendor-refferal.vendor-patient-details-print',compact('patient', 'surgery', 'devices','vendorType','vendorName','patientVendorRefferalData')); 
-
-        // $pdf = Pdf::loadView('Patients::vendor-refferal.vendor-patient-details-print', compact('patient', 'surgery', 'devices'));
-        // // return $pdf->download('patient_vendor_referral_' . $patientId . '.pdf');
-        // return $pdf->stream('patient_vendor_referral_' . $patientId . '.pdf');
+        
+        $pdf = Pdf::loadView('Patients::vendor-refferal.vendor-patient-details-print', compact('patient', 'surgery', 'devices'));
+        // return $pdf->download('patient_vendor_referral_' . $patientId . '.pdf');
+        return $pdf->stream('patient_vendor_referral_' . $patientId . '.pdf');
         
     }
 
     public function savePatientVendorRefferal(Request $request)
     {
-        $patient_id          = sanitizeVariable($request->patient_id);
-        $vendor_type_id      = sanitizeVariable($request->vendor_type_id);
-        $vendor_id           = sanitizeVariable($request->vendor_id);
+        // dd($request);
+        $patient_id          = sanitizeVariable($request->hidden_patient_id);
+        $vendor_type_id      = sanitizeVariable($request->vendor_id);
+        $vendor_id           = sanitizeVariable($request->vendor_type);
         $comment             = sanitizeVariable($request->comment);
         $schedule_start_date   = sanitizeVariable($request->schedule_start_date);
         $schedule_time            = sanitizeVariable($request->schedule_time);
-        $refferal_status = sanitizeVariable($request->refferal_status);
+        // $refferal_status = sanitizeVariable($request->refferal_status);
         $notes               = sanitizeVariable($request->notes);
-
-         DB::beginTransaction();
-        try{
-            $patient_vendor_reffer_data = array(
-                'patient_id'           => $patient_id, 
-                'vendor_type_id'       => $vendor_type_id,
-                'vendor_id'            => $vendor_id,
-                'comment'              => $comment,
-                'schedule_start_date'  => $schedule_start_date,
-                'schedule_time'        => $schedule_time,
-                'refferal_status'      => $refferal_status,
-                'notes'                => $notes,
-            ); 
-            // dd($patient_vendor_reffer_data);
-            $patient_vendor_reffer_data['created_by'] = session()->get('userid');
-            $patient_vendor_reffer_data['updated_by'] = session()->get('userid');
-            $patient    = PatientVendorRefferal::createFromRequest($patient_data);
-        DB::commit();
-            // return response(['patient_id' =>$patient_id]);
-        } catch (\Exception $ex) {
-            DB::rollBack(); 
-            return response(['message' => 'Something went wrong, please try again or contact administrator.!!'], 406);
+        $devices = $request->input('devices', []);  // Assuming this array is in the request, e.g., [false, true]
+        $device_ids_to_insert = [];
+        //  DB::beginTransaction();
+        // try{
+         // Handle devices
+        foreach ($devices as $index => $isSelected) {
+            if ($isSelected) {
+                // If the value is true, push the corresponding device ID
+                $device_ids_to_insert[] = $isSelected;
+            }
         }
+        // dd($device_ids_to_insert);
+        $patient_vendor_reffer_data = [
+            'patient_id'          => $patient_id,
+            'vendor_type_id'      => $vendor_type_id,
+            'vendor_id'           => $vendor_id,
+            'comment'             => $comment,
+            'schedule_start_date' => $schedule_start_date,
+            'schedule_time'       => $schedule_time,
+            'devices'             => json_encode($device_ids_to_insert),
+            'created_by'          => session()->get('userid'),
+            'updated_by'          => session()->get('userid'),
+        ];
+        dd($patient_vendor_reffer_data);
+
+        // Create the patient referral entry
+        $patient = PatientVendorRefferal::create($patient_vendor_reffer_data);
+
+        // DB::commit();
+        //     // return response(['patient_id' =>$patient_id]);
+        // } catch (\Exception $ex) {
+        //     DB::rollBack(); 
+        //     return response(['message' => 'Something went wrong, please try again or contact administrator.!!'], 406);
+        // }
         
     }
 

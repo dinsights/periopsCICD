@@ -1,5 +1,7 @@
 <div class="card-body">
-  <div class="row">
+<form action="{{ route('patient.vendorpatient.save') }}" method="POST" name="patient_vendor_reffer_form" id="patient_vendor_reffer_form">  
+@csrf     
+  <div class="row">   
     <div class="col-md-12  form-group mb-3">
       <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
         @selectvendortype("vendor_type",["id" => "type"])
@@ -68,7 +70,6 @@
                         @email("email", ["id" => "edit-email", "class" => "email", "disabled" => true])
                     </div>
                 </div>
-
                 <div class="row">
                     <div class="col-md-6 form-group mb-3">
                         <label for="surgeryname">Surgery <span class="error">*</span></label>
@@ -80,56 +81,44 @@
                         @date("surgery_date", ["placeholder" => "Enter Surgery Date","id"=>"edit-surgery-date", "disabled" => true])
                     </div>
                 </div>
-
-                {{-- Address Fields (Hidden) --}}
-                <div class="row" style="display:none">
-                    <div class="col-6 form-group mb-3">
-                        <label for="address">Address</label>
-                        @text("address", ["id" => "edit-address", "disabled" => true])
+            </div>
+              <div class="form-group">
+                <input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
+                <div class="row">
+                  <div class="col-md-12 form-group mb-3">
+                      <label for="comments">Comments</label><br>
+                      <textarea name="comment" class="form-control" id="comment"></textarea>  
+                        <div class="invalid-feedback comments_error"></div>  
+                  </div>   
+                   <div class="row">
+                      <div class="col-md-6 form-group mb-3">
+                        <label for="relevant_clinical_notes">relevant clinical notes</label><br>
+                        <textarea name="relevant_clinical_notes" class="form-control" id="relevant_clinical_notes"></textarea>  
+                          <div class="invalid-feedback relevant_clinical_notes_error"></div>  
+                      </div>
+                      <div class="col-md-6 form-group mb-3">
+                          <label for="site_specific_instructions">site specific instructions</label><br>
+                          <textarea name="site_specific_instructions" class="form-control" id="site_specific_instructionsment"></textarea>  
+                            <div class="invalid-feedback site_specific_instructions_error"></div>  
+                      </div> 
+                </div>
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label>Scheduled start date <span style="color:red">*</span> </label>
+                            @date("schedule_start_date", ["placeholder" => "Enter Scheduled Date","id"=>"schedule_start_date"])       
                     </div>
-                    <div class="col-6 form-group mb-3">
-                        <label for="city">City</label>
-                        @text("city", ["id" => "edit-city", "class" => "capitalize", "disabled" => true])
+                    <div class="col-md-6 form-group mb-3"> 
+                        <label for="time">Execution Time (CST) <span style="color:red">*</span></label>     
+                            @timetext("schedule_time",["id" => "schedule_time"]) 
                     </div>
-                    <div class="col-6 form-group mb-3">
-                        <label for="state">State</label>
-                        @selectstate("state", request()->input("state"))
-                    </div>
-                    <div class="col-6 form-group mb-3">
-                        <label for="zipcode">Zipcode</label>
-                        @text("Zipcode", ["id" => "edit-zipcode", "class" => "capitalize", "disabled" => true])
+                    <div class="col-md-5 form-group mb-3">
+                        <div id="device-container" class="mt-3">
+                            <label>Select Devices</label>
+                            <div id="device_list"></div> {{-- This will be populated dynamically --}}
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="form-group">
-                <form action="{{ route('patient.vendorpatient.save') }}" method="POST" name="patient_edit_form" id="patient_edit_form">
-                    {{ csrf_field() }}
-                    <input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
-                    <div class="row">
-                      <div class="col-md-12 form-group mb-3">
-                          <label for="comments">Comments</label><br>
-                          <textarea name="comments" class="form-control" id="comments"></textarea>  
-                          <div class="invalid-feedback comments_error"></div>  
-                      </div>   
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 form-group mb-3">
-                            <label>Scheduled start date <span style="color:red">*</span> </label>
-                                @date("scheduled_date", ["placeholder" => "Enter Scheduled Date","id"=>"schduled_date"])       
-                        </div>
-                        <div class="col-md-6 form-group mb-3"> 
-                            <label for="time">Execution Time (CST) <span style="color:red">*</span></label>     
-                                @timetext("time_of_execution",["id" => "time_of_execution"]) 
-                        </div>
-                        <div class="col-md-5 form-group mb-3">
-                            <div id="device-container" class="mt-3">
-                                <label>Select Devices</label>
-                                <div id="device_list"></div> {{-- This will be populated dynamically --}}
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div> 
+              </div> 
           </div>
           <div class="card-footer text-right">
               <button type="submit" class="btn btn-primary m-1">Save</button>
@@ -139,6 +128,7 @@
       </div>
     </div>
   </div> 
+</form>
 </div>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script type="text/javascript"> 
@@ -150,4 +140,7 @@ $("#patient_vendor_print").click(function(){
   var printUrl = '/patients/patient-populate/' + patientId + '/' + vendor_type + '/' + vendor_id + '/' + surgery_id +'/vendorpatientprint';
   window.open(printUrl, '_blank');
 });
+
+
+  
 </script>

@@ -16,7 +16,7 @@ class PatientVendorRefferal extends Model
   
     protected $dates = [ 
         'created_at',
-        'updated_at',
+        'updated_at', 
         'schedule_start_date',
     ];
 	protected $primaryKey = 'id';
@@ -30,10 +30,13 @@ class PatientVendorRefferal extends Model
         'vendor_id',
         'patient_id',
         'comment',
+        'relevant_clinical_notes',
+        'site_specific_instructions',
         'schedule_start_date',
         'schedule_time',
         'refferal_status',
         'status',
+        'devices',
         'created_by',
         'updated_by',
     ];

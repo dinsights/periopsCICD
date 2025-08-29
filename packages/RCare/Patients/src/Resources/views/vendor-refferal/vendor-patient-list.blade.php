@@ -153,7 +153,7 @@
         var vendorType = $("#type").val() || null;
         $('#vendor_id').html('<option value="">Loading...</option>');
         $('#edit_patient_modal').hide();
-        $("#patient_edit_form")[0].reset();
+        // $("#patient_edit_form")[0].reset();
         $.ajax({
             url: '/patients/get-vendor-name/' + vendorType + '/vendorsearch',
             type: 'GET',
@@ -174,7 +174,7 @@
 
     $("#vendor_id").change(function(){
         $("#edit_patient_modal").show();
-        $("#patient_edit_form")[0].reset();
+        // $("#patient_edit_form")[0].reset();
         // var id = $(this).data('id');
         var id = $('#selectVendorPatient_id').val(); 
         var vendor_type = $("#type").val();
@@ -226,52 +226,57 @@
             }
             var devices = data.devices || [];
             console.log(devices, 'Parsed Devices');
-
             var deviceList = $('#device_list');
             deviceList.empty();
             if (devices.length > 0) {
-                let rowDiv = $('<div class="row md-3"></div>');
-                var preselectedDeviceIds = []; // empty or fill with device strings like ['hospital bed']
+            let rowDiv = $('<div class="row md-3"></div>');
+            var preselectedDeviceIds = [];  // You can fill this array with preselected device IDs (if any)
 
-                devices.forEach(function (deviceWrapper, i) {
-                    if (
-                        deviceWrapper.hasOwnProperty('device_name') &&
-                        deviceWrapper.device_name &&
-                        deviceWrapper.device_name.device
-                    ) {
-                        let deviceArray;
+    // Loop through each device in the 'devices' array
+            $.each(devices, function (i, device) {
+                 console.log(device.device_name.device, 'foreach Devices');
+           
+                // Parse the 'device' field (which is a stringified JSON array) into a real array
+                var deviceArray = [];
+                try {
+                    deviceArray = JSON.parse(device.device_name.device);  // Parse JSON string to array
+                } catch (e) {
+                    console.error('Invalid JSON in device_name.device:', device.device_name.device);
+                }
 
-                        try {
-                            deviceArray = JSON.parse(deviceWrapper.device_name.device); // parse string like '["hospital bed", "pulse oximeter"]'
-                        } catch (e) {
-                            console.error('Invalid JSON in device_name.device:', deviceWrapper.device_name.device);
-                            return;
-                        }
+                // Loop through each device name in the parsed device array
+                $.each(deviceArray, function (j, deviceName) {
+                    var device_id = device.device_id;  // Get the device ID
 
-                        // deviceWrapper.device_name.id is the base ID (shared for all device names under it)
-                        let baseId = deviceWrapper.device_name.id;
-                        console.log(baseId +"baseId");
-                        deviceArray.forEach(function (deviceName, j) {
-                            var checkboxId = `device_${baseId}_${j}`;
-                            var isChecked = preselectedDeviceIds.includes(deviceName) ? 'checked' : '';
-                            var colDiv = $(`
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="device_id[]" value="${baseId}" id="${checkboxId}" ${isChecked}>
-                                        <label class="form-check-label" for="${checkboxId}">${deviceName}</label>
-                                    </div>
-                                </div>
-                            `);
-                            rowDiv.append(colDiv);
-                        });
-                    }
+                    // Check if the current device_id is in the preselectedDeviceIds array (for preselecting)
+                    var isChecked = preselectedDeviceIds.includes(device_id.toString()) ? 'checked' : '';
+
+                    // Create a checkbox for each device name
+                    var colDiv = $(`
+                        <div class="col-md-4 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="devices[]" value="${device_id}" id="device_${i}_${j}" ${isChecked}>
+                                <label class="form-check-label" for="device_${i}_${j}">
+                                    ${deviceName}
+                                </label>
+                            </div>
+                        </div>
+                    `);
+
+                    // Append the created checkbox to the row
+                    rowDiv.append(colDiv);
                 });
+            });
 
-                $('#device_list').append(rowDiv);
-                $("#device-container").show();
-            } else {
-                $("#device-container").hide();
-            }
+            // Append the entire row of checkboxes to the parent container (assuming it's #device_list)
+            $('#device_list').empty().append(rowDiv);
+
+            // Optionally, show the container if devices exist
+            $("#device-container").show();
+        } else {
+            // If no devices are found, hide the container
+            $("#device-container").hide();
+        }
 
         });
     });
@@ -349,5 +354,24 @@
     
         util.renderDataTable('patient-vendor-list',"/patients/patients-vendor-list/" + patient_id + "/" + surgery_date + "/" + status + "/patientvendorsearch", columns, "{{ asset('') }}");  
     };
+
+    var onPatientVendorRefferSaveData = function(formObj, fields, response) {
+    console.log(response); // Check the response data
+    if (response.status == 200) {
+        var id = $('#edit_hidden_patient_id').val();
+        $("#error-msg").html(response.data.html);
+        $("#error-msg").show();
+        setTimeout(function () {
+            $("#error-msg").fadeOut('slow', function () { $(this).html(''); });
+        }, 5000);
+    } else {
+        alert('Error: ' + response.message); // Check for server-side errors
+    }
+    };
+
+    form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, function () {
+        return true;
+    });
+
     </script>
     @endsection     
