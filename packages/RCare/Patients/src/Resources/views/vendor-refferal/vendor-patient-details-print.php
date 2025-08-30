@@ -52,15 +52,15 @@
         <span><?php echo $vendorName[0]->vendor_name ?? '-' ?></span>
     </div>
 
-    <div class="section">
+    <!-- <div class="section">
         <label>Scheduled Date:</label>
-        <span>{{  \Carbon\Carbon::parse($patient->vendorReferral->schedule_start_date)->format('m/d/Y') }}</span>
-    </div>
+        <span> \Carbon\Carbon::parse($patient->vendorReferral->schedule_start_date)->format('m/d/Y') </span>
+    </div> -->
 
-    <div class="section"> 
+    <!-- <div class="section"> 
         <label>Scheduled Time:</label>
-        <span>{{  \Carbon\Carbon::parse($patient->vendorReferral->schedule_time)->format('h:i A') }}</span>
-    </div>
+        <span> \Carbon\Carbon::parse($patient->vendorReferral->schedule_time)->format('h:i A') /span>
+    </div> -->
 
     <div class="section">
         <label>Surgery Name:</label>

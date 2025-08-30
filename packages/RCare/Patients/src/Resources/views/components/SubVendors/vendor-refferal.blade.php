@@ -101,6 +101,7 @@
                           <textarea name="site_specific_instructions" class="form-control" id="site_specific_instructionsment"></textarea>  
                             <div class="invalid-feedback site_specific_instructions_error"></div>  
                       </div> 
+                    </div>
                 </div>
                 <div class="row">
                     <div class="col-md-6 form-group mb-3">
@@ -121,8 +122,9 @@
               </div> 
           </div>
           <div class="card-footer text-right">
-              <button type="submit" class="btn btn-primary m-1">Save</button>
-              <button type="button" class="btn btn-info m-1" id="patient_vendor_print">Print</button>
+              <button type="" class="btn btn-primary m-1" id="preview">Preview</button>
+              <button type="submit" class="btn btn-primary m-1" style="display:none">Save</button>
+              <button type="button" class="btn btn-info m-1" id="patient_vendor_print" style="display:none">Print</button>
               <button type="button" class="btn btn-outline-secondary m-1" onclick="window.history.back()">Cancel</button>
           </div>
       </div>

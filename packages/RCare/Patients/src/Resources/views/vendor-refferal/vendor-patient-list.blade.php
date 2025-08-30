@@ -24,6 +24,7 @@
 <div class="row">
 <div class="col-md-10">
 <h4 class="card-title mb-2">Vendor Patients</h4>
+
 </div>
 <div class="col-md-2">
 <!-- <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addPatient">Add New Patient</a>   -->
@@ -161,6 +162,7 @@
                 // $('#vendor_id').html(response); // response is HTML
                 if ($.trim(response) == '') {
                     $('#vendor_id').html('<option value="">No vendor found</option>');
+                    $('#vendor_id').html('<option value="0">Other Vendor</option>');
                 } else {
                     $('#vendor_id').html(response); // response is HTML options
                 }
@@ -173,6 +175,10 @@
     });
 
     $("#vendor_id").change(function(){
+        // var vendor_id = $("#vendor_id").val();
+        // if(vendor_id == 0){
+        //     $("#show_all_vendor").show();
+        // }else{
         $("#edit_patient_modal").show();
         // $("#patient_edit_form")[0].reset();
         // var id = $(this).data('id');
@@ -232,7 +238,7 @@
             let rowDiv = $('<div class="row md-3"></div>');
             var preselectedDeviceIds = [];  // You can fill this array with preselected device IDs (if any)
 
-    // Loop through each device in the 'devices' array
+            // Loop through each device in the 'devices' array
             $.each(devices, function (i, device) {
                  console.log(device.device_name.device, 'foreach Devices');
            
@@ -279,6 +285,8 @@
         }
 
         });
+
+        // }
     });
 
     $('body').on('click', '.selectVendor', function () {
@@ -355,23 +363,22 @@
         util.renderDataTable('patient-vendor-list',"/patients/patients-vendor-list/" + patient_id + "/" + surgery_date + "/" + status + "/patientvendorsearch", columns, "{{ asset('') }}");  
     };
 
-    var onPatientVendorRefferSaveData = function(formObj, fields, response) {
-    console.log(response); // Check the response data
-    if (response.status == 200) {
-        var id = $('#edit_hidden_patient_id').val();
-        $("#error-msg").html(response.data.html);
-        $("#error-msg").show();
-        setTimeout(function () {
-            $("#error-msg").fadeOut('slow', function () { $(this).html(''); });
-        }, 5000);
-    } else {
-        alert('Error: ' + response.message); // Check for server-side errors
-    }
-    };
+    // var onPatientVendorRefferSaveData = function(formObj, fields, response) {
+    // console.log(response); // Check the response data
+    // if (response.status == 200) {
+    //     var id = $('#edit_hidden_patient_id').val();
+    //     $("#error-msg").html(response.data.html);
+    //     $("#error-msg").show();
+    //     setTimeout(function () {
+    //         $("#error-msg").fadeOut('slow', function () { $(this).html(''); });
+    //     }, 5000);
+    // } else {
+    //     alert('Error: ' + response.message); // Check for server-side errors
+    // }
+    // };
 
-    form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, function () {
-        return true;
-    });
-
+    // form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, function () {
+    //     return true;
+    // });
     </script>
     @endsection     
