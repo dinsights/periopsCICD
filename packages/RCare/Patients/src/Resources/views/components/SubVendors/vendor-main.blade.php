@@ -303,9 +303,9 @@
         }
     };
 
-    form.ajaxForm("AddpatientVendorLocationForm", onPatientVendorLocationSaveData, function() {
-        return true;
-    });
+    // form.ajaxForm("AddpatientVendorLocationForm", onPatientVendorLocationSaveData, function() {
+    //     return true;
+    // });
 
     //End Vendor JS
 </script>
