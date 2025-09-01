@@ -832,25 +832,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     
 
-<<<<<<< HEAD
-=======
-    // function sentQuestions($id){
-    //     // e.preventDefault(); // Prevent the form from submitting via the browser
-    //     $.ajax({
-    //         type: 'POST',
-    //         url: "/patients/send-questions-render/"+$id,
-    //         headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-    //         success:function(data) {
-    //             var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">� </button><strong>'+data.Message+'</strong></div>';
-    //                 $("#response-msg").html(txt);
-    //                 $("#response-msg").show();
-    //                 setTimeout(function () {
-    //                     $("#response-msg").hide();
-    //                 }, 5000);
-                
-    //         }
-    //     });
-    // }
 
     var getUploadedFileList = function(patient_id = null) {
 
@@ -875,7 +856,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
->>>>>>> a136a5b200ef1f589e691766e71e53ce9f8ee8bf
     
     function sentQuestions(){ 
         $id =  $("#send_Questionpatient_id").val();
@@ -901,8 +881,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-<<<<<<< HEAD
-=======
     function sentFile() {
         var form = $('#uploadfilePatientForm')[0];  // Get raw form element
         var formData = new FormData(form);          // Use FormData for file uploads
@@ -988,7 +966,6 @@ document.addEventListener('DOMContentLoaded', function() {
     //     return true;
     // });
 
->>>>>>> a136a5b200ef1f589e691766e71e53ce9f8ee8bf
     var surgerycount = 0;
    
     function additionalSurgery(formsObj) {
@@ -1150,12 +1127,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     return ''; 
                 } 
             }, 
-<<<<<<< HEAD
-            {data: 'vendor', name: 'vendor', orderable: false, searchable: false},
-=======
             
             {data: 'addfile', name: 'addfile', orderable: false, searchable: false},
->>>>>>> a136a5b200ef1f589e691766e71e53ce9f8ee8bf
             // {data: 'questions', name: 'questions', orderable: false, searchable: false},
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ]
@@ -1441,67 +1414,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         }
-<<<<<<< HEAD
-        function practiceChange(practiceVal,filter){
-                if(practiceVal ==''){
-                    practiceVal = null;
-                }
-                // $('#provider').html(''); 
-=======
 
-        
-        $(document).ready(function() { 
-                var patient_id = $('#patient').val();
-                var practice_id = $('#practices').val();
-                var provider_id = $('#provider').val();
-                var surgery_date = $('#surgery_date').val();
-                // var que_status =  $('#questionstatus').val(); 
-            // alert(surgery_date);
-            getPatientList(patient_id,practice_id,provider_id,surgery_date,null);
-            
-            $("#addPatient").click(function() {
-                $("#patient_registration_form")[0].reset(),
-                $(".invalid-feedback").text(""),
-                $(".form-control").removeClass("is-invalid"),
-                $("#add_patient_modal").modal("show")
-            });
-            
-            $("#filters").click(function(){
-                var patient_id = $('#patient').val();
-                var practice_id = $('#practices').val();
-                var provider_id = $('#provider').val();
-                var surgery_date = $('#filtersurgery_date').val();
-                // var que_status = $('#questionstatus').val(); 
-                getPatientList(patient_id,practice_id,provider_id,surgery_date,null);
-            });
-
-            $("#reset").click(function(){
-                $('#provider').val('').trigger('change');
-                $('#patient').val('').trigger('change');
-                $('#practices').val('').trigger('change');
-                $('#filtersurgery_date').val('');
-                // $('#questionstatus').val('').trigger('change'); 
-                getPatientList(null,null,null,null,null);
-            }); 
-
-            $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
-
-            $('body').on('click', '.surgeryPatient', function () {
-                var id = $(this).data('id');
-                $("#surgeriesPatientForm")[0].reset(),
-                $('#append_surgeries').html('');
-                $('#surgery_patient_modal').modal('show');
-                var change_date_format = id.split('/');
-                // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
-                var pid = change_date_format[0];
-                $("#patient_id").val(change_date_format[0]);
-                $("#surgery_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
-                getSurgeryPatientList(pid);
-                $("input").removeClass("is-invalid");
-                $("select").removeClass("is-invalid");
-                $('.invalid-feedback').html(''); 
-              
-            });
 
            $(document).ready(function() {
             $('body').on('click', '.uploadfile', function () { 
@@ -1796,7 +1709,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 // debugger;
                 var practiceVal = $("#practices_inside_drp").val();
                 var filter = 2; 
->>>>>>> a136a5b200ef1f589e691766e71e53ce9f8ee8bf
                 // $('#provider_inside_drp').html('');
                 $.ajax({
                 url: '/org/get-provider/' + practiceVal,  // The backend route to get provider based on provider[this route in physician package]
@@ -1814,7 +1726,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     console.error("An error occurred while fetching practices.");
                 }
             });
-        }
+        });
         function patientChange(providerVal,practiceVal){
             // alert(providerVal +'providerVal'+practiceVal);
                 if(providerVal ==''){
