@@ -3,6 +3,8 @@ namespace RCare\FaxAPI\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use RCare\FaxAPI\Models\FaxVendor;
+use RCare\FaxAPI\Models\FaxLogHistory;
+use RCare\FaxAPI\Models\FaxRetryHistory;
 use Carbon\Carbon;
 use DB;
 use DataTables;
@@ -74,12 +76,14 @@ class FaxController  extends Controller {
 
         $data = json_decode($response->getBody()->getContents(), true);
 
+        return response()->json($data, 200);
+
         // Return the UID from the response
-        return response()->json([
-            'uid' => $data['uid'] ?? null,
-            'account_type' => $data['account_type'] ?? null,
-            'email' => $data['email'] ?? null
-        ], 200);
+        // return response()->json([
+        //     'uid' => $data['uid'] ?? null,
+        //     'account_type' => $data['account_type'] ?? null,
+        //     'email' => $data['email'] ?? null
+        // ], 200);
 
     } catch (\GuzzleHttp\Exception\RequestException $e) {
         Log::error('Failed to get Fax.Plus UID: ' . $e->getMessage());
@@ -161,72 +165,553 @@ public function uploadFaxFile(Request $request)
     }
 }
 
+// public function sendFax(Request $request)
+// {
+//     // Force JSON response
+//     $request->headers->set('Accept', 'application/json');
+
+//     // Validate input
+//     $validated = $request->validate([
+//         'to'           => 'required|string',
+//         'files'        => 'required|string',
+//         'from'         => 'nullable|string',
+//         'cover_page'   => 'required|string',
+//         'options'      => 'nullable|string',
+//         'comment'      => 'nullable|string',
+//         'return_ids'   => 'nullable|boolean',
+//         'vendor_id'    => 'nullable|integer',
+//         'physician_id' => 'nullable|integer',
+//     ]);
+
+//     // Decode JSON fields
+//     $decodedFields = [
+//         'to'         => json_decode($validated['to'], true),
+//         'files'      => json_decode($validated['files'], true),
+//         'cover_page' => json_decode($validated['cover_page'], true),
+//         'options'    => isset($validated['options']) ? json_decode($validated['options'], true) : null,
+//         'comment'    => isset($validated['comment']) ? json_decode($validated['comment'], true) : null,
+//     ];
+
+//     // Validate decoded fields
+//     if (!is_array($decodedFields['to']) || !is_array($decodedFields['files']) || !is_array($decodedFields['cover_page'])) {
+//         return response()->json([
+//             'error' => 'Invalid JSON format for "to", "files", or "cover_page".',
+//         ], 422);
+//     }
+
+//     $accessToken = config('services.fax_plus.token');
+
+//     try {
+//         $client = new \GuzzleHttp\Client([
+//             'base_uri' => 'https://restapi.fax.plus/v3/',
+//             'headers'  => [
+//                 'Authorization' => 'Bearer ' . $accessToken,
+//                 'Accept'        => 'application/json',
+//                 'Content-Type'  => 'application/json',
+//             ],
+//         ]);
+
+//         // Get user ID (uid)
+//         $userRes = $client->get('accounts/self');
+//         $uid = data_get(json_decode($userRes->getBody(), true), 'uid', 'self');
+
+//         // Prepare payload
+//         $payload = [
+//             'from'       => $validated['from'] ?? 'no_number',
+//             'to'         => $decodedFields['to'],
+//             'files'      => $decodedFields['files'],
+//             'cover_page' => $decodedFields['cover_page'],
+//         ];
+
+//         if ($decodedFields['options']) {
+//             $payload['options'] = $decodedFields['options'];
+//         }
+
+//         if ($decodedFields['comment']) {
+//             $payload['comment'] = $decodedFields['comment'];
+//         }
+
+//         if (!empty($validated['return_ids'])) {
+//             $payload['return_ids'] = true;
+//         }
+
+//         // Send fax
+//         $faxRes = $client->post("accounts/{$uid}/outbox", [
+//             'body' => json_encode($payload),
+//         ]);
+
+//         $faxData = json_decode($faxRes->getBody(), true);
+
+//         // ✅ Log success
+//         FaxLogHistory::create([
+//             'vendor_id'    => $validated['vendor_id'] ?? null,
+//             'physician_id' => $validated['physician_id'] ?? null,
+//             'status'       => 'success',
+//             'log'          => json_encode($faxData),
+//         ]);
+
+//         return response()->json([
+//             'message' => 'Fax sent successfully.',
+//             'fax_ids' => $faxData['ids'] ?? [],
+//         ]);
+
+//     } catch (\GuzzleHttp\Exception\RequestException $e) {
+//         $status = $e->getResponse()?->getStatusCode() ?? 500;
+//         $error  = $e->getResponse()?->getBody()->getContents() ?? $e->getMessage();
+
+//         // ❌ Log failure
+//         FaxLogHistory::create([
+//             'vendor_id'    => $validated['vendor_id'] ?? null,
+//             'physician_id' => $validated['physician_id'] ?? null,
+//             'status'       => 'error',
+//             'log'          => $error,
+//         ]);
+
+//         return response()->json([
+//             'error'   => 'Failed to send fax.',
+//             'details' => json_decode($error) ?? $error,
+//         ], $status);
+//     }
+// }
+
 public function sendFax(Request $request)
 {
-    // Step 1: Validate incoming request
-    $request->validate([
-        'to'         => 'required|array',
-        'to.*'       => 'string|starts_with:+', // Ensure valid fax numbers
-        'file_path'  => 'required|string',
-        'from'       => 'nullable|string', // Optional, default to 'no_number' for corp
+    // Force JSON response
+    $request->headers->set('Accept', 'application/json');
+
+    // Validate input
+    $validated = $request->validate([
+        'to'           => 'required|string',
+        'files'        => 'required|string',
+        'from'         => 'nullable|string',
+        'cover_page'   => 'required|string',
+        'options'      => 'nullable|string',
+        'comment'      => 'nullable|string',
+        'return_ids'   => 'nullable|boolean',
+        'vendor_id'    => 'nullable|integer',
+        'physician_id' => 'nullable|integer',
     ]);
+
+    // Decode JSON fields
+    $decodedFields = [
+        'to'         => json_decode($validated['to'], true),
+        'files'      => json_decode($validated['files'], true),
+        'cover_page' => json_decode($validated['cover_page'], true),
+        'options'    => isset($validated['options']) ? json_decode($validated['options'], true) : null,
+        'comment'    => isset($validated['comment']) ? json_decode($validated['comment'], true) : null,
+    ];
+
+    // Validate decoded fields
+    if (!is_array($decodedFields['to']) || !is_array($decodedFields['files']) || !is_array($decodedFields['cover_page'])) {
+        return response()->json([
+            'error' => 'Invalid JSON format for "to", "files", or "cover_page".',
+        ], 422);
+    }
 
     $accessToken = config('services.fax_plus.token');
 
     try {
-        $client = new \GuzzleHttp\Client();
-
-        // Step 2: Get UID from token (same as in upload logic)
-        $userResponse = $client->request('GET', 'https://restapi.fax.plus/v3/accounts/self', [
-            'headers' => [
-                'Authorization' => 'Bearer ' . $accessToken,
-                'Accept'        => 'application/json',
-            ],
-        ]);
-
-        $userData = json_decode($userResponse->getBody()->getContents(), true);
-        $uid = $userData['uid'] ?? 'self';
-
-        // Step 3: Prepare payload for sending fax
-        $payload = [
-            'from'  => $request->input('from', 'no_number'), // 'no_number' if corp account has none
-            'to'    => $request->input('to'),                // Array of destination numbers
-            'files' => [$request->input('file_path')],       // File path from upload
-        ];
-
-        // Step 4: Send POST request to Fax.Plus Outbox
-        $response = $client->request('POST', "https://restapi.fax.plus/v3/accounts/{$uid}/outbox", [
-            'headers' => [
+        $client = new \GuzzleHttp\Client([
+            'base_uri' => 'https://restapi.fax.plus/v3/',
+            'headers'  => [
                 'Authorization' => 'Bearer ' . $accessToken,
                 'Accept'        => 'application/json',
                 'Content-Type'  => 'application/json',
             ],
+        ]);
+
+        // Get user ID (uid)
+        $userRes = $client->get('accounts/self');
+        $uid = data_get(json_decode($userRes->getBody(), true), 'uid', 'self');
+
+        // Prepare payload
+        $payload = [
+            'from'       => $validated['from'] ?? 'no_number',
+            'to'         => $decodedFields['to'],
+            'files'      => $decodedFields['files'],
+            'cover_page' => $decodedFields['cover_page'],
+        ];
+
+        if ($decodedFields['options']) {
+            $payload['options'] = $decodedFields['options'];
+        }
+
+        if ($decodedFields['comment']) {
+            $payload['comment'] = $decodedFields['comment'];
+        }
+
+        if (!empty($validated['return_ids'])) {
+            $payload['return_ids'] = true;
+        }
+
+        // Send fax
+        $faxRes = $client->post("accounts/{$uid}/outbox", [
             'body' => json_encode($payload),
         ]);
 
-        $responseData = json_decode($response->getBody()->getContents(), true);
+        $faxData = json_decode($faxRes->getBody(), true);
+
+        $faxId = reset($faxData['ids']) ?? null;
+
+
+        // ✅ Log success with fax_id
+        FaxLogHistory::create([
+            'vendor_id'    => $validated['vendor_id'] ?? null,
+            'physician_id' => $validated['physician_id'] ?? null,
+            'fax_id'       => $faxId, // ✅ Store this
+            'status'       => 'success',
+            'log'          => json_encode($faxData),
+        ]);
 
         return response()->json([
             'message' => 'Fax sent successfully.',
-            'fax_ids' => $responseData['ids'] ?? [],
-        ], 200);
+            'fax_ids' => $faxData['ids'] ?? [],
+        ]);
 
     } catch (\GuzzleHttp\Exception\RequestException $e) {
-        Log::error('Fax Send Error: ' . $e->getMessage());
+        $status = $e->getResponse()?->getStatusCode() ?? 500;
+        $error  = $e->getResponse()?->getBody()->getContents() ?? $e->getMessage();
 
-        $statusCode = $e->getResponse() ? $e->getResponse()->getStatusCode() : 500;
-        $errorBody = $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage();
+        // ❌ Log failure
+        FaxLogHistory::create([
+            'vendor_id'    => $validated['vendor_id'] ?? null,
+            'physician_id' => $validated['physician_id'] ?? null,
+            'status'       => 'error',
+            'log'          => $error,
+        ]);
 
         return response()->json([
-            'error' => 'Failed to send fax.',
-            'details' => json_decode($errorBody) ?? $errorBody,
-        ], $statusCode);
+            'error'   => 'Failed to send fax.',
+            'details' => json_decode($error) ?? $error,
+        ], $status);
+    }
+}
+
+
+//Send Fax Status Check API --------- 1 check
+public function checkFaxStatus($faxId, Request $request)
+{
+    $request->headers->set('Accept', 'application/json');
+
+    $accessToken = config('services.fax_plus.token');
+
+    try {
+        $client = new \GuzzleHttp\Client([
+            'base_uri' => 'https://restapi.fax.plus/v3/',
+            'headers' => [
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Accept' => 'application/json',
+            ],
+        ]);
+
+        Log::info('Checking fax status', [
+            'fax_id' => $faxId,
+            'request_url' => "https://restapi.fax.plus/v3/faxes/{$faxId}",
+        ]);
+
+        // Fetch from Fax.Plus
+        $response = $client->get("faxes/{$faxId}");
+        $faxStatus = json_decode($response->getBody(), true);
+
+        // Step 1: Find matching fax log
+        $faxLog = FaxLogHistory::where('fax_id', $faxId)->first();
+
+        if ($faxLog) {
+            // Step 2: Count failed retries
+            $failedRetries = FaxRetryHistory::where('fax_log_id', $faxLog->id)
+                ->where('status', 'failed')
+                ->count();
+
+            if ($failedRetries >= 2 && !str_starts_with($faxLog->status, 'Failed')) {
+                // Step 3: Update final status
+                $lastError = FaxRetryHistory::where('fax_log_id', $faxLog->id)
+                    ->where('status', 'failed')
+                    ->latest()
+                    ->value('error');
+
+                $finalStatus = "Failed after 3 attempts: " . ($lastError ?: 'Unknown error');
+
+                $faxLog->update([
+                    'status' => $finalStatus,
+                ]);
+
+                Log::warning("Fax {$faxId} marked as failed after 3 attempts.", [
+                    'fax_log_id' => $faxLog->id,
+                    'error' => $lastError,
+                ]);
+            }
+        }
+
+        return response()->json([
+            'message' => 'Fax status retrieved.',
+            'status' => $faxStatus['status'],
+            'data'   => $faxStatus,
+        ]);
+
+    } catch (\Exception $e) {
+        $status = $e->getResponse()?->getStatusCode();
+        $body = $e->getResponse()?->getBody()?->getContents();
+
+        Log::error('Fax.Plus API error', [
+            'fax_id' => $faxId,
+            'status' => $status,
+            'error_body' => $body,
+        ]);
+
+        return response()->json([
+            'error'   => 'Failed to fetch fax status.',
+            'details' => $e->getMessage(),
+        ], 500);
+    }
+}
+
+
+//Retry API Endpoint ----------- 2 check ----- succesful run this api
+public function retryFax($faxId)
+{
+    $faxLog = FaxLogHistory::where('fax_id', $faxId)->first(); 
+
+    if (!$faxLog) {
+        return response()->json(['error' => 'Fax not found.'], 404);
+    }
+
+    // Get existing retry row (should only ever be one per fax_log)
+    $retryEntry = FaxRetryHistory::where('fax_log_id', $faxLog->id)->first();
+
+    if ($retryEntry) {
+        // Already retried before
+        $currentRetryNum = $retryEntry->retry_num;
+
+        if ($currentRetryNum >= 3) {
+            return response()->json(['error' => 'Retry limit reached (3 attempts made).'], 422);
+        }
+
+        $retryNumber = $currentRetryNum + 1;
+        $retryEntry->update([
+            'retry_num'    => $retryNumber,
+            'status'       => 'pending',
+            'attempted_at' => now()->addMinutes(15),
+        ]);
+    } else {
+        // First retry
+        FaxRetryHistory::create([
+            'fax_log_id'   => $faxLog->id,
+            'retry_num'    => 1,
+            'status'       => 'pending',
+            'attempted_at' => now()->addMinutes(15),
+        ]);
+
+        $retryNumber = 1;
+    }
+
+    // ✅ If retry_num reaches 3 AND it's failed, update FaxLogHistory
+    if (isset($retryEntry) && $retryEntry->retry_num == 3) {
+        if ($retryEntry->status === 'failed' && !str_starts_with($faxLog->status, 'Failed')) {
+            $lastError = $retryEntry->error ?? 'Unknown error';
+
+            $finalStatus = "Failed after 3 attempts: {$lastError}";
+
+            $faxLog->update([
+                'status' => $finalStatus,
+            ]);
+
+            Log::warning("Fax {$faxId} marked as failed after 3 attempts.", [
+                'fax_log_id' => $faxLog->id,
+                'error' => $lastError,
+            ]);
+        }
+    }
+
+    return response()->json([
+        'message' => "Retry #{$retryNumber} scheduled.",
+    ]);
+}
+
+
+//Webhook Handler API --------- 3 check ----- succesful run this api
+public function faxWebhook(Request $request)
+{
+    // Force JSON response in request headers (if you want)
+    $request->headers->set('Accept', 'application/json');
+
+    // Load access token (if needed for any use in webhook)
+    $accessToken = config('services.fax_plus.token');
+
+    $data = $request->all();
+
+    $faxId = $data['fax_id'] ?? null;
+    $status = $data['status'] ?? null;
+
+    if (!$faxId || !$status) {
+        return response()->json(['error' => 'Invalid webhook payload.'], 422);
+    }
+
+    // Using raw query to find faxLog where 'log' JSON contains 'fax_id' as a value inside 'ids' object
+    $faxLog = \DB::table('ren_core.fax_log_history')
+        ->whereRaw("EXISTS (
+            SELECT 1 FROM jsonb_each_text(log->'ids') as kv(key, value)
+            WHERE value = ?
+        )", [$faxId])
+        ->first();
+
+    if ($faxLog) {
+        // Update the record
+        \DB::table('ren_core.fax_log_history')
+            ->where('id', $faxLog->id)
+            ->update([
+                'status' => $status,
+                'log' => json_encode($data),
+            ]);
+    }
+
+    return response()->json(['message' => 'Status updated.']);
+}
+
+
+
+//Received Fax Status API -------- 4 check 
+public function receivedFaxes(Request $request)
+{
+    // ✅ Force JSON response
+    $request->headers->set('Accept', 'application/json');
+
+    $accessToken = config('services.fax_plus.token');
+
+    try {
+        $client = new \GuzzleHttp\Client([
+            'base_uri' => 'https://restapi.fax.plus/v3/',
+            'headers' => [
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Accept' => 'application/json',
+            ],
+        ]);
+
+        // Get user ID first
+        $userRes = $client->get('accounts/self');
+        $userData = json_decode($userRes->getBody(), true);
+        dd($userData);
+        $userId = $userData['uid'] ?? null;
+
+        
+
+        if (!$userId) {
+            return response()->json([
+                'error' => 'Failed to retrieve user ID from Fax.Plus.',
+            ], 500);
+        }
+
+        // Get inbox faxes
+        $response = $client->get("accounts/{$userId}/inbox");
+
+        dd($response);
+        $faxes = json_decode($response->getBody(), true);
+
+        return response()->json([
+            'message' => 'Received faxes retrieved.',
+            'data' => $faxes,
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => 'Failed to fetch received faxes.',
+            'details' => $e->getMessage(),
+        ], 500);
+    }
+}
+
+//get specific fax details and resceived fax status 
+public function getReceivedFaxById(Request $request, $faxId)
+{
+    // Set Accept header to expect JSON
+    $request->headers->set('Accept', 'application/json');
+
+    $accessToken = config('services.fax_plus.token');
+
+    try {
+        $client = new \GuzzleHttp\Client([
+            'base_uri' => 'https://restapi.fax.plus/v3/',
+            'headers' => [
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Accept'        => 'application/json',
+            ],
+        ]);
+
+        // Call the Fax.Plus API to get the received fax
+        $response = $client->get("accounts/self/faxes/{$faxId}");
+        $faxDetails = json_decode($response->getBody(), true);
+
+        return response()->json([
+            'message' => 'Received fax details retrieved.',
+            'data'    => $faxDetails,
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'error'   => 'Failed to fetch received fax.',
+            'details' => $e->getMessage(),
+        ], 500);
+    }
+}
+
+//download fax file 
+public function downloadFaxFile($faxId, Request $request)
+{
+    // Set the Accept header for Laravel's internal request handling
+    $request->headers->set('Accept', 'application/json');
+
+    $accessToken = config('services.fax_plus.token'); // Your Fax.Plus token
+
+    // Read optional format from query parameter (default to PDF)
+    $format = strtolower($request->query('format', 'pdf'));
+
+    // Validate format
+    if (!in_array($format, ['pdf', 'tiff'])) {
+        return response()->json(['error' => 'Invalid format. Allowed: pdf, tiff'], 422);
+    }
+
+    // Set appropriate MIME type for the requested format
+    $mimeType = $format === 'tiff' ? 'image/tiff' : 'application/pdf';
+
+    try {
+        $client = new \GuzzleHttp\Client([
+            'base_uri' => 'https://restapi.fax.plus/v3/',
+        ]);
+
+        $response = $client->get("accounts/self/files/{$faxId}", [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Accept'        => $mimeType,
+            ],
+            'query' => [
+                'user_id' => 'self',
+            ],
+            'stream' => true,
+        ]);
+
+        // Get file name from headers, fallback if not found
+        $disposition = $response->getHeader('Content-Disposition')[0] ?? '';
+        preg_match('/filename="(.+?)"/', $disposition, $matches);
+        $filename = $matches[1] ?? "fax_{$faxId}.{$format}";
+
+        return response($response->getBody(), 200)
+            ->header('Content-Type', $response->getHeader('Content-Type')[0] ?? $mimeType)
+            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+
+    } catch (\Exception $e) {
+        Log::error('Failed to download fax file', [
+            'fax_id' => $faxId,
+            'error' => $e->getMessage(),
+        ]);
+
+        return response()->json([
+            'error' => 'Unable to download fax file.',
+            'details' => $e->getMessage(),
+        ], 500);
     }
 }
 
 
 
- 
+
 
 
 }  
