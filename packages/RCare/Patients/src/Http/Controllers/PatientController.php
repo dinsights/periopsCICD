@@ -1,10 +1,10 @@
 <?php
 
-namespace RCare\Patients\Http\Controllers; 
+namespace RCare\Patients\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-//use RCare\Rpm\Models\Devices; 
+//use RCare\Rpm\Models\Devices;
 use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate;
 use RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate;
 use RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory;
@@ -19,7 +19,8 @@ use RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation;
 use RCare\Org\OrgPackages\Vendors\src\Models\VendorServices;
 use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
 use RCare\Org\OrgPackages\Vendors\src\Models\Services;
-
+use Illuminate\Support\Facades\Storage;
+use RCare\Patients\Models\PatientUploadFile;
 use RCare\Org\OrgPackages\Configuration\src\Models\Configurations;
 use RCare\System\Http\Controllers\CommonFunctionController;
 use RCare\Patients\Models\Patients; 
@@ -783,12 +784,12 @@ WHERE p.status = 1
                 return $btn;
             })
             
-            ->addColumn('vendor', function ($row) {
-                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
-                data-original-title="Select Vendor" class="selectVendor" id = "selectVendor" title="Vendor"><i class="btn btn-success btn-sm">Vendor</i></a>';  
+           ->addColumn('addfile', function ($row) {
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'" 
+                data-original-title="Send" class="uploadfile" id = "uploadfile" title="Send"> <i class="btn btn-success btn-sm">Send</i></a>';  
                 return $btn;
             })
-            ->rawColumns(['action', 'add','questions','vendor']) 
+            ->rawColumns(['action', 'add','questions','addfile']) 
             ->make(true); 
     } 
 
@@ -1142,6 +1143,260 @@ WHERE p.status = 1
             return response(['message' => 'Something went wrong, please try again or contact administrator.!!'], 406);
          }
     }
+
+    public function redirectToFile(Request $request, $uuid)
+{
+    if (!$request->hasValidSignature()) {
+        abort(401, 'Unauthorized or expired link.');
+    }
+
+    $file = PatientUploadFile::where('file_name', $uuid)->first();
+
+    if (!$file || !$file->file_url) {
+        abort(404, 'File not found.');
+    }
+
+     // Get domain and check file_expired config
+    $base_url = strtolower(URL::to('/'));
+
+    $expiryDays = DB::table('ren_core.domain_features')
+        ->where('url', $base_url)
+        ->value('file_expired');
+
+
+
+    if ($expiryDays === null) {
+        abort(500, "Missing 'file_expired' configuration for domain: {$base_url}");
+    }
+
+    // Check file expiry
+    if ($file->created_at->addDays($expiryDays)->isPast()) {
+        // abort(410, 'This file has expired.');
+         return response("
+        <html>
+            <head><title>419 | Page Expired</title></head>
+            <body style='text-align: center; padding: 100px; font-family: sans-serif;'>
+                <h1 style='font-size: 72px; color: #e3342f;'>419</h1>
+                <h2>File Expired</h2>
+                <p>The file you’re trying to access is no longer available or has expired.</p>
+            </body>
+        </html>
+    ", 410);
+    }
+
+   // <a href='/' style='display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #3490dc; color: white; text-decoration: none; border-radius: 5px;'>Go Home</a>
+
+    // Only increment preview if accessed more than 30 seconds after creation
+    // if ($file->last_access_time === null || now()->diffInSeconds($file->last_access_time) > 30) {
+    //     $file->update([
+    //         'last_access_time' => now(),
+    //         'preview_count' => $file->preview_count + 1,
+    //     ]);
+    // }
+
+    //return redirect()->away($file->file_url);
+    return view('Patients::patient.confirm-preview', ['file' => $file]);
+
+}
+
+    public function uploadFile(Request $request)
+     {
+
+        $errors = [];
+
+        if (!$request->hasFile('upload_file')) {
+            $errors['upload_file'] = ['At least one file is required.'];
+        }
+
+        if (!$request->filled('message_text')) {
+            $errors['message_text'] = ['The message field is required.'];
+        }
+
+        // If there are any validation errors, return them
+        if (!empty($errors)) {
+            return response()->json([
+                'errors' => $errors
+            ], 422);
+        }
+
+
+        // Validate inputs
+        $request->validate([
+            'upload_file.*' => 'required|mimes:pdf,docx,png,jpg|max:10240',  // Max 5MB per file
+            'message_text' => 'required|string|max:5000',
+            'upload_patient_id' => 'required|integer'
+        ]
+        , [
+    'upload_file.*.required' => 'The Upload file is required.',
+    'upload_file.*.mimes'    => 'The Upload file must be a file of type: pdf, docx, png, jpg.',
+    'upload_file.*.max'      => 'Each Upload file must not be greater than 10MB.',
+    // 'message_text.required'  => 'The message field is required.',
+    // 'upload_patient_id.required' => 'The patient ID is required.',
+    ]);
+
+     $base_url = strtolower(URL::to('/')); 
+
+
+        // Retrieve patient info
+        $patientId  = sanitizeVariable($request->upload_patient_id); 
+        $patient_details = Patients::where('pid', $patientId)->where('status', 1)->get(); 
+        $message = sanitizeVariable($request->message_text);
+       
+
+        // Check consents
+        if ($patient_details[0]->text_consent != 1) {
+            return response(['Message' => 'Patient has not given consent to send text message']);
+        } else if ($patient_details[0]->enrollment_consent != 1) {
+            return response(['Message' => 'Patient has not given consent to Enrollment']);
+        }
+
+        // Patient details
+        $patient_name = $patient_details[0]->fname.' '.$patient_details[0]->lname.' '.$patient_details[0]->suffix;
+        $mob = $patient_details[0]->mob;
+        $country_code = $patient_details[0]->country_code;
+
+        // Validate contact info
+        if (($country_code == "" || $country_code == null) || ($mob == "" || $mob == null)) {
+            return response(['Message' => "Please ask administrator to add the contact number with country code for Question Link."]);
+        }
+
+        // Prepare the file upload path
+        $uploadedFiles = [];
+        if ($request->hasFile('upload_file')) {
+            foreach ($request->file('upload_file') as $file) {
+                // Generate the folder structure based on the current year/month/day
+                $year = now()->year;
+                // $month = now()->month;
+                $month = now()->format('F');
+                $day = now()->day;
+
+                // Generate a unique file name
+                
+                $uuid = time() . '_' . uniqid();
+                $fileName = $uuid . '.' . $file->getClientOriginalExtension();
+
+                 // Original file name from user upload
+                $originalFileName = $file->getClientOriginalName();
+
+                // Define the file path on the Space
+                $filePath = "uploads/{$year}/{$month}/{$day}/" . $fileName;
+
+                 // Upload file to DigitalOcean Space using the 'spaces' disk
+            $uploadedFile = Storage::disk('spaces')->put($filePath, file_get_contents($file), 'public');
+
+            // Check for upload success
+            if (!$uploadedFile) {
+                Log::error('File upload failed for ' . $file->getClientOriginalName());
+                 return response(['Message' => 'File upload failed'], 500);
+            }
+
+
+             // Store the file's URL in the array
+            $uploadedFiles[] = Storage::disk('spaces')->url($filePath);
+
+            //$uploadedFilesUrl[] = $base_url.'/view-file/'. $uuid;
+
+            $signedUrl = URL::signedRoute('view-file', ['uuid' => $uuid]);
+            $uploadedFilesUrl[] = $signedUrl;
+
+            $fileData = [
+                     'file_url' => Storage::disk('spaces')->url($filePath),
+                    // 'file_name' => $originalFileName,
+                    'file_name' => $uuid,
+                    'file_type' => $file->getClientOriginalExtension(),
+                    ];
+
+            
+
+              // Save file info to database
+            PatientUploadFile::create([
+                'patient_id' => $patientId,
+                'file_url' => $fileData['file_url'],
+                'file_name' => $fileData['file_name'],
+                'file_type' => $fileData['file_type'],
+                // 'file_type' => $file->getClientOriginalExtension(),
+                'created_by' => session()->get('userid'),
+                'updated_by' => session()->get('userid'),
+                'preview_count' => 0,
+                'last_access_time' => null,
+            ]);
+
+            }
+        }
+
+
+        // Prepare text message
+        $receiverNumber = $country_code . '' . $mob;
+        $text_message = $message;  // User's message
+
+
+        // Append the file URLs to the message text
+        if (!empty($uploadedFilesUrl)) {
+            $fileLinksText = implode("\n", $uploadedFilesUrl);
+            $text_message .= "\n\nUploaded Files:\n" . $fileLinksText;
+        }
+
+
+        // Send message (assuming sendTextMessage is a helper or service function)
+        $msg = sendTextMessage($receiverNumber, $text_message, $patientId, 8, 0);
+
+        return response(['Message' => $msg]);
+    }
+
+    public function getUploadedFiles($id)
+{
+    $files = DB::table('patients.patient_upload_file')
+        ->where('patient_id', $id)
+        ->select('file_url', 'last_access_time', 'preview_count','is_Expired')
+        ->orderBy('created_at', 'desc')  // Sort newest first
+        ->get();
+
+    return DataTables::of($files)
+        ->addIndexColumn()
+
+        // ✅ Show filename as clickable link
+        // ->addColumn('file_url', function ($row) {
+        //     $filename = basename($row->file_url);
+        //     $url = $row->file_url;  // ✅ Use the URL from DB directly
+        //     return '<a href="' . $url . '" target="_blank" title="' . $url . '">' . $filename . '</a>';
+        // })
+
+         // ✅ File URL column: clickable if not expired
+        ->addColumn('file_url', function ($row) {
+            $filename = basename($row->file_url);
+            if ($row->is_Expired == 1) {
+                // Expired: plain text, no link
+                return '<span style="color: #999;">' . e($filename) . '</span>';
+             }
+              else {
+                 // Active: clickable link
+                 return '<a href="' . $row->file_url . '" target="_blank" title="' . $row->file_url . '">' . e($filename) . '</a>';
+             }
+        })
+
+        // ✅ Format last access time properly
+        ->editColumn('last_access_time', function ($row) {
+            return $row->last_access_time
+                ? \Carbon\Carbon::parse($row->last_access_time)->format('Y-m-d H:i')
+                : '';
+        })
+
+        // ✅ Make sure preview_count is returned correctly (if needed)
+        ->editColumn('preview_count', function ($row) {
+            return $row->preview_count ?? 0;
+        })
+
+        // ✅ Add new column for Expiry Status
+        ->addColumn('status', function ($row) {
+            return $row->is_Expired == 1
+                ? '<span style="color: red; font-weight: bold;">Expired</span>'
+                : '<span style="color: green;">Active</span>';
+        })
+
+       // ->rawColumns(['file_url']) 
+         ->rawColumns(['file_url', 'status']) // Mark HTML fields as safe
+        ->make(true);
+}
  
     public function savePatientInfo(Request $request){
         
