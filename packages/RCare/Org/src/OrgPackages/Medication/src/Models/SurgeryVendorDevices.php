@@ -27,7 +27,7 @@ class SurgeryVendorDevices extends Model
 
     public function DeviceName()
     {
-         return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\Services','device_id');
+         return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\VendorServices','device_id');
     }
     // Optional: Define relationships
     // public function surgery()

@@ -406,7 +406,7 @@ class FormServiceProvider extends ServiceProvider
                 $name       = $params[0];
                 $attributes = defaultParameter($params, 1, []);
                 $selected   = defaultParameter($params, 2, "");
-                $options    = ["0" => "Other"]; 
+                $options    = [];
                 foreach (RCare\Org\OrgPackages\Vendors\src\Models\Vendors::activeVendor() as $vendor) {
                     $options[$vendor->id] = $vendor->vendor_name; 
                 }

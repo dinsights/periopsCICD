@@ -116,7 +116,9 @@
                 <input type="hidden" name="surgery_id" id="surgery_id">
                 <div class="row">
                     <div class="form-group">
-                        <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="select_vendor_patient_name"></span></div>
+                        <div class="col-md-12  form-group mb-3"><b>Patient Name : </b> <span id ="select_vendor_patient_name"></span>
+                        <a href="/org/vendors" class="btn btn-info">Add vendor</a>
+                        </div>
                     </div>
                 </div>
                 <div class="form-group"> 
@@ -135,7 +137,30 @@
             </div>
         </div>
     </div>
-        
+
+    
+<!-- prview modal -->
+
+<!-- <div id="preview_vendor_modal" class="modal fade" role="dialog" style="display:none">
+    <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Modal title</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span> 
+        </button>
+      </div>
+      <div class="modal-body">
+        <label>Patient Name:</label>
+        <span id="preview_patientname"></span>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">back</button>
+        <button type="button" class="btn btn-primary">Save changes</button>
+      </div>
+    </div> 
+  </div>
+</div>    -->
     
 @section('page-js')
 <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
@@ -153,16 +178,15 @@
     $("#type").change(function() {
         var vendorType = $("#type").val() || null;
         $('#vendor_id').html('<option value="">Loading...</option>');
-        $('#edit_patient_modal').hide();
-        // $("#patient_edit_form")[0].reset();
+        $('#edit_patient_modal').hide(); 
+        // $("#patient_vendor_reffer_form")[0].reset();
         $.ajax({
             url: '/patients/get-vendor-name/' + vendorType + '/vendorsearch',
             type: 'GET',
-            success: function(response) {
+            success: function(response) { 
                 // $('#vendor_id').html(response); // response is HTML
-                if ($.trim(response) == '') {
+                if ($.trim(response) == '') { 
                     $('#vendor_id').html('<option value="">No vendor found</option>');
-                    $('#vendor_id').html('<option value="0">Other Vendor</option>');
                 } else {
                     $('#vendor_id').html(response); // response is HTML options
                 }
@@ -175,118 +199,112 @@
     });
 
     $("#vendor_id").change(function(){
-        // var vendor_id = $("#vendor_id").val();
-        // if(vendor_id == 0){
-        //     $("#show_all_vendor").show();
-        // }else{
-        $("#edit_patient_modal").show();
-        // $("#patient_edit_form")[0].reset();
-        // var id = $(this).data('id');
-        var id = $('#selectVendorPatient_id').val(); 
-        var vendor_type = $("#type").val();
         var vendor_id = $("#vendor_id").val();
-        var surgery_id = $("#surgery_id").val();
-        $("input").removeClass("is-invalid");
-        $("select").removeClass("is-invalid");
-        $('.invalid-feedback').html(''); 
-        $.get("/patients/patient-populate/"+ id + '/' + vendor_type + '/' + vendor_id +'/' + surgery_id +'/vendorpatientpopulate', function (data) {
-            // alert(data.static.pid);
-            $("#edit-surgery-name").val(data.surgery.static.surgery_id).trigger('change');
-            if (data.surgery.static.surgery_date && data.surgery.static.surgery_date !== 'null') {
-                const surgeryDate = data.surgery.static.surgery_date.split(' ')[0];
-                $("#edit-surgery-date").val(surgeryDate); // Set the date without time
-            } else {
-                console.warn("Surgery date is either null or invalid.");
+        if(vendor_id == 0){
+            var vendorType = $("#type").val() || null;
+            $('#vendor_id').html('<option value="">Loading...</option>');
+            $.ajax({
+            url: '/patients/get-all-vendor-name/' + vendorType + '/allvendorsearch ',
+            type: 'GET',
+            success: function(response) { 
+                $('#vendor_id').html(response); // response is HTML
+            },
+            error: function(xhr) {
+                console.error("An error occurred while fetching vendor names.");
+                $('#vendor_id').html('<option value="">Error loading vendors</option>');
             }
-            $("#edit_hidden_patient_id").val(data.patient.static.pid);
-            $("#edit-fname").val(data.patient.static.fname);
-            $("#edit-lname").val(data.patient.static.lname);
-            $("#edit-mname").val(data.patient.static.mname);
-            $("#edit-suffix").val(data.patient.static.suffix);
-
-            $("#edit-dob").val(data.patient.static.dob);
-            $("#edit-gender").val(data.patient.static.gender);
-
-            $("#edit-country_code").val(data.patient.static.country_code);
-            $("#edit-number").val(data.patient.static.mob);
-            $("#edit-address").val(data.patient.static.address);
-            $("#edit-city").val(data.  patient.static.city);
-            $("#edit-state").val(data.patient.static.state).trigger('change');
-            $("#edit-zipcode").val(data.patient.static.zipcode);
-            $("#edit-email").val(data.patient.static.email); 
-            $("#edit-practices").val(data.patient.static.practice_id).trigger('change');
-            $("#edit-provider").val(data.patient.static.provider_id).trigger('change');
-            if(data.patient.static.practice_id!=null){
-                var practiceVal = data.patient.static.practice_id
-                $.ajax({
-                    url: '/org/get-provider/' + practiceVal,  // The backend route to get provider based on provider[this route in physician package]
-                    type: 'GET',
-                    success: function(response) {
-                            $('#edit-provider').html(response); 
-                            $("#edit-provider").val(data.patient.static.provider_id).trigger('change');
-                        },
-                    error: function(xhr) {
-                        console.error("An error occurred while fetching practices.");
-                    }
-                });
-            }
-            var devices = data.devices || [];
-            console.log(devices, 'Parsed Devices');
-            var deviceList = $('#device_list');
-            deviceList.empty();
-            if (devices.length > 0) {
-            let rowDiv = $('<div class="row md-3"></div>');
-            var preselectedDeviceIds = [];  // You can fill this array with preselected device IDs (if any)
-
-            // Loop through each device in the 'devices' array
-            $.each(devices, function (i, device) {
-                 console.log(device.device_name.device, 'foreach Devices');
-           
-                // Parse the 'device' field (which is a stringified JSON array) into a real array
-                var deviceArray = [];
-                try {
-                    deviceArray = JSON.parse(device.device_name.device);  // Parse JSON string to array
-                } catch (e) {
-                    console.error('Invalid JSON in device_name.device:', device.device_name.device);
+        });
+        }else{
+            $("#edit_patient_modal").show();
+            // $("#patient_vendor_reffer_form")[0].reset();
+            // var id = $(this).data('id');
+            var id = $('#selectVendorPatient_id').val(); 
+            var vendor_type = $("#type").val();
+            var vendor_id = $("#vendor_id").val();
+            var surgery_id = $("#surgery_id").val();
+            $("input").removeClass("is-invalid");
+            $("select").removeClass("is-invalid");
+            $('.invalid-feedback').html(''); 
+            $.get("/patients/patient-populate/"+ id + '/' + vendor_type + '/' + vendor_id +'/' + surgery_id +'/vendorpatientpopulate', function (data) {
+                // alert(data.static.pid);
+                $("#edit-surgery-name").val(data.surgery.static.surgery_id).trigger('change');
+                if (data.surgery.static.surgery_date && data.surgery.static.surgery_date !== 'null') {
+                    const surgeryDate = data.surgery.static.surgery_date.split(' ')[0];
+                    $("#edit-surgery-date").val(surgeryDate); // Set the date without time
+                } else {
+                    console.warn("Surgery date is either null or invalid.");
                 }
+                $("#edit_hidden_patient_id").val(data.patient.static.pid);
+                $("#edit-fname").val(data.patient.static.fname);
+                $("#edit-lname").val(data.patient.static.lname);
+                $("#edit-mname").val(data.patient.static.mname);
+                $("#edit-suffix").val(data.patient.static.suffix);
 
-                // Loop through each device name in the parsed device array
-                $.each(deviceArray, function (j, deviceName) {
-                    var device_id = device.device_id;  // Get the device ID
+                $("#edit-dob").val(data.patient.static.dob);
+                $("#edit-gender").val(data.patient.static.gender);
 
-                    // Check if the current device_id is in the preselectedDeviceIds array (for preselecting)
-                    var isChecked = preselectedDeviceIds.includes(device_id.toString()) ? 'checked' : '';
+                $("#edit-country_code").val(data.patient.static.country_code);
+                $("#edit-number").val(data.patient.static.mob);
+                $("#edit-address").val(data.patient.static.address);
+                $("#edit-city").val(data.  patient.static.city);
+                $("#edit-state").val(data.patient.static.state).trigger('change');
+                $("#edit-zipcode").val(data.patient.static.zipcode);
+                $("#edit-email").val(data.patient.static.email); 
+                $("#edit-practices").val(data.patient.static.practice_id).trigger('change');
+                $("#edit-provider").val(data.patient.static.provider_id).trigger('change');
+                if(data.patient.static.practice_id!=null){
+                    var practiceVal = data.patient.static.practice_id
+                    $.ajax({
+                        url: '/org/get-provider/' + practiceVal,  // The backend route to get provider based on provider[this route in physician package]
+                        type: 'GET',
+                        success: function(response) {
+                                $('#edit-provider').html(response); 
+                                $("#edit-provider").val(data.patient.static.provider_id).trigger('change');
+                            },
+                        error: function(xhr) {
+                            console.error("An error occurred while fetching practices.");
+                        }
+                    });
+                }
+                var devices = data.devices || [];
+                var deviceList = $('#device_list');
+                deviceList.empty();
+                if (devices.length > 0) {
+                let rowDiv = $('<div class="row md-3"></div>');
+                var preselectedDeviceIds = [];
+                $.each(devices, function (i, device) {
+                    // console.log(device.device_name.device,"DEVICE NAME & ID");
+                    var isChecked = preselectedDeviceIds.includes(device.device_id.toString()) ? 'checked' : '';
 
-                    // Create a checkbox for each device name
+                    // Use Bootstrap column layout
                     var colDiv = $(`
                         <div class="col-md-4 mb-2">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="devices[]" value="${device_id}" id="device_${i}_${j}" ${isChecked}>
-                                <label class="form-check-label" for="device_${i}_${j}">
-                                    ${deviceName}
+                                <input class="form-check-input" type="checkbox" name="device_id[]" value="${device.device_id}" id="device_${i}" ${isChecked}>
+                                <label class="form-check-label" for="device_${i}">
+                                    ${device.device_name.device}
                                 </label>
                             </div>
                         </div>
                     `);
-
-                    // Append the created checkbox to the row
                     rowDiv.append(colDiv);
                 });
+                // Append the entire row of checkboxes to the parent container (assuming it's #device_list)
+                deviceList.append(rowDiv);
+                // Optionally, show the container if devices exist
+                $("#device-container").show();
+            } else {
+                // If no devices are found, hide the container
+                $("#device-container").hide();
+            }
+
             });
-
-            // Append the entire row of checkboxes to the parent container (assuming it's #device_list)
-            $('#device_list').empty().append(rowDiv);
-
-            // Optionally, show the container if devices exist
-            $("#device-container").show();
-        } else {
-            // If no devices are found, hide the container
-            $("#device-container").hide();
         }
+    });
 
-        });
-
-        // }
+    
+    $("#preview_vendor").click(function(){
+        $('#preview_vendor_modal').modal('show');
     });
 
     $('body').on('click', '.selectVendor', function () {
@@ -363,22 +381,35 @@
         util.renderDataTable('patient-vendor-list',"/patients/patients-vendor-list/" + patient_id + "/" + surgery_date + "/" + status + "/patientvendorsearch", columns, "{{ asset('') }}");  
     };
 
-    // var onPatientVendorRefferSaveData = function(formObj, fields, response) {
-    // console.log(response); // Check the response data
-    // if (response.status == 200) {
-    //     var id = $('#edit_hidden_patient_id').val();
-    //     $("#error-msg").html(response.data.html);
-    //     $("#error-msg").show();
-    //     setTimeout(function () {
-    //         $("#error-msg").fadeOut('slow', function () { $(this).html(''); });
-    //     }, 5000);
-    // } else {
-    //     alert('Error: ' + response.message); // Check for server-side errors
-    // }
-    // };
+    var onPatientVendorRefferSaveData = function(formObj, fields, response) {
+    console.log(response); // Check the response data
+    if (response.status == 200) {
+        var id = $('#edit_hidden_patient_id').val();
+        $("#error-msg").html(response.data.html);
+        $("#error-msg").show();
+        setTimeout(function () {
+            $("#error-msg").fadeOut('slow', function () { $(this).html(''); });
+        }, 5000);
+    } else {
+        alert('Error: ' + response.message); // Check for server-side errors
+    }
+    };
 
-    // form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, function () {
-    //     return true;
-    // });
+    form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, function () {
+        // ✅ Remove old hidden inputs to avoid duplicates
+        // $('#patient_vendor_reffer_form input[name="device_id[]"]').remove();
+
+        // ✅ Add hidden inputs for checked checkboxes only
+        $('.device-check:checked').each(function () {
+            $('<input>').attr({
+                type: 'hidden',
+                name: 'device_id[]',
+                value: this.value
+            }).appendTo('#patient_vendor_reffer_form');
+        });
+
+        return true; // proceed with form submission
+    });
+
     </script>
     @endsection     

@@ -21,7 +21,7 @@
 </head>
 <body>
     <h2>Patient Vendor Referral</h2>
-    <?php //dd();?>
+    <?php //dd($patient);?>
     <div class="section">
         <label>Patient Name:</label>
         <span><?php echo $patient['static']['fname'] . '-' . $patient['static']['lname']; ?></span>

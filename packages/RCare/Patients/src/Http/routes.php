@@ -67,7 +67,9 @@ Route::middleware(["auth", "web"])->group(function () {
         //refferal vendor Name
         Route::get('/patient-vendor-listing','RCare\Patients\Http\Controllers\VendorPatientRefferalController@index');//withoutLoginQuestionnaire
         Route::get('/patients-vendor-list/{patient_id}/{surgery_date}/{status}/patientvendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchPatients')->name('patients_vendor_list'); 
-        Route::get('/get-vendor-name/{vendor_type}/vendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchVendorName'); 
+        Route::get('/get-vendor-name/{vendor_type}/vendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchVendorName');
+        Route::get('/get-all-vendor-name/{vendor_type}/allvendorsearch ', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchallVendorName'); 
+        
         Route::get('/patient-populate/{id}/{vendor_type}/{vendor_id}/{surgery_id}/vendorpatientpopulate', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@getPopulatevendorpatient')->name('vendor.patient.populate');
         Route::get('/patient-populate/{id}/{vendor_type}/{vendor_id}/{surgery_id}/vendorpatientprint', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@printVendorPatient')->name('patient.vendor.print');
         Route::post('/vendorpatient-save', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@savePatientVendorRefferal')->name("patient.vendorpatient.save");

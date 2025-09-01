@@ -29,7 +29,7 @@ class PatientVendorRefferal extends Model
         'vendor_type_id',
         'vendor_id',
         'patient_id',
-        'comment',
+        'comment', 
         'relevant_clinical_notes',
         'site_specific_instructions',
         'schedule_start_date',
@@ -38,6 +38,6 @@ class PatientVendorRefferal extends Model
         'status',
         'devices',
         'created_by',
-        'updated_by',
+        'updated_by', 
     ];
 }

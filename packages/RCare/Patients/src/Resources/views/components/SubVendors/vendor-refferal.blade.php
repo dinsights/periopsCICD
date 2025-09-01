@@ -6,10 +6,10 @@
       <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
         @selectvendortype("vendor_type",["id" => "type"])
     </div>
-    <div class="col-md-12 form-group mb-3">
-      <label for="f_name"><span class="error">*</span> Vendor Name</label>
-      @selectvendor("vendor_id",["id"=>"vendor_id"])
-    </div> 
+    <div class="col-md-12 form-group mb-3" id="show_needed_vendor">
+      <label for="f_name"><span class="error">*</span> Vendor Name</label> 
+      @selectvendor("vendor_id",["id"=>"vendor_id"]) 
+    </div>  
     <div class="col-md-12  form-group mb-3" id="edit_patient_modal" style="display: none;">
       <div class="card">
         <div class="card-header">
@@ -84,25 +84,23 @@
             </div>
               <div class="form-group">
                 <input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
-                <div class="row">
-                  <div class="col-md-12 form-group mb-3">
+                  <div class="row">
+                    <div class="col-md-12 form-group mb-3">
                       <label for="comments">Comments</label><br>
                       <textarea name="comment" class="form-control" id="comment"></textarea>  
                         <div class="invalid-feedback comments_error"></div>  
-                  </div>   
-                   <div class="row">
-                      <div class="col-md-6 form-group mb-3">
+                    </div>
+                    <div class="col-md-6 form-group mb-3">
                         <label for="relevant_clinical_notes">relevant clinical notes</label><br>
                         <textarea name="relevant_clinical_notes" class="form-control" id="relevant_clinical_notes"></textarea>  
                           <div class="invalid-feedback relevant_clinical_notes_error"></div>  
-                      </div>
-                      <div class="col-md-6 form-group mb-3">
+                    </div>
+                    <div class="col-md-6 form-group mb-3">
                           <label for="site_specific_instructions">site specific instructions</label><br>
                           <textarea name="site_specific_instructions" class="form-control" id="site_specific_instructionsment"></textarea>  
                             <div class="invalid-feedback site_specific_instructions_error"></div>  
-                      </div> 
-                    </div>
-                </div>
+                    </div> 
+                  </div>
                 <div class="row">
                     <div class="col-md-6 form-group mb-3">
                         <label>Scheduled start date <span style="color:red">*</span> </label>
@@ -122,18 +120,36 @@
               </div> 
           </div>
           <div class="card-footer text-right">
-              <button type="" class="btn btn-primary m-1" id="preview">Preview</button>
-              <button type="submit" class="btn btn-primary m-1" style="display:none">Save</button>
+              <button type="button" class="btn btn-primary" data-toggle="modal" id="preview_vendor">Preivew Vendor Data</button>
+              <button type="submit" class="btn btn-primary m-1" id="save_vendor" style="display:none">Save</button>
               <button type="button" class="btn btn-info m-1" id="patient_vendor_print" style="display:none">Print</button>
-              <button type="button" class="btn btn-outline-secondary m-1" onclick="window.history.back()">Cancel</button>
+              <button type="button" class="btn btn-outline-secondary m-1" id="unblock_preview" style="display:none">back</button>
+              <!-- <button type="button" class="btn btn-outline-secondary m-1" onclick="window.history.back()">Close</button> -->
           </div>
       </div>
     </div>
   </div> 
 </form>
 </div>
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script type="text/javascript"> 
+
+$("#preview_vendor").click(function() {
+    $("#unblock_preview").show();
+    $("#save_vendor").show();
+    $("#preview_vendor").hide();
+    $("#patient_vendor_reffer_form").find("input[type='text'],input[type='checkbox'], select, input[type='time'], input[type='date'], textarea").prop("readonly", true);
+});
+
+$("#unblock_preview").click(function() {
+    $("#preview_vendor").show();
+    $("#save_vendor").hide();
+    $("#unblock_preview").hide();
+    $("#patient_vendor_reffer_form").find("input[type='text'],input[type='checkbox'], select, input[type='time'], input[type='date'], textarea").prop("readonly", false);
+});
+
+
 $("#patient_vendor_print").click(function(){
   var patientId = $("#edit_hidden_patient_id").val(); // get dynamically
   var vendor_type = $("#type").val();
