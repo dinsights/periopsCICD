@@ -98,72 +98,169 @@ class FaxController  extends Controller {
     }
 }
 
+// public function uploadFaxFile(Request $request)
+// {
+//     dd($request);
+//     // Step 1: Validate incoming request
+//     $request->validate([
+//         'fax_file' => 'required|file|mimes:pdf,tiff,tif|max:10240', // 10MB max
+//     ]);
+
+//     // Step 2: Retrieve the personal access token (PAT) from config or env
+//     $accessToken = config('services.fax_plus.token');
+
+//     try {
+//         $client = new \GuzzleHttp\Client();
+
+//         // Step 3: Get UID of the user associated with the token
+//         $userResponse = $client->request('GET', 'https://restapi.fax.plus/v3/accounts/self', [
+//             'headers' => [
+//                 'Authorization' => 'Bearer ' . $accessToken,
+//                 'Accept'        => 'application/json',
+//             ],
+//         ]);
+
+//         $userData = json_decode($userResponse->getBody()->getContents(), true);
+//         $uid = $userData['uid'] ?? 'self'; // Use 'self' as fallback (not recommended for corp users)
+
+//         // Step 4: Prepare file for upload (multipart/form-data)
+//         $multipart = [
+//             [
+//                 'name'     => 'fax_file',
+//                 'contents' => fopen($request->file('fax_file')->getRealPath(), 'r'),
+//                 'filename' => $request->file('fax_file')->getClientOriginalName(),
+//                 'headers'  => [
+//                     'Content-Type' => $request->file('fax_file')->getMimeType(),
+//                 ],
+//             ],
+//         ];
+
+//         // Step 5: Upload the file to Fax.Plus
+//         $uploadResponse = $client->request('POST', "https://restapi.fax.plus/v3/accounts/{$uid}/files", [
+//             'headers' => [
+//                 'Authorization' => 'Bearer ' . $accessToken,
+//                 'Accept'        => 'application/json',
+//             ],
+//             'multipart' => $multipart,
+//         ]);
+
+//         $uploadData = json_decode($uploadResponse->getBody()->getContents(), true);
+
+//         // Step 6: Return a success response with the file path
+//         return response()->json([
+//             'message' => 'File uploaded successfully.',
+//             'file_path' => $uploadData['path'] ?? null,  // 'path' is the correct key from response
+//             'uid' => $uid,
+//         ], 200);
+
+//     } catch (\GuzzleHttp\Exception\RequestException $e) {
+//         Log::error('Fax Upload Error: ' . $e->getMessage());
+
+//         $statusCode = $e->getResponse() ? $e->getResponse()->getStatusCode() : 500;
+//         $errorBody = $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage();
+
+//         return response()->json([
+//             'error' => 'Failed to upload fax file.',
+//             'details' => json_decode($errorBody) ?? $errorBody,
+//         ], $statusCode);
+//     }
+// }
+
 public function uploadFaxFile(Request $request)
 {
-    // Step 1: Validate incoming request
+    $request->headers->set('Accept', 'application/json');
+
+    // ✅ Step 1: Validate the incoming base64 string
     $request->validate([
-        'fax_file' => 'required|file|mimes:pdf,tiff,tif|max:10240', // 10MB max
+        'fax_file_base64' => 'required|string',
     ]);
 
-    // Step 2: Retrieve the personal access token (PAT) from config or env
     $accessToken = config('services.fax_plus.token');
 
     try {
-        $client = new \GuzzleHttp\Client();
-
-        // Step 3: Get UID of the user associated with the token
-        $userResponse = $client->request('GET', 'https://restapi.fax.plus/v3/accounts/self', [
+        // ✅ Step 2: Get the user ID (uid)
+        $userClient = new \GuzzleHttp\Client();
+        $userResponse = $userClient->get('https://restapi.fax.plus/v3/accounts/self', [
             'headers' => [
                 'Authorization' => 'Bearer ' . $accessToken,
                 'Accept'        => 'application/json',
             ],
         ]);
 
-        $userData = json_decode($userResponse->getBody()->getContents(), true);
-        $uid = $userData['uid'] ?? 'self'; // Use 'self' as fallback (not recommended for corp users)
+        $uid = json_decode($userResponse->getBody(), true)['uid'] ?? 'self';
 
-        // Step 4: Prepare file for upload (multipart/form-data)
-        $multipart = [
-            [
-                'name'     => 'fax_file',
-                'contents' => fopen($request->file('fax_file')->getRealPath(), 'r'),
-                'filename' => $request->file('fax_file')->getClientOriginalName(),
-                'headers'  => [
-                    'Content-Type' => $request->file('fax_file')->getMimeType(),
-                ],
-            ],
-        ];
+        // ✅ Step 3: Convert base64 to a temp file
+        $base64 = $request->input('fax_file_base64');
 
-        // Step 5: Upload the file to Fax.Plus
+        // Clean base64 (remove prefix if present)
+        if (str_contains($base64, ',')) {
+            [$meta, $base64] = explode(',', $base64);
+        }
+
+        $decodedData = base64_decode($base64);
+
+        if (!$decodedData) {
+            return response()->json(['error' => 'Invalid base64 string'], 422);
+        }
+
+        // Detect MIME (optional but useful)
+        $finfo = finfo_open();
+        $mimeType = finfo_buffer($finfo, $decodedData, FILEINFO_MIME_TYPE);
+        finfo_close($finfo);
+
+        // Set extension (default to PDF)
+        $extension = ($mimeType === 'image/tiff') ? 'tiff' : 'pdf';
+        $filename = 'fax_' . now()->timestamp . '.' . $extension;
+
+        // Save to temporary file
+        $tempPath = storage_path('app/temp_' . $filename);
+        file_put_contents($tempPath, $decodedData);
+
+        // ✅ Step 4: Send the file to Fax.Plus
+        $client = new \GuzzleHttp\Client();
         $uploadResponse = $client->request('POST', "https://restapi.fax.plus/v3/accounts/{$uid}/files", [
             'headers' => [
                 'Authorization' => 'Bearer ' . $accessToken,
                 'Accept'        => 'application/json',
             ],
-            'multipart' => $multipart,
+            'multipart' => [
+                [
+                    'name'     => 'fax_file',
+                    'contents' => fopen($tempPath, 'r'),
+                    'filename' => $filename,
+                    'headers'  => [
+                        'Content-Type' => $mimeType,
+                    ],
+                ],
+            ],
         ]);
 
-        $uploadData = json_decode($uploadResponse->getBody()->getContents(), true);
+        // ✅ Clean up temp file
+        unlink($tempPath);
 
-        // Step 6: Return a success response with the file path
+        // ✅ Return success response
+        $uploadData = json_decode($uploadResponse->getBody(), true);
+
         return response()->json([
-            'message' => 'File uploaded successfully.',
-            'file_path' => $uploadData['path'] ?? null,  // 'path' is the correct key from response
-            'uid' => $uid,
+            'message'   => 'File uploaded successfully via base64.',
+            'file_path' => $uploadData['path'] ?? null,
+            'uid'       => $uid,
         ], 200);
 
     } catch (\GuzzleHttp\Exception\RequestException $e) {
-        Log::error('Fax Upload Error: ' . $e->getMessage());
-
-        $statusCode = $e->getResponse() ? $e->getResponse()->getStatusCode() : 500;
-        $errorBody = $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage();
-
         return response()->json([
-            'error' => 'Failed to upload fax file.',
-            'details' => json_decode($errorBody) ?? $errorBody,
-        ], $statusCode);
+            'error'   => 'Failed to upload fax file.',
+            'details' => json_decode($e->getResponse()?->getBody()?->getContents()) ?? $e->getMessage(),
+        ], $e->getResponse()?->getStatusCode() ?? 500);
     }
 }
+
+
+
+
+
+
+
 
 // public function sendFax(Request $request)
 // {
