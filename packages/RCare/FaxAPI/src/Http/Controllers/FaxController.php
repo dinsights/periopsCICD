@@ -10,7 +10,7 @@ use DB;
 use DataTables;
 use Session;
 use GuzzleHttp\Client;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Log; 
 use Illuminate\Support\Str;
 use Exception;
 use RCare\API\Models\ApiException; 
@@ -273,9 +273,91 @@ public function uploadFaxFile(Request $request)
 //         ], $status);
 //     }
 // }
+public function sendVendorFax(
+    string $to,
+    string $base64File,
+    int $physician_id,
+    int $vendor_id,
+    bool $return_ids = true
+) {
+    $from = '+18337250874';
+    $apiToken = config('services.fax_plus.token');
+
+    try {
+        $client = new \GuzzleHttp\Client([
+            'base_uri' => 'https://restapi.fax.plus/v3/',
+            'headers'  => [
+                'Authorization' => 'Bearer ' . $apiToken,
+                'Accept'        => 'application/json',
+                'Content-Type'  => 'application/json',
+            ],
+        ]);
+
+        // ✅ Get account UID
+        $userRes = $client->get('accounts/self');
+        $userJson = json_decode($userRes->getBody()->getContents(), true);
+        $uid = data_get($userJson, 'uid', 'self');
+
+        // ✅ Prepare payload (Fax.Plus expects array of objects for files)
+        $payload = [
+            'from'  => $from,
+            'to'    => [$to],
+            'files' => [[
+                'name' => 'vendor_referral.pdf',
+                'data' => $base64File,
+            ]],
+        ];
+
+        if ($return_ids) {
+            $payload['return_ids'] = true;
+        }
+
+        // ✅ Send fax
+        $faxRes = $client->post("accounts/{$uid}/outbox", [
+            'body' => json_encode($payload),
+        ]);
+
+        $faxData = json_decode($faxRes->getBody()->getContents(), true);
+        $faxId   = $faxData['ids'][0] ?? null;
+
+        // ✅ Log success
+        FaxLogHistory::create([
+            'vendor_id'    => $vendor_id,
+            'physician_id' => $physician_id,
+            'fax_id'       => $faxId,
+            'status'       => 'success',
+            'log'          => json_encode($faxData),
+        ]);
+
+        return [
+            'success' => true,
+            'fax_ids' => $faxData['ids'] ?? [],
+        ];
+    } catch (\GuzzleHttp\Exception\RequestException $e) {
+        $status = $e->getResponse()?->getStatusCode() ?? 500;
+        $error  = $e->getResponse()?->getBody()->getContents() ?? $e->getMessage();
+
+        $errorJson = json_decode($error, true) ?? ['message' => $error];
+
+        // ❌ Log failure
+        FaxLogHistory::create([
+            'vendor_id'    => $vendor_id,
+            'physician_id' => $physician_id,
+            'status'       => 'error',
+            'log'          => json_encode($errorJson),
+        ]);
+
+        return [
+            'success' => false,
+            'error'   => $errorJson,
+            'status'  => $status,
+        ];
+    }
+}
+
 
 public function sendFax(Request $request)
-{
+{ 
     // Force JSON response
     $request->headers->set('Accept', 'application/json');
 
@@ -314,7 +396,7 @@ public function sendFax(Request $request)
         $client = new \GuzzleHttp\Client([
             'base_uri' => 'https://restapi.fax.plus/v3/',
             'headers'  => [
-                'Authorization' => 'Bearer ' . $accessToken,
+                'Authorization' => "Bearer {$apiToken}",
                 'Accept'        => 'application/json',
                 'Content-Type'  => 'application/json',
             ],

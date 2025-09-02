@@ -6,10 +6,17 @@
       <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
         @selectvendortype("vendor_type",["id" => "type"])
     </div>
+
     <div class="col-md-12 form-group mb-3" id="show_needed_vendor">
-      <label for="f_name"><span class="error">*</span> Vendor Name</label> 
+      <label for="f_name"><span class="error">*</span> Recommended Vendor</label> 
       @selectvendor("vendor_id",["id"=>"vendor_id"]) 
     </div>  
+
+    <div class="col-md-12 form-group mb-3" id="show_all_vendor" style="display:none">
+      <label for="f_name"><span class="error">*</span> All Vendor</label> 
+      @selectvendor("all_vendor_id",["id"=>"all_vendor_id"])
+    </div> 
+
     <div class="col-md-12  form-group mb-3" id="edit_patient_modal" style="display: none;">
       <div class="card">
         <div class="card-header">
@@ -122,7 +129,7 @@
           <div class="card-footer text-right">
               <button type="button" class="btn btn-primary" data-toggle="modal" id="preview_vendor">Preivew Vendor Data</button>
               <button type="submit" class="btn btn-primary m-1" id="save_vendor" style="display:none">Save</button>
-              <button type="button" class="btn btn-info m-1" id="patient_vendor_print" style="display:none">Print</button>
+              <button type="button" class="btn btn-info m-1" id="patient_vendor_print" style="">Print</button>
               <button type="button" class="btn btn-outline-secondary m-1" id="unblock_preview" style="display:none">back</button>
               <!-- <button type="button" class="btn btn-outline-secondary m-1" onclick="window.history.back()">Close</button> -->
           </div>

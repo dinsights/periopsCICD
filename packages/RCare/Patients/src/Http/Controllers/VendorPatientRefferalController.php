@@ -12,8 +12,6 @@ use RCare\Patients\Models\Patients;
 use RCare\Patients\Models\PatientSurgery;
 use RCare\Org\OrgPackages\Medication\src\Models\SurgeryVendorDevices;
 use RCare\Patients\Models\PatientVendorRefferal;
-use Barryvdh\DomPDF\Facade\Pdf;
-
 
 use Illuminate\Http\Request;
 
@@ -23,6 +21,11 @@ use DB;
 use File;
 use DataTables;
 use Validator,Redirect,Response;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Twilio\Rest\Client;
+use Illuminate\Support\Facades\Http;
+use RCare\FaxAPI\Http\Controllers\FaxController;
+
 
 
 class VendorPatientRefferalController extends Controller {   
@@ -142,9 +145,9 @@ class VendorPatientRefferalController extends Controller {
             ->get();
 
           $html = '';
-        if ($vendorNames->isEmpty()) {
-            $html .= '<option value="0">Other</option>';
+        if ($vendorNames->isEmpty()) { 
             $html .= '<option value="">No vendor found</option>';
+            $html .= '<option value="0">Other</option>';
         } else {
             foreach ($vendorNames as $vendor) {
                 $html .= '<option value="">Select Vendor</option>';
@@ -168,6 +171,8 @@ class VendorPatientRefferalController extends Controller {
                     ->get();
           $html = '';
         foreach ($vendorNames as $vendor) {
+            $html .= '<option value="">Select Vendor</option>';
+            $html .= '<option value="0">Recommended Vendor</option>';
             $html .= '<option value="' . $vendor->id . '">' . e($vendor->vendor_name) . '</option>';
         }
         return response($html);
@@ -175,7 +180,7 @@ class VendorPatientRefferalController extends Controller {
 
     public function getPopulatevendorpatient(Request $request)
     {
-        $patientId = sanitizeVariable($request->route('id'));
+        $patientId = sanitizeVariable($request->route('id')); 
         $vendor_type = sanitizeVariable($request->route('vendor_type'));
         $vendor_id = sanitizeVariable($request->route('vendor_id'));
         $surgery_id = sanitizeVariable($request->route('surgery_id'));
@@ -219,10 +224,51 @@ class VendorPatientRefferalController extends Controller {
         
     }
 
+    // public function savePatientVendorRefferal(Request $request)
+    // { 
+    //     //  dd($request);
+    //     $patient_id                = sanitizeVariable($request->hidden_patient_id);
+    //     $vendor_type_id            = sanitizeVariable($request->vendor_id);
+    //     $vendor_id                 = sanitizeVariable($request->vendor_type);
+    //     $comment                   = sanitizeVariable($request->comment);
+    //     $relevant_clinical_notes   = sanitizeVariable($request->relevant_clinical_notes);
+    //     $site_specific_instructions= sanitizeVariable($request->site_specific_instructions);
+    //     $schedule_start_date       = sanitizeVariable($request->schedule_start_date);
+    //     $schedule_time             = sanitizeVariable($request->schedule_time);
+    //     $notes                     = sanitizeVariable($request->notes);
+
+    //     // ✅ Now device_id[] contains actual IDs like [2, 4]
+    //     $device_ids = $request->input('device_id', []);
+
+    //     // ✅ Optional: Sanitize to ensure only integers are saved
+    //     $device_ids_to_insert = array_map('intval', $device_ids);
+
+    //     // ✅ Save the referral data
+    //     $patient_vendor_reffer_data = [
+    //         'patient_id'                 => $patient_id,
+    //         'vendor_type_id'             => $vendor_type_id, 
+    //         'vendor_id'                  => $vendor_id,
+    //         'comment'                    => $comment,
+    //         'relevant_clinical_notes'    => $relevant_clinical_notes,
+    //         'site_specific_instructions' => $site_specific_instructions,
+    //         'schedule_start_date'        => $schedule_start_date,
+    //         'schedule_time'              => $schedule_time,
+    //         'devices'                    => json_encode($device_ids_to_insert),
+    //         'created_by'                 => session()->get('userid'),
+    //         'updated_by'                 => session()->get('userid'),
+    //     ];
+
+    //     // Save to DB
+    //     $patient = PatientVendorRefferal::create($patient_vendor_reffer_data);
+
+        
+    // }
+
+
     public function savePatientVendorRefferal(Request $request)
     { 
-        //  dd($request);
         $patient_id                = sanitizeVariable($request->hidden_patient_id);
+        $physician_id              = sanitizeVariable($request->provider_id);
         $vendor_type_id            = sanitizeVariable($request->vendor_id);
         $vendor_id                 = sanitizeVariable($request->vendor_type);
         $comment                   = sanitizeVariable($request->comment);
@@ -232,16 +278,12 @@ class VendorPatientRefferalController extends Controller {
         $schedule_time             = sanitizeVariable($request->schedule_time);
         $notes                     = sanitizeVariable($request->notes);
 
-        // ✅ Now device_id[] contains actual IDs like [2, 4]
         $device_ids = $request->input('device_id', []);
-
-        // ✅ Optional: Sanitize to ensure only integers are saved
         $device_ids_to_insert = array_map('intval', $device_ids);
 
-        // ✅ Save the referral data
         $patient_vendor_reffer_data = [
             'patient_id'                 => $patient_id,
-            'vendor_type_id'             => $vendor_type_id, 
+            'vendor_type_id'             => $vendor_type_id,  
             'vendor_id'                  => $vendor_id,
             'comment'                    => $comment,
             'relevant_clinical_notes'    => $relevant_clinical_notes,
@@ -253,8 +295,33 @@ class VendorPatientRefferalController extends Controller {
             'updated_by'                 => session()->get('userid'),
         ];
 
-        // Save to DB
+        // ✅ Save referral
         $patient = PatientVendorRefferal::create($patient_vendor_reffer_data);
+
+        // ✅ Generate PDF in memory
+        // $pdfContent = Pdf::loadView('pdf.patient_vendor_referral', [
+        //     'patient'  => $patient,
+        //     'devices'  => $device_ids_to_insert,
+        // ])->output();
+            $surgery_id = sanitizeVariable($request->route('surgery_id'));
+            $vendor_id = sanitizeVariable($request->route('vendor_id'));
+            $patient = patients::getpatient($patient_id)?->population();
+            $surgery = PatientSurgery::with('surgeryName')->where('patient_id',$patient_id)->orderBy('created_at', 'desc')->first();
+            $devices = SurgeryVendorDevices::with('DeviceName')->where('suregry_id',$surgery_id)->where('vendor_type_id',$vendor_id)->get();
+            $vendorType = VendorTypes::where('id',$vendor_id)->get();
+            $vendorName = Vendors::where('id',$vendor_type_id)->get();
+            $patientVendorRefferalData = PatientVendorRefferal::where('patient_id',$patient_id)->orderby('id','desc')->first();
+            
+        $pdfContent = Pdf::loadView('Patients::vendor-refferal.vendor-patient-details-print', compact('patient', 'surgery', 'devices'))->output();
+
+        // ✅ Convert PDF to Base64
+        $fax_file_base64 = base64_encode($pdfContent); //fax_file_base64
+        // dd($fax_file_base64);
+        $to  = "+12058823458"; //receiptionist number
+        $return_id= 1;
+        $result = FaxController::sendVendorFax($to,$fax_file_base64,$physician_id,$vendor_type_id,$return_id);
+        return response()->json(['success' => true, 'message' => 'Referral saved and fax sent']);
     }
+
 
 }
