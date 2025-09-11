@@ -40,4 +40,18 @@ class PatientVendorRefferal extends Model
         'created_by',
         'updated_by', 
     ];
+
+    
+    public function vendors()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\Vendors', 'vendor_id');
+    }
+    public function vendorsTypes()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes', 'vendor_type_id');
+    }
+    public function users()
+    {
+         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
+    }
 }

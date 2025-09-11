@@ -63,18 +63,25 @@ Route::get("/questionnaire_response", function () {
 // Authenticated user only routes 
 Route::middleware(["auth", "web"])->group(function () {
     Route::prefix('patients')->group(function () { 
-
+        
+        
         //refferal vendor Name
         Route::get('/patient-vendor-listing','RCare\Patients\Http\Controllers\VendorPatientRefferalController@index');//withoutLoginQuestionnaire
-        Route::get('/patients-vendor-list/{patient_id}/{surgery_date}/{status}/patientvendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchPatients')->name('patients_vendor_list'); 
-        Route::get('/get-vendor-name/{vendor_type}/vendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchVendorName');
+        Route::get('/patients-vendor-list/{patient_id}/{surgery_date}/{status}/{enrollment_date}/patientvendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchPatients')->name('patients_vendor_list'); 
+        Route::get('/get-vendor-name/{vendor_type}/{patient_id}/{surgery_id}/vendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchVendorName');
         Route::get('/get-all-vendor-name/{vendor_type}/allvendorsearch ', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchallVendorName'); 
         
+        Route::get('/physician-vendor-list/{patient_id}/{surgery_date}/{status}/physicianpatientvendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchPhysicianPatients')->name('patients_vendor_list'); 
+    
         Route::get('/patient-populate/{id}/{vendor_type}/{vendor_id}/{surgery_id}/vendorpatientpopulate', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@getPopulatevendorpatient')->name('vendor.patient.populate');
         Route::get('/patient-populate/{id}/{vendor_type}/{vendor_id}/{surgery_id}/vendorpatientprint', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@printVendorPatient')->name('patient.vendor.print');
         Route::post('/vendorpatient-save', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@savePatientVendorRefferal')->name("patient.vendorpatient.save");
-
-
+        Route::get('/physician-vendor-listing/{id}','RCare\Patients\Http\Controllers\VendorPatientRefferalController@vendorListing');//withoutLoginQuestionnaire
+      
+        Route::post('/newVendor-save', 'RCare\Patients\Http\Controllers\PatientWorklistController_del@saveNewVendor')->name("new.vendor.save");
+        
+        Route::get('/addnewvendor-listing/addnewvendorsearch','RCare\Patients\Http\Controllers\PatientWorklistController_del@addnewVendorList');
+        
         Route::get('/questionnaire-listing/{id}','RCare\Patients\Http\Controllers\PatientController@schdulerListingQuestionnaire');//withoutLoginQuestionnaire
 
         Route::get('/patients-list/{patient_id}/{practice_id}/{provider_id}/{surgery_date}/{que_status}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
@@ -88,10 +95,8 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/patient-delete-surgery/{id}/patientSurgerydelete', 'RCare\Patients\Http\Controllers\PatientController@changeStatusPatientSurgeryData')->name("delete.patient.surgeryData");
         Route::get('/patient-edit-surgery/{id}/patientSurgeryedit', 'RCare\Patients\Http\Controllers\PatientController@getPopulatepatientSurgeryData')->name('edit.patient.surgeryData');
 		
-       Route::get('/upload-files/{id}/search', 'RCare\Patients\Http\Controllers\PatientController@getUploadedFiles')
-    ->name('patients.upload-files.search');
+        Route::get('/upload-files/{id}/search', 'RCare\Patients\Http\Controllers\PatientController@getUploadedFiles')->name('patients.upload-files.search');
 
-        
         Route::post('/patient-upload-file', 'RCare\Patients\Http\Controllers\PatientController@uploadFile')->name("patient.message.uploadFile");
 
 		Route::get('/schedulerfunction', 'RCare\Patients\Http\Controllers\PatientController@schedulerfunction')->name('schedulerfunction');

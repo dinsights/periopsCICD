@@ -19,7 +19,7 @@
 @section('main-content')
 
 <div class="separator-breadcrumb "></div>
-<div class="row text-align-center">
+<div class="row text-align-center"> 
     @include('Theme::layouts_2.flash-message')  
     @csrf
     <div class="card">

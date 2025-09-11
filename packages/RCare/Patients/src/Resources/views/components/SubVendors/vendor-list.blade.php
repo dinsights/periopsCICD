@@ -7,7 +7,7 @@
   border: 1px solid #ccc;
   max-height: 200px;
   overflow-y: auto;
-  z-index: 999;
+  z-index: 999; 
   position: absolute;
   width: 100%;
 }

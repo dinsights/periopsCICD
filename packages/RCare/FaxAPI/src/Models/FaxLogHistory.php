@@ -21,6 +21,12 @@ class FaxLogHistory extends Model
         'fax_id', 
         'status',
         'log',
+         'patient_referral_id',  // ✅ newly added
+        'fax_from',             // ✅ newly added
+        'fax_to',
+        'order_id',
+        'order_type',
+        'order_status',
     ];
 }
  

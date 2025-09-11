@@ -20,7 +20,7 @@
         <div class="tab-pane show active" id="dme" role="tabpanel" aria-labelledby="dme-icon-tab">
             <!-- <input type="text" id="dme-input" class="vendor_service_type_list" value="1"> -->
             @include('Patients::components.SubVendors.vendor-list', ['vendor_service_id' => 1])
-        </div>
+        </div> 
         
         <div class="tab-pane" id="home-health" role="tabpanel" aria-labelledby="home-health-icon-tab">
             <!-- <input type="text" id="home-health-input" class="vendor_service_type_list" value="2"> -->
