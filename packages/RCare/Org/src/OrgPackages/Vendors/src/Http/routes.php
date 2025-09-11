@@ -22,6 +22,9 @@ Route::prefix('org')->group(function () {
         Route::get("/vendor_searchbar","RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorSearchBar")->name("vendor_searchbar");
         Route::get('/get-devices-by-vendor/{vendorTypeId}','RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@getDevicesByVendor')->name('get_devices_by_vendor');
 
+        //Patients Referral List
+        Route::get('/patients-referral-list', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsDetailsController@patientsReferralList')->name('patients_referral_list');
+
         Route::get("/org-vendor-list", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorList")->name("org_vendor_list");
         Route::post('create-org-vendor', "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@createvendor")->name('create_org_vendor');
         Route::post('update-org-vendor', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updatevendor')->name('update_org_vendor');

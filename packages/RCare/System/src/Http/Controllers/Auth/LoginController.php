@@ -1177,7 +1177,11 @@ class LoginController extends Controller
                                             // $this->clearLoginAttempts($request);
                                             $response['success']='y';
                                             $response['id']= $id;////for unlock button
-                                            $response['url'] = 'patients/patients';
+                                            if($roleId == 5){
+                                                 $response['url'] = 'org/patients-referral-list';
+                                            }else{
+                                                 $response['url'] = 'patients/patients';
+                                            }
                                             $response['error']='';
                                         }
                                         else{
@@ -1285,11 +1289,16 @@ class LoginController extends Controller
                                 if($userStatus=='1'){
                                     // echo "in without 2fa if";
                                     // dd('in userstatus');
+                                    $roleId = Auth::guard('renCore_user')->user()->role;
                                     $this->setAfterLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                     // $this->clearLoginAttempts($request);
                                         $response['success']='y';
                                         $response['id']= $id;//for unlock button
-                                        $response['url'] = 'patients/patients';
+                                        if($roleId == 5){
+                                                 $response['url'] = 'org/patients-referral-list';
+                                            }else{
+                                                 $response['url'] = 'patients/patients';
+                                            }
                                         $response['error']='';
                                 }else{
                                     // echo "in without 2fa else";

@@ -8,7 +8,7 @@ use RCare\System\Support\GeneratedFillableModel;
 use Carbon\Carbon;
 use RCare\System\Traits\DatesTimezoneConversion;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
-
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes;
 
 class Vendors extends Model
 {
@@ -43,6 +43,7 @@ class Vendors extends Model
     'city',
     'state',
     'zipcode',
+    'approved_vendor',
     'fax_number',
     'status',
     'created_by',
@@ -55,11 +56,17 @@ class Vendors extends Model
     {   $id = sanitizeVariable($id);
         return self::where('id', $id)->orderBy('created_at', 'desc')->first();
     }
+
+    public function vendorTypeName()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes','type');
+    }
+
     public static function activeVendor(){
         return self::where("status", 1)->orderBy('id','asc')->get();
     }    
     public function users()
     {
-         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
+        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
     }
 }

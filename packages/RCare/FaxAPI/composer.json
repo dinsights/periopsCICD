@@ -1,0 +1,27 @@
+
+{
+    "name": "RCare/FaxAPI",
+    "license": "MIT",
+    "description": "Fax API module",
+    "authors": [
+        {
+            "name": "Pranali",
+            "email": "mhatre.pranali.d@gmail.com"
+        }
+    ],
+    "require": {},
+    "autoload": {
+        "psr-4": {
+            "RCare\\FaxAPI\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "RCare\\FaxAPI\\Providers\\FaxAPIServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}
