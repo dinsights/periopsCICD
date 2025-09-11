@@ -1314,24 +1314,6 @@ document.addEventListener('DOMContentLoaded', function() {
         var onPatientData = function (formObj, fields, response) {
             var form_name = 'patient_registration_form';//fields.values.form_name;
             if (response.status == 200) {
-                // debugger;
-            //     $('#add_patient_modal').modal('hide'); 
-            //     var scrollPos = $(".main-content").offset().top;
-            //     $(window).scrollTop(scrollPos);
-            //     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-            //                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-            //                     '<strong> Patient data saved successfully!</strong></div>';     
-            //     $("#msg").html(txt);
-            //     $("#msg").show();
-            //     getPatientList(null,null,null,null,null);
-            //    // Hide the alert after 5 seconds
-            //     setTimeout(function () {
-            //         $("#msg").fadeOut('slow', function() {
-            //             $(this).remove(); // Remove the alert element from the DOM
-            //         });
-            //     }, 5000);
-                
-            
 
             getPatientList(null,null,null,null,null);
             $("#msg").show();
@@ -1355,23 +1337,6 @@ document.addEventListener('DOMContentLoaded', function() {
         var onPatientUpdateData = function (formObj, fields, response) {
             var form_name = 'patient_edit_form';//fields.values.form_name;
             if (response.status == 200) {
-                
-            //     $('#edit_patient_modal').modal('hide');
-            //     var scrollPos = $(".main-content").offset().top;
-            //     $(window).scrollTop(scrollPos);
-            //     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-            //                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-            //                     '<strong> Patient data updated successfully!</strong></div>';     
-            //     $("#msg").html(txt);
-            //     $("#msg").show();
-            //     getPatientList(null,null,null,null,null);
-            //    // Hide the alert after 5 seconds
-            //     setTimeout(function () {
-            //         $("#msg").fadeOut('slow', function() {
-            //             $(this).remove(); // Remove the alert element from the DOM
-            //         });
-            //     }, 5000);
-                
 
             getPatientList(null,null,null,null,null);
             $("#msg").show();
@@ -1438,203 +1403,6 @@ document.addEventListener('DOMContentLoaded', function() {
             });
             });
 
-             
-
-
-
-            
-            $('body').on('click', '.sendQuestion', function () {
-                var id = $(this).data('id');
-                $('#send_question_modal').modal('show');
-                var change_date_format = id.split('/');
-                // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
-                var pid = change_date_format[0];
-                $("#send_Questionpatient_id").val(pid);
-                $("#send_question_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]+ ' ' + change_date_format[3]);
-                $("input").removeClass("is-invalid");
-                $("select").removeClass("is-invalid");
-                $('.invalid-feedback').html(''); 
-              
-            });
-            
-            // var onSurgerySaveData = function (formObj, fields, response) {
-            //     var form_name = 'surgeriesPatientForm'; // fields.values.form_name;
-            //     if (response.status == 200) {
-            //         var id = $('#patient_id').val();
-            //         getSurgeryPatientList(id);
-            //         getPatientList(null, null, null, null, null);
-            //         $('#append_surgeries').html('');
-            //         $("#surgeriesPatientForm")[0].reset();
-                    
-            //         var scrollPos = $(".main-content").offset().top;
-            //         $(window).scrollTop(scrollPos);
-            //         $("#error-msg").html(response.data.html);
-            //         $("#error-msg").show();
-            //         // Hide the alert after 5 seconds
-            //         setTimeout(function () {
-            //             $("#error-msg").fadeOut('slow', function() {
-            //                 $(this).remove(); // Remove the alert element from the DOM
-            //             });
-            //         }, 5000);
-            //     }
-            // };
-             
-
-            var onSurgerySaveData = function (formObj, fields, response) {
-                var form_name = 'surgeriesPatientForm';
-                if (response.status == 200) {
-                    // Get the patient ID
-                    var id = $('#patient_id').val();
-                    // Refresh patient surgery list and general patient list
-                    getSurgeryPatientList(id);
-                    getPatientList(null, null, null, null, null);
-                    // Clear the form fields and reset the form
-                    $('#append_surgeries').html('');
-                    $("#" + form_name)[0].reset();
-
-                    // Scroll to the top of the main content area
-                    var scrollPos = $(".main-content").offset().top;
-                    $(window).scrollTop(scrollPos);
-
-                    // Display the response message
-                    $("#error-msg").html(response.data.html);
-                    $("#error-msg").show();
-
-                    // Hide the alert after 5 seconds
-                    setTimeout(function () {
-                        $("#error-msg").fadeOut('slow', function() {
-                            $(this).html(''); // Clear the alert content instead of removing the element
-                        });
-                    }, 5000);
-                } 
-            };
-
-        
-            form.ajaxForm("surgeriesPatientForm", onSurgerySaveData, function () {
-                return true;
-            });
-            //Family Data
-            var onPatientData = function (formObj, fields, response) {
-                var form_name = 'patient_registration_form';//fields.values.form_name;
-                if (response.status == 200) {
-                    // debugger;
-                //     $('#add_patient_modal').modal('hide'); 
-                //     var scrollPos = $(".main-content").offset().top;
-                //     $(window).scrollTop(scrollPos);
-                //     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                //                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                //                     '<strong> Patient data saved successfully!</strong></div>';     
-                //     $("#msg").html(txt);
-                //     $("#msg").show();
-                //     getPatientList(null,null,null,null,null);
-                //    // Hide the alert after 5 seconds
-                //     setTimeout(function () {
-                //         $("#msg").fadeOut('slow', function() {
-                //             $(this).remove(); // Remove the alert element from the DOM
-                //         });
-                //     }, 5000);
-                    
-                
-
-                getPatientList(null,null,null,null,null);
-                $("#msg").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Patient data Added Successfully!</strong></div>';
-                $("#msg").html(txt);
-                // $("#success").html('<strong>User Saved Successfully!</strong>');        
-                // $('#AddProviderSpecialityForm').trigger("reset");
-                $('#add_patient_modal').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function () { $("#msg").hide(); }, 5000);
-                refreshPatientDropdown();
-
-                }
-            };
-            
-            form.ajaxForm("patient_registration_form", onPatientData, function () {
-                return true;
-            });
-
-            var onPatientUpdateData = function (formObj, fields, response) {
-                var form_name = 'patient_edit_form';//fields.values.form_name;
-                if (response.status == 200) {
-                    
-                //     $('#edit_patient_modal').modal('hide');
-                //     var scrollPos = $(".main-content").offset().top;
-                //     $(window).scrollTop(scrollPos);
-                //     var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                //                     '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                //                     '<strong> Patient data updated successfully!</strong></div>';     
-                //     $("#msg").html(txt);
-                //     $("#msg").show();
-                //     getPatientList(null,null,null,null,null);
-                //    // Hide the alert after 5 seconds
-                //     setTimeout(function () {
-                //         $("#msg").fadeOut('slow', function() {
-                //             $(this).remove(); // Remove the alert element from the DOM
-                //         });
-                //     }, 5000);
-                    
-
-                getPatientList(null,null,null,null,null);
-                $("#msg").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Patient data Updated Successfully!</strong></div>';
-                $("#msg").html(txt);
-                //$('#user_details').trigger("reset");
-                $('#edit_patient_modal').modal('hide');
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function () { $("#msg").hide(); }, 5000);
-                refreshPatientDropdown();
-
-                }
-            };
-            
-            form.ajaxForm("patient_edit_form", onPatientUpdateData, function () {
-                return true;
-            });
-
-
-            function providerChange(providerVal,filter){
-                    if(providerVal ==''){
-                        providerVal = null;
-                    }
-                    // $('#practices').html(''); 
-                    // $('#practices_inside_drp').html('');
-                  $.ajax({
-                    url: '/org/get-practices/' + providerVal,  // The backend route to get practices based on provider [this route in physician package]
-                    type: 'GET',
-                    success: function(response) {
-                        if(filter==1){
-                            // Assuming response contains the practice options (HTML <option> tags)
-                             $('#practices').html(response); // Update the practices dropdown
-                        }else{
-                            //  $('#practices_inside_drp').html(response); 
-                        }
-                    },  
-                    error: function(xhr) {
-                        console.error("An error occurred while fetching practices.");
-                    }
-                });
-            }
-
-            // function questionnaireRealtedSurgery(que_temp_id){
-            //     if(que_temp_id==''){
-            //         que_temp_id = null;
-            //     }
-            //     $.ajax({
-            //         url: '/org/get-surgery_name/' + que_temp_id,  // The backend route to get org based on QcTemplate[this route in decisionTree package]
-            //         type: 'GET',
-            //         success: function(response) { 
-            //             // console.log(response[0].surgeries.name+'Response');
-            //             $('#send_question_surgery_name').html(response[0].surgeries.name);
-            //         }, 
-            //         error: function(xhr) {
-            //             console.error("An error occurred while fetching practices.");
-            //         }
-            //     });
-
-            // }
 
             function practiceChange(practiceVal,filter){
                     if(practiceVal ==''){
@@ -1659,6 +1427,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 });
             }
+
             function patientChange(providerVal,practiceVal){
                 // alert(providerVal +'providerVal'+practiceVal);
                     if(providerVal ==''){
@@ -1727,51 +1496,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         });
-        function patientChange(providerVal,practiceVal){
-            // alert(providerVal +'providerVal'+practiceVal);
-                if(providerVal ==''){
-                    providerVal = null;
-                }
-                if(practiceVal ==''){
-                    practiceVal = null;
-                }
-                $('#patient').html();
-                $.ajax({ 
-                url: '/org/get-patients/' + providerVal+'/'+practiceVal,  // The backend route to get practices based on provider [this route in physician package]
-                type: 'GET',
-                success: function(response) {
-                    // Assuming response contains the practice options (HTML <option> tags)
-                    $('#patient').html(response); // Update the practices dropdown
-                },
-                error: function(xhr) {
-                    console.error("An error occurred while fetching practices.");
-                }
-            });
-        }
         
-        $("#provider").change(function(){
-            var providerVal = $("#provider").val();
-            var practiceVal = null;
-            var filter = 1;
-            $('#practices').html('');
-            providerChange(providerVal,filter);
-            patientChange(providerVal,practiceVal);
-        });
-
-        $("#provider_inside_drp").change(function(){
-            var providerVal = $("#provider_inside_drp").val(); 
-            var filter = 2; 
-            // $('#practices_inside_drp').html('');
-            providerChange(providerVal,filter);  
-        });
-        
-
-        $("#practices").change(function(){
-            var providerVal = $("#provider").val();
-            var practiceVal = $("#practices").val();
-            patientChange(providerVal,practiceVal);
-                // Call an AJAX function or update the practices dropdown dynamically based on providerVal
-        }); 
 
         $("#practices_inside_drp").change(function(){
             // debugger;
@@ -1781,6 +1506,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // providerChange(providerVal,filter);
             practiceChange(practiceVal,filter);
         });
+
         $("#edit-practices").change(function(){
             var practiceVal = $("#edit-practices").val();
             var filter = 2; 
