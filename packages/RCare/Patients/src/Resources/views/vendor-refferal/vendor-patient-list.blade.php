@@ -576,11 +576,6 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
 
         var onNewVendorSaveData = function (formObj, fields, response) {
         var form_name = "NewVendorForm";
-        getAddnewVendorList();
-        $("#newVendor_error").hide();
-        $("#NewVendorForm")[0].reset();
-        $(".invalid-feedback").text(""); 
-        $(".form-control").removeClass("is-invalid");
         // ✅ SUCCESS
         if (response.status === 200 && response.data.success === true) {
             // reset the form
@@ -602,7 +597,11 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
                     $(this).html('');
                 });
             }, 5000);
-
+            getAddnewVendorList();
+            $("#newVendor_error").hide();
+            $("#NewVendorForm")[0].reset();
+            $(".invalid-feedback").text(""); 
+            $(".form-control").removeClass("is-invalid");
         } else {
             // ❌ Handle errors
             $(".invalid-feedback").text("");
