@@ -24,7 +24,7 @@ class NewVendorsAddRequest extends FormRequest
             'addnew_vendor_name' => [
                 'required',
                 'min:2',
-                'max:50',
+                'max:50', 
                 'regex:/^[A-Za-z0-9\s&,\.\'\-\)]+$/',
                 Rule::unique('ren_core.vendors', 'vendor_name')
                     ->ignore($vendorId, 'id'), // ignore current vendor id while updating

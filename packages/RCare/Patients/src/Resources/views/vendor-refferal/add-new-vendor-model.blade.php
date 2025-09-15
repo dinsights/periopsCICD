@@ -123,7 +123,7 @@
                     <button type="button" class="btn btn-outline-secondary m-1" id="cancel_addnew_vendor">Cancel</button>
                 </div>
             </div>
-        </div>
+        </div> 
     </form>
 </div>
 

@@ -542,7 +542,7 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
         $("#NewVendorForm")[0].reset();
         $(".invalid-feedback").text("");
         $(".form-control").removeClass("is-invalid");
-        $("#add_new_vendor_modal").hide();
+        $("#add_new_vendor_modal").modal('hide');
     });
 
     var getAddnewVendorList = function() {
@@ -576,33 +576,50 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
     var onNewVendorSaveData = function (formObj, fields, response) {
         var form_name = "NewVendorForm";
         getAddnewVendorList();
-        $("newVendor_error").hide();
+        $("#newVendor_error").hide();
         $("#NewVendorForm")[0].reset();
-        $(".invalid-feedback").text("");
+        $(".invalid-feedback").text(""); 
         $(".form-control").removeClass("is-invalid");
         // ✅ SUCCESS
         if (response.status === 200 && response.data.success === true) {
-            // // ✅ Close the modal
-            // $("#add_new_vendor_modal").modal('hide');
             // reset the form
             $("#NewVendorForm")[0].reset();
             $("#NewVendorForm").find("input[type=hidden]").val("");
+
             // ✅ Show success message
             $("#newVendor_success")
                 .html(response.data.message)
                 .show();
-            // scroll to top of content
+
+            // scroll to top
             var scrollPos = $(".main-content").offset().top;
             $(window).scrollTop(scrollPos);
 
-            // hide message after 5 seconds
+            // hide after 5 sec
             setTimeout(function () {
                 $("#newVendor_success").fadeOut('slow', function () {
                     $(this).html('');
                 });
             }, 5000);
+
         } else {
             // ❌ Handle errors
+            $(".invalid-feedback").text("");
+            $(".form-control").removeClass("is-invalid");
+
+            if (response.data.errors) {
+                $.each(response.data.errors, function (field, messages) {
+                    var input = $('[name="' + field + '"]');
+
+                    // highlight field
+                    input.addClass("is-invalid");
+
+                    // set error message in sibling invalid-feedback div
+                    input.siblings(".invalid-feedback").text(messages[0]);
+                });
+            }
+
+            // General error message at top
             var scrollPos = $(".main-content").offset().top;
             $(window).scrollTop(scrollPos);
             $("#newVendor_error")
