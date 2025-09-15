@@ -401,7 +401,6 @@
         $('body').on('click', '.changeVendorsStatus', function() {
             var id = $(this).data('id');
             var title = $(this).attr('data-original-title');
-
             if (confirm("Are you sure you want to " + title + " this vendor.")) {
                 $.ajaxSetup({
                     headers: {

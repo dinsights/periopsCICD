@@ -1,18 +1,18 @@
 @section('page-css')
 <link rel="stylesheet" href="{{ asset('assets/styles/vendor/datatables.min.css') }}">
 @endsection
-
+<div id="newVendor_success" class="alert alert-success" style="display:none;"></div>
+<div id="newVendor_error" class="alert alert-danger" style="display:none;"></div>
 <div class="row">
     <form action="{{ route('new.vendor.save') }}" method="POST" id="NewVendorForm" name="NewVendorForm" class="form-horizontal">
         @csrf
-        <input type="hidden" name="id" id="id">
-
-        <!-- 🔹 Card Body -->
+        <input type="hidden" name="vendormaster_form_id" id="vendormaster_form_id">
+        <!-- 🔹 Card Body --> 
         <div class="card-body">
             <div class="form-group">
                 <div class="row">
-
                     <!-- ✅ Vendor Info -->
+                    <input type="hidden" name="vendormaster_id" id="vendormaster_id">
                     <div class="col-md-4 form-group mb-3">
                         <label for="addnew_vendor_name"><span class="error">*</span> Vendor Name</label>
                         @text("addnew_vendor_name", ["id" => "addnew_vendor_name"])
@@ -66,6 +66,7 @@
                       @text("addnew_vendor_zipcode", ["id" => "addnew_vendor_zipcode"])
                     </div>
                     <!-- ✅ Vendor User Details -->
+                    <input type="hidden" id="user_id" name="user_id">
                     <div class="col-md-12">
                         <h6 class="mt-3 mb-2 font-weight-bold">Vendor User Details</h6>
                     </div>
@@ -98,18 +99,18 @@
                     <div class="col-md-4 form-group mb-3">
                         <label for="email">Email <span class="error">*</span></label>
                         @text("addnew_vendor_email", ["id" => "addnew_vendor_email"])
-                    </div> 
-                
-                    <div class="col-md-6 form-group mb-3">
-                        <label for="password">Password <span class="error">*</span></label>
-                        @text("addnew_vendor_password", ["id" => "addnew_vendor_password"])
                     </div>
-                    
-                    <div class="col-md-6 form-group mb-3">
-                        <label for="cp">Confirm Password</label>
-                        @text("addnew_vendor_confirm_password", ["id" => "addnew_vendor_confirm_password"])
-                    </div>
+                </div>
+            </div>
+            <div class="row form-group mb-3" id="password_fields">
+                <div class="col-md-6">
+                    <label for="password">Password <span class="error">*</span></label>
+                    @text("addnew_vendor_password", ["id" => "addnew_vendor_password", "type" => "password"])
+                </div>
 
+                <div class="col-md-6">
+                    <label for="cp">Confirm Password <span class="error">*</span></label>
+                    @text("addnew_vendor_password_confirmation", ["id" => "addnew_vendor_password_confirmation", "type" => "password"])
                 </div>
             </div>
         </div>
@@ -119,7 +120,7 @@
             <div class="row">
                 <div class="col-lg-12 text-right">
                     <button type="submit" class="btn btn-primary m-1">Save</button>
-                    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary m-1" id="cancel_addnew_vendor">Cancel</button>
                 </div>
             </div>
         </div>
@@ -134,12 +135,13 @@
                 <thead>
                     <tr>
                         <th width="10px">Sr No.</th>
+                        <th width="10px">Vendor User Name</th>
                         <th width="10px">Vendor Name</th>
                         <th width="10px">Type</th>
-                        <th width="10px">NPI</th>
+                        <th width="10px">Email</th>
+                        <th width="10px">Fax</th>
                         <th width="10px">Address</th>
                         <th width="10px">Phone</th>
-                        <th width="10px">Services</th>
                         <th width="10px">Last Modified By</th>
                         <th width="10px">Last Modified On</th>
                         <th width="10px">Action</th>

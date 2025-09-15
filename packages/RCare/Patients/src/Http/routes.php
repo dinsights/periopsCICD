@@ -78,9 +78,11 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::post('/vendorpatient-save', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@savePatientVendorRefferal')->name("patient.vendorpatient.save");
         Route::get('/physician-vendor-listing/{id}','RCare\Patients\Http\Controllers\VendorPatientRefferalController@vendorListing');//withoutLoginQuestionnaire
       
-        Route::post('/newVendor-save', 'RCare\Patients\Http\Controllers\PatientWorklistController_del@saveNewVendor')->name("new.vendor.save");
+        Route::post('/newVendor-save', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@saveNewVendor')->name("new.vendor.save");
+        Route::get('/addnewvendor-listing/addnewvendorsearch','RCare\Patients\Http\Controllers\VendorPatientRefferalController@addnewVendorList');
+        Route::get('/vendor-populate/{id}/vendordatapopulate', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@getPopulateVendorUserdata')->name('vendor.user.populate');
+        Route::get('/vendorUser-delete/{id}/vendorUserDelete', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@changeVendorUserDataStatus')->name("delete.vendorUser");
         
-        Route::get('/addnewvendor-listing/addnewvendorsearch','RCare\Patients\Http\Controllers\PatientWorklistController_del@addnewVendorList');
         
         Route::get('/questionnaire-listing/{id}','RCare\Patients\Http\Controllers\PatientController@schdulerListingQuestionnaire');//withoutLoginQuestionnaire
 

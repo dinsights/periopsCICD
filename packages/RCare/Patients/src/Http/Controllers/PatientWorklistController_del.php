@@ -23,6 +23,7 @@ use RCare\TaskManagement\Models\ToDoList;
 use DataTables;
 use Carbon\Carbon;
 use Session;
+use Hash;
 use Twilio\Rest\Client;
 use Twilio\Jwt\ClientToken;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
@@ -47,108 +48,12 @@ use RCare\Org\OrgPackages\Vendors\src\Models\VendorServices;
 use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
 use RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes;
 use RCare\Org\OrgPackages\Vendors\src\Models\Services;
-use RCare\Patients\Http\Requests\NewVendorsAddRequest;
-
 
 use Illuminate\Support\Facades\Http;
 class PatientWorklistController_del extends Controller
 {   
 
 
-    public function saveNewVendor(NewVendorsAddRequest $request)
-    {
-        return DB::transaction(function () use ($request) {
-
-            // 🔹 Check duplicate Vendor
-            $existingVendor = Vendors::where('vendor_name', $request->vendor_name)->first();
-            if ($existingVendor) {
-                return back()->withErrors(['vendor_name' => 'Vendor already exists.']);
-            }
-            // 🔹 Insert into vendors
-            $vendor = Vendors::create([
-                'vendor_name'       => $request->addnew_vendor_name,
-                'type'              => $request->addnew_vendor_type,
-                'tax_id'            => $request->tax_id,
-                'npi_number'        => $request->npi_number,
-                'hippa_compliment'  => $request->hippa_compliment ?? 0,
-                'address_1'         => $request->address_1,
-                'address_2'         => $request->address_2,
-                'city'              => $request->city,
-                'state'             => $request->state,
-                'zipcode'           => $request->zipcode,
-                'fax_number'        => $request->fax_number,
-                'created_by'        => auth()->id(),
-            ]);
-
-            // 🔹 Check duplicate Email / Phone in users
-            $existingUser = Users::where('email', $request->email)
-                ->orWhere(function($q) use ($request) {
-                    $q->where('number', $request->mob)
-                    ->where('country_code', $request->country_code);
-                })->first();
-
-            if ($existingUser) {
-                throw new \Exception("Email or phone already exists for another vendor user.");
-            }
-
-            // 🔹 Create the user
-            $user = Users::create([
-                'f_name'       => $request->f_name,
-                'm_name'       => $request->m_name,
-                'l_name'       => $request->l_name,
-                'role'         => 5, // vendor user role
-                'country_code' => $request->country_code,
-                'number'       => $request->mob,
-                'email'        => $request->email,
-                'password'     => Hash::make($request->password),
-                'status'       => 1,
-                'created_by'   => session()->get('userid'),
-                'updated_by'   => session()->get('userid'),
-            ]);
-
-            // 🔹 Link vendor to user (vendors_location)
-            VendorsLocation::create([
-                'vendor_location_id' => $user->id,
-                'vendor_id'          => $vendor->id,
-                'country_code'       => $request->country_code,
-                'mob'                => $request->mob,
-                'email'              => $request->email,
-                'password'           => Hash::make($request->password),
-                'status'             => 1,
-                'created_by'         => session()->get('userid'),
-                'updated_by'         => session()->get('userid'),
-            ]);
-
-            // return redirect()->back()->with('success', 'Vendor and user details saved successfully.');
-        });
-    }
-
-    public function addnewVendorList(){
-        $loggedIn    = session()->get('userid');
-        $data = DB::table('patients.patient_vendor_refferal as pvr')
-            ->join('ren_core.vendor_type as vt', 'pvr.vendor_type_id', '=', 'vt.id')
-            ->join('ren_core.vendors as v', 'pvr.vendor_id', '=', 'v.id')
-            ->join('ren_core.users as u', 'pvr.created_by', '=', 'u.id')
-            ->where('v.created_by', $loggedIn)
-            ->select([
-                DB::raw("CONCAT(u.f_name, ' ', u.l_name) AS physician"),
-                'v.vendor_name as vendor_name',
-                'vt.name as vendor_type',
-                'v.fax_number as fax_number',
-                'v.mob as vendor_mob',
-                DB::raw("CONCAT(v.address_1, ' ', v.address_2) AS vendor_address")]);
-            return Datatables::of($data)
-               ->addIndexColumn()
-               ->addColumn('action', function ($row) { 
-                $btn = '<a href="physician-vendor-listing/'.$row->id.'" title="Start">
-                     <i class="text-20 i-Next1" style="color: #2cb8ea;"></i></a>';
-                     
-            return $btn;
-
-            })
-            ->rawColumns(['action']) 
-            ->make(true); 
-    }
     public function getContentTemplate()
     {
         $options = [];
