@@ -181,6 +181,11 @@ $("#remove_preview_btn").click(function() {
       //      $("#ref_via").val("sent_via_fax");
        // });
 
+      function scrollToModalTop() {
+    const modalBody = $('#select_vendor_modal .modal-body');
+    modalBody.animate({ scrollTop: 0 }, 400);  // smooth scroll to top
+}
+
 
     function submitReferral(refVia) {
     $("#ref_via").val(refVia); // Set ref_via value
@@ -195,16 +200,13 @@ $("#remove_preview_btn").click(function() {
         type: "POST",
         data: formData,
         success: function (response) {
+              $("#modal-loader").hide(); // ✅ Hide loader
             if (response.success) {
                $("#success-msg")
                     .text(response.message)
                     .show();
 
-                    // Scroll to PDF preview container smoothly
-                    $('html, body').animate({
-                        scrollTop: $("#pdfPreviewContainer").offset().top
-                    }, 500);
-
+                     scrollToModalTop(); // ✅ Scroll to modal top
 
                 // ✅ Auto-hide after 5 seconds
                 setTimeout(function () {
@@ -224,10 +226,8 @@ $("#remove_preview_btn").click(function() {
                     .html('<div class="alert alert-danger">' + (response.message || 'Something went wrong.') + '</div>')
                     .show();
 
-                        // Scroll to PDF preview container smoothly on error
-                    $('html, body').animate({
-                        scrollTop: $("#pdfPreviewContainer").offset().top
-                    }, 500);
+                  scrollToModalTop(); // ✅ Scroll to modal top
+
             }
         },
         error: function (xhr) {
@@ -237,10 +237,8 @@ $("#remove_preview_btn").click(function() {
                 displayValidationErrors(res.errors);
             } else {
                 $("#error-msg").html("An unexpected error occurred.").show();
-                 // Scroll to PDF preview container smoothly on error
-                    $('html, body').animate({
-                        scrollTop: $("#pdfPreviewContainer").offset().top
-                    }, 500);
+                scrollToModalTop(); // ✅ Scroll to modal top
+
             }
         }
     });
@@ -257,9 +255,8 @@ function displayValidationErrors(errors) {
 
     $("#error-msg").html(errorList).show();
      // Scroll smoothly to error message
-     $('html, body').animate({
-            scrollTop: $("#pdfPreviewContainer").offset().top
-        }, 500);
+     scrollToModalTop(); // ✅ Scroll to modal top
+
 }
 
 
@@ -273,7 +270,7 @@ $("#send_portal").click(function (e) {
 
 $("#send_fax").click(function (e) {
     e.preventDefault(); // prevent form submit
-    submitReferral("sent_via_fax");
+     submitReferral("sent_via_fax");
 });
 
 function gatherFormData() {

@@ -23,6 +23,7 @@ use RCare\FaxAPI\Models\FaxRetryHistory;
 use RCare\Patients\Models\PatientMedication;
 use Illuminate\Http\Request;
 use RCare\Patients\Http\Requests\PatientVendorReferralRequest;
+use RCare\Patients\Http\Requests\NewVendorsAddRequest;
 
 use Illuminate\Support\Facades\Mail;
 use App\Mail\VendorMailPdf;   
@@ -71,7 +72,8 @@ class VendorPatientRefferalController extends Controller {
         return view('Patients::vendor-refferal.physician-vendor-list',compact('loggedIn','patient','medication','patient_surgery','providers_name'));  
     }
      
-   public function fetchPatients(Request $request){
+   public function fetchPatients(Request $request)
+   {
         $patient        = sanitizeVariable($request->route('patient_id'));
         $surgery_date   = sanitizeVariable($request->route('surgery_date'));
         $status         = sanitizeVariable($request->route('status'));
@@ -213,6 +215,7 @@ class VendorPatientRefferalController extends Controller {
                 DB::raw('COALESCE(flh.order_id, vro.order_id) as order_id'),
                 DB::raw('COALESCE(flh.order_status, vro.order_status) as order_status'),
                 DB::raw('COALESCE(flh.order_type, vro.order_type) as order_type'),
+                DB::raw('COALESCE(flh.created_at, vro.created_at) as record_date'),
                 //  DB::raw("MAX(COALESCE(flh.order_id::text, vro.order_id::text)) AS order_id"),
                 //  DB::raw("MAX(COALESCE(flh.order_status, vro.order_status)) AS order_status"),
                 //  DB::raw("MAX(COALESCE(flh.order_type, vro.order_type)) AS order_type"),
@@ -247,6 +250,7 @@ class VendorPatientRefferalController extends Controller {
         $vendor_type = sanitizeVariable($request->route('vendor_type'));
         $patient_id  = sanitizeVariable($request->route('patient_id'));
         $surgery_id  = sanitizeVariable($request->route('surgery_id'));
+        $logged_in_id = session()->get('userid');  
         $vendorNames = collect(); // default empty collection
         if ($vendor_type== null || $vendor_type == "null") {
             // dd($vendor_type);
@@ -254,28 +258,56 @@ class VendorPatientRefferalController extends Controller {
             if ($vendor_type != 1 && $vendor_type != 3) {   // ✅ fixed condition
                 $patient = patients::where('pid', $patient_id)->first();
                 $patientzipcode = $patient?->zipcode ?? '';
+
                 $vendorNames = DB::table('ren_core.vendors as v')
-                    ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                    ->leftJoin('ren_core.physician_vendor as pv', 'v.id', '=', 'pv.vendor_id')
-                    ->leftJoin('ren_core.surgery_vendor_type as svp', 'svp.vendor_type_id', '=', 'v.id')
-                    ->where('v.status', 1)
-                    ->where('pv.status', 1)
-                    ->where('v.type', $vendor_type)
-                    ->where('v.zipcode', $patientzipcode)   // ✅ correct
-                    ->distinct()
-                    ->select('v.id', 'v.vendor_name', 'v.zipcode')
-                    ->get();
+                ->select('v.id', 'v.vendor_name', 'v.zipcode')
+                ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
+                ->join('ren_core.surgery_vendor_type as svt', function ($join) {
+                    $join->on('svt.vendor_type_id', '=', 'vt.id')
+                        ->where('svt.surgery_id', '=', $surgery_id);
+                })
+                ->join('ren_core.physician_vendor as pv', function ($join) {
+                    $join->on('pv.vendor_id', '=', 'v.id')
+                        ->where('pv.physician_id', '=', $logged_in_id);
+                })
+                ->where('vt.id', 1)
+                ->get();
+                // $vendorNames = DB::table('ren_core.vendors as v')
+                //     ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
+                //     ->leftJoin('ren_core.physician_vendor as pv', 'v.id', '=', 'pv.vendor_id')
+                //     ->leftJoin('ren_core.surgery_vendor_type as svp', 'svp.vendor_type_id', '=', 'v.id')
+                //     ->where('v.status', 1)
+                //     ->where('pv.status', 1)
+                //     ->where('v.type', $vendor_type)
+                //     ->where('v.zipcode', $patientzipcode)   // ✅ correct
+                //     ->distinct()
+                //     ->select('v.id', 'v.vendor_name', 'v.zipcode')
+                //     ->get();
             } else {
+                // $vendorNames = DB::table('ren_core.vendors as v')
+                //     ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
+                //     ->leftJoin('ren_core.physician_vendor as pv', 'v.id', '=', 'pv.vendor_id')
+                //     ->leftJoin('ren_core.surgery_vendor_type as svp', 'svp.vendor_type_id', '=', 'v.id')
+                //     ->where('v.status', 1)
+                //     ->where('pv.status', 1)
+                //     ->where('v.type', $vendor_type)
+                //     ->distinct()
+                //     ->select('v.id', 'v.vendor_name', 'v.zipcode')
+                //     ->get();
+
                 $vendorNames = DB::table('ren_core.vendors as v')
-                    ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                    ->leftJoin('ren_core.physician_vendor as pv', 'v.id', '=', 'pv.vendor_id')
-                    ->leftJoin('ren_core.surgery_vendor_type as svp', 'svp.vendor_type_id', '=', 'v.id')
-                    ->where('v.status', 1)
-                    ->where('pv.status', 1)
-                    ->where('v.type', $vendor_type)
-                    ->distinct()
-                    ->select('v.id', 'v.vendor_name', 'v.zipcode')
-                    ->get();
+                ->select('v.id', 'v.vendor_name', 'v.zipcode')
+                ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
+                ->join('ren_core.surgery_vendor_type as svt', function ($join) {
+                    $join->on('svt.vendor_type_id', '=', 'vt.id')
+                        ->where('svt.surgery_id', '=', $surgery_id);
+                })
+                ->join('ren_core.physician_vendor as pv', function ($join) {
+                    $join->on('pv.vendor_id', '=', 'v.id')
+                        ->where('pv.physician_id', '=', $logged_in_id);
+                })
+                ->where('vt.id', 1)
+                ->get();
             }
         }
 
@@ -388,136 +420,98 @@ class VendorPatientRefferalController extends Controller {
         }
         
         // ✅ Devices linked to surgery & vendor_type
-        $devices = SurgeryVendorDevices::with('DeviceName')
-            ->where('suregry_id', $surgery_id)
-            ->where('vendor_type_id', $vendor_type)
-            ->get();
         
         // ✅ Vendor type and name
         $vendorType = VendorTypes::find($vendor_type);
-        $vendorName = Vendors::find($vendor_id);
+        $vendor = Vendors::find($vendor_id);
 
         // ✅ Latest referral record
         $patientVendorRefferalData = PatientVendorRefferal::where('patient_id', $patientId)
             ->orderBy('id', 'desc')
             ->first();
+            $devices = json_decode($patientVendorRefferalData->devices, true);
 
         // ✅ Load PDF
         $pdf = Pdf::loadView(
             'Patients::vendor-refferal.vendor-patient-details-print',
-            compact('patient', 'surgeryRecord', 'devices', 'vendorName', 'vendorType', 'patientVendorRefferalData')
+            compact('patient', 'surgeryRecord', 'devices', 'vendor', 'vendorType', 'patientVendorRefferalData')
         );
 
         return $pdf->stream('patient_vendor_referral_' . $patientId . '.pdf');
     }
 
+    public function savePatientVendorRefferal(PatientVendorReferralRequest $request){
+        DB::beginTransaction();
 
-    // public function savePatientVendorRefferal(Request $request)
-    // { 
-    //     //  dd($request);
-    //     $patient_id                = sanitizeVariable($request->hidden_patient_id);
-    //     $vendor_type_id            = sanitizeVariable($request->vendor_id);
-    //     $vendor_id                 = sanitizeVariable($request->vendor_type);
-    //     $comment                   = sanitizeVariable($request->comment);
-    //     $relevant_clinical_notes   = sanitizeVariable($request->relevant_clinical_notes);
-    //     $site_specific_instructions= sanitizeVariable($request->site_specific_instructions);
-    //     $schedule_start_date       = sanitizeVariable($request->schedule_start_date);
-    //     $schedule_time             = sanitizeVariable($request->schedule_time);
-    //     $notes                     = sanitizeVariable($request->notes);
+        try {
+            $patient_id                = sanitizeVariable($request->hidden_patient_id);
+            $ref_via                   = sanitizeVariable($request->ref_via);
+            $physician_id              = sanitizeVariable($request->provider_id);
+            $vendor_type_id            = sanitizeVariable($request->vendor_type);
+            $vendor_id                 = sanitizeVariable($request->vendor_id);
+            $all_vendor_id             = sanitizeVariable($request->all_vendor_id);
+            $comment                   = sanitizeVariable($request->comment);
+            $relevant_clinical_notes   = sanitizeVariable($request->relevant_clinical_notes);
+            $site_specific_instructions= sanitizeVariable($request->site_specific_instructions);
+            $schedule_start_date       = sanitizeVariable($request->schedule_start_date);
+            $schedule_time             = sanitizeVariable($request->schedule_time); 
+            $notes                     = sanitizeVariable($request->notes);
+            $device_ids                = $request->input('device_id', []);
+            $trueValues                = array_keys(array_filter($device_ids));
 
-    //     // ✅ Now device_id[] contains actual IDs like [2, 4]
-    //     $device_ids = $request->input('device_id', []);
+            if ($vendor_id == 'null' || $vendor_id == null) {
+                $vendor_id = $all_vendor_id;
+            }
 
-    //     // ✅ Optional: Sanitize to ensure only integers are saved
-    //     $device_ids_to_insert = array_map('intval', $device_ids);
+            // Pre-fetch data for PDF and contact
+            $surgery_id  = sanitizeVariable($request->route('surgery_id'));
+            $patient     = patients::getpatient($patient_id)?->population();
+            $surgery     = PatientSurgery::with('surgeryName')->where('patient_id',$patient_id)->orderBy('created_at', 'desc')->first();
+            $devices     = $trueValues;
+            //$devices     = SurgeryVendorDevices::with('DeviceName')->where('suregry_id',$surgery_id)->where('vendor_type_id',$vendor_type_id)->get();
+            $vendorType  = VendorTypes::where('id',$vendor_type_id)->first();
+            $vendor      = Vendors::where('id',$vendor_id)->first();
+            $vendorUser  = VendorsLocation::where('vendor_id',$vendor_id)->first();
+            $physician   = Users::where('id',$physician_id)->first();
+            // Generate PDF
+            $pdfContent = Pdf::loadView( 
+                'Patients::vendor-refferal.vendor-patient-details-print',
+                compact('patient', 'surgery', 'devices','vendorType','vendor','physician')
+            )->output();
 
-    //     // ✅ Save the referral data
-    //     $patient_vendor_reffer_data = [
-    //         'patient_id'                 => $patient_id,
-    //         'vendor_type_id'             => $vendor_type_id, 
-    //         'vendor_id'                  => $vendor_id,
-    //         'comment'                    => $comment,
-    //         'relevant_clinical_notes'    => $relevant_clinical_notes,
-    //         'site_specific_instructions' => $site_specific_instructions,
-    //         'schedule_start_date'        => $schedule_start_date,
-    //         'schedule_time'              => $schedule_time,
-    //         'devices'                    => json_encode($device_ids_to_insert),
-    //         'created_by'                 => session()->get('userid'),
-    //         'updated_by'                 => session()->get('userid'),
-    //     ];
+            // ✅ Insert referral first, so we get referral_id for logs
+            $patient_ref_data = PatientVendorRefferal::create([
+                'patient_id'                 => $patient_id,
+                'vendor_type_id'             => $vendor_type_id,
+                'vendor_id'                  => $vendor_id,
+                'comment'                    => $comment,
+                'relevant_clinical_notes'    => $relevant_clinical_notes,
+                'site_specific_instructions' => $site_specific_instructions,
+                'schedule_start_date'        => $schedule_start_date,
+                'schedule_time'              => $schedule_time,
+                'devices'                    => json_encode($trueValues),
+                'created_by'                 => session()->get('userid'),
+                'updated_by'                 => session()->get('userid'),
+            ]);
 
-    //     // Save to DB
-    //     $patient = PatientVendorRefferal::create($patient_vendor_reffer_data);
-        
-    // }
+            $lastInserted_id = $patient_ref_data->id;
 
-    public function savePatientVendorRefferal(PatientVendorReferralRequest $request) //PatientVendorReferralRequest
-    {  
-        $patient_id                = sanitizeVariable($request->hidden_patient_id);
-        $ref_via                   = sanitizeVariable($request->ref_via);
-        $physician_id              = sanitizeVariable($request->provider_id);
-        $vendor_type_id            = sanitizeVariable($request->vendor_type);
-        $vendor_id                 = sanitizeVariable($request->vendor_id);
-        $all_vendor_id             = sanitizeVariable($request->all_vendor_id);
-        $comment                   = sanitizeVariable($request->comment);
-        $relevant_clinical_notes   = sanitizeVariable($request->relevant_clinical_notes);
-        $site_specific_instructions= sanitizeVariable($request->site_specific_instructions);
-        $schedule_start_date       = sanitizeVariable($request->schedule_start_date);
-        $schedule_time             = sanitizeVariable($request->schedule_time); 
-        $notes                     = sanitizeVariable($request->notes);
-        $device_ids                = $request->input('device_id', []);
-        $trueValues                = array_keys(array_filter($device_ids));
+            // ✅ Handle Fax
+            if ($ref_via == 'sent_via_fax') {
+                $fax_receiver_number = $vendor->fax_number;
 
-        if ($vendor_id == 'null' || $vendor_id == null) {
-            $vendor_id = $all_vendor_id;
-        }
+                if (!$fax_receiver_number) {
+                    DB::rollBack();
+                    return response()->json(['success' => false, 'message' => 'Fax number not available.']);
+                }
 
-        $patient_vendor_reffer_data = [
-            'patient_id'                 => $patient_id,
-            'vendor_type_id'             => $vendor_type_id,  
-            'vendor_id'                  => $vendor_id,
-            'comment'                    => $comment,
-            'relevant_clinical_notes'    => $relevant_clinical_notes,
-            'site_specific_instructions' => $site_specific_instructions,
-            'schedule_start_date'        => $schedule_start_date,
-            'schedule_time'              => $schedule_time,
-            'devices'                    => json_encode($trueValues),
-            'created_by'                 => session()->get('userid'),
-            'updated_by'                 => session()->get('userid'),
-        ];
-
-        // ✅ Save referral
-        $patient_ref_data = PatientVendorRefferal::create($patient_vendor_reffer_data);
-        $lastInserted_id  = $patient_ref_data->id;
-
-        // ✅ Generate PDF in memory
-        $surgery_id  = sanitizeVariable($request->route('surgery_id'));
-        $patient     = patients::getpatient($patient_id)?->population();
-        $surgery     = PatientSurgery::with('surgeryName')->where('patient_id',$patient_id)->orderBy('created_at', 'desc')->first();
-        $devices     = SurgeryVendorDevices::with('DeviceName')->where('suregry_id',$surgery_id)->where('vendor_type_id',$vendor_type_id)->get();
-        $vendorType  = VendorTypes::where('id',$vendor_type_id)->first();
-        $vendor      = Vendors::where('id',$vendor_id)->first();
-        $vendorUser   = VendorsLocation::where('vendor_id',$vendor_id)->first();
-        $physician   = Users::where('id',$physician_id)->first();
-        $patientVendorRefferalData = PatientVendorRefferal::where('patient_id',$patient_id)->orderby('id','desc')->first();
-
-        $fax_receiver_number =  $vendor->fax_number; //+12058823458
-        $pdfContent = Pdf::loadView( 
-            'Patients::vendor-refferal.vendor-patient-details-print',
-            compact('patient', 'surgery', 'devices','vendorType','vendor','physician','patientVendorRefferalData')
-        )->output();
-        
-        // ✅ Case 1: Send Fax
-        if ($ref_via == 'sent_via_fax') {
-            if($fax_receiver_number == '' || $fax_receiver_number == null || $fax_receiver_number == "null"){
-            //   return response()->json(['error' => 'Unable to send fax as the fax number is not available.'], 500);
-            return response()->json(['success' => false, 'message' => 'Unable to send fax as the fax number is not available']);
-            }else{
                 $fax_file_base64 = base64_encode($pdfContent);
                 $result     = FaxController::uploadPdfFaxFile($fax_file_base64);
                 $uploadData = $result->getData(true);
+
                 if (!empty($uploadData['file_path']) && !empty($uploadData['uid'])) {
-                    $faxResult = FaxController::sendVendorFax( $fax_receiver_number, // recipient fax number (todo: make dynamic)
+                    $faxResult = FaxController::sendVendorFax(
+                        $fax_receiver_number,
                         $uploadData['file_path'],
                         [
                             "name_to"   => $vendor->vendor_name,
@@ -527,7 +521,7 @@ class VendorPatientRefferalController extends Controller {
                             'flags'     => ['urgent']
                         ],
                         ['retry' => ['count'=>3, 'delay'=>5]],
-                        $patientVendorRefferalData->comment,
+                        $comment,
                         $physician_id,
                         $vendor_id,
                         $lastInserted_id,
@@ -535,119 +529,356 @@ class VendorPatientRefferalController extends Controller {
                         $ref_via,
                         'Pending'
                     );
-                    
 
+                    // ✅ Commit if everything is good
+                    DB::commit();
                     return response()->json($faxResult);
+                } else {
+                    DB::rollBack();
+                    return response()->json(['success' => false, 'message' => 'Fax upload failed.']);
                 }
-                return response()->json(['error' => 'Upload failed, cannot send fax.'], 500);
             }
-        } 
-        
-        // ✅ Case 2: Send Email
-        else {
-            $vendorEmail = $vendorUser->email ?? null; //'priyasingh95161@gmail.com';
-            if (!$vendorEmail) {
-                return response()->json(['error' => 'Vendor email not found.'], 400);
-            } 
-            try {
-            // $mailData = [
-            //     'title'   => 'Vendor Order',
-            //     'body'    => 'Hello Vendor, please find attached the vendor order PDF.',
-            //     'message' => 'This is an automated message. Please review the attached document.'
-            // ];
-            
-            // Mail::to($vendorEmail)->send(new VendorMailPdf($mailData, $pdfContent));
-            Mail::raw('This is an automated message. Please review the attached document.', function ($message) use ($vendorEmail, $pdfContent) {
-                $message->to($vendorEmail)
-                    ->subject('Vendor Order')
-                    ->attachData($pdfContent, 'vendor_order.pdf', [
-                        'mime' => 'application/pdf',
+
+            // ✅ Handle Email
+            else {
+                $vendorEmail = $vendorUser->email ?? null;
+                if (!$vendorEmail) {
+                    DB::rollBack();
+                    return response()->json(['success' => false, 'message' => 'Vendor email not found.']);
+                }
+
+                try {
+                    Mail::raw('This is an automated message. Please review the attached document.', function ($message) use ($vendorEmail, $pdfContent) {
+                        $message->to($vendorEmail)
+                            ->subject('Vendor Order')
+                            ->attachData($pdfContent, 'vendor_order.pdf', [
+                                'mime' => 'application/pdf',
+                            ]);
+                    });
+
+                    FaxController::sendVendorPortal(
+                        $vendor_id,
+                        $physician_id,
+                        $lastInserted_id,
+                        $ref_via,
+                        'Pending'
+                    );
+
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'Email sent successfully']);
+                } catch (\Exception $e) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Email sending failed',
+                        'error' => $e->getMessage()
                     ]);
-            });
-          
-            FaxController::sendVendorPortal( 
-                $vendor_id,
-                $physician_id,
-                $lastInserted_id,
-                $ref_via,
-                'Pending'
-                // true
-            );
-                return response()->json(['success' => true, 'message' => 'Email sent successfully']);
-            } catch (\Exception $e) {
-                return response()->json(['success' => false, 'message' => 'Email sending failed', 'error' => $e->getMessage()]);
+                }
             }
-            
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong.',
+                'error' => $e->getMessage()
+            ]);
         }
     }
 
-    public function saveNewVendor(Request $request)
+    public function saveNewVendor(NewVendorsAddRequest $request)
     {
-        return DB::transaction(function () use ($request) {
+        try {
+            return DB::transaction(function () use ($request) {
+                $vendormaster_form_id =  $request->input('vendormaster_id');   //sanitizeVariable($request->route('id'));
+                if ($vendormaster_form_id != '') {
+                    // 🔹 UPDATE EXISTING VENDOR
+                    $vendor = Vendors::findOrFail($vendormaster_form_id);
 
-            // 🔹 Check duplicate Vendor
-            $existingVendor = Vendors::where('vendor_name', $request->vendor_name)->first();
-            if ($existingVendor) {
-                return back()->withErrors(['vendor_name' => 'Vendor already exists.']);
-            }
+                    // Check duplicate Vendor (excluding current vendor)
+                    $existingVendor = Vendors::where('vendor_name', $request->addnew_vendor_name)
+                        ->where('type', $request->addnew_vendor_type)
+                        ->where('id', '!=', $vendormaster_form_id)
+                        ->first();
 
-            // 🔹 Insert into vendors
-            $vendor = Vendors::create([
-                'vendor_name'       => $request->addnew_vendor_name,
-                'type'              => $request->addnew_vendor_type,
-                'tax_id'            => $request->tax_id,
-                'npi_number'        => $request->npi_number,
-                'hippa_compliment'  => $request->hippa_compliment ?? 0,
-                'address_1'         => $request->address_1,
-                'address_2'         => $request->address_2,
-                'city'              => $request->city,
-                'state'             => $request->state,
-                'zipcode'           => $request->zipcode,
-                'fax_number'        => $request->fax_number,
-                'created_by'        => auth()->id(),
-            ]);
+                    if ($existingVendor) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Vendor already exists with the selected vendor type.'
+                        ], 422);
+                    }
 
-            // 🔹 Check duplicate Email / Phone in users
-            $existingUser = Users::where('email', $request->email)
-                ->orWhere(function($q) use ($request) {
-                    $q->where('number', $request->mob)
-                    ->where('country_code', $request->country_code);
-                })->first();
+                    // Update vendor
+                    $vendor->update([
+                        'vendor_name'       => $request->addnew_vendor_name,
+                        'type'              => $request->addnew_vendor_type,
+                        'tax_id'            => $request->addnew_vendor_tax_id,
+                        'npi_number'        => $request->addnew_vendor_npi_number,
+                        'hippa_compliment'  => $request->addnew_vendor_hippa_compliment ?? false,
+                        'address_1'         => $request->addnew_vendor_address_1,
+                        'address_2'         => $request->addnew_vendor_address_2,
+                        'city'              => $request->addnew_vendor_city,
+                        'state'             => $request->addnew_vendor_state,
+                        'zipcode'           => $request->addnew_vendor_zipcode,
+                        'fax_number'        => $request->addnew_vendor_fax_number,
+                        'updated_by'        => session()->get('userid'),
+                    ]);
 
-            if ($existingUser) {
-                throw new \Exception("Email or phone already exists for another vendor user.");
-            }
+                    // 🔹 Check duplicate email/phone for user
+                    $linkedUserId = VendorsLocation::where('vendor_id', $vendor->id)->value('vendor_location_id');
 
-            // 🔹 Create the user
-            $user = Users::create([
-                'f_name'       => $request->f_name,
-                'm_name'       => $request->m_name,
-                'l_name'       => $request->l_name,
-                'role'         => 5, // vendor user role
-                'country_code' => $request->country_code,
-                'number'       => $request->mob,
-                'email'        => $request->email,
-                'password'     => Hash::make($request->password),
-                'status'       => 1,
-                'created_by'   => session()->get('userid'),
-                'updated_by'   => session()->get('userid'),
-            ]);
+                    $existingUser = Users::where(function ($q) use ($request) {
+                            $q->where('email', $request->addnew_vendor_email)
+                            ->orWhere(function ($q2) use ($request) {
+                                $q2->where('number', $request->addnew_vendor_mob)
+                                    ->where('country_code', $request->addnew_vendor_country_code);
+                            });
+                        })
+                        ->when($linkedUserId, function ($q) use ($linkedUserId) {
+                            $q->where('id', '!=', $linkedUserId);
+                        })
+                        ->first();
 
-            // 🔹 Link vendor to user (vendors_location)
-            VendorsLocation::create([
-                'vendor_location_id' => $user->id,
-                'vendor_id'          => $vendor->id,
-                'country_code'       => $request->country_code,
-                'mob'                => $request->mob,
-                'email'              => $request->email,
-                'password'           => Hash::make($request->password),
-                'status'             => 1,
-                'created_by'         => session()->get('userid'),
-                'updated_by'         => session()->get('userid'),
-            ]);
+                    if ($existingUser) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Email or phone already exists for another vendor user.'
+                        ], 422);
+                    }
 
-            // return redirect()->back()->with('success', 'Vendor and user details saved successfully.');
-        });
+                    // Update linked user + vendor location
+                    $vendorLocation = VendorsLocation::where('vendor_id', $vendor->id)->first();
+                    if ($vendorLocation) {
+                        $user = Users::find($vendorLocation->vendor_location_id);
+                        if ($user) {
+                            $user->update([
+                                'f_name'       => $request->addnew_vendor_f_name,
+                                'm_name'       => $request->addnew_vendor_m_name,
+                                'l_name'       => $request->addnew_vendor_l_name,
+                                'country_code' => $request->addnew_vendor_country_code,
+                                'number'       => $request->addnew_vendor_mob,
+                                'email'        => $request->addnew_vendor_email,
+                                'status'       => 1,
+                                'updated_by'   => session()->get('userid'),
+                            ]);
+                        }
+
+                        $vendorLocation->update([
+                            'country_code' => $request->addnew_vendor_country_code,
+                            'mob'          => $request->addnew_vendor_mob,
+                            'email'        => $request->addnew_vendor_email,
+                            'status'       => 1,
+                            'updated_by'   => session()->get('userid'),
+                        ]);
+                    }
+
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Vendor updated successfully.'
+                    ]);
+                } else {
+                    // 🔹 CREATE NEW VENDOR
+                    $existingVendor = Vendors::where('vendor_name', $request->addnew_vendor_name)
+                        ->where('type', $request->addnew_vendor_type)
+                        ->first();
+
+                    if ($existingVendor) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Vendor already exists with the selected vendor type.'
+                        ], 422);
+                    }
+
+                    $vendor = Vendors::create([
+                        'vendor_name'       => $request->addnew_vendor_name,
+                        'type'              => $request->addnew_vendor_type,
+                        'tax_id'            => $request->addnew_vendor_tax_id,
+                        'npi_number'        => $request->addnew_vendor_npi_number,
+                        'hippa_compliment'  => $request->addnew_vendor_hippa_compliment ?? false,
+                        'address_1'         => $request->addnew_vendor_address_1,
+                        'address_2'         => $request->addnew_vendor_address_2,
+                        'city'              => $request->addnew_vendor_city,
+                        'state'             => $request->addnew_vendor_state,
+                        'zipcode'           => $request->addnew_vendor_zipcode,
+                        'fax_number'        => $request->addnew_vendor_fax_number,
+                        'created_by'        => session()->get('userid'),
+                        'updated_by'        => session()->get('userid'),
+                    ]);
+
+                    $existingUser = Users::where('email', $request->addnew_vendor_email)
+                        ->orWhere(function ($q) use ($request) {
+                            $q->where('number', $request->addnew_vendor_mob)
+                            ->where('country_code', $request->addnew_vendor_country_code);
+                        })
+                        ->first();
+
+                    if ($existingUser) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Email or phone already exists for another vendor user.'
+                        ], 422);
+                    }
+
+                    $user = Users::create([
+                        'f_name'       => $request->addnew_vendor_f_name,
+                        'm_name'       => $request->addnew_vendor_m_name,
+                        'l_name'       => $request->addnew_vendor_l_name,
+                        'role'         => 5, // vendor role
+                        'country_code' => $request->addnew_vendor_country_code,
+                        'number'       => $request->addnew_vendor_mob,
+                        'email'        => $request->addnew_vendor_email,
+                        'password'     => Hash::make($request->addnew_vendor_password),
+                        'status'       => 1,
+                        'created_by'   => session()->get('userid'),
+                        'updated_by'   => session()->get('userid'),
+                    ]);
+
+                    VendorsLocation::create([
+                        'vendor_location_id' => $user->id,
+                        'vendor_id'          => $vendor->id,
+                        'country_code'       => $request->addnew_vendor_country_code,
+                        'mob'                => $request->addnew_vendor_mob,
+                        'email'              => $request->addnew_vendor_email,
+                        'password'           => Hash::make($request->addnew_vendor_password),
+                        'status'             => 1,
+                        'created_by'         => session()->get('userid'),
+                        'updated_by'         => session()->get('userid'),
+                    ]);
+
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Vendor created successfully.'
+                    ]);
+                }
+            });
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 422);
+        }
+
     }
 
+    public function addnewVendorList(){
+        $loggedIn    = session()->get('userid');
+        $data = DB::table('ren_core.vendors as v')
+            ->join('ren_core.vendor_type as vt', 'v.type', '=', 'vt.id')
+            ->join('ren_core.vendors_location as vl', 'v.id', '=', 'vl.vendor_id')
+            ->join('ren_core.users as u', 'vl.vendor_location_id', '=', 'u.id') 
+            ->where('v.created_by', $loggedIn)
+            ->where('vl.created_by', $loggedIn)
+            ->where('u.created_by', $loggedIn)
+            ->select([
+                DB::raw("CONCAT(u.f_name, ' ', u.l_name) AS vendor_username"),
+                'v.id as vid',
+                'v.vendor_name as vendor_name',
+                'vt.name as vendor_type',
+                'v.fax_number as fax_number',
+                'vl.mob as vendor_mob',
+                'vl.email as email',
+                'u.id as uid',
+                'u.status as user_Status',
+                DB::raw("CONCAT(v.address_1, ' ', v.address_2) AS vendor_address")])->get();
+
+            return Datatables::of($data) 
+               ->addIndexColumn()
+               ->addColumn('action', function ($row) { 
+                $btn = '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->vid.'" class="editNewVendor" title="Edit Vendor">
+                            <i class="text-20 i-Pen-4" style="color: #2cb8ea;"></i>
+                        </a>';
+                if($row->user_Status == 1){
+                    
+                $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->uid.'" class="deleteNewVendor" title="Deactive Vendor">
+                            <i class="i-Yess i-Yes"  style="color: green;" ></i></a> <!--Green actice icon -->
+                        </a>';
+                }else{
+                
+                $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->uid.'" class="deleteNewVendor" title="Active Vendor">
+                            <i class="text-20 i-Close i-Close"" style="color: red;"></i> <!-- Red trash icon -->
+                        </a>';
+                }
+            return $btn;
+            })
+            ->rawColumns(['action']) 
+            ->make(true); 
+    }
+
+    public function changeVendorUserDataStatus($id)
+    {
+        try {
+            // ✅ Get current status from users table
+            $currentStatus = DB::table('ren_core.users')
+                ->where('id', $id)
+                ->value('status');
+
+            if ($currentStatus === null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User not found.'
+                ], 404);
+            }
+
+            // ✅ Determine new status
+            $newStatus = $currentStatus == 1 ? 0 : 1;
+
+            // ✅ Update user table
+            DB::table('ren_core.users')
+                ->where('id', $id)
+                ->update(['status' => $newStatus]);
+
+            // ✅ Update vendors_location table
+            DB::table('ren_core.vendors_location')
+                ->where('vendor_location_id', $id)
+                ->update(['status' => $newStatus]);
+
+            // ✅ Return message based on new status
+            $message = $newStatus == 1 ? 'Activated successfully.' : 'Deactivated successfully.';
+
+            return response()->json([
+                'success' => true,
+                'message' => $message
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getPopulateVendorUserdata(Request $request){
+
+        $id = sanitizeVariable($request->route('id')); 
+        $vendorData = DB::table('ren_core.vendors as v')
+        ->join('ren_core.vendor_type as vt', 'v.type', '=', 'vt.id')
+        ->join('ren_core.vendors_location as vl', 'vl.vendor_id', '=', 'v.id')
+        ->join('ren_core.users as u', 'vl.vendor_location_id', '=', 'u.id') // ✅ fixed join
+        ->select([
+            'v.id as vendor_id',
+            'v.vendor_name',
+            'v.type as vendor_type_id',
+            'v.fax_number',
+            'v.tax_id',
+            'v.npi_number',
+            'v.hippa_compliment',
+            'v.address_1',
+            'v.address_2',
+            'v.city',
+            'v.state',
+            'v.zipcode',
+            'vt.name as vendor_type',
+            'vl.mob as vendor_mob',
+            'vl.email as vendor_email',
+            'u.id as user_id',
+            'u.f_name',
+            'u.m_name',
+            'u.l_name',
+        ])
+        ->where('v.id', $id)
+        ->get();
+        return $vendorData;
+
+    }
+    
 }

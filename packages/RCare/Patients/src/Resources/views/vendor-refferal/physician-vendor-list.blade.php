@@ -39,6 +39,7 @@
           <th>Execution Time</th>
           <th>Order Type</th>
           <th>Order Status</th>
+          <th>Record Date</th>
           <th>Fax ID</th>
           <th>Devices</th>
           <th>Status</th>
@@ -84,13 +85,21 @@ var getPatientList = function(patient_id = null, surgery_date = null, status = n
     },
 
     // ✅ Scheduled Date
-    {
-        data: 'schedule_start_date',
-        name: 'schedule_start_date',
-        render: function(data) {
-            return data || '';
-        }
-    },
+   {
+    data: 'schedule_start_date',
+    name: 'schedule_start_date',
+    render: function(data) {
+        if (!data) return '';
+
+        const date = new Date(data);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+
+        return `${month}-${day}-${year}`;
+    }
+},
+
 
     // ✅ Execution Time
     {
@@ -116,6 +125,31 @@ var getPatientList = function(patient_id = null, surgery_date = null, status = n
             return data || '';
         }
     },
+
+     {
+    data: 'record_date',
+    name: 'record_date',
+    render: function(data) {
+        if (!data) return '';
+
+        const date = new Date(data);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+
+        let hours = date.getHours();
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+
+        hours = hours % 12;
+        hours = hours ? hours : 12; // the hour '0' should be '12'
+        const formattedTime = `${hours}:${minutes} ${ampm}`;
+
+       // return `${day}-${month}-${year}`;
+       return `${month}-${day}-${year}  ${formattedTime}`;
+    }
+},
+
 
     // ✅ Fax ID
     {

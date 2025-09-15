@@ -75,8 +75,6 @@
             <!-- ✅ Place messages here so they're visible -->
             <div id="success-msg" class="alert alert-success" style="display:none;"></div>
             <div id="error-msg" class="alert alert-danger" style="display:none;"></div>
-            <div id="newVendor_success" class="alert alert-success" style="display:none;"></div>
-            <div id="newVendor_error" class="alert alert-danger" style="display:none;"></div>
             <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
             @include('Theme::layouts.flash-message')
             <div id ="response-msg"></div>
@@ -108,7 +106,7 @@
 </div>
 @endsection 
 <!-- addvendor -->
-<div class="modal fade" id="add_new_vendor_modal" role="dialog" style="display:none">
+<div class="modal fade" id="add_new_vendor_modal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" style="display:none">
     <div class="modal-dialog modal-lg">   <!-- Large modal for XL modal-xl → Extra large (≈ 1140px wide)  --> 
         <div class="modal-content">
             <div class="modal-header">
@@ -123,7 +121,7 @@
 </div>
  
 <!-- select Vendor -->
-    <div id="select_vendor_modal" class="modal fade" role="dialog" style="display:none">
+    <div id="select_vendor_modal" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" style="display:none">
         <div class="modal-dialog modal-lg">
             <!-- Modal content-->
             <div class="modal-content">
@@ -131,7 +129,7 @@
                 <h4 class="modal-title" id="modelHeading1">Vendor</h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body" style="max-height: 80vh; overflow-y: auto; position: relative;">
                 <input type="hidden" name="selectVendorPatient_id" id="selectVendorPatient_id">
                 <input type="hidden" name="surgery_id" id="surgery_id">
                 <div class="row">
@@ -360,29 +358,38 @@ $(document).on("change", "#vendor_type_patient", function () {
 
     $('body').on('click', '.selectVendor', function () {
         var id = $(this).data('id');
-        $('#select_vendor_modal').modal('show');
-        // //hide preview container
-        // $("#pdfPreviewContainer").hide();
-        // $("#save_vendor").hide();
-        // $("#edit_patient_modal").hide();
-        // // $("#patient_vendor_reffer_form_page").show();
-        // // reset the form
+
+        // ✅ Open modal with options so it can't close via outside click or ESC
+        $('#select_vendor_modal').modal({
+            backdrop: 'static',
+            keyboard: false
+        });
+
+        // hide preview container
+        $("#pdfPreviewContainer").hide();
+        $("#save_vendor").hide();
+        $("#edit_patient_modal").hide();
+        $("#patient_vendor_reffer_form_page").show();
+
+        // reset the form
         $("#patient_vendor_reffer_form")[0].reset();
         $("#patient_vendor_reffer_form").find("select").val(null).trigger("change");
         $("#patient_vendor_reffer_form").find("input[type=hidden]").val("");
-         // Clear global error and success messages from previous submissions
-      $("#error-msg").hide().empty();
-      $("#success-msg").hide().empty();
+
+        // Clear global error and success messages
+        $("#error-msg").hide().empty();
+        $("#success-msg").hide().empty();
+
         var change_date_format = id.split('/');
-        // var set_date = change_date_format[2] + '-' + change_date_format[1] + '-' + change_date_format[0];
         var pid = change_date_format[0];
+
         $("#selectVendorPatient_id").val(pid);
         $("#select_vendor_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]);
         $("#surgery_id").val(change_date_format[3]);
+
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html('');
-        
     });
 
     var getPatientList = function(patient_id = null,surgery_date = null, status = null, enrollment_date = null) {
@@ -457,7 +464,6 @@ $(document).on("change", "#vendor_type_patient", function () {
         $("#preloader").show();  
         console.log("Full Response:", response); // full object
         console.log("Message:", response.data.message); // only the success message
-
         if (response.status === 200 && response.data.success === true) {
             // ✅ Close the modal
             $("#select_vendor_modal").modal('hide');
@@ -483,7 +489,6 @@ $(document).on("change", "#vendor_type_patient", function () {
                 });
             }, 5000);
         } else {
-            
             // ❌ Handle errors
             var scrollPos = $(".main-content").offset().top;
             $(window).scrollTop(scrollPos);
@@ -521,50 +526,36 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
 
 // add vendor model
 
-    $("#addNewVendor").click(function(){
-        $("#add_new_vendor_modal").modal("show");
+    $("#addNewVendor").click(function () {
+        $("#add_new_vendor_modal").modal({
+            backdrop: "static",  // Prevent close on outside click
+            keyboard: false      // Prevent close on Esc
+        });
+        $("#password_fields").show();
         $("#NewVendorForm")[0].reset();
         $(".invalid-feedback").text("");
         $(".form-control").removeClass("is-invalid");
         getAddnewVendorList();
     });
 
+
+    $("#cancel_addnew_vendor").click(function(){
+        $("#NewVendorForm")[0].reset();
+        $(".invalid-feedback").text("");
+        $(".form-control").removeClass("is-invalid");
+        $("#add_new_vendor_modal").hide();
+    });
+
     var getAddnewVendorList = function() {
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {data: 'fname',name: 'fname',
-                mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        if(full['mname'] == null && full['suffix']== null){
-                            return full['fname']+' '+full['lname'];
-                        }
-                        else if(full['mname'] == null || full['suffix']!= null){
-                            return full['fname']+' '+full['lname']+' '+full['suffix'];
-                        }else if(full['mname'] != null || full['suffix']== null){
-                            return full['fname']+' '+full['mname']+' '+full['lname'];
-                        }else{
-                            return full['fname']+' '+full['mname']+' '+full['lname'] +' '+full['suffix'];
-                        }
-                        
-                    }
-                },
-                orderable: false
-            },
-            {data: 'dob', type: 'date-dd-mmm-yyyy', name: 'dob',
-                "render":function (value) {
-                    if (value === null) return "";
-                    return moment(value).format('MM-DD-YYYY');
-                } 
-            },
+            {data: 'vendor_username', name: 'vendor_username'},
+            {data: 'vendor_name',name: 'vendor_name'},
+            {data: 'vendor_type',name:'vendor_type'},
             {data: 'email', name: 'email'},
-            {data: 'mob', name: 'mob'},
-            {data: 'surgery_name', name: 'surgery_name'},
-            {data: 'surgery_date', type: 'date-dd-mmm-yyyy', name: 'surgery_date',
-                "render":function (value) {
-                    if (value === null) return "";
-                    return moment(value).format('MM-DD-YYYY');
-                } 
-            },
+            {data: 'vendor_fax', name: 'vendor_fax'},
+            {data: 'vendor_address', name: 'vendor_address'},
+            {data: 'vendor_mob', name: 'vendor_mob'},
             {data: 'f_name',name: 'f_name',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -577,77 +568,117 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
                 },
                 orderable: false
             },
-            
-            {data: 'vendor', name: 'vendor', orderable: false, searchable: false},
+            {data: 'created_at', name: 'created_at', orderable: false, searchable: false},
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ]                   
         util.renderDataTable('addnewvendors-list',"/patients/addnewvendor-listing/addnewvendorsearch", columns, "{{ asset('') }}");  
     };
-var onNewVendorSaveData = function (formObj, fields, response) {
-    var form_name = "NewVendorForm";
-    // ✅ SUCCESS
-    if (response.status === 200 && response.data?.success) {
+
+    var onNewVendorSaveData = function (formObj, fields, response) {
+        var form_name = "NewVendorForm";
         getAddnewVendorList();
-        $("#newVendor_success").show().html(
-            '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;">' +
-            '<button type="button" class="close" data-dismiss="alert">×</button>' +
-            "<strong>Vendor data saved Successfully!</strong></div>"
-        );
-        // reset + close modal
-        $("#" + form_name)[0].reset();
-        $("#" + form_name + " .is-invalid").removeClass("is-invalid");
-        $("#" + form_name + " .invalid-feedback").remove();
+        $("newVendor_error").hide();
+        $("#NewVendorForm")[0].reset();
+        $(".invalid-feedback").text("");
+        $(".form-control").removeClass("is-invalid");
+        // ✅ SUCCESS
+        if (response.status === 200 && response.data.success === true) {
+            // // ✅ Close the modal
+            // $("#add_new_vendor_modal").modal('hide');
+            // reset the form
+            $("#NewVendorForm")[0].reset();
+            $("#NewVendorForm").find("input[type=hidden]").val("");
+            // ✅ Show success message
+            $("#newVendor_success")
+                .html(response.data.message)
+                .show();
+            // scroll to top of content
+            var scrollPos = $(".main-content").offset().top;
+            $(window).scrollTop(scrollPos);
 
-        $("#add_new_vendor_modal").modal("hide");
+            // hide message after 5 seconds
+            setTimeout(function () {
+                $("#newVendor_success").fadeOut('slow', function () {
+                    $(this).html('');
+                });
+            }, 5000);
+        } else {
+            // ❌ Handle errors
+            var scrollPos = $(".main-content").offset().top;
+            $(window).scrollTop(scrollPos);
+            $("#newVendor_error")
+                .html(response.data?.message || "Something went wrong.")
+                .show();
 
-        setTimeout(function () {
-            $("#newVendor_success").fadeOut();
-        }, 5000);
-    } 
-    // ❌ VALIDATION ERRORS
-    else if (response.status === 422 || response.data?.errors) {
-        var errors = response.data.errors || {};
+            setTimeout(function () {
+                $("#newVendor_error").fadeOut('slow', function () {
+                    $(this).html('');
+                });
+            }, 15000);
+        }
+    };
 
-        // Clear old errors
-        $("#" + form_name + " .is-invalid").removeClass("is-invalid");
-        $("#" + form_name + " .invalid-feedback").remove();
+    // prevent redirect + enable ajax
+    form.ajaxForm("NewVendorForm", onNewVendorSaveData, function () {
+        return true; // 🔑 prevents default form submission (no page reload)
+    });
 
-        // Loop Laravel errors
-        $.each(errors, function (field, messages) {
-            var input = $("#" + form_name + " [name='" + field + "']");
-            if (input.length) {
-                input.addClass("is-invalid");
-
-                if (input.next(".invalid-feedback").length === 0) {
-                    input.after(
-                        '<div class="invalid-feedback d-block">' +
-                            messages[0] +
-                            "</div>"
-                    );
-                }
+    $('body').on('click', '.editNewVendor', function () {
+        var id = $(this).data('id'); 
+        $("#vendormaster_form_id").val(id);
+        $("#password_fields").hide();
+        $.get(`/patients/vendor-populate/${id}/vendordatapopulate`, function (data) {
+            console.log(data,"VEndorNAME");
+            $("#vendormaster_id").val(data[0].vendor_id);
+            $("#addnew_vendor_name").val(data[0].vendor_name);
+            $("#addnew_vendor_type").val(data[0].vendor_type_id).trigger("change");
+            $("#addnew_vendor_fax_number").val(data[0].fax_number);
+            $("#addnew_vendor_npi_number").val(data[0].npi_number);
+            if(data[0].hippa_compliment == true){
+                $("#addnew_vendor_hippa_compliment").val(1).trigger("change");
+            }else{
+                $("#addnew_vendor_hippa_compliment").val(0).trigger("change");
             }
+            $("#addnew_vendor_address_1").val(data[0].address_1);
+            $("#addnew_vendor_address_2").val(data[0].address_2);
+            $("#addnew_vendor_city").val(data[0].city).trigger("change"); 
+            $("#addnew_vendor_state").val(data[0].state).trigger("change");
+            $("#addnew_vendor_zipcode").val(data[0].zipcode);
+            // vendor user Details
+            $("#user_id").val(data[0].user_id);
+            $("#addnew_vendor_f_name").val(data[0].f_name);
+            $("#addnew_vendor_m_name").val(data[0].m_name);
+            $("#addnew_vendor_l_name").val(data[0].l_name);
+            $("#addnew_vendor_country_code").val(data[0].country_code).trigger("change");
+            $("#addnew_vendor_mob").val(data[0].vendor_mob);
+            $("#addnew_vendor_email").val(data[0].vendor_email);
         });
-
-        // keep modal open
-        $("#add_new_vendor_modal").modal("show");
-    } 
-    // ❌ OTHER ERRORS
-    else {
-        $("#newVendor_success").show().html(
-            '<div class="alert alert-danger alert-block " style="margin-left: 1.1em;margin-right: 1.1em;">' +
-            '<button type="button" class="close" data-dismiss="alert">×</button>' +
-            "<strong>Vendor data not saved!</strong></div>"
-        );
-
-        // $("#add_new_vendor_modal .modal-body").prepend(
-        //     '<div class="alert alert-danger">Something went wrong. Please try again.</div>'
-        // );
-    }
-};
-
-// prevent redirect + enable ajax
-form.ajaxForm("NewVendorForm", onNewVendorSaveData, function () {
-    return true; // 🔑 prevents default form submission (no page reload)
-});
+     
+    });
+    
+	$('body').on('click', '.deleteNewVendor', function () {
+		var id = $(this).data('id');
+		var checkstr = confirm("Are you sure you want to change the status of this vendor record?") ;
+		if (checkstr == true) {
+			$.ajax({
+				type: "get",
+				url: "/patients/vendorUser-delete/" + id + "/vendorUserDelete",
+				success: function () {
+					getAddnewVendorList();
+					$("#msg").show();
+					var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor deleted successfully!</strong></div>';
+					$("#msg").html(txt);
+					var scrollPos = $(".main-content").offset().top;
+					$(window).scrollTop(scrollPos);
+					setTimeout(function () { $("#msg").hide(); }, 5000);
+				},
+				error: function (data) {
+					console.log('Error:', data);
+				}
+			});
+		} else {
+			return false;
+		}
+	});
 </script>
 @endsection   

@@ -372,7 +372,7 @@ class VendorsController extends Controller
                     return $btn;
                 })
                 ->rawColumns(['action'])
-                ->make(true);
+                ->make(true); 
             return view('Vendors::vendor-type-list');
         }
  public function vendorSearchBar(Request $request)

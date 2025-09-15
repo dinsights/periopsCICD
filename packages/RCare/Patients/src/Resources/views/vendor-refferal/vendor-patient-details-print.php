@@ -69,7 +69,6 @@
     </style>
 </head>
 <body>
-    <?php //dd($patientVendorRefferalData->relevant_clinical_notes);?> 
     <div class="container">
         <div class="header">
             <img src="<?php echo public_path('assets/images/logo.png') ?>" alt="Logo">
@@ -144,7 +143,7 @@
 
         <div class="info-row">
             <span class="info-label">Vendor Name:</span>
-            <span class="info-value"> <?php echo $vendorName->vendor_name ?? ''; ?></span>
+            <span class="info-value"> <?php echo $vendor->vendor_name ?? ''; ?></span>
         </div>
 
         <div class="info-row">
@@ -192,16 +191,20 @@
         </div>
 
         
-        <div class="info-row">
-            <span class="info-label">Devices:</span>
-            <span class="info-value">
-                <?php 
-                    if ($devices->count()) {
-                        echo implode(', ', $devices->pluck('DeviceName.device')->toArray());
-                    } else {
-                        echo 'N/A';
-                    }
-                ?>
+       <div class="info-row">
+    <span class="info-label">Devices:</span>
+    <span class="info-value">
+        <?php 
+            if (!empty($devices) && is_array($devices)) {
+                echo implode(', ', $devices);
+            } else {
+                echo 'N/A';
+            }
+        ?>
+    </span>
+</div>
+
+
             </span>
         </div>
 
