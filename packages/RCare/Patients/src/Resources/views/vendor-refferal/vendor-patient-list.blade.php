@@ -220,6 +220,7 @@ $(document).on("change", "#vendor_type_patient", function () {
 
 }); 
 
+
     $("#vendor_id").change(function () {
         var patient_id = $("#selectVendorPatient_id").val();
         var vendor_id = $("#vendor_id").val();
@@ -227,12 +228,11 @@ $(document).on("change", "#vendor_type_patient", function () {
         if (vendor_id == 0) {
             $("#show_all_vendor").show();
             $("#show_needed_vendor").hide();
-            $('#vendor_id').html('<option value="">Loading...</option>');
             $.ajax({
                 url: '/patients/get-all-vendor-name/' + vendorType + '/allvendorsearch',
                 type: 'GET',
                 success: function (response) {
-                    $('#vendor_id').html(response); // response is expected to be HTML options
+                    $('#all_vendor_id').html(response); // response is expected to be HTML options
                 },
                 error: function (xhr) {
                     console.error("An error occurred while fetching vendor names.");
@@ -545,7 +545,7 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
         $(".form-control").removeClass("is-invalid");
         $("#add_new_vendor_modal").modal('hide');
     });
-    
+
     var getAddnewVendorList = function() {
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},

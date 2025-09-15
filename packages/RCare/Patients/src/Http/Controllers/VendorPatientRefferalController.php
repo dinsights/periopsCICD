@@ -333,29 +333,30 @@ class VendorPatientRefferalController extends Controller {
     }
 
 
-
     public function fetchallVendorName(Request $request){
         $vendor_type = sanitizeVariable($request->route('vendor_type'));
-        if($vendor_type == null || $vendor_type =='null'){
-        
-        }else{
-             $vendorNames = DB::table('ren_core.vendors as v')
-                    ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                    ->where('v.status', 1)
-                    ->where('v.type', $vendor_type)
-                    ->distinct()
-                    ->select('v.id', 'v.vendor_name', 'v.zipcode')
-                    ->get();
 
-            $html = '';
+        $html = '<option value="">Select Vendor</option>';
+        $html .= '<option value="0">Recommended Vendor</option>';
+
+        if($vendor_type && $vendor_type != 'null'){
+            $vendorNames = DB::table('ren_core.vendors as v')
+                ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
+                ->where('v.status', 1)
+                ->where('v.type', $vendor_type)
+                ->distinct()
+                ->select('v.id', 'v.vendor_name', 'v.zipcode')
+                ->get();
+
             foreach ($vendorNames as $vendor) {
-                $html .= '<option value="">Select Vendor</option>';
-                $html .= '<option value="0">Recommended Vendor</option>';
                 $html .= '<option value="' . $vendor->id . '">' . e($vendor->vendor_name) . '</option>';
             }
-            return response($html);
         }
+
+        return response($html);
     }
+
+
 
     public function getPopulatevendorpatient(Request $request)
     {
