@@ -11,18 +11,26 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('ren_core.vendors', function (Blueprint $table) {
-            $table->unsignedTinyInteger('approved_vendor')->default(0)->after('status');
-        });
+        // ✅ Only add the column if it does not exist
+        if (!Schema::hasColumn('ren_core.vendors', 'approved_vendor')) {
+            Schema::table('ren_core.vendors', function (Blueprint $table) {
+                $table->unsignedTinyInteger('approved_vendor')
+                      ->default(0)
+                      ->after('status');
+            });
+        }
     }
 
     /**
      * Reverse the migrations.
      */
-    public function down(): void
+    public function down(): void 
     {
-        Schema::table('ren_core.vendors', function (Blueprint $table) {
-            $table->dropColumn('approved_vendor');
-        });
+        // ✅ Only drop if column exists
+        if (Schema::hasColumn('ren_core.vendors', 'approved_vendor')) {
+            Schema::table('ren_core.vendors', function (Blueprint $table) {
+                $table->dropColumn('approved_vendor');
+            });
+        }
     }
 };

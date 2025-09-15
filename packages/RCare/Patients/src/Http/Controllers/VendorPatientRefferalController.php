@@ -76,7 +76,7 @@ class VendorPatientRefferalController extends Controller {
         $surgery_date   = sanitizeVariable($request->route('surgery_date'));
         $status         = sanitizeVariable($request->route('status'));
         $enrollment_date = sanitizeVariable($request->route('enrollment_date')); // start date
-        $logged_in_id   = session()->get('userid'); 
+        $logged_in_id   = session()->get('userid');
         $role           = session()->get('role');
         $query = DB::table('patients.patient_new as p')
             ->select([
@@ -157,7 +157,7 @@ class VendorPatientRefferalController extends Controller {
 
         // ✅ Enrollment date range filter
         if ($enrollment_date && $enrollment_date !== 'null') {
-            $query->whereDate('p.created_at', '>=', $enrollment_date);
+            $query->whereDate('p.created_at', $enrollment_date);
         }
 
         // Final ordering
