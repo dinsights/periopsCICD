@@ -227,12 +227,11 @@ $(document).on("change", "#vendor_type_patient", function () {
         if (vendor_id == 0) {
             $("#show_all_vendor").show();
             $("#show_needed_vendor").hide();
-            $('#vendor_id').html('<option value="">Loading...</option>');
             $.ajax({
                 url: '/patients/get-all-vendor-name/' + vendorType + '/allvendorsearch',
                 type: 'GET',
                 success: function (response) {
-                    $('#vendor_id').html(response); // response is expected to be HTML options
+                    $('#all_vendor_id').html(response); // response is expected to be HTML options
                 },
                 error: function (xhr) {
                     console.error("An error occurred while fetching vendor names.");

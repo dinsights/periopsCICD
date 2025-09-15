@@ -262,15 +262,15 @@ class VendorPatientRefferalController extends Controller {
                 $vendorNames = DB::table('ren_core.vendors as v')
                 ->select('v.id', 'v.vendor_name', 'v.zipcode')
                 ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                ->join('ren_core.surgery_vendor_type as svt', function ($join) {
+                ->join('ren_core.surgery_vendor_type as svt', function ($join) use ($surgery_id) { 
                     $join->on('svt.vendor_type_id', '=', 'vt.id')
                         ->where('svt.surgery_id', '=', $surgery_id);
                 })
-                ->join('ren_core.physician_vendor as pv', function ($join) {
+                ->join('ren_core.physician_vendor as pv', function ($join) use ($logged_in_id) {
                     $join->on('pv.vendor_id', '=', 'v.id')
                         ->where('pv.physician_id', '=', $logged_in_id);
                 })
-                ->where('vt.id', 1)
+                ->where('vt.id', $vendor_type)
                 ->get();
                 // $vendorNames = DB::table('ren_core.vendors as v')
                 //     ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
@@ -298,15 +298,15 @@ class VendorPatientRefferalController extends Controller {
                 $vendorNames = DB::table('ren_core.vendors as v')
                 ->select('v.id', 'v.vendor_name', 'v.zipcode')
                 ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                ->join('ren_core.surgery_vendor_type as svt', function ($join) {
+                ->join('ren_core.surgery_vendor_type as svt', function ($join) use ($surgery_id) {
                     $join->on('svt.vendor_type_id', '=', 'vt.id')
                         ->where('svt.surgery_id', '=', $surgery_id);
                 })
-                ->join('ren_core.physician_vendor as pv', function ($join) {
+                ->join('ren_core.physician_vendor as pv', function ($join) use ($logged_in_id) {
                     $join->on('pv.vendor_id', '=', 'v.id')
                         ->where('pv.physician_id', '=', $logged_in_id);
                 })
-                ->where('vt.id', 1)
+                ->where('vt.id', $vendor_type)
                 ->get();
             }
         }
@@ -333,29 +333,29 @@ class VendorPatientRefferalController extends Controller {
     }
 
 
-
     public function fetchallVendorName(Request $request){
         $vendor_type = sanitizeVariable($request->route('vendor_type'));
-        if($vendor_type == null || $vendor_type =='null'){
-        
-        }else{
-             $vendorNames = DB::table('ren_core.vendors as v')
-                    ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                    ->where('v.status', 1)
-                    ->where('v.type', $vendor_type)
-                    ->distinct()
-                    ->select('v.id', 'v.vendor_name', 'v.zipcode')
-                    ->get();
 
-            $html = '';
+        $html = '<option value="">Select Vendor</option>';
+        $html .= '<option value="0">Recommended Vendor</option>';
+
+        if($vendor_type && $vendor_type != 'null'){
+            $vendorNames = DB::table('ren_core.vendors as v')
+                ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
+                ->where('v.status', 1)
+                ->where('v.type', $vendor_type)
+                ->distinct()
+                ->select('v.id', 'v.vendor_name', 'v.zipcode')
+                ->get();
+
             foreach ($vendorNames as $vendor) {
-                $html .= '<option value="">Select Vendor</option>';
-                $html .= '<option value="0">Recommended Vendor</option>';
                 $html .= '<option value="' . $vendor->id . '">' . e($vendor->vendor_name) . '</option>';
             }
-            return response($html);
         }
+
+        return response($html);
     }
+
 
     public function getPopulatevendorpatient(Request $request)
     {
