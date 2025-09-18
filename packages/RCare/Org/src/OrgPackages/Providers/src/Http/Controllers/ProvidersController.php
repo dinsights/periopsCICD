@@ -213,6 +213,7 @@ class ProvidersController extends Controller {
         'vendor_ids'   => 'required|array|min:1',
         'vendor_ids.*' => 'exists:ren_core.vendors,id',
     ]);
+    dd('RRRRRRRR');
 
     try {
         $physician = Users::findOrFail($request->physician_id);

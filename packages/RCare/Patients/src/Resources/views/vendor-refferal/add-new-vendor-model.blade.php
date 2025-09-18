@@ -142,7 +142,6 @@
                         <th width="10px">Fax</th>
                         <th width="10px">Address</th>
                         <th width="10px">Phone</th>
-                        <th width="10px">Last Modified By</th>
                         <th width="10px">Last Modified On</th>
                         <th width="10px">Action</th>
                     </tr>

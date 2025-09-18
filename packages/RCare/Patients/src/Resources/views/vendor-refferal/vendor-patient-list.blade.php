@@ -556,19 +556,20 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
             {data: 'vendor_fax', name: 'vendor_fax'},
             {data: 'vendor_address', name: 'vendor_address'},
             {data: 'vendor_mob', name: 'vendor_mob'},
-            {data: 'f_name',name: 'f_name',
-                mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        if(full['l_name'] == null && full['l_name']== null){
-                            return full['f_name'];
-                        }
-                        return full['f_name']+' '+full['l_name'];
-                        
-                    }
-                },
-                orderable: false
+            { 
+                data: 'created_at', 
+                name: 'created_at', 
+                orderable: false, 
+                searchable: false,
+                render: function (data, type, row) {
+                    if (!data) return '';
+                    var date = new Date(data);
+                    var month = ('0' + (date.getMonth() + 1)).slice(-2);
+                    var day   = ('0' + date.getDate()).slice(-2);
+                    var year  = date.getFullYear();
+                    return month + '-' + day + '-' + year;
+                }
             },
-            {data: 'created_at', name: 'created_at', orderable: false, searchable: false},
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ]                   
         util.renderDataTable('addnewvendors-list',"/patients/addnewvendor-listing/addnewvendorsearch", columns, "{{ asset('') }}");  

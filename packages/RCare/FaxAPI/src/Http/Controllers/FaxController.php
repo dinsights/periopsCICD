@@ -101,54 +101,56 @@ class FaxController  extends Controller {
 }
 
 
-public function getFaxById($faxId)
-{
+// public function getFaxById($faxId)
+// {
     
 
-    $faxTrimId = trim($faxId); // ← Fix newline issue here
+//     $faxTrimId = trim($faxId); // ← Fix newline issue here
 
 
-    $accessToken = config('services.fax_plus.token'); // Store this in config/services.php
+//     $accessToken = config('services.fax_plus.token'); // Store this in config/services.php
 
-    $headers = [
-        'Accept' => 'application/json',
-        'Authorization' => 'Bearer ' . $accessToken,
-    ];
+//     $headers = [
+//         'Accept' => 'application/json',
+//         'Authorization' => 'Bearer ' . $accessToken,
+//     ];
 
-    try {
-        $client = new Client();
+//     try {
+//         $client = new Client();
 
-        $response = $client->request('GET', "https://restapi.fax.plus/v3/accounts/self/faxes/{$faxTrimId}", [
-            'headers' => $headers,
-        ]);
+//         $response = $client->request('GET', "https://restapi.fax.plus/v3/accounts/self/faxes/{$faxTrimId}", [
+//             'headers' => $headers,
+//         ]);
 
-        $body = $response->getBody()->getContents();
+//         $body = $response->getBody()->getContents();
 
-        // $data = json_decode($response->getBody(), true);
+//         // $data = json_decode($response->getBody(), true);
 
-        $data = json_decode($body, true);
+//         $data = json_decode($body, true);
 
-        return $data['status'] ?? 'unknown';
+//         return $data['status'] ?? 'unknown';
 
 
-       // return response()->json(['status' => $status], 200); // it giving only status as response
+//        // return response()->json(['status' => $status], 200); // it giving only status as response
 
-       // return response()->json(json_decode($body), 200); // it giving all details 
+//        // return response()->json(json_decode($body), 200); // it giving all details 
 
-    } catch (\GuzzleHttp\Exception\RequestException $e) {
-        Log::error('Fax API Error: ' . $e->getMessage());
+//     } catch (\GuzzleHttp\Exception\RequestException $e) {
+//         Log::error('Fax API Error: ' . $e->getMessage());
 
-        $statusCode = $e->getResponse() ? $e->getResponse()->getStatusCode() : 500;
-        $errorBody = $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage();
+//         $statusCode = $e->getResponse() ? $e->getResponse()->getStatusCode() : 500;
+//         $errorBody = $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage();
 
-         return 'error';
+//          return 'error';
 
-        // return response()->json([
-        //     'error' => 'Failed to fetch fax.',
-        //     'details' => json_decode($errorBody) ?? $errorBody,
-        // ], $statusCode);
-    }
-}
+//         // return response()->json([
+//         //     'error' => 'Failed to fetch fax.',
+//         //     'details' => json_decode($errorBody) ?? $errorBody,
+//         // ], $statusCode);
+//     }
+// }
+
+
 
 
 public static function uploadPdfFaxFile($fax_file_base64){
@@ -230,7 +232,8 @@ public static function uploadPdfFaxFile($fax_file_base64){
         ], $e->getResponse()?->getStatusCode() ?? 500);
     }
 }
- 
+
+
 
 
 public static function sendVendorFax(
@@ -265,9 +268,10 @@ public static function sendVendorFax(
         // ✅ Get Fax.Plus user UID
         $userRes = $client->get('accounts/self');
         $uid = data_get(json_decode($userRes->getBody(), true), 'uid', 'self');
-
-        if (empty($fileId)) {
-            throw new \Exception('File ID is required to send a fax.');
+        // dd($fileId);
+        if ($fileId == null || $fileId == "null") {
+            //throw new \Exception('File ID is required to send a fax.');
+            return response()->json(['success' => false, 'message' => 'File ID is required to send a fax.']);
         }
 
         // ✅ Prepare payload as required
@@ -277,6 +281,7 @@ public static function sendVendorFax(
             'files'      => [$fileId], // ✅ Must be a flat array
             'return_ids' => $return_ids,
         ];
+
 
         if (!empty($cover_page)) {
             $payload['cover_page'] = $cover_page;
@@ -300,26 +305,21 @@ public static function sendVendorFax(
 
         // ✅ Extract the fax ID from the response
         $faxId = $faxData['ids'][$to] ?? null;
-
+        // dd($faxId);
         \Log::info('📬 Fax sent. Response:', $faxData);
 
-        $status = null;
-        if ($faxId) {
-            sleep(20); // Wait 2 seconds before checking status
-            $status = (new self)->getFaxById($faxId);
-        }
-
+        
         // ✅ Log in DB
         FaxLogHistory::create([
-            'vendor_id'    => $vendor_id,
-            'physician_id' => $physician_id,
-            'fax_id'       => $faxId,
-            'status'       =>  $status ?? 'unknown',
-            'log'          => json_encode($faxData),
+            'vendor_id'    =>  $vendor_id,
+            'physician_id' =>  $physician_id,
+            'fax_id'       =>  $faxId,
+            'status'       =>  'Pending',
+            'log'          =>  json_encode($faxData),
             'fax_from'     =>  $from,
-            'fax_to'      =>  $to,
+            'fax_to'       =>  $to,
             'patient_referral_id' =>  $referral_id,
-             'order_id' => (string) Str::uuid(),
+            'order_id' => (string) Str::uuid(),
             'order_type' => $order_type,
             'order_status' => 'pending',
         ]);
@@ -329,7 +329,7 @@ public static function sendVendorFax(
             'success' => true,
             'message' => 'Fax sent successfully.',
             'fax_id'  => $faxId,
-            'status'  =>  $status,
+            'status'  =>  'Pending',
             'fax_ids' => $faxData['ids'] ?? [],
         ];
 
@@ -353,11 +353,13 @@ public static function sendVendorFax(
 
         ]);
 
-        return [
-            'success' => false,
-            'error'   => json_decode($errorBody) ?? $errorBody,
-            'status'  => $status,
-        ];
+        // return [
+        //     'success' => false,
+        //     'error'   => json_decode($errorBody) ?? $errorBody,
+        //     'status'  => $status,
+        // ];
+        
+        return response()->json(['success' => false, 'message' => json_decode($errorBody) ?? $errorBody, 'status'  => $status]);
 
     } catch (\Exception $e) {
         \Log::error('❌ General Fax Error', ['message' => $e->getMessage()]);
@@ -369,11 +371,13 @@ public static function sendVendorFax(
             'log'          => $e->getMessage(),
         ]);
 
-        return [
-            'success' => false,
-            'error'   => $e->getMessage(),
-            'status'  => 500,
-        ];
+        // return [
+        //     'success' => false,
+        //     'error'   => $e->getMessage(),
+        //     'status'  => 500,
+        // ];
+        return response()->json(['success' => false, 'message' => $e->getMessage(), 'status'  => 500]);
+
     }
 }
 

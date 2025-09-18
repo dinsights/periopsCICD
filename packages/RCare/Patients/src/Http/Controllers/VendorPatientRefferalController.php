@@ -443,7 +443,6 @@ class VendorPatientRefferalController extends Controller {
 
     public function savePatientVendorRefferal(PatientVendorReferralRequest $request){
         DB::beginTransaction();
-
         try {
             $patient_id                = sanitizeVariable($request->hidden_patient_id);
             $ref_via                   = sanitizeVariable($request->ref_via);
@@ -497,10 +496,18 @@ class VendorPatientRefferalController extends Controller {
 
             $lastInserted_id = $patient_ref_data->id;
 
-            // ✅ Handle Fax
-            if ($ref_via == 'sent_via_fax') {
-                $fax_receiver_number = $vendor->fax_number;
+                // ✅ Handle Fax
+                if ($ref_via == 'sent_via_fax') {
+                    $fax_receiver_number = $vendor->fax_number;
 
+                                // Remove all non-numeric characters
+                $fax_receiver_number = preg_replace('/\D/', '', $fax_receiver_number);
+
+                // Add +1 prefix if not already
+                if (substr($fax_receiver_number, 0, 1) !== '1') {
+                    $fax_receiver_number = '+1' . $fax_receiver_number;
+                }
+                
                 if (!$fax_receiver_number) {
                     DB::rollBack();
                     return response()->json(['success' => false, 'message' => 'Fax number not available.']);
@@ -511,6 +518,7 @@ class VendorPatientRefferalController extends Controller {
                 $uploadData = $result->getData(true);
 
                 if (!empty($uploadData['file_path']) && !empty($uploadData['uid'])) {
+                    // dd($uploadData['uid']);
                     $faxResult = FaxController::sendVendorFax(
                         $fax_receiver_number,
                         $uploadData['file_path'],
@@ -760,7 +768,7 @@ class VendorPatientRefferalController extends Controller {
         }
 
     }
-
+ 
     public function addnewVendorList(){
         $loggedIn    = session()->get('userid');
         $data = DB::table('ren_core.vendors as v')
@@ -778,6 +786,7 @@ class VendorPatientRefferalController extends Controller {
                 'v.fax_number as fax_number',
                 'vl.mob as vendor_mob',
                 'vl.email as email',
+                'vl.created_at as created_at',
                 'u.id as uid',
                 'u.status as user_Status',
                 DB::raw("CONCAT(v.address_1, ' ', v.address_2) AS vendor_address")])->get();
@@ -856,7 +865,7 @@ class VendorPatientRefferalController extends Controller {
         ->join('ren_core.vendors_location as vl', 'vl.vendor_id', '=', 'v.id')
         ->join('ren_core.users as u', 'vl.vendor_location_id', '=', 'u.id') // ✅ fixed join
         ->select([
-            'v.id as vendor_id',
+            'v.id as vendor_id', 
             'v.vendor_name',
             'v.type as vendor_type_id',
             'v.fax_number',
@@ -871,8 +880,9 @@ class VendorPatientRefferalController extends Controller {
             'vt.name as vendor_type',
             'vl.mob as vendor_mob',
             'vl.email as vendor_email',
+            'vl.country_code',
             'u.id as user_id',
-            'u.f_name',
+            'u.f_name', 
             'u.m_name',
             'u.l_name',
         ])
