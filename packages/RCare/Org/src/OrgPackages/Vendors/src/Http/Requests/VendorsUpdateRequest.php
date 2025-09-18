@@ -43,10 +43,12 @@ class VendorsUpdateRequest extends FormRequest
             
             'state' => 'required|string',
 
-            'fax_number' => [
-                'nullable',
-                'regex:/^(\+1\s?)?(\(?[2-9][0-9]{2}\)?[\s-]?)?[2-9][0-9]{2}[\s-]?[0-9]{4}$/'
-            ],
+            // 'fax_number' => [
+            //     'nullable',
+            //     'regex:/^(\+1\s?)?(\(?[2-9][0-9]{2}\)?[\s-]?)?[2-9][0-9]{2}[\s-]?[0-9]{4}$/'
+            // ],
+
+            'fax_number' =>'nullable|regex:/^\(\d{3}\) \d{3}-\d{4}$/',
 
             'tax_id' => [
                 'nullable',

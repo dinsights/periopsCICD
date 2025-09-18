@@ -66,8 +66,8 @@
                     </div>
                     <div class="col-md-6  form-group mb-3 ">
                       <label for="fax_number">Fax Number</label>
-                      @text('fax_number',["id"=>"fax_number"])
-                    </div>
+                      @phone('fax_number',["id"=>"fax_number"])
+                    </div> 
                     <div class="col-md-6 form-group mb-3">
                       <label for="NPI_number"> NPI Number</label>
                       @text("npi_number", ["id" => "npi_number"])
@@ -90,11 +90,11 @@
                     </div>
                     <div class="col-md-6  form-group mb-3 ">
                       <label for="state">state <span class='error'>*</span></label>
-                          @selectstate("state", ["id" => "state"])
+                          @selectstate("state", ["id" => "state"]) 
                           <!-- request()->input("state") -->
                     </div>
                       <div class="col-md-6 form-group mb-3">
-                          <label for="zip">Zip Code</label>
+                          <label for="zip">Zip Code <span class='error'>*</span></label>
                           @text("zipcode", ["id" => "zipcode"])
                       </div>
                       <div class="col-md-6 form-group mb-3">
@@ -144,7 +144,7 @@
                </div>
               <div class="col-md-6  form-group mb-3 "> 
                  <label for="fax_number">Fax Number </label>
-                 @text('fax_number',["id"=>"fax_number"])
+                 @phone('fax_number',["id"=>"fax_number"])
                </div>
 
                <div class="col-md-6 form-group mb-3">
@@ -188,7 +188,7 @@
 										@selectstate("state", request()->input("state"))
                </div>
                 <div class="col-md-4 form-group mb-3">
-                    <label for="zip">Zip Code</label>
+                    <label for="zip">Zip Code <span class='error'>*</span></label>
                     @text("zipcode", ["id" => "zipcode"])
                 </div>
             </div>

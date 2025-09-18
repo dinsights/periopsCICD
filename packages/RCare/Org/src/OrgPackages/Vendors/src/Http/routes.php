@@ -61,6 +61,11 @@ Route::prefix('org')->group(function () {
         Route::get('render-service-block/{count}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@renderServiceBlock');
         Route::get('/populate-vendor-services/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@populateVendorservices');
         Route::post('/changeVendorServicesstatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeVendorServicesstatus');
+
+         Route::get("/pending_vendor", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@pendingVendorList")->name("pending_vendor");
+         Route::get("/pending_vendor/{id}", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@getPendingVendor");
+         Route::post('/newVendor-save', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@approveVendor')->name("new.vendors.save");
+          Route::post('/vendor-reject/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@rejectVendor')->name("vendors.reject");
         
     });
 });

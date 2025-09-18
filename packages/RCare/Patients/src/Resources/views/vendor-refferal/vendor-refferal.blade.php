@@ -116,7 +116,7 @@
                     <div class="row">
                         <div class="col-md-6 form-group mb-3">
                             <label>Scheduled start date <span style="color:red">*</span> </label>
-                                @date("schedule_start_date", ["placeholder" => "Enter Scheduled Date","id"=>"schedule_start_date"])       
+                                @date("schedule_start_date", ["placeholder" => "mm/dd/yyyy","id"=>"schedule_start_date"])     
                         </div>
                         <div class="col-md-6 form-group mb-3"> 
                             <label for="time">Execution Time (CST) <span style="color:red">*</span></label>     
@@ -124,7 +124,7 @@
                         </div>
                         <div class="col-md-5 form-group mb-3">
                             <div id="device-container" class="mt-3">
-                                <label>Select Devices</label>
+                                <label>Select Devices <span style="color:red">*</span></label>
                                 <div id="device_list"></div> {{-- This will be populated dynamically --}}
                             </div>
                         </div>
@@ -148,6 +148,9 @@
 </form>
 </div>
 
+<div id="modal-loader" class="text-center" style="display:none;position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); z-index:1051;">
+    <img src="/images/loading.gif" width="120" height="120">
+</div>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script type="text/javascript"> 
 
@@ -181,85 +184,105 @@ $("#remove_preview_btn").click(function() {
       //      $("#ref_via").val("sent_via_fax");
        // });
 
-      function scrollToModalTop() {
-    const modalBody = $('#select_vendor_modal .modal-body');
-    modalBody.animate({ scrollTop: 0 }, 400);  // smooth scroll to top
+function scrollToModalTop() {
+    const modalBody = $("#select_vendor_modal .modal-body");
+    if (modalBody.length) {
+        modalBody.animate({ scrollTop: 0 }, "slow");
+    }
 }
+function submitReferral(refVia) {
+    $("#ref_via").val(refVia);
+    $("#error-msg").hide().empty();
+    $("#success-msg").hide().empty();
 
-
-    function submitReferral(refVia) {
-    $("#ref_via").val(refVia); // Set ref_via value
-    $("#error-msg").hide().empty(); // Clear previous errors
-    $("#success-msg").hide().empty(); // Clear previous success
     const form = $("#patient_vendor_reffer_form");
-    const url = form.attr('action');
+    const url = form.attr("action");
     const formData = form.serialize();
 
     $.ajax({
         url: url,
         type: "POST",
         data: formData,
+
+        beforeSend: function () {
+            // Show loader inside modal
+            $("#modal-loader").show();
+        },
+
         success: function (response) {
-              $("#modal-loader").hide(); // ✅ Hide loader
+            $("#modal-loader").data("ajaxResponse", response);
+        },
+
+        error: function (xhr) {
+            let errorData = { success: false, message: "", errors: {} };
+
+            if (xhr.status === 422) {
+                const res = xhr.responseJSON || {};
+                errorData.message = res.message || "Validation failed";
+                errorData.errors = res.errors || {};
+            } else {
+                errorData.message = "An unexpected error occurred.";
+            }
+
+            $("#modal-loader").data("ajaxResponse", errorData);
+        },
+        complete: function () {
+            $("#modal-loader").hide();
+
+            const response = $("#modal-loader").data("ajaxResponse");
+            if (!response) return;
+
             if (response.success) {
-               $("#success-msg")
-                    .text(response.message)
-                    .show();
+                $("#success-msg").text(response.message).show();
 
-                     scrollToModalTop(); // ✅ Scroll to modal top
-
-                // ✅ Auto-hide after 5 seconds
+                // 🔹 Delay scroll to allow DOM to update
                 setTimeout(function () {
-                    $("#success-msg").fadeOut();
-                }, 7000);
+                    scrollToModalTop();
+                }, 200);
 
-                // ✅ Reset form
-                form[0].reset();
-
-                // ✅ Hide modal (after a short delay)
+                // Hide modal after 2s (optional)
                 setTimeout(function () {
-                    $('#select_vendor_modal').modal('hide'); // Replace with actual modal ID
-                }, 1000);
+                    $("#select_vendor_modal").modal("hide");
+                    form[0].reset();
+                    $("#success-msg").hide().empty();
+                }, 2000);
+
             } else {
                 $("#success-msg").hide();
                 $("#error-msg")
-                    .html('<div class="alert alert-danger">' + (response.message || 'Something went wrong.') + '</div>')
+                    .html('<div class="alert alert-danger">' + response.message + "</div>")
                     .show();
 
-                  scrollToModalTop(); // ✅ Scroll to modal top
+                if (response.errors) {
+                    displayValidationErrors(response.errors);
+                }
 
+                // 🔹 Delay scroll so error is visible
+                setTimeout(function () {
+                    scrollToModalTop();
+                }, 200);
             }
-        },
-        error: function (xhr) {
-             $("#success-msg").hide();
-            if (xhr.status === 422) {
-                const res = xhr.responseJSON;
-                displayValidationErrors(res.errors);
-            } else {
-                $("#error-msg").html("An unexpected error occurred.").show();
-                scrollToModalTop(); // ✅ Scroll to modal top
 
-            }
+            $("#modal-loader").removeData("ajaxResponse");
+        }
+
+    });
+}
+
+
+
+function displayValidationErrors(errors) {
+    $(".invalid-feedback").remove(); 
+    $(".form-control").removeClass("is-invalid");
+
+    $.each(errors, function(field, messages) {
+        const input = $(`[name="${field}"]`);
+        if(input.length) {
+            input.addClass("is-invalid");
+            input.after(`<div class="invalid-feedback">${messages[0]}</div>`);
         }
     });
 }
-
-function displayValidationErrors(errors) {
-    let errorList = '<ul>';
-    $.each(errors, function (key, messages) {
-        messages.forEach(function (msg) {
-            errorList += '<li>' + msg + '</li>';
-        });
-    });
-    errorList += '</ul>';
-
-    $("#error-msg").html(errorList).show();
-     // Scroll smoothly to error message
-     scrollToModalTop(); // ✅ Scroll to modal top
-
-}
-
-
 
 
 // Hook buttons to use the above logic
@@ -276,8 +299,10 @@ $("#send_fax").click(function (e) {
 function gatherFormData() {
     // Set vendor_type using logic before return
     let vendor_type_recommanded = $("#vendor_id option:selected").text();
+    console.log("vendor_type_recommanded",vendor_type_recommanded);
     let vendor_type_all = $("#all_vendor_id option:selected").text();
-    let vendor_name = vendor_type_recommanded !== '' ? vendor_type_recommanded : vendor_type_all;
+    console.log("vendor_type_all",vendor_type_all);
+    let vendor_name = vendor_type_recommanded !=='Other' ? vendor_type_recommanded : vendor_type_all;
      // ✅ Log before returning
     // console.log(vendor_name, "from conditional logic above");
     return {

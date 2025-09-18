@@ -232,7 +232,6 @@ public static function uploadPdfFaxFile($fax_file_base64){
 }
  
 
-
 public static function sendVendorFax(
     string $to,
     string $fileId,
@@ -265,9 +264,10 @@ public static function sendVendorFax(
         // ✅ Get Fax.Plus user UID
         $userRes = $client->get('accounts/self');
         $uid = data_get(json_decode($userRes->getBody(), true), 'uid', 'self');
-
-        if (empty($fileId)) {
-            throw new \Exception('File ID is required to send a fax.');
+        // dd($fileId);
+        if ($fileId == null || $fileId == "null") {
+            //throw new \Exception('File ID is required to send a fax.');
+            return response()->json(['success' => false, 'message' => 'File ID is required to send a fax.']);
         }
 
         // ✅ Prepare payload as required
@@ -277,6 +277,7 @@ public static function sendVendorFax(
             'files'      => [$fileId], // ✅ Must be a flat array
             'return_ids' => $return_ids,
         ];
+
 
         if (!empty($cover_page)) {
             $payload['cover_page'] = $cover_page;
@@ -296,32 +297,28 @@ public static function sendVendorFax(
             'body' => json_encode($payload),
         ]);
 
+
         $faxData = json_decode($faxRes->getBody(), true);
 
         // ✅ Extract the fax ID from the response
         $faxId = $faxData['ids'][$to] ?? null;
-
         \Log::info('📬 Fax sent. Response:', $faxData);
 
-        $status = null;
-        if ($faxId) {
-            sleep(20); // Wait 2 seconds before checking status
-            $status = (new self)->getFaxById($faxId);
-        }
 
+        
         // ✅ Log in DB
         FaxLogHistory::create([
-            'vendor_id'    => $vendor_id,
-            'physician_id' => $physician_id,
-            'fax_id'       => $faxId,
-            'status'       =>  $status ?? 'unknown',
-            'log'          => json_encode($faxData),
+            'vendor_id'    =>  $vendor_id,
+            'physician_id' =>  $physician_id,
+            'fax_id'       =>  $faxId,
+            'status'       =>  'Pending',
+            'log'          =>  json_encode($faxData),
             'fax_from'     =>  $from,
-            'fax_to'      =>  $to,
+            'fax_to'       =>  $to,
             'patient_referral_id' =>  $referral_id,
-             'order_id' => (string) Str::uuid(),
+            'order_id' => (string) Str::uuid(),
             'order_type' => $order_type,
-            'order_status' => 'pending',
+            'order_status' => 'Pending',
         ]);
 
 
@@ -329,7 +326,7 @@ public static function sendVendorFax(
             'success' => true,
             'message' => 'Fax sent successfully.',
             'fax_id'  => $faxId,
-            'status'  =>  $status,
+            'status'  =>  'Pending',
             'fax_ids' => $faxData['ids'] ?? [],
         ];
 
@@ -353,11 +350,13 @@ public static function sendVendorFax(
 
         ]);
 
-        return [
-            'success' => false,
-            'error'   => json_decode($errorBody) ?? $errorBody,
-            'status'  => $status,
-        ];
+        // return [
+        //     'success' => false,
+        //     'error'   => json_decode($errorBody) ?? $errorBody,
+        //     'status'  => $status,
+        // ];
+        
+        return response()->json(['success' => false, 'message' => json_decode($errorBody) ?? $errorBody, 'status'  => $status]);
 
     } catch (\Exception $e) {
         \Log::error('❌ General Fax Error', ['message' => $e->getMessage()]);
@@ -369,14 +368,15 @@ public static function sendVendorFax(
             'log'          => $e->getMessage(),
         ]);
 
-        return [
-            'success' => false,
-            'error'   => $e->getMessage(),
-            'status'  => 500,
-        ];
+        // return [
+        //     'success' => false,
+        //     'error'   => $e->getMessage(),
+        //     'status'  => 500,
+        // ];
+        return response()->json(['success' => false, 'message' => $e->getMessage(), 'status'  => 500]);
+
     }
 }
-
 
 //Send Fax Status Check API --------- 1 check
 public function checkFaxStatus($faxId, Request $request)
@@ -579,7 +579,6 @@ public function receivedFaxes(Request $request)
         // Get user ID first
         $userRes = $client->get('accounts/self');
         $userData = json_decode($userRes->getBody(), true);
-        dd($userData);
         $userId = $userData['uid'] ?? null;
 
         
@@ -593,7 +592,6 @@ public function receivedFaxes(Request $request)
         // Get inbox faxes
         $response = $client->get("accounts/{$userId}/inbox");
 
-        dd($response);
         $faxes = json_decode($response->getBody(), true);
 
         return response()->json([
@@ -713,10 +711,10 @@ public function downloadFaxFile($faxId, Request $request)
         'patient_referral_id' => $patient_referral_id,
         'fax_from' => null, // optional: remove or set dynamically
         'fax_to' => null,   // optional: remove or set dynamically
-        'status' => null,
+        'status' => 'Pending',
         'log' => null,
         'order_type' => $order_type,
-        'order_status' => 'pending',
+        'order_status' => 'Pending',
     ]);
 
         return response()->json([
