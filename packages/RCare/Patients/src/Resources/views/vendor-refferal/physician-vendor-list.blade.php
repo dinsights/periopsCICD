@@ -15,7 +15,7 @@
 <div class="separator-breadcrumb "></div>
 <div class="row">
   <div class="col-md-12">
-    <h4 class="card-title mb-2">Vendor History</h4>
+    <h4 class="card-title mb-2">Vendor Refferal History</h4>
   </div>
 <input type="hidden" id="patient_id" name="patient_id" value="{{ $patient_id }}">
   <div class="col-md-12">
@@ -171,8 +171,8 @@ var getPatientList = function(patient_id = null, surgery_date = null, status = n
 
     // ✅ Status
     {
-        data: 'status',
-        name: 'status',
+        data: 'Status',
+        name: 'Status',
         render: function(data) {
             return data || 'N/A';
         }

@@ -25,9 +25,11 @@ class PatientVendorReferralRequest extends FormRequest
         //     'array',
         // ],
         //'device_id.*'     => 'exists:ren_core.devices,id',
-        'device_id' => 'required_if:vendor_type,1|array',
-            'vendor_id'                  => 'nullable|exists:ren_core.vendors,id',
-            'all_vendor_id'              => 'nullable|exists:ren_core.vendors,id',
+            'device_id' => 'required_if:vendor_type,1|array',
+            // 'vendor_id'                  => 'nullable|exists:ren_core.vendors,id',
+            // 'all_vendor_id'              => 'nullable|exists:ren_core.vendors,id',
+            // 'vendor_id'     => 'nullable|exists:ren_core.vendors,id|required_without:all_vendor_id',
+            // 'all_vendor_id' => 'nullable|exists:ren_core.vendors,id|required_without:vendor_id',
             'practice_id'               => 'required|exists:ren_core.practices,id',
             'provider_id'               => 'required|exists:ren_core.users,id',
 
@@ -47,7 +49,13 @@ class PatientVendorReferralRequest extends FormRequest
           //  'surgery_date'             => 'required|date|after_or_equal:today',
 
             'schedule_start_date'      => 'required|date|after_or_equal:today',
-            'schedule_time'            => 'required|string', // adjust format if needed
+           // 'schedule_time'            => 'required|string', // adjust format if needed
+             // ✅ Enforce HHMMSS 24-hour format for schedule_time
+           'schedule_time' => [
+                'required',
+                'regex:/^(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/'
+            ],
+
 
            // 'comment'                  => 'nullable|string|max:2000',
            // 'relevant_clinical_notes' => 'nullable|string|max:2000',
@@ -62,6 +70,7 @@ class PatientVendorReferralRequest extends FormRequest
         return [
             'ref_via.required' => 'You must select how to send the referral (Fax or Portal).',
             'device_id.required_if'      => 'Please select at least one device',
+            'schedule_time.regex' => 'The schedule time must be in HH:MM:SS 24-hour format (e.g., 15:30:00 for 3:30 PM). Hours must be between 00 and 23.',
         ];
     }
 }

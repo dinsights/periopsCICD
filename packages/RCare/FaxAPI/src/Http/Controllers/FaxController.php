@@ -235,7 +235,6 @@ public static function uploadPdfFaxFile($fax_file_base64){
 
 
 
-
 public static function sendVendorFax(
     string $to,
     string $fileId,
@@ -301,13 +300,12 @@ public static function sendVendorFax(
             'body' => json_encode($payload),
         ]);
 
+
         $faxData = json_decode($faxRes->getBody(), true);
 
         // ✅ Extract the fax ID from the response
         $faxId = $faxData['ids'][$to] ?? null;
-        // dd($faxId);
-        \Log::info('📬 Fax sent. Response:', $faxData);
-
+       \Log::info('📬 Fax sent. Response:', $faxData);
         
         // ✅ Log in DB
         FaxLogHistory::create([
@@ -321,7 +319,7 @@ public static function sendVendorFax(
             'patient_referral_id' =>  $referral_id,
             'order_id' => (string) Str::uuid(),
             'order_type' => $order_type,
-            'order_status' => 'pending',
+            'order_status' => 'Pending',
         ]);
 
 
@@ -380,7 +378,6 @@ public static function sendVendorFax(
 
     }
 }
-
 
 //Send Fax Status Check API --------- 1 check
 public function checkFaxStatus($faxId, Request $request)
@@ -583,7 +580,6 @@ public function receivedFaxes(Request $request)
         // Get user ID first
         $userRes = $client->get('accounts/self');
         $userData = json_decode($userRes->getBody(), true);
-        dd($userData);
         $userId = $userData['uid'] ?? null;
 
         
@@ -597,7 +593,6 @@ public function receivedFaxes(Request $request)
         // Get inbox faxes
         $response = $client->get("accounts/{$userId}/inbox");
 
-        dd($response);
         $faxes = json_decode($response->getBody(), true);
 
         return response()->json([
@@ -717,10 +712,10 @@ public function downloadFaxFile($faxId, Request $request)
         'patient_referral_id' => $patient_referral_id,
         'fax_from' => null, // optional: remove or set dynamically
         'fax_to' => null,   // optional: remove or set dynamically
-        'status' => null,
+        'status' => 'Pending',
         'log' => null,
         'order_type' => $order_type,
-        'order_status' => 'pending',
+        'order_status' => 'Pending',
     ]);
 
         return response()->json([

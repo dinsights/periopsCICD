@@ -76,7 +76,7 @@
         </div>
 
         <h4 class="header">Patient Vendor Referral</h4>
-
+        <?php //dd($vendorUser->email);?>
         <div class="info-row">
             <span class="info-label">Patient Name:</span>
             <span class="info-value">
@@ -145,7 +145,14 @@
             <span class="info-label">Vendor Name:</span>
             <span class="info-value"> <?php echo $vendor->vendor_name ?? ''; ?></span>
         </div>
-
+        <div class="info-row">
+            <span class="info-label">Vendor Fax Number:</span>
+            <span class="info-value"> <?php echo $vendor->fax_number ?? ''; ?></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Vendor Email Id:</span>
+            <span class="info-value"> <?php echo $vendorUser->email ?? ''; ?></span>
+        </div>
         <div class="info-row">
             <span class="info-label">Vendor Type:</span>
             <span class="info-value"><?php echo $vendorType->name ?? ''; ?></span>
@@ -167,9 +174,10 @@
             <span class="info-value">
                 <?php
                     if (!empty($patientVendorRefferalData->schedule_time)) {
-                        $time = new DateTime($patientVendorRefferalData->schedule_time, new DateTimeZone('UTC'));
-                        $time->setTimezone(new DateTimeZone('America/Chicago')); // CST/CDT
-                        echo $time->format('h:i:s A');
+                        // $time = new DateTime($patientVendorRefferalData->schedule_time, new DateTimeZone('UTC'));
+                        // $time->setTimezone(new DateTimeZone('America/Chicago')); // CST/CDT
+                        // echo $time->format('h:i:s A');
+                        echo $patientVendorRefferalData->schedule_time;
                     }
                 ?>
             </span>

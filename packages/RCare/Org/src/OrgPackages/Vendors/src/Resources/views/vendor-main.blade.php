@@ -60,6 +60,10 @@
                                     <a class="nav-link" id="vendor-services-icon-tab" data-toggle="tab" href="#vendor-services" role="tab" aria-controls="vendor-services" aria-selected="false">
                                         <i class="nav-icon color-icon i-Home1 mr-1"></i>Vendor DME Devices</a>
                                 </li>
+                                <li class="nav-item"> 
+                                    <a class="nav-link" id="vendor-pending-icon-tab" data-toggle="tab" href="#vendor-pending" role="tab" aria-controls="vendor-pending" aria-selected="false">
+                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Pending Vendor</a>
+                                </li>
                             </ul>
                             <div class="tab-content" id="myIconTabContent">
                                 <div class="tab-pane show active" id="vendor" role="tabpanel" aria-labelledby="vendor-icon-tab">
@@ -77,6 +81,9 @@
 
                                 <div class="tab-pane" id="vendor-services" role="tabpanel" aria-labelledby="vendor-services-icon-tab">
                                     @include('Vendors::vendor-services-list') 
+                                </div>
+                                <div class="tab-pane" id="vendor-pending" role="tabpanel" aria-labelledby="vendor-pending-icon-tab">
+                                    @include('Vendors::pending-vendor-list') 
                                 </div>
                             </div>
                         </div>
@@ -322,6 +329,21 @@
     renderVendorsLocationTable();
     renderVendorsTypeTable();
     renderServiceTable();
+
+    $('#pendingvendorlist').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: "{{ route('pending_vendor') }}",
+        columns: [
+            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+            { data: 'vendor_name', name: 'vendor_name' },
+            { data: 'vendor_type', name: 'vendor_type', orderable: false, searchable: false },
+            { data: 'physician', name: 'physician', orderable: false, searchable: false },
+            { data: 'city', name: 'city' },
+            { data: 'fax_number', name: 'fax_number' },
+            { data: 'action', name: 'action', orderable: false, searchable: false },
+        ]
+    });
 
 // ========================================================================vendor crud====================================================================
         $("#addVendor").click(function() {
@@ -827,6 +849,124 @@
             return true;
         });
 
+        $(document).on('click', '.approveVendor', function () {
+        let vendorId = $(this).data('id');
+        $.ajax({
+            url: "/org/pending_vendor/" + vendorId,
+            type: "GET",
+            success: function (response) {
+                // Load the form into modal
+                $("#approveVendorFormContainer").html(response.html);
+                $("#vendormaster_id").val(vendorId);
+                // Auto populate form fields
+                $("#addnew_vendor_name").val(response.data.vendor_name);
+                $("#addnew_vendor_type").val(response.data.vendor_type_id).trigger("change");
+                $("#addnew_vendor_fax_number").val(response.data.fax_number);
+                $("#addnew_vendor_npi_number").val(response.data.npi_number);
+                $("#addnew_vendor_tax_id").val(response.data.tax_id);
+                $("#addnew_vendor_hippa_compliment").val(response.data.hipaa_compliant);
+                $("#addnew_vendor_address_1").val(response.data.address1);
+                $("#addnew_vendor_city").val(response.data.city);
+                $("#addnew_vendor_state").val(response.data.state).trigger("change");
+                $("#addnew_vendor_zipcode").val(response.data.zip_code);
+                $("#addnew_vendor_f_name").val(response.data.first_name);
+                $("#addnew_vendor_m_name").val(response.data.middle_name);
+                $("#addnew_vendor_l_name").val(response.data.last_name);
+                $("#addnew_vendor_country_code").val(response.data.country_code).trigger("change");
+                $("#addnew_vendor_mob").val(response.data.phone_number);
+                $("#addnew_vendor_email").val(response.data.email);
+
+                // Open modal
+                $("#approveVendorModal").modal("show");
+            }
+        });
+    });
+
+    $("#NewVendorForm").on("submit", function (e) {
+    e.preventDefault();
+    let formData = $(this).serialize();
+
+    $.ajax({
+        url: "{{ route('new.vendors.save') }}",
+        type: "POST",
+        data: formData,
+        success: function (res) {
+            if (res.status === "success") {
+
+             // Reset the form
+                $("#NewVendorForm").trigger("reset");
+                $(".text-danger").remove();
+
+                //toastr.success(res.message);
+                $("#approveVendorModal").modal("hide");
+
+                 // Show the success message in the approve-reject-message div
+            $('#approve-reject-message').html(`
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    ${res.message}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            `);
+
+            // Optionally clear the message after a few seconds
+            setTimeout(function () {
+                $('#approve-reject-message').fadeOut('slow', function() {
+                    $(this).html('').show(); // Clear and reset visibility
+                });
+            }, 5000); // 5 seconds
+
+
+                $('#pendingvendorlist').DataTable().ajax.reload();
+            }
+        },
+        error: function (xhr) {
+            if (xhr.status === 422) {
+                let errors = xhr.responseJSON.errors;
+                $(".text-danger").remove(); // clear old errors
+
+                $.each(errors, function (key, messages) {
+                    let input = $("#" + key);
+                    if (input.length) {
+                        input.after('<span class="text-danger">' + messages[0] + '</span>');
+                    }
+                });
+            } else {
+                toastr.error("Something went wrong!");
+            }
+        }
+    });
+});
+
+// Clean up modal when it is closed
+$('#approveVendorModal').on('hidden.bs.modal', function () {
+    // Reset the form
+    $('#NewVendorForm').trigger("reset");
+
+    // Remove old validation error messages
+    $('.text-danger').remove();
+
+    // Optionally clear all hidden fields
+    $('#NewVendorForm input[type="hidden"]').val('');
+
+    // If you are using any special input plugins (e.g., select2), reset them too here if needed
+});
+
+
+$(document).on('click', '.rejectVendor', function() {
+        $('#rejectVendorId').val($(this).data('id'));
+        $('#rejectModal').modal('show');
+    });
+
+    $('#rejectForm').submit(function(e){
+        e.preventDefault();
+        $.post("{{ route('vendors.reject', '') }}/" + $('#rejectVendorId').val(), $(this).serialize(), function(res){
+            $('#rejectModal').modal('hide');
+            $('#pendingvendorlist').DataTable().ajax.reload();
+            alert(res.message);
+        });
+    });
 
 
 </script>

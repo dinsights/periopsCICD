@@ -57,7 +57,7 @@
                             <div class="col-md-3 form-group mb-3"> 
                                 <button type="button" class="btn btn-primary mt-4" id="filters">Search</button>
                                 <button type="button" class="btn btn-primary mt-4" id="reset">Reset</button>
-                                <button type="button" class="btn btn-info mt-4" id="addNewVendor">Add vendor</button>
+                                <button type="button" class="btn btn-info mt-4" id="addNewVendor">New Vendor Request</button>
                             </div>
                         </div>
                     </form> 
@@ -73,8 +73,8 @@
         <div class="card text-left">
             <div class="card-body">
             <!-- ✅ Place messages here so they're visible -->
-            <div id="success-msg" class="alert alert-success" style="display:none;"></div>
-            <div id="error-msg" class="alert alert-danger" style="display:none;"></div>
+            <!-- <div id="success-msg" class="alert alert-success mt-3" style="display:none; position:relative; z-index:1061;"></div>
+            <div id="error-msg" class="alert alert-danger" style="display:none;"></div> -->
             <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
             @include('Theme::layouts.flash-message')
             <div id ="response-msg"></div>
@@ -110,12 +110,12 @@
     <div class="modal-dialog modal-lg">   <!-- Large modal for XL modal-xl → Extra large (≈ 1140px wide)  --> 
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="modelHeading1">Add New Vendor</h4>
+                <h4 class="modal-title" id="modelHeading1">Add New Vendor Request</h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body">
                 @include('Patients::vendor-refferal.add-new-vendor-model')
-            </div>   
+            </div>
         </div>
    </div>
 </div>
@@ -160,6 +160,7 @@
 <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="text/javascript">
+     $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
     $(document).ready(function() {  
         var patient_id = $('#patient').val();
         var surgery_date = $('#surgery_date').val();
@@ -342,7 +343,8 @@ $(document).on("change", "#vendor_type_patient", function () {
                                 <label class="form-check-label" for="device_${i}">
                                     ${device.device_name.device}
                                 </label>
-                            </div>
+                            </div> 
+                            <div class="invalid-feedback"></div>
                         </div>
                     `);
                     rowDiv.append(colDiv);
@@ -459,70 +461,71 @@ $(document).on("change", "#vendor_type_patient", function () {
         console.log( patient_id + "/" + surgery_date + "/" + status + "/"+ enrollment_date+"/patientvendorsearch");
         util.renderDataTable('patient-vendor-list',"/patients/patients-vendor-list/" + patient_id + "/" + surgery_date + "/" + status + "/"+ enrollment_date+"/patientvendorsearch", columns, "{{ asset('') }}");  
     };
-    var onPatientVendorRefferSaveData = function (formObj, fields, response) {
-        // 🔹 Show loader at start
-        $("#preloader").show();  
-        console.log("Full Response:", response); // full object
-        console.log("Message:", response.data.message); // only the success message
-        if (response.status === 200 && response.data.success === true) {
-            // ✅ Close the modal
-            $("#select_vendor_modal").modal('hide');
-            // reset the form
-            $("#patient_vendor_reffer_form")[0].reset();
-            $("#patient_vendor_reffer_form").find("select").val(null).trigger("change");
-            $("#patient_vendor_reffer_form").find("input[type=hidden]").val("");
 
-            var patient_id = $("#edit_hidden_patient_id").val();
-            // ✅ Show success message
-            $("#success-msg")
-                .html(response.data.message || "Fax sent successfully.")
-                .show();
+    // var onPatientVendorRefferSaveData = function (formObj, fields, response) {
+    //     // 🔹 Show loader at start
+    //     $("#preloader").show();  
+    //     console.log("Full Response:", response); // full object
+    //     console.log("Message:", response.data.message); // only the success message
+    //     if (response.status === 200 && response.data.success === true) {
+    //         // ✅ Close the modal
+    //         $("#select_vendor_modal").modal('hide');
+    //         // reset the form
+    //         $("#patient_vendor_reffer_form")[0].reset();
+    //         $("#patient_vendor_reffer_form").find("select").val(null).trigger("change");
+    //         $("#patient_vendor_reffer_form").find("input[type=hidden]").val("");
 
-            // scroll to top of content
-            var scrollPos = $(".main-content").offset().top;
-            $(window).scrollTop(scrollPos);
+    //         var patient_id = $("#edit_hidden_patient_id").val();
+    //         // ✅ Show success message
+    //         $("#success-msg")
+    //             .html(response.data.message || "Fax sent successfully.")
+    //             .show();
 
-            // hide message after 5 seconds
-            setTimeout(function () {
-                $("#success-msg").fadeOut('slow', function () {
-                    $(this).html('');
-                });
-            }, 5000);
-        } else {
-            // ❌ Handle errors
-            var scrollPos = $(".main-content").offset().top;
-            $(window).scrollTop(scrollPos);
-            $("#error-msg")
-                .html(response.data?.message || "Something went wrong.")
-                .show();
+    //         // scroll to top of content
+    //         var scrollPos = $(".main-content").offset().top;
+    //         $(window).scrollTop(scrollPos); 
 
-            setTimeout(function () {
-                $("#error-msg").fadeOut('slow', function () {
-                    $(this).html('');
-                });
-            }, 15000);
-        }
-        // 🔹 Always hide loader at the end
-        $("#preloader").fadeOut();
-    };
+    //         // hide message after 5 seconds
+    //         setTimeout(function () {
+    //             $("#success-msg").fadeOut('slow', function () {
+    //                 $(this).html('');
+    //             });
+    //         }, 5000);
+    //     } else {
+    //         // ❌ Handle errors
+    //         var scrollPos = $(".main-content").offset().top;
+    //         $(window).scrollTop(scrollPos);
+    //         $("#error-msg")
+    //             .html(response.data?.message || "Something went wrong.")
+    //             .show();
+
+    //         setTimeout(function () {
+    //             $("#error-msg").fadeOut('slow', function () {
+    //                 $(this).html('');
+    //             });
+    //         }, 15000);
+    //     }
+    //     // 🔹 Always hide loader at the end
+    //     $("#preloader").fadeOut();
+    // };
 
 
 
 
-form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, function () {
-    // ✅ Remove old hidden inputs to avoid duplicates
-    // $('#patient_vendor_reffer_form input[name="device_id[]"]').remove();
-    // ✅ Add hidden inputs for checked checkboxes only
-    $('.device-check:checked').each(function () {
-        $('<input>').attr({
-            type: 'hidden',
-            name: 'device_id[]',
-            value: this.value
-        }).appendTo('#patient_vendor_reffer_form');
-    });
+// form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, function () {
+//     // ✅ Remove old hidden inputs to avoid duplicates
+//     // $('#patient_vendor_reffer_form input[name="device_id[]"]').remove();
+//     // ✅ Add hidden inputs for checked checkboxes only
+//     $('.device-check:checked').each(function () {
+//         $('<input>').attr({
+//             type: 'hidden',
+//             name: 'device_id[]',
+//             value: this.value
+//         }).appendTo('#patient_vendor_reffer_form');
+//     });
 
-    return true; // proceed with form submission
-});
+//     return true; // proceed with form submission
+// });
 
 // add vendor model
 
@@ -548,14 +551,15 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
 
     var getAddnewVendorList = function() {
         var columns = [
-            {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {data: 'vendor_username', name: 'vendor_username'},
-            {data: 'vendor_name',name: 'vendor_name'},
-            {data: 'vendor_type',name:'vendor_type'},
-            {data: 'email', name: 'email'},
-            {data: 'vendor_fax', name: 'vendor_fax'},
-            {data: 'vendor_address', name: 'vendor_address'},
-            {data: 'vendor_mob', name: 'vendor_mob'},
+ { data: 'DT_RowIndex', name: 'DT_RowIndex' }, // Serial No
+        { data: 'vendor_name', name: 'vendor_name' }, // Vendor Name
+        { data: 'vendor_username', name: 'vendor_username' }, // First + Last Name
+        { data: 'vendor_type', name: 'vendor_type' }, // Vendor Type
+        { data: 'email', name: 'email' }, // Email
+        { data: 'vendor_fax', name: 'vendor_fax' }, // Fax Number
+        // { data: 'vendor_mob', name: 'vendor_mob' }, // Mobile Number
+         { data: 'status', name: 'status', orderable: false, searchable: false },
+        { data: 'admin_notes', name: 'admin_notes' },
             { 
                 data: 'created_at', 
                 name: 'created_at', 
@@ -570,14 +574,13 @@ form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, funct
                     return month + '-' + day + '-' + year;
                 }
             },
-            {data: 'action', name: 'action', orderable: false, searchable: false},
         ]                   
         util.renderDataTable('addnewvendors-list',"/patients/addnewvendor-listing/addnewvendorsearch", columns, "{{ asset('') }}");  
     };
 
         var onNewVendorSaveData = function (formObj, fields, response) {
         var form_name = "NewVendorForm";
-        // ✅ SUCCESS
+        // ✅ SUCCESS 
         if (response.status === 200 && response.data.success === true) {
             // reset the form
             $("#NewVendorForm")[0].reset();
