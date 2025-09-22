@@ -55,13 +55,6 @@ Route::middleware(['web','mfa.device'])->group(function () {
     Route::get("login", "RCare\System\Http\Controllers\Auth\LoginController@index")->name("login");
     Route::post("/login", "RCare\System\Http\Controllers\Auth\LoginController@login");
 
-    //email redirect vendor review
-    Route::get('/redirect-to-vendor', function () {
-        session(['intended_url_after_login' => url('/org/vendor')]);
-        return redirect()->route('login');
-    });
-
-
     //ask otp code on login screen
     Route::post("/login-verification", "RCare\System\Http\Controllers\Auth\LoginController@loginVerify");
     Route::post("/login-with-otp", "RCare\System\Http\Controllers\Auth\LoginController@loginWithOtp");

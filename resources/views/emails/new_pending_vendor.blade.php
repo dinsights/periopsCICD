@@ -15,7 +15,7 @@
     <p>Please login to the admin panel to review this vendor.</p>
       <!-- ✅ Add clickable link -->
     <p>
-       <a href="{{ url('/redirect-to-vendor') }}" style="display: inline-block; padding: 10px 15px; background-color: #3490dc; color: white; text-decoration: none; border-radius: 5px;">
+       <a href="{{ url('/org/vendor') }}" style="display: inline-block; padding: 10px 15px; background-color: #3490dc; color: white; text-decoration: none; border-radius: 5px;">
     Review Vendor
 </a>
 

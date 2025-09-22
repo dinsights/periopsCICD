@@ -657,7 +657,7 @@ class VendorPatientRefferalController extends Controller {
             'middle_name'    => 'nullable|string|max:100',
             'last_name'      => 'nullable|string|max:100',
             'country_code'   => 'nullable|string|max:5',
-            'phone_number'   => 'nullable|string|max:10',
+            'phone_number'   => 'nullable|string|max:20',
             'email'          => 'nullable|email|max:255',
         ]);
 
