@@ -211,14 +211,14 @@ class VendorPatientRefferalController extends Controller {
                 'flh.fax_from',
                 'flh.fax_to',
                 'flh.fax_id',
-                'flh.status',
+                // 'flh.status',
                 'pvr.devices',
                  // Prefer flh values if present, fallback to vro
                 DB::raw('COALESCE(flh.order_id, vro.order_id) as order_id'),
                 DB::raw('COALESCE(flh.order_status, vro.order_status) as order_status'),
                 DB::raw('COALESCE(flh.order_type, vro.order_type) as order_type'),
                 DB::raw('COALESCE(flh.created_at, vro.created_at) as record_date'),
-                DB::raw('COALESCE(flh.status, vro.status) as Status'),
+                DB::raw('COALESCE(flh.status, vro.status) as status'),
                 //  DB::raw("MAX(COALESCE(flh.order_id::text, vro.order_id::text)) AS order_id"),
                 //  DB::raw("MAX(COALESCE(flh.order_status, vro.order_status)) AS order_status"),
                 //  DB::raw("MAX(COALESCE(flh.order_type, vro.order_type)) AS order_type"),
@@ -249,6 +249,38 @@ class VendorPatientRefferalController extends Controller {
             ->rawColumns(['action']) 
             ->make(true); 
     }
+
+    public function fetchVendorType($surgeryId)
+    {
+        try {
+            if ($surgeryId && $surgeryId != 'null') {
+                $vendorTypes = DB::table('ren_core.surgery_vendor_type as sv')
+                    ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'sv.vendor_type_id')
+                    ->where('vt.status', 1)
+                    ->where('sv.surgery_id', $surgeryId) // ensure integer
+                    ->distinct()
+                    ->select('vt.id', 'vt.name')
+                    ->get();
+
+                return response()->json([
+                    'success' => true,
+                    'vendor_types' => $vendorTypes
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid surgery ID'
+            ], 400);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch vendor types: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
 
     public function fetchVendorName(Request $request) {
         $vendor_type = sanitizeVariable($request->route('vendor_type'));
@@ -339,7 +371,6 @@ class VendorPatientRefferalController extends Controller {
 
     public function fetchallVendorName(Request $request){
         $vendor_type = sanitizeVariable($request->route('vendor_type'));
-
         $html = '<option value="">Select Vendor</option>';
         $html .= '<option value="0">Recommended Vendor</option>';
 
@@ -445,7 +476,6 @@ class VendorPatientRefferalController extends Controller {
 
     public function savePatientVendorRefferal(PatientVendorReferralRequest $request){
         DB::beginTransaction();
-        // dd($request);
         try {
             $patient_id                = sanitizeVariable($request->hidden_patient_id);
             $ref_via                   = sanitizeVariable($request->ref_via);
@@ -618,17 +648,17 @@ class VendorPatientRefferalController extends Controller {
             'fax_number'     => 'nullable|string|max:50',
             'npi_number'     => 'nullable|string|max:50',
             'tax_id'         => 'nullable|string|max:50',
-            'hipaa_compliant'=> 'required|boolean',
+            'hipaa_compliant'=> 'nullable|boolean',
             'address1'       => 'nullable|string|max:255',
-            'city'           => 'required|string|max:100',
-            'state'          => 'required|string|max:100',
+            'city'           => 'nullable|string|max:100',
+            'state'          => 'nullable|string|max:100',
             'zip_code'       => 'nullable|string|max:20',
-            'first_name'     => 'required|string|max:100',
+            'first_name'     => 'nullable|string|max:100',
             'middle_name'    => 'nullable|string|max:100',
-            'last_name'      => 'required|string|max:100',
+            'last_name'      => 'nullable|string|max:100',
             'country_code'   => 'nullable|string|max:5',
-            'phone_number'   => 'required|string|max:10',
-            'email'          => 'required|email|max:255',
+            'phone_number'   => 'nullable|string|max:10',
+            'email'          => 'nullable|email|max:255',
         ]);
 
     DB::beginTransaction();
@@ -653,7 +683,7 @@ class VendorPatientRefferalController extends Controller {
             'country_code'    => $validated['country_code'] ?? null,
             'phone_number'    => $validated['phone_number'] ?? null,
             'email'           => $validated['email'] ?? null,
-            'status'          => 'pending',
+            'status'          => 'submitted',
             'created_by'      => session()->get('userid'),
         ]);
 
@@ -706,9 +736,9 @@ class VendorPatientRefferalController extends Controller {
             return $row->vendorType->name ?? '';
         })
         ->addColumn('status', function($row) {
-            if($row->status == 'pending') return '<span class="text-dark">Pending</span>';
-    if($row->status == 'approved') return '<span class="">Approved</span>';
-    if($row->status == 'rejected') return '<span class="">Rejected</span>';
+            if($row->status == 'submitted') return '<span class="text-dark">Submitted</span>';
+    if($row->status == 'accepted') return '<span class="">Accepted</span>';
+    if($row->status == 'denied') return '<span class="">Denied</span>';
             return $row->status;
         })
         ->addColumn('admin_notes', function($row){

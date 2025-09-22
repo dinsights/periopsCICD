@@ -171,8 +171,8 @@ var getPatientList = function(patient_id = null, surgery_date = null, status = n
 
     // ✅ Status
     {
-        data: 'Status',
-        name: 'Status',
+        data: 'status',
+        name: 'status',
         render: function(data) {
             return data || 'N/A';
         }

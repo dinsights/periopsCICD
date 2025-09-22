@@ -410,7 +410,7 @@ class VendorsController extends Controller
     {
         if ($request->ajax()) {
             $pendingVendors = PendingVendor::with(['vendorType', 'physician'])
-                ->where('status', 'pending');
+                ->where('status', 'submitted');
 
             return Datatables::of($pendingVendors)
                 ->addIndexColumn()
@@ -421,8 +421,8 @@ class VendorsController extends Controller
                     return trim(($row->physician->f_name ?? '') . ' ' . ($row->physician->l_name ?? ''));
                 })
                 ->addColumn('action', function ($row) {
-                    $btn  = '<button data-id="' . $row->id . '" class="btn btn-success btn-sm approveVendor">Approve</button>';
-                    $btn .= ' <button data-id="' . $row->id . '" class="btn btn-danger btn-sm rejectVendor">Reject</button>';
+                    $btn  = '<button data-id="' . $row->id . '" class="btn btn-success btn-sm approveVendor">Accepted</button>';
+                    $btn .= ' <button data-id="' . $row->id . '" class="btn btn-danger btn-sm rejectVendor">Denied</button>';
                 return $btn;
                 })
                 ->rawColumns(['action'])
@@ -534,7 +534,7 @@ class VendorsController extends Controller
 
         $pendingVendor = PendingVendor::findOrFail($request->vendormaster_id);
 
-        $pendingVendor->status = 'approved';
+        $pendingVendor->status = 'accepted';
         $pendingVendor->updated_by = session()->get('userid');
         $pendingVendor->save();
 
@@ -553,7 +553,7 @@ class VendorsController extends Controller
                 <p>Dear '.trim(($physician->f_name ?? "").' '.($physician->l_name ?? "")).',</p>
                 <p>The vendor <strong>'.$vendor->vendor_name.'</strong> 
                 (Type: '.($vendor->vendorType->name ?? '').') you submitted has been 
-                <span style="color:green;">approved</span> successfully.</p>
+                <span style="color:green;">accepted</span> successfully.</p>
                 <p>Vendor login has been created with the following details:</p>
                 <p><strong>Email:</strong> '.$user->email.'<br>
                    <strong>Mobile:</strong> '.$user->number.'</p>
@@ -562,7 +562,7 @@ class VendorsController extends Controller
 
             Mail::send([], [], function ($message) use ($physician, $htmlContent) {
                 $message->to($physician->email)
-                        ->subject('Vendor Approved Notification')
+                        ->subject('Vendor accepted Notification')
                         ->html($htmlContent);
             });
         }
@@ -570,7 +570,7 @@ class VendorsController extends Controller
 
         return response()->json([
             'status'    => 'success',
-            'message'   => 'Vendor approved and saved successfully!',
+            'message'   => 'Vendor accepted and saved successfully!',
             'vendor_id' => $vendor->id,
         ]);
 
@@ -594,7 +594,7 @@ public function rejectVendor(Request $request, $id)
     try {
         $pendingVendor = PendingVendor::findOrFail($id);
 
-        $pendingVendor->status = 'rejected';
+        $pendingVendor->status = 'denied';
         $pendingVendor->admin_notes = $request->admin_notes;
         $pendingVendor->updated_by = session()->get('userid');
         $pendingVendor->save();
@@ -607,21 +607,21 @@ public function rejectVendor(Request $request, $id)
                 <p>We regret to inform you that the vendor 
                 <strong>'.$pendingVendor->vendor_name.'</strong> 
                 (Type: '.($pendingVendor->vendorType->name ?? '').') 
-                submitted on '.$pendingVendor->created_at->format("d M, Y h:i A").' has been <span style="color:red;">rejected</span>.</p>
+                submitted on '.$pendingVendor->created_at->format("d M, Y h:i A").' has been <span style="color:red;">denied</span>.</p>
                 <p><strong>Reason:</strong> '.$pendingVendor->admin_notes.'</p>
                 <p>Regards,<br>Your Admin Team</p>
             ';
 
             Mail::send([], [], function ($message) use ($physician, $htmlContent) {
                 $message->to($physician->email)
-                        ->subject('Vendor Rejected Notification')
+                        ->subject('Vendor denied Notification')
                         ->html($htmlContent); 
             });
         }
 
         return response()->json([
             'status'  => 'success',
-            'message' => 'Vendor has been rejected successfully!',
+            'message' => 'Vendor has been denied successfully!',
         ]);
     } catch (\Exception $e) {
         return response()->json([
