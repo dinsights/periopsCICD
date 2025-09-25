@@ -38,6 +38,9 @@
                                     <span id= "success"></span>.
                                 </p>       
                                     @csrf 
+                                    <!-- @if(session('redirect_source'))
+                                        <input type="hidden" name="redirect" value="{{ session('redirect_source') }}">
+                                    @endif -->
                                     <input type="hidden" id="device_fingerprint" name="device_fingerprint">
 
                                     <div class="form-group row">

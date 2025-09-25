@@ -46,11 +46,11 @@
                       @text("addnew_vendor_address_2",["id" => "addnew_vendor_address_2"])
                     </div> -->
                     <div class="col-md-3 form-group mb-3 ">
-                        <label for="city">City <span class='error'>*</span></label>
+                        <label for="city">City</label>
                         @text("city", ["id" => "city", "class" => "capitalize"])
                     </div>
                     <div class="col-md-3 form-group mb-3 ">
-                      <label for="state">State <span class='error'>*</span></label>
+                      <label for="state">State</label>
                       @selectstate("state", ["id" => "state"])
                     </div>
                     <div class="col-md-3 form-group mb-3">
@@ -72,7 +72,7 @@
                     </div>
 
                     <div class="col-md-4 form-group mb-3">
-                        <label for="f_name"><span class="error">*</span> First Name</label>
+                        <label for="f_name">First Name</label>
                         @text("first_name", ["id" => "first_name", "class" => "capital-first"])
                     </div>
 
@@ -82,22 +82,22 @@
                     </div>
 
                     <div class="col-md-4 form-group mb-3">
-                        <label for="l_name"><span class="error">*</span> Last Name</label>
+                        <label for="l_name"> Last Name</label>
                         @text("last_name", ["id" => "last_name", "class" => "capital-first"])
                     </div>
 
                     <div class="col-md-4 form-group mb-3">
-                        <label for="country_code"><span class="error">*</span> Country Code</label>
+                        <label for="country_code"> Country Code <span class="error">*</span> </label>
                         @selectcountrycode("country_code", ["id" => "country_code"])
                     </div>
 
                     <div class="col-md-4 form-group mb-3">
-                        <label for="mob">Phone Number <span class="error">*</span></label>
+                        <label for="mob">Phone Number <span class="error">*</span> </label>
                         @phone("phone_number", ["id" => "phone_number"])
                     </div>
                     
                     <div class="col-md-4 form-group mb-3">
-                        <label for="email">Email <span class="error">*</span></label>
+                        <label for="email">Email <span class="error">*</span> </label>
                         @text("email", ["id" => "email"])
                     </div>
                 </div>
@@ -135,14 +135,14 @@
                 <thead>
                     <tr>
                         <th width="10px">Sr No.</th>
-                        <th width="10px">Vendor Name</th>
-                        <th width="10px">User Name</th>
-                        <th width="10px">Type</th>
-                        <th width="10px">Email</th>
-                        <th width="10px">Fax</th>
-                        <th width="10px">Status</th>
+                        <th width="30px">Vendor Name</th>
+                        <th width="30px">User Name</th>
+                        <th width="30px">Type</th>
+                        <th width="30px">Email</th>
+                        <th width="30px">Fax</th>
+                        <th width="30px">Status</th>
                         <th width="20px">Notes</th>
-                        <th width="10px">Request Date</th>
+                        <th width="20px">Request Date</th>
                     </tr>
                 </thead>
             </table>

@@ -11,7 +11,24 @@
    // $menu = mainMenus();
     
 ?>
+<style>
+.menubadge {
+    display: inline-flex;          /* flex inside span */
+    justify-content: center;       /* center horizontally */
+    align-items: center;           /* center vertically */
+    border-radius: 20px;
+    border: 2px solid #fff;
+    width: 20px;
+    height: 20px;
+    background-color: #e40c0c;
+    margin-left: 6px;              /* tighter spacing */
+    font-size: 10px;
+    font-family: Roboto, sans-serif;
+    font-weight: 700;
+    color: #fff;
+}
 
+</style>
 <?php
 if (Session::get('user_type') == 1) {
     $menu = mainMenus();
@@ -21,6 +38,7 @@ if (Session::get('user_type') == 1) {
     $menu = orgmainMenus();
     $submenu = orgsubMenus();
     $subsubmenu = orgsubsubMenus();
+    $vendorCount = AddvendorRequestCount();
 }
 ?>
 
@@ -38,7 +56,6 @@ if (Session::get('user_type') == 1) {
     <div class="scroll-nav ps" data-perfect-scrollbar="" data-suppress-scroll-x="true">
         <div class="side-nav">
             <div class="main-menu">
-
                 <ul class="metismenu" id="menu">
                  <!-- <p class="main-menu-title text-muted ms-3 font-weight-700 text-13 mt-4 mb-2">UI Elements</p> -->
                 @foreach($menu as $mvalues)
@@ -48,11 +65,11 @@ if (Session::get('user_type') == 1) {
                 }else{
                     $cls = "";
                     $url = url('').'/'.$mvalues['menu_url'];
-                }?> 
+                }?>  
                     <li class="Ul_li--hover">
                         <a class="{{ $cls }}" href="{{ $url }}" aria-expanded="false">
                             <i class="{{$mvalues['icon']}} text-20 me-2 text-muted"></i>
-                            <span class="item-name  text-muted"> {{$mvalues['menu']}} </span>
+                            <span class="item-name  text-muted"> {{$mvalues['menu']}} </span> 
                         </a>
                         <ul class="mm-collapse">
                         @foreach($submenu as $smvalue)
@@ -67,7 +84,12 @@ if (Session::get('user_type') == 1) {
                             <li class="item-name">
                                 <a class="{{ $class_name }}" href="{{ $link }}">
                                     <i class="nav-icon {{$smvalue['icon']}}" style="color:rgba(17, 24, 39, .75)"></i>
-                                    <span class="item-name text-muted">{{$smvalue['menu']}}</span>
+                                    <span class="item-name text-muted d-flex align-items-center">
+                                    <span>{{ $smvalue['menu'] }}</span>
+                                    @if(strtolower($smvalue['menu']) == 'vendors')
+                                         <span class="menubadge vendor-notification">{{ $vendorCount }}</span>
+                                    @endif
+                                </span>
                                 </a>
                                 <?php if ((in_array($smvalue['id'], array_column($subsubmenu, 'parent')))) { ?>
                                     <ul class="mm-collapse mm-show" style="">

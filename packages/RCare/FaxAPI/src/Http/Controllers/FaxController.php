@@ -676,6 +676,11 @@ public function downloadFaxFile($faxId, Request $request)
             'stream' => true,
         ]);
 
+          // ✅ Update the fax record's status to "fax_read"
+        FaxLogHistory::where('fax_id', $faxId)->update([
+            'status' => 'fax_read',
+        ]);
+
         // Get file name from headers, fallback if not found
         $disposition = $response->getHeader('Content-Disposition')[0] ?? '';
         preg_match('/filename="(.+?)"/', $disposition, $matches);

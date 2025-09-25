@@ -156,10 +156,15 @@ class MessageLogController extends Controller
               'timestamp' => $data->latest_timestamps
           ];
       }
+       // ✅ Add vendor request count
+    $vendorCount = DB::table('ren_core.pending_vendors')
+                     ->where('status', 'submitted')
+                     ->count();
       // dd($notifications);
       return response()->json([
           'messageCount' => $messageCount, 
-          'notifications' => $notifications
+          'notifications' => $notifications,
+          'vendorCount' => $vendorCount
       ]);
   }
 

@@ -418,7 +418,7 @@ function generatePdfPreview(data) {
         drawRow('DOB', formatDateMMDDYYYY(data.patient.dob) || '');
         drawRow('Gender', data.patient.gender || '');
         drawRow('Surgery Name', data.surgery_name || '');
-        drawRow('Surgery Date', data.surgery_date || '');
+        drawRow('Surgery Date', formatDateMMDDYYYY(data.surgery_date) || '');
         drawRow('Vendor Name', data.vendor_name || '');
         drawRow('Vendor Type', data.vendor_type || '');
         drawRow('Scheduled Date', formatDateMMDDYYYY(data.schedule_start_date) || '');

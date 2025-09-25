@@ -45,15 +45,6 @@
                                 <label for="surgerydate">Surgery Date</label> 
                                 @date("surgery_date", ["id" => "filtersurgery_date","placeholder" => "Enter Date"])              
                             </div>
-                            <div class="col-md-3 form-group mb-3">
-                                <label for="status">Status</label> 
-                                <select id="status" name="status" class="custom-select show-tick" >
-                                    <option value="" selected>All</option> 
-                                    <option value="completed">Completed</option> 
-                                    <option value="pending">Pending</option>  
-                                    <option value="not sent">Not Sent</option>      
-                                </select>                           
-                            </div>
                             <div class="col-md-3 form-group mb-3"> 
                                 <button type="button" class="btn btn-primary mt-4" id="filters">Search</button>
                                 <button type="button" class="btn btn-primary mt-4" id="reset">Reset</button>
@@ -90,7 +81,6 @@
             <th>Phone No. </th>
             <th>Surgery</th>
             <th>Surgery Date</th>
-            <th>Status</th>
             <th>Last Modified By</th>
             <th>Vendor Refferal</th>
             <th>Action</th> 
@@ -185,7 +175,35 @@
         $('#filterenrollment_date').val('');
         getPatientList(null, null, null, null);
     });
+    
+function loadVendorTypes(surgeryId) {
+        // ❌ No need to set 'null' if surgeryId is missing
+        if (!surgeryId) {
+            console.error("Surgery ID is required to load vendor types.");
+            $('#vendor_type_patient').html('<option value="">No vendor type selected</option>');
+            return;
+        }
 
+        $.ajax({
+            url: `/patients/${surgeryId}/vendor-types`,
+            type: 'GET',
+            success: function (response) {
+                if (response.success && response.vendor_types.length > 0) {
+                    let options = '<option value="">Select Vendor Type</option>';
+                    $.each(response.vendor_types, function (index, vendorType) {
+                        options += `<option value="${vendorType.id}">${vendorType.name}</option>`;
+                    });
+                    $('#vendor_type_patient').html(options);
+                } else {
+                    $('#vendor_type_patient').html('<option value="">No vendor type found</option>');
+                }
+            },
+            error: function (xhr) {
+                console.error("Error fetching vendor type:", xhr);
+                $('#vendor_type_patient').html('<option value="">Error loading vendor types</option>');
+            }
+        });
+    }
 
 $(document).on("change", "#vendor_type_patient", function () {
     var vendorType = $(this).val();
@@ -360,13 +378,11 @@ $(document).on("change", "#vendor_type_patient", function () {
 
     $('body').on('click', '.selectVendor', function () {
         var id = $(this).data('id');
-
         // ✅ Open modal with options so it can't close via outside click or ESC
         $('#select_vendor_modal').modal({
             backdrop: 'static',
             keyboard: false
         });
-
         // hide preview container
         $("#pdfPreviewContainer").hide();
         $("#save_vendor").hide();
@@ -384,11 +400,11 @@ $(document).on("change", "#vendor_type_patient", function () {
 
         var change_date_format = id.split('/');
         var pid = change_date_format[0];
-
         $("#selectVendorPatient_id").val(pid);
         $("#select_vendor_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]);
         $("#surgery_id").val(change_date_format[3]);
-
+        var surgeryId = change_date_format[3];
+        loadVendorTypes(surgeryId);
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html('');
@@ -437,7 +453,6 @@ $(document).on("change", "#vendor_type_patient", function () {
                     return moment(value).format('MM-DD-YYYY');
                 } 
             },
-            {data: 'order_status', name: 'order_status'},
             {data: 'f_name',name: 'f_name',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -462,70 +477,6 @@ $(document).on("change", "#vendor_type_patient", function () {
         util.renderDataTable('patient-vendor-list',"/patients/patients-vendor-list/" + patient_id + "/" + surgery_date + "/" + status + "/"+ enrollment_date+"/patientvendorsearch", columns, "{{ asset('') }}");  
     };
 
-    // var onPatientVendorRefferSaveData = function (formObj, fields, response) {
-    //     // 🔹 Show loader at start
-    //     $("#preloader").show();  
-    //     console.log("Full Response:", response); // full object
-    //     console.log("Message:", response.data.message); // only the success message
-    //     if (response.status === 200 && response.data.success === true) {
-    //         // ✅ Close the modal
-    //         $("#select_vendor_modal").modal('hide');
-    //         // reset the form
-    //         $("#patient_vendor_reffer_form")[0].reset();
-    //         $("#patient_vendor_reffer_form").find("select").val(null).trigger("change");
-    //         $("#patient_vendor_reffer_form").find("input[type=hidden]").val("");
-
-    //         var patient_id = $("#edit_hidden_patient_id").val();
-    //         // ✅ Show success message
-    //         $("#success-msg")
-    //             .html(response.data.message || "Fax sent successfully.")
-    //             .show();
-
-    //         // scroll to top of content
-    //         var scrollPos = $(".main-content").offset().top;
-    //         $(window).scrollTop(scrollPos); 
-
-    //         // hide message after 5 seconds
-    //         setTimeout(function () {
-    //             $("#success-msg").fadeOut('slow', function () {
-    //                 $(this).html('');
-    //             });
-    //         }, 5000);
-    //     } else {
-    //         // ❌ Handle errors
-    //         var scrollPos = $(".main-content").offset().top;
-    //         $(window).scrollTop(scrollPos);
-    //         $("#error-msg")
-    //             .html(response.data?.message || "Something went wrong.")
-    //             .show();
-
-    //         setTimeout(function () {
-    //             $("#error-msg").fadeOut('slow', function () {
-    //                 $(this).html('');
-    //             });
-    //         }, 15000);
-    //     }
-    //     // 🔹 Always hide loader at the end
-    //     $("#preloader").fadeOut();
-    // };
-
-
-
-
-// form.ajaxForm("patient_vendor_reffer_form", onPatientVendorRefferSaveData, function () {
-//     // ✅ Remove old hidden inputs to avoid duplicates
-//     // $('#patient_vendor_reffer_form input[name="device_id[]"]').remove();
-//     // ✅ Add hidden inputs for checked checkboxes only
-//     $('.device-check:checked').each(function () {
-//         $('<input>').attr({
-//             type: 'hidden',
-//             name: 'device_id[]',
-//             value: this.value
-//         }).appendTo('#patient_vendor_reffer_form');
-//     });
-
-//     return true; // proceed with form submission
-// });
 
 // add vendor model
 
@@ -551,29 +502,21 @@ $(document).on("change", "#vendor_type_patient", function () {
 
     var getAddnewVendorList = function() {
         var columns = [
- { data: 'DT_RowIndex', name: 'DT_RowIndex' }, // Serial No
+        { data: 'DT_RowIndex', name: 'DT_RowIndex' }, // Serial No
         { data: 'vendor_name', name: 'vendor_name' }, // Vendor Name
         { data: 'vendor_username', name: 'vendor_username' }, // First + Last Name
         { data: 'vendor_type', name: 'vendor_type' }, // Vendor Type
         { data: 'email', name: 'email' }, // Email
-        { data: 'vendor_fax', name: 'vendor_fax' }, // Fax Number
+        { data: 'fax_number', name: 'fax_number' }, // Fax Number
         // { data: 'vendor_mob', name: 'vendor_mob' }, // Mobile Number
-         { data: 'status', name: 'status', orderable: false, searchable: false },
+        { data: 'status', name: 'status'},
         { data: 'admin_notes', name: 'admin_notes' },
-            { 
-                data: 'created_at', 
-                name: 'created_at', 
-                orderable: false, 
-                searchable: false,
-                render: function (data, type, row) {
-                    if (!data) return '';
-                    var date = new Date(data);
-                    var month = ('0' + (date.getMonth() + 1)).slice(-2);
-                    var day   = ('0' + date.getDate()).slice(-2);
-                    var year  = date.getFullYear();
-                    return month + '-' + day + '-' + year;
-                }
-            },
+        {data: 'created_at', type: 'date-dd-mmm-yyyy', name: 'created_at',
+            "render":function (value) {
+                if (value === null) return "";
+                return moment(value).format('MM-DD-YYYY');
+            } 
+        },
         ]                   
         util.renderDataTable('addnewvendors-list',"/patients/addnewvendor-listing/addnewvendorsearch", columns, "{{ asset('') }}");  
     };

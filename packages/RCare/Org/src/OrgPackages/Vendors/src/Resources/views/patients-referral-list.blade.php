@@ -52,8 +52,11 @@
             <th>From</th>
             <th>Fax ID</th>
             <th>Status</th>
+            <th>Order ID</th>
+            <th>Order Status</th>
+            <th>Order Type</th>
             <th>Device Name</th>
-            <th>Fax Date</th>
+            <th>Record Date</th>
             <th>Action</th> 
             </tr>
             </thead>
@@ -79,18 +82,26 @@
 
 
   var renderVendorsReferalList = function () {
-        var columns = [
-            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
-    { data: 'patient', name: 'patient', orderable: false, searchable: false, render: data => data || 'N/A' },
-    { data: 'physician', name: 'physician', orderable: false, searchable: false, render: data => data || 'N/A' },
-    { data: 'vendor_services', name: 'vendor_services', render: data => data || 'N/A' },
-    { data: 'fax_to', name: 'fax_to', render: data => data || 'N/A' },
-    { data: 'fax_id', name: 'fax_id', render: data => data || '—' },
-    { data: 'status', name: 'status', render: data => data || 'N/A' }, // ✅ NEW COLUMN
-    { data: 'devices', name: 'devices', orderable: false, searchable: false, render: data => data || 'N/A' },
-     { data: 'created_at', name: 'created_at' },
-    { data: 'action', name: 'action', orderable: false, searchable: false }
-        ];
+    var columns = [
+        { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+        { data: 'patient', name: 'patient', orderable: false, searchable: false, render: data => data || 'N/A' },
+        { data: 'physician', name: 'physician', orderable: false, searchable: false, render: data => data || 'N/A' },
+        { data: 'vendor_services', name: 'vendor_services', render: data => data || 'N/A' },
+        { data: 'fax_from', name: 'fax_from', render: data => data || 'N/A' },
+        { data: 'fax_id', name: 'fax_id', render: data => data || '—' },
+        { data: 'status', name: 'status', render: data => data || 'N/A' }, // ✅ NEW COLUMN
+        { data: 'order_id', name: 'order_id', render: data => data || 'N/A' }, // ✅ NEW COLUMN    
+        { data: 'order_status', name: 'order_status', render: data => data || 'N/A' }, // ✅ NEW COLUMN
+        { data: 'order_type', name: 'order_type', render: data => data || 'N/A' }, // ✅ NEW COLUMN
+        { data: 'devices', name: 'devices', orderable: false, searchable: false, render: data => data || 'N/A' },
+        { data: 'record_date', type: 'date-dd-mmm-yyyy', name: 'record_date',
+                "render":function (value) {
+                    if (value === null) return "";
+                    return moment(value).format('MM-DD-YYYY');
+                } 
+        },
+        { data: 'action', name: 'action', orderable: false, searchable: false },
+    ];
 
         util.renderDataTable('patients-referral-list',"{{ route('patients_referral_list') }}",columns,"{{ asset('') }}");
     };

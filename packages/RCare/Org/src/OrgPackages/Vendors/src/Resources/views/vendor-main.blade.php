@@ -62,7 +62,7 @@
                                 </li>
                                 <li class="nav-item"> 
                                     <a class="nav-link" id="vendor-pending-icon-tab" data-toggle="tab" href="#vendor-pending" role="tab" aria-controls="vendor-pending" aria-selected="false">
-                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Pending Vendor</a>
+                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendor Requests</a>
                                 </li>
                             </ul>
                             <div class="tab-content" id="myIconTabContent">
@@ -272,10 +272,12 @@
                 data: 'vendor_name',
                 name: 'vendor_name'
             },
-            {
-                data: 'type',
-                name: 'type'
-            },
+
+            {data: 'vendor_type_name', mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        return data['name'] ;
+                    }else { return '';}    
+                },orderable: false},
             {
                 data: 'hippa_compliment',
                 name: 'hippa_compliment'
@@ -341,8 +343,23 @@
             { data: 'physician', name: 'physician', orderable: false, searchable: false },
             { data: 'city', name: 'city' },
             { data: 'fax_number', name: 'fax_number' },
+            { data: 'created_at', type: 'date-dd-mmm-yyyy', name: 'created_at',
+                "render":function (value) {
+                    if (value === null) return "";
+                    return moment(value).format('MM-DD-YYYY');
+                } 
+            },
+            
             { data: 'action', name: 'action', orderable: false, searchable: false },
         ]
+    });
+
+    $(document).on('click', '.togglePassword', function () {
+        let target = $($(this).data('target'));
+        let inputType = target.attr('type') === 'password' ? 'text' : 'password';
+        target.attr('type', inputType);
+        // Toggle icon
+        $(this).find('i').toggleClass('i-Close');
     });
 
 // ========================================================================vendor crud====================================================================
@@ -864,7 +881,11 @@
                 $("#addnew_vendor_fax_number").val(response.data.fax_number);
                 $("#addnew_vendor_npi_number").val(response.data.npi_number);
                 $("#addnew_vendor_tax_id").val(response.data.tax_id);
-                $("#addnew_vendor_hippa_compliment").val(response.data.hipaa_compliant);
+                if(response.data.hipaa_compliant == true || response.data.hipaa_compliant == "true"){
+                    $("#addnew_vendor_hippa_compliment").val(1).trigger("change");
+                }else{
+                    $("#addnew_vendor_hippa_compliment").val(0).trigger("change");
+                }
                 $("#addnew_vendor_address_1").val(response.data.address1);
                 $("#addnew_vendor_city").val(response.data.city);
                 $("#addnew_vendor_state").val(response.data.state).trigger("change");
