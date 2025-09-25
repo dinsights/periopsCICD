@@ -175,7 +175,7 @@
         $('#filterenrollment_date').val('');
         getPatientList(null, null, null, null);
     });
-
+    
 function loadVendorTypes(surgeryId) {
         // ❌ No need to set 'null' if surgeryId is missing
         if (!surgeryId) {
