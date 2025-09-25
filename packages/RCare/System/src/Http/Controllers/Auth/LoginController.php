@@ -76,6 +76,9 @@ class LoginController extends Controller
         return view('System::login',compact('DomainFeatures'));
     }
 
+
+
+
     /**
      * Where to redirect users after login. 
      *
@@ -129,6 +132,19 @@ class LoginController extends Controller
    
     protected $decayMinutes = 5; 
 
+//      public function showLoginForm(Request $request)
+// {
+//     if ($request->has('redirect')) {
+//         session(['redirect_source' => $request->input('redirect')]);
+//     }
+
+//     return view('System::login');
+
+// }
+
+
+
+
     //CODE BY ANAND========================
     public function otpVerify(Request $request)
     { 
@@ -179,7 +195,11 @@ class LoginController extends Controller
                         Users::where('id',sanitizeVariable($request->userid))->update(['max_attempts' =>0,'otp_date'=>Carbon::now()]);
                         // print_r($request->userid.' =IP= '.$chk_attempts->email.' =email= '.$currentIp.' =currentIp= '.$userAgent.' =userAgent= '.$fingerprintData.' =fingerprintData= '.$deviceHash);                              
                         $this->setAfterLogInLog_renCore($request->userid,$chk_attempts->email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
-                        return response(['sucsses'=>1,'message'=>'patients/patients']);
+                         if($roleId == 5){
+                            return response(['sucsses'=>1,'message'=>'org/patients-referral-list']);
+                        }else{
+                            return response(['sucsses'=>1,'message'=>'patients/patients']);
+                        }
 
                 }else{
                     return response(['sucsses'=>0,'message'=>'You entered wrong authentication code.']);
@@ -278,7 +298,7 @@ class LoginController extends Controller
             $otp_digit = $server_domain->digit_in_otp; 
             $otp_by_sms = $user_level_sms;//$server_domain->otp_text ;
             $otp_by_email = $user_level_email;//$server_domain->otp_email;
-            // dd($otp_by_email);
+            // dd($otp_by_sms);
             $code = rand(pow(10, $otp_digit-1), pow(10, $otp_digit)-1); 
             $code_data =array('otp_code'=>$code,'created_by'=>$id, 'updated_by'=>$id);
             Users::where('id',$id)->update($code_data);
@@ -287,7 +307,6 @@ class LoginController extends Controller
             $mob=$MobileNo->number;
             $emailID = Users::select('email','f_name','l_name','token','otp_code')->where('id',$id)->first();
             $email = $emailID->email; 
-
             if($otp_by_sms==1 && ($otp_by_email== ''||$otp_by_email== 0 ||$otp_by_email==null ||$otp_by_email=='null')){//otp sent in phn 
                 if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
                     return array(['sucsses'=>"n",'msg'=>"Please ask administrator to add your contact number with country code for Multifactor authentication."]);
@@ -634,7 +653,9 @@ class LoginController extends Controller
 
       public function login(Request $request)
     {  
+
         $base_url = strtolower(URL::to('/')); 
+       // $redirectSource = session('redirect_source');
         $remember    =    sanitizeVariable($request->input('remember'));
         $credentials =    sanitizeVariable($request->only('email', 'password')); 
         $email       =    sanitizeVariable($request->input('email'));
@@ -645,39 +666,33 @@ class LoginController extends Controller
         $DomainFeatures= DomainFeatures::where('features','2FA')
         ->where(DB::raw('lower(url)'), $base_url)
         ->where('status',1)->first(); 
-        // dd($DomainFeatures);
         $no_of_days  =  !empty($DomainFeatures) ? $DomainFeatures->no_of_days:''; 
         $pwd_attempts = !empty($DomainFeatures) ? $DomainFeatures->password_attempts:'3';
         $user_level_sms = sanitizeVariable($request->input('otp_text'));
         $user_level_email = sanitizeVariable($request->input('otp_email'));
+        // dd($user_level_sms);
         $eid_exists = Users::where('email',$email)->exists();  
             $currentIp = $request->ip();
             $userAgent = $request->header('User-Agent');
             $fingerprintData = $request->input('device_fingerprint');
             $deviceHash = sha1($currentIp . '|' . $userAgent . '|' . $fingerprintData);
-            // dd($deviceHash);
-            // print_r($currentIp . 'currentIp ============= userAgent'.$userAgent . '============'. $deviceHash);die;
             if($eid_exists == true){ 
                 $eid = Users::where('email',$email)->first();
                 $id = $eid['id'];
                 $chk_attempts = Users::where('id',$id)->first();
                 $userlockStatus = Users::where('email',$email)->where('id', $id )->first();
                 $today = carbon::now();//date("m-d-Y");
-                 // Check if device is trusted
-                //  print_r($deviceHash);
                 $knownDevice = RenUserLoginHistory::where('userid', $id)
                         ->where('device_hash', $deviceHash)
                         ->where('login_attempt_status', true)
                         ->orderBy('created_at', 'desc')
                         ->first();
-                // dd($knownDevice);
                 if($userlockStatus->otp_date=='' || $userlockStatus->otp_date==null|| $userlockStatus->otp_date=='null'){
                         $current_date='';
                     }else{
                        $current_date = Carbon::parse($userlockStatus->otp_date)->addDay($no_of_days); 
                     }
                 ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-                // dd(Auth::guard('renCore_user')->attempt($credentials,$remember));
                 if(Auth::guard('renCore_user')->attempt($credentials,$remember)==true){
                     if($DomainFeatures!=null){// dd('saaa');  
                         $domainFeatures_status = DomainFeatures::where('features','2FA')
@@ -705,10 +720,7 @@ class LoginController extends Controller
                                 $response['error']='You are deactivated user. Please contact to admin.';
                             }else if($userlockStatus->temp_lock_time!="" && $userlockStatus->temp_lock_time!=null){ //if temp_lock_time
                                 ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ?
-                                $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
-                                // echo "in elseif condition temp_lock_time";
-                                // $userExist = Users::where('email',$email)->where('password', $password)->exists();
-                                // dd($userExist);  
+                                $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;  
                                 $h1=strtotime($userlockStatus->temp_lock_time);
                                 $h2=strtotime(Carbon::now());
                                 $h=$h2-$h1; 
@@ -730,7 +742,6 @@ class LoginController extends Controller
                                     // $generateOtp= $this->generateCode($id);
                                     $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                     $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
-                                    // dd($generateOtp);
                                         if($generateOtp[0]['sucsses']=='n'){
                                             // echo "string5.2";
                                             $response['error']=$generateOtp[0]['msg'];
@@ -748,9 +759,6 @@ class LoginController extends Controller
                             }else if(($current_date->gt($today)==true) && $pwd_attempts > $userlockStatus->max_attempts 
                             && ($userlockStatus->block_unblock_status==0 ||$userlockStatus->block_unblock_status=='')
                             && ($userlockStatus->temp_lock_time==null ||$userlockStatus->temp_lock_time=='00:00:00')){
-                                //once login between 24 hrs not required pwd....
-                                // dd('haaa88888');
-                                // echo "in elseif-if condition once login between 24 hrs not required pwd";
                                 $roleId = Auth::guard('renCore_user')->user()->role;
                                 $role_details = RolesTypes::userRoleType($roleId);    
                                 $role_type = $role_details[0]->role_type;
@@ -760,7 +768,6 @@ class LoginController extends Controller
                                     $id=Auth::guard('renCore_user')->user()->id;
                                     if($userStatus=='1'){
                                         if($knownDevice!=null){ //device & IP address checking
-                                            // dd('if knownDevice');
                                             $this->setAfterLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                             // $this->clearLoginAttempts($request);
                                             $response['success']='y';
@@ -768,13 +775,19 @@ class LoginController extends Controller
                                             if($roleId == 5){
                                                  $response['url'] = 'org/patients-referral-list';
                                             }else{
+                                               //dd('Redirect Source:', $redirectSource);
+                                                //   if ($redirectSource == 'email_vendor') {
+                                                //     $response['url'] = 'org/vendor';
+                                                // } else {
+                                                //     $response['url'] = 'patients/patients';
+                                                // }
+                                              
                                                  $response['url'] = 'patients/patients';
+                                                // $response['url'] = 'org/vendor';
                                             }
                                             $response['error']='';
                                         }
                                         else{
-                                            // dd('else knownDevice');
-                                            // print_r($id.' =IP= '.$email.' =email= '.$currentIp.' =currentIp= '.$userAgent.' =userAgent= '.$fingerprintData.' =fingerprintData= '.$deviceHash);
                                             $this->setLogInLog_renCore($id,$email,$currentIp,$userAgent,$fingerprintData,$deviceHash);
                                             $generateOtp= $this->generateCode($id,$user_level_sms,$user_level_email);
                                         // dd($generateOtp);
@@ -793,8 +806,6 @@ class LoginController extends Controller
                                                 $response['message_id']=$generateOtp[0]['message_id']; 
                                             }
                                         }
-                                        // echo "in elseif-if condition once login between 24 hrs not required pwd seser status 1";
-                                        // return redirect()->route("org_users_list");
                                     }else{
                                         // echo "in elseif-else condition once login between 24 hrs ";
                                         ($chk_attempts->max_attempts =="" && $chk_attempts->max_attempts ==null && $chk_attempts->max_attempts ==0) ? $count_attempts=1 : $count_attempts=$chk_attempts->max_attempts+1;
@@ -885,6 +896,11 @@ class LoginController extends Controller
                                         if($roleId == 5){
                                                  $response['url'] = 'org/patients-referral-list';
                                             }else{
+                                                //   if ($redirectSource == 'email_vendor') {
+                                                //     $response['url'] = 'org/vendor';
+                                                // } else {
+                                                //     $response['url'] = 'patients/patients';
+                                                // }
                                                  $response['url'] = 'patients/patients';
                                             }
                                         $response['error']='';

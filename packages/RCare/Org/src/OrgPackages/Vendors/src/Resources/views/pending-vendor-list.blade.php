@@ -22,6 +22,7 @@
                     <th>Physician</th>
                     <th>City</th>
                     <th>Fax</th>
+                    <th>Created at</th>
                     <th>Action</th>
                 </tr>
               </thead>
@@ -74,7 +75,7 @@
                     
                     <div class="col-md-4 form-group mb-3">
                         <label for="fax_number">Fax Number</label>
-                        @text("addnew_vendor_fax_number", ["id" => "addnew_vendor_fax_number"])
+                        @phone("addnew_vendor_fax_number", ["id" => "addnew_vendor_fax_number"])
                     </div>
 
                     <div class="col-md-4 form-group mb-3">
@@ -152,16 +153,27 @@
                 </div>
             </div>
             <div class="row form-group mb-3" id="password_fields">
-                <div class="col-md-6">
-                    <label for="password">Password <span class="error">*</span></label>
-                    @text("addnew_vendor_password", ["id" => "addnew_vendor_password", "type" => "password"])
-                </div>
+              <div class="col-md-6 position-relative">
+                  <label for="password">Password <span class="error">*</span></label>
+                  <div class="input-group">
+                      @text("addnew_vendor_password", ["id" => "addnew_vendor_password", "type" => "password", "class" => "form-control"])
+                      <button type="button" class="togglePassword" data-target="#addnew_vendor_password">
+                          <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                      </button>
+                  </div>
+              </div>
 
-                <div class="col-md-6">
-                    <label for="cp">Confirm Password <span class="error">*</span></label>
-                    @text("addnew_vendor_password_confirmation", ["id" => "addnew_vendor_password_confirmation", "type" => "password"])
-                </div>
-            </div>
+              <div class="col-md-6 position-relative">
+                  <label for="cp">Confirm Password <span class="error">*</span></label>
+                  <div class="input-group">
+                      @text("addnew_vendor_password_confirmation", ["id" => "addnew_vendor_password_confirmation", "type" => "password", "class" => "form-control"])
+                      <button type="button" class="togglePassword" data-target="#addnew_vendor_password_confirmation">
+                          <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                      </button>
+                  </div>
+              </div>
+          </div>
+
         </div>
 
         <!-- 🔹 Card Footer -->

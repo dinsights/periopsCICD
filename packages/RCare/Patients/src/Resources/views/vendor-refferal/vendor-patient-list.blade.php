@@ -45,15 +45,6 @@
                                 <label for="surgerydate">Surgery Date</label> 
                                 @date("surgery_date", ["id" => "filtersurgery_date","placeholder" => "Enter Date"])              
                             </div>
-                            <div class="col-md-3 form-group mb-3">
-                                <label for="status">Status</label> 
-                                <select id="status" name="status" class="custom-select show-tick" >
-                                    <option value="" selected>All</option> 
-                                    <option value="completed">Completed</option> 
-                                    <option value="pending">Pending</option>  
-                                    <option value="not sent">Not Sent</option>      
-                                </select>                           
-                            </div>
                             <div class="col-md-3 form-group mb-3"> 
                                 <button type="button" class="btn btn-primary mt-4" id="filters">Search</button>
                                 <button type="button" class="btn btn-primary mt-4" id="reset">Reset</button>
@@ -90,7 +81,6 @@
             <th>Phone No. </th>
             <th>Surgery</th>
             <th>Surgery Date</th>
-            <th>Status</th>
             <th>Last Modified By</th>
             <th>Vendor Refferal</th>
             <th>Action</th> 
@@ -455,7 +445,6 @@ $(document).on("change", "#vendor_type_patient", function () {
                     return moment(value).format('MM-DD-YYYY');
                 } 
             },
-            {data: 'order_status', name: 'order_status'},
             {data: 'f_name',name: 'f_name',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -510,23 +499,15 @@ $(document).on("change", "#vendor_type_patient", function () {
         { data: 'vendor_username', name: 'vendor_username' }, // First + Last Name
         { data: 'vendor_type', name: 'vendor_type' }, // Vendor Type
         { data: 'email', name: 'email' }, // Email
-        { data: 'vendor_fax', name: 'vendor_fax' }, // Fax Number
+        { data: 'fax_number', name: 'fax_number' }, // Fax Number
         // { data: 'vendor_mob', name: 'vendor_mob' }, // Mobile Number
-        { data: 'status', name: 'status', orderable: false, searchable: false },
+        { data: 'status', name: 'status'},
         { data: 'admin_notes', name: 'admin_notes' },
-        { 
-            data: 'created_at', 
-            name: 'created_at', 
-            orderable: false, 
-            searchable: false,
-            render: function (data, type, row) {
-                if (!data) return '';
-                var date = new Date(data);
-                var month = ('0' + (date.getMonth() + 1)).slice(-2);
-                var day   = ('0' + date.getDate()).slice(-2);
-                var year  = date.getFullYear();
-                return month + '-' + day + '-' + year;
-            }
+        {data: 'created_at', type: 'date-dd-mmm-yyyy', name: 'created_at',
+            "render":function (value) {
+                if (value === null) return "";
+                return moment(value).format('MM-DD-YYYY');
+            } 
         },
         ]                   
         util.renderDataTable('addnewvendors-list',"/patients/addnewvendor-listing/addnewvendorsearch", columns, "{{ asset('') }}");  

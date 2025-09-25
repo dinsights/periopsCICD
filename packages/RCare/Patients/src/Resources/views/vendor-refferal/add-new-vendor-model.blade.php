@@ -87,17 +87,17 @@
                     </div>
 
                     <div class="col-md-4 form-group mb-3">
-                        <label for="country_code"> Country Code</label>
+                        <label for="country_code"> Country Code <span class="error">*</span> </label>
                         @selectcountrycode("country_code", ["id" => "country_code"])
                     </div>
 
                     <div class="col-md-4 form-group mb-3">
-                        <label for="mob">Phone Number</label>
+                        <label for="mob">Phone Number <span class="error">*</span> </label>
                         @phone("phone_number", ["id" => "phone_number"])
                     </div>
                     
                     <div class="col-md-4 form-group mb-3">
-                        <label for="email">Email</label>
+                        <label for="email">Email <span class="error">*</span> </label>
                         @text("email", ["id" => "email"])
                     </div>
                 </div>
@@ -135,14 +135,14 @@
                 <thead>
                     <tr>
                         <th width="10px">Sr No.</th>
-                        <th width="10px">Vendor Name</th>
-                        <th width="10px">User Name</th>
-                        <th width="10px">Type</th>
-                        <th width="10px">Email</th>
-                        <th width="10px">Fax</th>
-                        <th width="10px">Status</th>
+                        <th width="30px">Vendor Name</th>
+                        <th width="30px">User Name</th>
+                        <th width="30px">Type</th>
+                        <th width="30px">Email</th>
+                        <th width="30px">Fax</th>
+                        <th width="30px">Status</th>
                         <th width="20px">Notes</th>
-                        <th width="10px">Request Date</th>
+                        <th width="20px">Request Date</th>
                     </tr>
                 </thead>
             </table>

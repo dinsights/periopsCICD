@@ -339,7 +339,7 @@ class VendorsController extends Controller
     ///showing list of vendors
     public function vendorList(Request $request) 
     {
-        $data = vendors::with('users')->orderBy('id','desc')->get();
+        $data = vendors::with('users','vendorTypeName')->orderBy('id','desc')->get();
         //dd($data);
         return Datatables::of($data)
             ->addIndexColumn() 
@@ -410,7 +410,8 @@ class VendorsController extends Controller
     {
         if ($request->ajax()) {
             $pendingVendors = PendingVendor::with(['vendorType', 'physician'])
-                ->where('status', 'submitted');
+                // ->where('status', 'submitted')
+                ->orderBy('created_at', 'desc'); // 👈 added ordering
 
             return Datatables::of($pendingVendors)
                 ->addIndexColumn()
@@ -421,10 +422,20 @@ class VendorsController extends Controller
                     return trim(($row->physician->f_name ?? '') . ' ' . ($row->physician->l_name ?? ''));
                 })
                 ->addColumn('action', function ($row) {
-                    $btn  = '<button data-id="' . $row->id . '" class="btn btn-success btn-sm approveVendor">Accepted</button>';
-                    $btn .= ' <button data-id="' . $row->id . '" class="btn btn-danger btn-sm rejectVendor">Denied</button>';
-                return $btn;
+                    if ($row->status == 'submitted') {
+                        $btn  = '<button data-id="' . $row->id . '" class="btn btn-success btn-sm approveVendor">Accepted</button>';
+                        $btn .= ' <button data-id="' . $row->id . '" class="btn btn-danger btn-sm rejectVendor">Denied</button>';
+                    } elseif ($row->status == 'accepted') {
+                        $btn = '<span style="color:green">' . ucfirst($row->status) . '</span>';
+                    } elseif ($row->status == 'denied') {
+                        $btn = '<span style="color:red">' . ucfirst($row->status) . '</span>';
+                    } else {
+                        $btn = ucfirst($row->status); // fallback for other statuses
+                    }
+
+                    return $btn;
                 })
+
                 ->rawColumns(['action'])
                 ->make(true);
         }

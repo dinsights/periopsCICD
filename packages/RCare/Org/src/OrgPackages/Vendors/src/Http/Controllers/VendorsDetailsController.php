@@ -44,41 +44,57 @@ public function patientsReferralList(Request $request)
 
         $vendorId = DB::table('ren_core.vendors_location')
             ->where('vendor_location_id', session()->get('userid'))
-            ->value('vendor_id');
+            ->value('vendor_id'); //34
 
+        // dd($vendorId);
         $query = DB::table('patients.patient_vendor_refferal as pvr')
             ->join('patients.patient_new as pn', 'pvr.patient_id', '=', 'pn.pid')
             ->join('ren_core.vendor_type as vt', 'pvr.vendor_type_id', '=', 'vt.id')
             ->join('ren_core.users as u', 'pvr.created_by', '=', 'u.id')
-            ->join('ren_core.fax_log_history as flh', 'pvr.id', '=', 'flh.patient_referral_id')
+            ->leftjoin('ren_core.fax_log_history as flh', 'pvr.id', '=', 'flh.patient_referral_id')
+            ->leftjoin('ren_core.vendor_referal_orders as vro', 'pvr.id', '=', 'vro.patient_referral_id')
             ->where('pvr.vendor_id', $vendorId)
             ->select([
+                'pvr.patient_id',
+                'pvr.vendor_type_id',
+                'pvr.vendor_id',  // needed for action link
                 DB::raw("CONCAT(pn.fname, ' ', pn.lname) AS patient"),
                 DB::raw("CONCAT(u.f_name, ' ', u.l_name) AS physician"),
                 'vt.name as vendor_services',
-                'flh.fax_from',
-                'flh.fax_to',
+                'flh.fax_from', 
                 'flh.fax_id',
-                'flh.status',
+                'flh.fax_to',
+                DB::raw('COALESCE(flh.order_id, vro.order_id) as order_id'),
+                DB::raw('COALESCE(flh.order_status, vro.order_status) as order_status'),
+                DB::raw('COALESCE(flh.order_type, vro.order_type) as order_type'),
+                DB::raw('COALESCE(flh.status, vro.status) as status'),
                 'pvr.devices',
                 'flh.fax_id as download_file',
-                'flh.created_at'// used for preview link
-            ]);
-
-        return DataTables::of($query)
+                DB::raw('COALESCE(flh.created_at, vro.created_at) as record_date'), // used for preview link
+            ])
+            ->orderBy('pvr.created_at','desc');
+            return DataTables::of($query)
             ->addIndexColumn()
-             ->editColumn('devices', function ($row) {
-        $devices = json_decode($row->devices, true);
-        return is_array($devices) ? implode(', ', $devices) : 'N/A';
-    })
-            ->addColumn('action', function ($row) {
-                $previewUrl = url('/FaxAPI/fax/download/' . $row->download_file . '?format=pdf');
-                return '<a href="' . $previewUrl . '" target="_blank" title="Preview File">
-                            <i class="text-20 i-Eye" style="color: #2196F3;"></i>
-                        </a>';
+            ->editColumn('devices', function ($row) {
+                $devices = json_decode($row->devices, true);
+                return is_array($devices) ? implode(', ', $devices) : 'N/A';
             })
-            ->rawColumns(['action'])
-            ->make(true);
+            ->addColumn('action', function ($row) {
+                if ($row->order_type == 'sent_via_portal') {
+                    // ✅ use selected aliases
+                    $previewUrl = url("/patients/patient-populate/{$row->patient_id}/{$row->vendor_type_id}/{$row->vendor_id}/null/vendorpatientprint");
+                    return '<a href="' . $previewUrl . '" target="_blank" title="Preview File">
+                                <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                            </a>';
+                } else {
+                    $previewUrl = url('/FaxAPI/fax/download/' . $row->download_file . '?format=pdf');
+                    return '<a href="' . $previewUrl . '" target="_blank" title="Preview File">
+                                <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                            </a>';
+                }
+        })
+        ->rawColumns(['action'])
+        ->make(true);
     }
 
     return view('Vendors::patients-referral-list');

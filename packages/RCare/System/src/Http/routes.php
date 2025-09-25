@@ -53,7 +53,14 @@ Route::middleware(['web','mfa.device'])->group(function () {
 
 
     Route::get("login", "RCare\System\Http\Controllers\Auth\LoginController@index")->name("login");
+
+    // In your routes/web.php or appropriate routes file
+
+
+
     Route::post("/login", "RCare\System\Http\Controllers\Auth\LoginController@login");
+    //Route::get('/login', 'RCare\System\Http\Controllers\Auth\LoginController@showLoginForm')->name('login_form');
+
 
     //ask otp code on login screen
     Route::post("/login-verification", "RCare\System\Http\Controllers\Auth\LoginController@loginVerify");
