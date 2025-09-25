@@ -117,22 +117,29 @@ class SchedulerTest extends Command
 			if(empty($que_temp_id)&& !empty($content_temp_id)){
             // Get the file upload path 
             $fileUploadPath = $templateData->file_upload_path; 
-             
-				if(!empty($fileUploadPath)){
-                    $token = CommonFunctionController::encodeTokenForQuestionnaireURL($patient_details->pid, $content_temp_id, $schedulerId);
-					// Base URL (you can customize this if needed)
-					$baseURL = url('/');
-					// Append the encoded file upload path to the message with the base URL 
-					$finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPath. '?token=' . $token;
-				}else{
-					$finalMessage = $msg_with_name;
-				} 
+        
+                if (!empty($fileUploadPath)) {
+                    $token = CommonFunctionController::encodeTokenForContentPdfURL(
+                        $patient_details->pid,
+                        $content_temp_id,
+                        $schedulerId,
+                    ); 
+                    
+                    // Remove extension from file path
+                    $fileUploadPathNoExt = pathinfo($fileUploadPath, PATHINFO_FILENAME); // removes .pdf
+
+                    // Base URL
+                    $baseURL = url('/');
+
+                    // Append the file name (without extension) and token to the message
+                    $finalMessage = $msg_with_name . "\nFile Path: " . $baseURL . '/uploaded-doc-file/' . $fileUploadPathNoExt . '?token=' . $token;
+                } else {
+                    $finalMessage = $msg_with_name;
+                }
 				}else{  
 					$finalMessage = $msg_with_name;
 				}
- 
-
-                Log::info($finalMessage);
+                Log::info($finalMessage.'CONTENT TEMPLATE');
             // Display or use the final message as needed
 				echo nl2br($finalMessage); // Use nl2br() to preserve line breaks in HTML 
 

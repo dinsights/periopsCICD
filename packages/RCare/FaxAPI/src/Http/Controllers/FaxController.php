@@ -101,54 +101,56 @@ class FaxController  extends Controller {
 }
 
 
-public function getFaxById($faxId)
-{
+// public function getFaxById($faxId)
+// {
     
 
-    $faxTrimId = trim($faxId); // ← Fix newline issue here
+//     $faxTrimId = trim($faxId); // ← Fix newline issue here
 
 
-    $accessToken = config('services.fax_plus.token'); // Store this in config/services.php
+//     $accessToken = config('services.fax_plus.token'); // Store this in config/services.php
 
-    $headers = [
-        'Accept' => 'application/json',
-        'Authorization' => 'Bearer ' . $accessToken,
-    ];
+//     $headers = [
+//         'Accept' => 'application/json',
+//         'Authorization' => 'Bearer ' . $accessToken,
+//     ];
 
-    try {
-        $client = new Client();
+//     try {
+//         $client = new Client();
 
-        $response = $client->request('GET', "https://restapi.fax.plus/v3/accounts/self/faxes/{$faxTrimId}", [
-            'headers' => $headers,
-        ]);
+//         $response = $client->request('GET', "https://restapi.fax.plus/v3/accounts/self/faxes/{$faxTrimId}", [
+//             'headers' => $headers,
+//         ]);
 
-        $body = $response->getBody()->getContents();
+//         $body = $response->getBody()->getContents();
 
-        // $data = json_decode($response->getBody(), true);
+//         // $data = json_decode($response->getBody(), true);
 
-        $data = json_decode($body, true);
+//         $data = json_decode($body, true);
 
-        return $data['status'] ?? 'unknown';
+//         return $data['status'] ?? 'unknown';
 
 
-       // return response()->json(['status' => $status], 200); // it giving only status as response
+//        // return response()->json(['status' => $status], 200); // it giving only status as response
 
-       // return response()->json(json_decode($body), 200); // it giving all details 
+//        // return response()->json(json_decode($body), 200); // it giving all details 
 
-    } catch (\GuzzleHttp\Exception\RequestException $e) {
-        Log::error('Fax API Error: ' . $e->getMessage());
+//     } catch (\GuzzleHttp\Exception\RequestException $e) {
+//         Log::error('Fax API Error: ' . $e->getMessage());
 
-        $statusCode = $e->getResponse() ? $e->getResponse()->getStatusCode() : 500;
-        $errorBody = $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage();
+//         $statusCode = $e->getResponse() ? $e->getResponse()->getStatusCode() : 500;
+//         $errorBody = $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage();
 
-         return 'error';
+//          return 'error';
 
-        // return response()->json([
-        //     'error' => 'Failed to fetch fax.',
-        //     'details' => json_decode($errorBody) ?? $errorBody,
-        // ], $statusCode);
-    }
-}
+//         // return response()->json([
+//         //     'error' => 'Failed to fetch fax.',
+//         //     'details' => json_decode($errorBody) ?? $errorBody,
+//         // ], $statusCode);
+//     }
+// }
+
+
 
 
 public static function uploadPdfFaxFile($fax_file_base64){
@@ -230,7 +232,8 @@ public static function uploadPdfFaxFile($fax_file_base64){
         ], $e->getResponse()?->getStatusCode() ?? 500);
     }
 }
- 
+
+
 
 public static function sendVendorFax(
     string $to,
@@ -302,9 +305,7 @@ public static function sendVendorFax(
 
         // ✅ Extract the fax ID from the response
         $faxId = $faxData['ids'][$to] ?? null;
-        \Log::info('📬 Fax sent. Response:', $faxData);
-
-
+       \Log::info('📬 Fax sent. Response:', $faxData);
         
         // ✅ Log in DB
         FaxLogHistory::create([

@@ -28,18 +28,6 @@ class UpdateVendorAndVendorsLocationTables extends Migration
 
         // Add columns to vendor table
         Schema::table('ren_core.vendors', function (Blueprint $table) {
-            if (!Schema::hasColumn('vendors', 'type')) {
-                $table->string('type')->nullable()->after('vendor_id');
-            }
-            if (!Schema::hasColumn('vendors', 'tax_id')) {
-                $table->string('tax_id')->nullable()->after('type');
-            }
-            if (!Schema::hasColumn('vendors', 'npi_number')) {
-                $table->string('npi_number')->nullable()->after('tax_id');
-            }
-            if (!Schema::hasColumn('vendors', 'hippa_compliment')) {
-                $table->boolean('hippa_compliment')->default(false)->after('npi_number');
-            }
             if (!Schema::hasColumn('vendors', 'address_1')) {
                 $table->string('address_1')->nullable()->after('hippa_compliment');
             }
@@ -72,10 +60,6 @@ class UpdateVendorAndVendorsLocationTables extends Migration
         // Drop newly added columns from vendor table
         Schema::table('vendor', function (Blueprint $table) {
             $table->dropColumn([
-                'type',
-                'tax_id',
-                'npi_number',
-                'hippa_compliment',
                 'address_1',
                 'address_2',
                 'city',

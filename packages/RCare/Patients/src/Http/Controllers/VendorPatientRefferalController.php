@@ -81,7 +81,7 @@ class VendorPatientRefferalController extends Controller {
         $surgery_date   = sanitizeVariable($request->route('surgery_date'));
         $status         = sanitizeVariable($request->route('status'));
         $enrollment_date = sanitizeVariable($request->route('enrollment_date')); // start date
-        $logged_in_id   = session()->get('userid'); 
+        $logged_in_id   = session()->get('userid');
         $role           = session()->get('role');
         $query = DB::table('patients.patient_new as p')
             ->select([
@@ -147,7 +147,7 @@ class VendorPatientRefferalController extends Controller {
 
         // ✅ Enrollment date range filter
         if ($enrollment_date && $enrollment_date !== 'null') {
-            $query->whereDate('p.created_at', '>=', $enrollment_date);
+            $query->whereDate('p.created_at', $enrollment_date);
         }
 
         // Final ordering
@@ -542,6 +542,7 @@ class VendorPatientRefferalController extends Controller {
                 $uploadData = $result->getData(true);
 
                 if (!empty($uploadData['file_path']) && !empty($uploadData['uid'])) {
+                    // dd($uploadData['uid']);
                     $faxResult = FaxController::sendVendorFax(
                         $fax_receiver_number,
                         $uploadData['file_path'],
@@ -646,17 +647,21 @@ class VendorPatientRefferalController extends Controller {
             ],
             'vendor_type_id' => 'required',
             'fax_number'     => 'nullable|string|max:50',
-            'npi_number'     => 'nullable|string|max:50',
-            'tax_id'         => 'nullable|string|max:50',
-            'hipaa_compliant'=> 'nullable|boolean',
+
+            'npi_number'     => 'nullable|string|max:10',
+            'tax_id'         => 'nullable|string|max:9',
+            'hipaa_compliant'=> 'required|boolean',
+
             'address1'       => 'nullable|string|max:255',
             'city'           => 'nullable|string|max:100',
             'state'          => 'nullable|string|max:100',
             'zip_code'       => 'nullable|string|max:20',
             'first_name'     => 'nullable|string|max:100',
             'middle_name'    => 'nullable|string|max:100',
+
             'last_name'      => 'nullable|string|max:100',
             'country_code'   => 'required|string|max:5',
+
             'phone_number'   => 'required|string|max:20',
             'email'          => 'required|email|max:255',
         ]);
@@ -798,7 +803,7 @@ class VendorPatientRefferalController extends Controller {
         ->join('ren_core.vendors_location as vl', 'vl.vendor_id', '=', 'v.id')
         ->join('ren_core.users as u', 'vl.vendor_location_id', '=', 'u.id') // ✅ fixed join
         ->select([
-            'v.id as vendor_id',
+            'v.id as vendor_id', 
             'v.vendor_name',
             'v.type as vendor_type_id',
             'v.fax_number',
@@ -815,7 +820,7 @@ class VendorPatientRefferalController extends Controller {
             'vl.email as vendor_email',
             'vl.country_code',
             'u.id as user_id',
-            'u.f_name',
+            'u.f_name', 
             'u.m_name',
             'u.l_name',
             
