@@ -177,26 +177,33 @@
     });
 
 function loadVendorTypes(surgeryId) {
-    $.ajax({
-        url: `/patients/${surgeryId}/vendor-types`, // ✅ backticks for template string
-        type: 'GET',
-        success: function (response) {
-            if (response.success && response.vendor_types.length > 0) {
-                let options = '<option value="">Select Vendor Type</option>';
-                $.each(response.vendor_types, function (index, vendorType) {
-                    options += `<option value="${vendorType.id}">${vendorType.name}</option>`;
-                });
-                $('#vendor_type_patient').html(options);
-            } else {
-                $('#vendor_type_patient').html('<option value="">No vendor type found</option>');
-            }
-        },
-        error: function (xhr) {
-            console.error("Error fetching vendor type:", xhr);
-            $('#vendor_type_patient').html('<option value="">Error loading vendor types</option>');
+        // ❌ No need to set 'null' if surgeryId is missing
+        if (!surgeryId) {
+            console.error("Surgery ID is required to load vendor types.");
+            $('#vendor_type_patient').html('<option value="">No vendor type selected</option>');
+            return;
         }
-    });
-}
+
+        $.ajax({
+            url: `/patients/${surgeryId}/vendor-types`,
+            type: 'GET',
+            success: function (response) {
+                if (response.success && response.vendor_types.length > 0) {
+                    let options = '<option value="">Select Vendor Type</option>';
+                    $.each(response.vendor_types, function (index, vendorType) {
+                        options += `<option value="${vendorType.id}">${vendorType.name}</option>`;
+                    });
+                    $('#vendor_type_patient').html(options);
+                } else {
+                    $('#vendor_type_patient').html('<option value="">No vendor type found</option>');
+                }
+            },
+            error: function (xhr) {
+                console.error("Error fetching vendor type:", xhr);
+                $('#vendor_type_patient').html('<option value="">Error loading vendor types</option>');
+            }
+        });
+    }
 
 $(document).on("change", "#vendor_type_patient", function () {
     var vendorType = $(this).val();
