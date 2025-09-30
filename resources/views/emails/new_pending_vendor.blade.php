@@ -19,11 +19,7 @@
        <!-- <a href="{{ url('/org/vendor') }}" style="display: inline-block; padding: 10px 15px; background-color: #3490dc; color: white; text-decoration: none; border-radius: 5px;">
     Review Vendor
 </a> -->
-<!-- <a href="{{ url('/login') }}?redirect=email_vendor"
-  style="display: inline-block; padding: 10px 15px; background-color: #3490dc; color: white; text-decoration: none; border-radius: 5px;">
-   Review Vendor
-</a> -->
-<a href="{{ url('/set-redirect/email_vendor') }}">Review Vendor</a>
+<a href="{{ url('/login?redirect_source=email_vendor') }}" style="display: inline-block; padding: 10px 15px; background-color: #3490dc; color: white; text-decoration: none; border-radius: 5px;">Review Vendor</a>
 
     </p>
 </body>

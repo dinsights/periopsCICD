@@ -72,6 +72,7 @@ class LoginController extends Controller
         ->first(); 
     //    dd($DomainFeatures); 
         $maxAttempts     = isset($DomainFeatures)?$DomainFeatures->password_attempts:''; //3
+
         //$otp_max_attempts =$DomainFeatures->otp_max_attempts;
         return view('System::login',compact('DomainFeatures'));
     }
@@ -131,16 +132,6 @@ class LoginController extends Controller
 
    
     protected $decayMinutes = 5; 
-
-//      public function showLoginForm(Request $request)
-// {
-//     if ($request->has('redirect')) {
-//         session(['redirect_source' => $request->input('redirect')]);
-//     }
-
-//     return view('System::login');
-
-// }
 
 
 
@@ -655,7 +646,7 @@ class LoginController extends Controller
     {  
 
         $base_url = strtolower(URL::to('/')); 
-       // $redirectSource = session('redirect_source');
+        $redirectSource = $request->input('redirect_source');
         $remember    =    sanitizeVariable($request->input('remember'));
         $credentials =    sanitizeVariable($request->only('email', 'password')); 
         $email       =    sanitizeVariable($request->input('email'));
@@ -772,19 +763,20 @@ class LoginController extends Controller
                                             // $this->clearLoginAttempts($request);
                                             $response['success']='y';
                                             $response['id']= $id;////for unlock button
-                                            if($roleId == 5){
-                                                 $response['url'] = 'org/patients-referral-list';
-                                            }else{
-                                               //dd('Redirect Source:', $redirectSource);
-                                                //   if ($redirectSource == 'email_vendor') {
-                                                //     $response['url'] = 'org/vendor';
-                                                // } else {
-                                                //     $response['url'] = 'patients/patients';
-                                                // }
-                                              
-                                                 $response['url'] = 'patients/patients';
-                                                // $response['url'] = 'org/vendor';
+                                            if ($redirectSource === 'email_vendor') {
+                                                $response['url'] = 'org/vendor';
+                                            } else {
+                                                if ($roleId == 5) {
+                                                    $response['url'] = 'org/patients-referral-list';
+                                                } else {
+                                                    $response['url'] = 'patients/patients';
+                                                }
                                             }
+                                            // if($roleId == 5){
+                                            //      $response['url'] = 'org/patients-referral-list';
+                                            // }else{  
+                                            //      $response['url'] = 'patients/patients';
+                                            // }
                                             $response['error']='';
                                         }
                                         else{

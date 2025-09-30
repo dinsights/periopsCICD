@@ -990,6 +990,7 @@ $(document).on('click', '.rejectVendor', function() {
     });
 
 
+
 </script>
 
 @endsection
