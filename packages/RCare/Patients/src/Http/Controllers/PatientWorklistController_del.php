@@ -23,6 +23,7 @@ use RCare\TaskManagement\Models\ToDoList;
 use DataTables;
 use Carbon\Carbon;
 use Session;
+use Hash;
 use Twilio\Rest\Client;
 use Twilio\Jwt\ClientToken;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
@@ -42,8 +43,16 @@ use RCare\Rpm\Models\Partner_Devices;
 use RCare\Org\OrgPackages\DeactivationReasons\src\Models\DeactivationReasons;
 use Illuminate\Support\Facades\Cache;
 
-class PatientWorklistController extends Controller
-{
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation;
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorServices;
+use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes;
+use RCare\Org\OrgPackages\Vendors\src\Models\Services;
+
+use Illuminate\Support\Facades\Http;
+class PatientWorklistController_del extends Controller
+{   
+
 
     public function getContentTemplate()
     {

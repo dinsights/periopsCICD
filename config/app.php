@@ -187,6 +187,7 @@ return [
         RCare\Patients\Providers\PatientServiceProvider::class,
        
         RCare\API\Providers\APIServiceProvider::class,
+        RCare\FaxAPI\Providers\FaxAPIServiceProvider::class,
         RCare\Messaging\Providers\MessagingProvider::class,
         // pdf
         Barryvdh\DomPDF\ServiceProvider::class,

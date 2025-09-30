@@ -15,7 +15,7 @@
         {{-- pickupdate --}}
         <link rel="stylesheet" href="{{ asset('assets/styles/vendor/pickadate/classic.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/styles/vendor/pickadate/classic.date.css') }}">
-        {{-- theme css --}}
+        {{-- theme css --}} 
         <link id="gull-theme" rel="stylesheet" href="{{ asset(mix('assets/styles/css/themes/lite-purple.min.css')) }}">
         <link rel="stylesheet" href="{{ asset('assets/styles/vendor/perfect-scrollbar.css') }}">
         <!-- dropdown css -->

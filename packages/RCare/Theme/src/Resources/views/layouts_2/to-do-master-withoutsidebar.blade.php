@@ -334,12 +334,11 @@
                                     <!-- Left side menu -->
                                     @if (!empty($scheduler) && $scheduler instanceof \Illuminate\Support\Collection && $scheduler->isNotEmpty())
                                         <div class="col-md-3">
-                                            @include('Patients::components.patient-questionnaire-menu')
+                                            <!-- @include('Patients::components.patient-questionnaire-menu') -->
                                         </div>
                                         
                                         <!-- Right side content -->
                                         <div class="col-md-9">
-                                    
                                     @else
                                         
                                         <!-- Right abc side content -->

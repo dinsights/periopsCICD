@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('ren_core.domain_features', function (Blueprint $table) {
-            $table->integer('file_expired')->nullable()->after('template_text');
+        Schema::table('vendor_location', function (Blueprint $table) {
+            //
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('domain_features', function (Blueprint $table) {
-            $table->dropColumn('file_expired');
+        Schema::table('vendor_location', function (Blueprint $table) {
+            //
         });
     }
 };

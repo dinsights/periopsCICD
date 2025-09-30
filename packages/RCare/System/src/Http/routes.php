@@ -20,7 +20,7 @@ Route::post('/keep-alive', function () {
     return response()->json(['status' => 'Session extended']);
 })->middleware('auth');
 
-Route::middleware("web")->group(function () {
+Route::middleware(['web','mfa.device'])->group(function () {
  
     Route::get("/", function () {
         // if(Auth::check()) {
@@ -51,9 +51,27 @@ Route::middleware("web")->group(function () {
     Route::post('/login-otp/resend', "RCare\System\Http\Controllers\Auth\LoginController@resend")->name('resend');
     Route::post('/login-otp/resend-another-method', "RCare\System\Http\Controllers\Auth\LoginController@resendAnotherMethod")->name('resend-another-method');
 
+        //Login otp admin unblock 
+    Route::get('/unblock-enter-otp', "RCare\System\Http\Controllers\Auth\LoginController@showUnblockOtpScreen")->name('unblock.screen');
+    Route::post('/verify-unblock-otp', "RCare\System\Http\Controllers\Auth\LoginController@verifyUnblockOtp")->name('unblock.verify');
+    Route::post('/resend-otp', "RCare\System\Http\Controllers\Auth\LoginController@resendOtp")->name('unblock.resend');
 
     Route::get("login", "RCare\System\Http\Controllers\Auth\LoginController@index")->name("login");
+
+    // In your routes/web.php or appropriate routes file
+
+
+
     Route::post("/login", "RCare\System\Http\Controllers\Auth\LoginController@login");
+    //Route::get('/login', 'RCare\System\Http\Controllers\Auth\LoginController@showLoginForm')->name('login_form');
+    
+    Route::get('/set-redirect/{redirect}', function ($redirect) {
+    session(['redirect_source' => $redirect]);
+    return redirect('/login');  // <-- this redirects to /login and changes browser URL
+});
+
+
+
     //ask otp code on login screen
     Route::post("/login-verification", "RCare\System\Http\Controllers\Auth\LoginController@loginVerify");
     Route::post("/login-with-otp", "RCare\System\Http\Controllers\Auth\LoginController@loginWithOtp");

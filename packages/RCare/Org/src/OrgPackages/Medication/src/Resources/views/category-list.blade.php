@@ -1,8 +1,7 @@
 @section('page-css')
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
 @endsection
-<div class="tsf-step-content">
-  <div class="row">
+<div class="row">
     <div class="col-lg-12 mb-3">
       <div class="card">
         <div id="category_success"></div>
@@ -43,7 +42,6 @@
     </div>
     </div>
     </div>
-</div>
 </div>
 
 
@@ -116,6 +114,7 @@
     </div>
   </div> 
 </div>
+
 <script type="text/javascript">
   var renderCategoryTable =  function() {
       var columns=[

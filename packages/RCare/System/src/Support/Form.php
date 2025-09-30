@@ -26,15 +26,22 @@ class Form
      */
     public static function input(string $type, string $name, array $attributes = [], string $value = "", int $min = null, int $max = null, string $placeholder = "")
     {
-        if($type=='date'){
-            $attributes["min"]    = defaultParameter($attributes, "min", "1901-01-01");
-            $attributes["max"]    = defaultParameter($attributes, "max", "2999-12-31");
+        if ($type == 'date') {
+            $attributes["min"] = defaultParameter($attributes, "min", "1901-01-01");
+            $attributes["max"] = defaultParameter($attributes, "max", "2999-12-31");
+            $attributes["placeholder"] = defaultParameter($attributes, "placeholder", "MM-DD-YYYY"); // 👈 Added
+            // Format value if exists
+            if (!empty($attributes['value'])) {
+                $attributes['value'] = \Carbon\Carbon::parse($attributes['value'])->format('m-d-Y'); 
+            }
         }
-        if($type=='number'){
-            $attributes["min"]    = defaultParameter($attributes, "min", $min);
-            $attributes["max"]    = defaultParameter($attributes, "max", $max);
-            $attributes["placeholder"]    = defaultParameter($attributes, "placeholder", $placeholder);
+
+        if ($type == 'number') {
+            $attributes["min"] = defaultParameter($attributes, "min", $min);
+            $attributes["max"] = defaultParameter($attributes, "max", $max);
+            $attributes["placeholder"] = defaultParameter($attributes, "placeholder", $placeholder);
         }
+
         $attributes["class"]        = rtrim("form-control " . defaultParameter($attributes, "class", ""));
         $attributes["name"]         = defaultParameter($attributes, "name", $name);
         $attributes["type"]         = defaultParameter($attributes, "type", $type);
