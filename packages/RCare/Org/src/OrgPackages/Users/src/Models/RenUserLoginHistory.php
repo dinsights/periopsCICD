@@ -27,7 +27,7 @@ class RenUserLoginHistory extends Model
          
     ];
 	 
-        protected $fillable = [ 
+    protected $fillable = [ 
         'id',
         'login_time',
         'logout_time',

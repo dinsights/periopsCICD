@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('patients.patient_upload_file', function (Blueprint $table) {
-             $table->smallInteger('is_Expired')->default(0)->after('preview_count');
+        Schema::table('patients.patient_new', function (Blueprint $table) {
+            $table->string('mrn')->nullable()->after('gender'); // adjust position if needed
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('patients.patient_upload_file', function (Blueprint $table) {
-             $table->dropColumn('is_Expired');
+        Schema::table('patients.patient_new', function (Blueprint $table) {
+            $table->dropColumn('mrn');
         });
     }
 };

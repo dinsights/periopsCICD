@@ -9,97 +9,91 @@ const URL_POPULATE = "/patients/ajax/populateForm";
 var populateForm = function (data, url) {
 	$.get(url, data, function (result) {
 		console.log(result);
+
 		for (var key in result) {
-			if (result[key].static.poa) {
-				$("#poa_first_name").removeAttr("disabled");
-				$("#poa_last_name").removeAttr("disabled");
-				$("#poa_relationship").removeAttr("disabled");
-				$("#poa_phone").removeAttr("disabled");
-				$("#poa_email").removeAttr("disabled");
+			let staticData = result[key].static;
+
+			// Enable POA fields if applicable
+			if (staticData.poa) {
+				$("#poa_first_name, #poa_last_name, #poa_relationship, #poa_phone, #poa_email").removeAttr("disabled");
 			}
 
-			if (result[key].static.no_email == "null" || result[key].static.no_email == 0) {
-				$("#email").val();
+			// Email
+			if (staticData.no_email === null || staticData.no_email == 0) {
+				$("#email").val(staticData.email ?? '');
 			} else {
 				$("#email").val('');
 			}
 
-
-			if (result[key].static.military_status == 0) {
+			// Military status toggle
+			if (staticData.military_status == 0) {
 				$('#veteran-question').show();
+			} else {
+				$('#veteran-question').hide();
 			}
 
-			if ((result[key].static.primary_cell_phone == "null" || result[key].static.primary_cell_phone == 0) && (result[key].static.secondary_cell_phone == "null" || result[key].static.secondary_cell_phone == 0)) {
-				$("#content_text").hide();
-			} else {
+			// Cell phone check
+			let hasPrimary = staticData.primary_cell_phone && staticData.primary_cell_phone !== "null";
+			let hasSecondary = staticData.secondary_cell_phone && staticData.secondary_cell_phone !== "null";
+			if (hasPrimary || hasSecondary) {
 				$("#content_text").show();
-			}
-
-			if (result[key].static.country_code == null || result[key].static.country_code == "null") {
-				$('#country_code option:contains(United States (US) +1)').prop('selected', true);
-				//alert( $("#country_code option:selected").text() );
 			} else {
-				$('form[name="patient_registration_form"] #country_code').val();
+				$("#content_text").hide();
 			}
 
-			if (result[key].static.secondary_country_code == null || result[key].static.secondary_country_code == "null") {
-				$('#secondary_country_code option:contains(United States (US) +1)').prop('selected', true);
-				//alert( $("#secondary_country_code option:selected").text() );
-			} else {
-				$('form[name="patient_registration_form"] #secondary_country_code').val();
-			}
+			// Country code selection
+			$('#country_code').val(staticData.country_code ?? 'US');
+			$('#secondary_country_code').val(staticData.secondary_country_code ?? 'US');
 
+			// Populate form fields dynamically
 			form.dynamicFormPopulate(key, result[key]);
-			//util.updatePhysicianList(
-			util.updatePcpPhysicianList( //added by priya 25feb2021 for remove other option
+
+			// Update physician list
+			util.updatePcpPhysicianList(
 				parseInt($("[name='practice_id']").val()),
 				$("#physician"),
-				result[key].static.provider_id
+				staticData.provider_id
 			);
 
-			var id = $("[name='practice_id']").val();
+			// Fetch organization by practice ID
+			let id = $("[name='practice_id']").val();
 			$.ajax({
 				url: "/patients/getOrg/" + id,
 				type: 'GET',
-				// dataType: 'json', // added data type
 				success: function (res) {
-					// alert(res);
 					$("#organization").val($.trim(res));
-
 				}
 			});
 
+			// Age calculation
+			$("#age").val(util.age(staticData.dob));
 
-			// updateBmi();
-			// $("#dob").trigger("blur");
-			$("#age").val(util.age(result[key].static.dob));
+			// Profile image
+			let profileImg = staticData.profile_img;
+			let imgSrc = profileImg && profileImg !== '' ? profileImg : '/assets/images/faces/avatar.png';
+			$('#viewprofileimg').html('<img id="img" src="' + imgSrc + '" width="100px" height="100px"/>');
+			$('#image_path').val(profileImg);
 
-			if (result[key].static.profile_img == '' || result[key].static.profile_img == null) {
-				$('#viewprofileimg').prepend('<img id="img" src="/assets/images/faces/avatar.png"  width="100px" height="100px"/>')
-			} else {
-				$('#viewprofileimg').prepend('<img id="img" src="' + result[key].static.profile_img + '"  width="100px" height="100px"/>')
-			}
-			$('#image_path').val(result[key].static.profile_img);
-			patient_services = result[key].dynamic['patientService'];
-			for (group in patient_services) {
-				$("input[name='enroll[" + patient_services[group]['module_id'] + "]']").prop("checked", true);
-			}
+			// Patient Services
+			let patientServices = result[key].dynamic?.patientService ?? [];
+			patientServices.forEach(service => {
+				$("input[name='enroll[" + service.module_id + "]']").prop("checked", true);
+			});
 
-			patient_insurance = result[key].dynamic['patientInsurance'];
-			for (group in patient_insurance) {
-				if (patient_insurance[group]['ins_type'] == 'primary') {
-					console.log($("input[name='ins_provider[1]']").attr("id"));
-					$("#insurance_primary").val(patient_insurance[group]['ins_provider']);
-					$("#insurance_primary_idnum").val(patient_insurance[group]['ins_id']);
-					$("#primary_insurance_type").val(patient_insurance[group]['ins_type']);
+			// Patient Insurance
+			let patientInsurance = result[key].dynamic?.patientInsurance ?? [];
+			patientInsurance.forEach(ins => {
+				if (ins.ins_type === 'primary') {
+					$("#insurance_primary").val(ins.ins_provider ?? '');
+					$("#insurance_primary_idnum").val(ins.ins_id ?? '');
+					$("#primary_insurance_type").val(ins.ins_type ?? '');
 				}
-				if (patient_insurance[group]['ins_type'] == 'secondary') {
-					console.log($("input[name='ins_provider[2]']").attr("id"));
-					$("#insurance_secondary").val(patient_insurance[group]['ins_provider']);
-					$("#secondary_insurance_type").val(patient_insurance[group]['ins_type']);
-					$("#insurance_secondary_idnum").val(patient_insurance[group]['ins_id']);
+				if (ins.ins_type === 'secondary') {
+					$("#insurance_secondary").val(ins.ins_provider ?? '');
+					$("#insurance_secondary_idnum").val(ins.ins_id ?? '');
+					$("#secondary_insurance_type").val(ins.ins_type ?? '');
 				}
-			}
+			});
 		}
 	}).fail(function (result) {
 		console.error("Population Error:", result);
@@ -303,7 +297,7 @@ var init = function () {
 	}else{
         var start_time = $(".form_start_time").val();
     }
-
+	
     util.updateTimeEveryMinutes(patientId, module_id, start_time);
 	var data = "";
 	var formpopulateurl = URL_POPULATE + "/" + patientId;

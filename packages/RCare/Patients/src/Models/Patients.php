@@ -65,8 +65,9 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
        'blood_presure',
        'smoke',
        'any_medications',
-       'text_consent',
-       'suffix'
+       'text_consent',  
+       'suffix',
+       'mrn'
     ];
 
 	
@@ -170,13 +171,13 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
         // dd($login_user);
         $patients = \DB::table('patients.patient_new as p') 
         ->join('ren_core.providers as pr','pr.physician_id','=','p.provider_id')
-        ->where('p.provider_id',$login_user)
+        ->where('p.provider_id',$login_user) 
         ->where('p.status',1)
         ->select('p.pid', 'p.fname', 'p.lname','p.mname','p.id')
         ->distinct('p.pid')
         ->get();
         return $patients;
-    }
+    } 
 
     // public static function Allpatientswithnewdob()
     // {

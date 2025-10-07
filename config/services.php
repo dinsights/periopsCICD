@@ -48,5 +48,10 @@ return [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),
     ],
+
+    'fax_plus' => [
+    'token' => env('FAX_PLUS_API_TOKEN'),
+    ],
+
 ];
  
