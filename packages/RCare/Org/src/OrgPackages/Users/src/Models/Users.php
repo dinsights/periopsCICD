@@ -67,8 +67,7 @@ class Users extends Authenticatable
         'created_by',
         'updated_by',
         'theme',
-        'token_expires_at',
-        'notification_mute',
+        'token_expires_at'
     ];
 
     /**
