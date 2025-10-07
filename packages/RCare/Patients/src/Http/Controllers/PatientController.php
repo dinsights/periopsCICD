@@ -1308,7 +1308,6 @@ WHERE p.status = 1
 
             
 
-
               // Save file info to database
             PatientUploadFile::create([
                 'patient_id' => $patientId,

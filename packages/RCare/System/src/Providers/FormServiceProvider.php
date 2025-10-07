@@ -1231,6 +1231,27 @@ class FormServiceProvider extends ServiceProvider
                echo RCare\System\Support\Form::select("Surgery", $name, $options, $attributes, $selected);
            ?>';
        });
+
+       //Vendors dropdown
+       Blade::directive("selectvendor", function ($expression) {
+    return '<?php 
+        $params     = [' . $expression . '];
+        $name       = $params[0]; 
+        $attributes = defaultParameter($params, 1, []);
+        $selected   = defaultParameter($params, 2, "");
+        
+        $options = [];   
+        foreach (RCare\Org\OrgPackages\Vendors\src\Models\Vendors::activeVendor() as $vendor) {
+            $options[$vendor->id] = $vendor->vendor_name;
+        }
+        $options = array_unique($options);
+        
+        echo RCare\System\Support\Form::select("Vendor", $name, $options, $attributes, $selected);
+    ?>';
+});
+
+
+
        Blade::directive("selectsurgerymulti", function ($expression) {
             return '<?php
             $params     = [' . $expression . '];

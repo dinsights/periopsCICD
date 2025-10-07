@@ -239,6 +239,7 @@ $(document).on("change", "#vendor_type_patient", function () {
 
 }); 
 
+
     $("#vendor_id").change(function () {
         var patient_id = $("#selectVendorPatient_id").val();
         var vendor_id = $("#vendor_id").val();
@@ -520,7 +521,7 @@ $(document).on("change", "#vendor_type_patient", function () {
         util.renderDataTable('addnewvendors-list',"/patients/addnewvendor-listing/addnewvendorsearch", columns, "{{ asset('') }}");  
     };
 
-    var onNewVendorSaveData = function (formObj, fields, response) {
+        var onNewVendorSaveData = function (formObj, fields, response) {
         var form_name = "NewVendorForm";
         // ✅ SUCCESS 
         if (response.status === 200 && response.data.success === true) {

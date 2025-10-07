@@ -6,6 +6,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use RCare\System\Support\DashboardFetchable;
 use RCare\System\Support\ModelMapper;
 use RCare\System\Support\GeneratedFillableModel;
+use RCare\Org\OrgPackages\Vendors\src\Models\Vendors;
 // use RCare\System\Traits\DatesTimezoneConversion;
 
 use Carbon\Carbon;
@@ -325,4 +326,12 @@ class Users extends Authenticatable
     {
         return $this->belongsTo('RCare\Org\OrgPackages\Providers\src\Models\Providers','id', 'practice_id');
     }
+
+  public function vendors()
+{
+    return $this->belongsToMany(Vendors::class, 'ren_core.physician_vendor', 'physician_id', 'vendor_id')
+                ->withPivot('status') 
+                ->withTimestamps();
+}
+
 }

@@ -35,6 +35,7 @@ use RCare\Org\OrgPackages\QCTemplates\src\Models\ContentTemplate;
 use Carbon\Carbon;
 use Session;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Crypt;
 
 class CommonFunctionController extends Controller
 {
@@ -306,7 +307,6 @@ class CommonFunctionController extends Controller
     //     // dd($abc);
     //     $insert = MessageLog::create($data);
     // }
-
 
     public static function recordMessages($patient_id, $module_id, $stage_id, $sid, $from, $to, $status, $text, $scheduler_id, $template_id=null)
     {  
@@ -1364,6 +1364,24 @@ class CommonFunctionController extends Controller
         $decodedToken = base64_decode($encodedToken);
         return $decodedToken;
     }
+
+    public static function encodeTokenForContentPdfURL($patient_id, $content_temp_id, $schedulerId) {
+        $payload = [
+            'patient_id' => $patient_id,
+            'template_id' => $content_temp_id,
+            'schedulerId' => $schedulerId,
+        ];
+       return $token = Crypt::encrypt($patient_id,$content_temp_id,$schedulerId); // You can send this in the URL
+    }
+
+    public static function decodeTokenForContentPdfURL($patient_id, $content_temp_id, $schedulerId) {
+            $payload = [
+                'patient_id' => $patient_id,
+                'template_id' => $content_temp_id,
+                'schedulerId' => $schedulerId,
+            ];
+        return $token = Crypt::encrypt($payload); // You can send this in the URL
+        }
 
     public static function saveTokenWithPatientIdAndTemplateId($token) {
         if(!$token){
