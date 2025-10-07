@@ -1,6 +1,55 @@
 @section('page-css')
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
 @endsection
+ <div class="row">
+        <div class="col-md-12 mb-4">
+            <div class="card text-left">   
+                <div class="card-body">
+                    <form id="" name="" method="post" action ="">
+                        @csrf
+                        <div class="form-row">
+                            <?php if(session()->get('role')!=2){?>
+                            <div class="col-md-3 form-group mb-6">
+                                <label for="providerename">Physician</label>
+                                @selectpcpprovider("provider_id", ["id" => "provider"]) 
+                            </div>
+                            <div class="col-md-3 form-group mb-6">
+                                <label for="practicename">Clinic</label>
+                                @selectpracticespcp("practice_id", ["id" => "practices"]) 
+                            </div>
+                            <div class="col-md-3 form-group mb-6">
+                                <label for="patientname">Patient</label>
+                                @selectpatient("patient_id", ["id" => "patient"]) 
+                            </div> 
+                            <?php }else{ ?> 
+                            <div class="col-md-3 form-group mb-6">  
+                                <label for="patientname">Patient</label>
+                                @selectassignpatient("patient_id", ["id" => "patient"]) 
+                            </div> 
+                            <?php }?>
+                            <div class="col-md-3 form-group mb-3"> 
+                                <label for="surgerydate">Surgery Date</label> 
+                                @date("surgery_date", ["id" => "filtersurgery_date","placeholder" => "Enter Date"])              
+                            </div>
+                            <!--div class="col-md-3 form-group mb-3">
+                                <label for="questionstatus">Questionnaire Status</label> 
+                                <select id="questionstatus" name="questionstatus" class="custom-select show-tick" >
+                                    <option value="" selected>All</option> 
+                                    <option value="1">Yes</option>
+                                    <option value="0">No</option>      
+                                </select>                           
+                            </div-->
+                            <div class="col-md-3 form-group mb-3"> 
+                                <button type="button" class="btn btn-primary mt-4" id="filters">Search</button>
+                                <button type="button" class="btn btn-primary mt-4" id="reset">Reset</button>
+                            </div>
+                        </div>
+                    </form> 
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="tsf-step-content">
   <div class="row">
     <div class="col-lg-12 mb-3">

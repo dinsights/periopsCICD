@@ -479,10 +479,90 @@ function loadVendorListTable(physicianId) {
                         return util.viewsDateFormatWithTime(value);
                     }
                 },
+                {
+        data: null,
+        name: 'vendor_order',
+        orderable: false,
+        searchable: false,
+        render: function (data, type, row) {
+            return `<button class="btn btn-primary btn-sm" onclick="handleVendorOrder(${row.physician_id})">Vendor Order</button>`;
+        }
+    },
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ];
         var table = util.renderDataTable('providerList', "{{ route('org_providers_list') }}", columns, "{{ asset('') }}");   
     };
+
+
+    function handleVendorOrder(physicianId) {
+      getVendorOrderHistoryList(physicianId);
+      getPhysicianResponseList(physicianId);
+
+       $('#VendorOrderHistoryListModal').modal('show');
+}
+
+  var getVendorOrderHistoryList = function(physicianId = null) {
+        var columns = [
+            { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+            { data: 'order_id', name: 'order_id' },
+            { data: 'patient_name', name: 'patient_name' },
+            { data: 'physician_name', name: 'physician_name' },
+            { data: 'vendor_name', name: 'vendor_name' },
+            { data: 'vendor_notes', name: 'vendor_notes' },
+            { data: 'order_status', name: 'order_status' },
+        ];
+
+        util.renderDataTable('vendor-order-history-list', 
+            "{{ route('vendor_order_history') }}?physician_id=" + physicianId, 
+            columns, 
+            "{{ asset('') }}"
+        );
+
+       
+
+    }
+
+     var getPhysicianResponseList = function(physicianId = null) {
+        var columns = [
+            { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+            { data: 'order_id', name: 'order_id' },
+            { data: 'patient_name', name: 'patient_name' },
+            { data: 'physician_name', name: 'physician_name' },
+            // { data: 'vendor_name', name: 'vendor_name' },
+            { data: 'note', name: 'note' },
+           // { data: 'file_path', name: 'file_path' },
+          {
+    data: 'file_path',
+    name: 'file_path',
+    render: function(data, type, row) {
+        if (!data) return '';
+
+        // Check if it's already a full URL (e.g., starts with http or https)
+        const isFullUrl = /^(http|https):\/\//.test(data);
+        const url = isFullUrl ? data : "{{ asset('') }}" + data;
+
+        // Extract just the file name
+        const fileName = url.split('/').pop();
+
+        return `<a href="${url}" target="_blank">${fileName}</a>`;
+    }
+},
+
+
+            { data: 'created_at', name: 'created_at' },
+        ];
+
+        util.renderDataTable('physician-resposne-history-list', 
+            "{{ route('physician-response-history') }}?physician_id=" + physicianId, 
+            columns, 
+            "{{ asset('') }}"
+        );
+
+
+    }
+
+    
+
 
 
     var renderSpecialityTable =  function() {

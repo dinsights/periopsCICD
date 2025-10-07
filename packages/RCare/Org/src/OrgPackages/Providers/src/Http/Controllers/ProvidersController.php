@@ -141,6 +141,7 @@ class ProvidersController extends Controller {
         // if ($request->ajax()) {
         $data = DB::select("SELECT 
                 a.id, 
+                a.physician_id,
                 CONCAT(u.f_name, ' ', u.l_name) AS name, 
                 u.number, 
                 u.address, 
@@ -763,5 +764,63 @@ public function updatePhysicianVendor(Request $request)
 
         $provider = Providers::where("practice_id", $id)->get();//->where("status", 1);
         return response()->json($provider);
+    }
+
+    //Vendor Order History 
+    public function getOrderHistory(Request $request)
+    {
+        $physicianId = $request->input('physician_id');
+
+    $query = DB::table('ren_core.vendor_referal_orders_status_history as o')
+        ->leftJoin('patients.patient_new as p', 'p.pid', '=', 'o.patient_id')
+        ->leftJoin('ren_core.users as u', 'u.id', '=', 'o.physician_id')
+        ->leftJoin('ren_core.vendors as v', 'v.id', '=', 'o.vendor_id')
+        ->select([
+            'o.order_id',
+            DB::raw("CONCAT(p.fname, ' ', p.lname) as patient_name"),
+            DB::raw("CONCAT(u.f_name, ' ', u.l_name) as physician_name"),
+            'v.vendor_name as vendor_name',
+            'o.vendor_notes',
+            'o.order_status',
+        ])
+        ->where('o.physician_id', $physicianId);
+
+    return DataTables::of($query)
+        ->addIndexColumn() // adds 'DT_RowIndex' as sr_no
+        ->editColumn('order_status', function ($row) {
+            // Optional: format status
+            return ucfirst($row->order_status);
+        })
+        ->make(true);
+    }
+
+     //Physician Resposne History 
+    public function getPhysicianResponseHistory(Request $request)
+    {
+        $physicianId = $request->input('physician_id');
+
+    $query = DB::table('ren_core.physician_responses as pr')
+        ->leftJoin('patients.patient_new as p', 'p.pid', '=', 'pr.patient_id')
+        ->leftJoin('ren_core.users as u', 'u.id', '=', 'pr.physician_id')
+     //   ->leftJoin('ren_core.vendors as v', 'v.id', '=', 'pr.vendor_id')
+        ->select([
+            'pr.order_id',
+            DB::raw("CONCAT(p.fname, ' ', p.lname) as patient_name"),
+            DB::raw("CONCAT(u.f_name, ' ', u.l_name) as physician_name"),
+           // 'v.vendor_name as vendor_name',
+            'pr.note',
+            'pr.file_path',
+            'pr.created_at',
+        ])
+        ->where('pr.physician_id', $physicianId)
+        ->orderBy('pr.created_at', 'desc');
+
+    return DataTables::of($query)
+        ->addIndexColumn() // adds 'DT_RowIndex' as sr_no
+        // ->editColumn('order_status', function ($row) {
+        //     // Optional: format status
+        //     return ucfirst($row->order_status);
+        // })
+        ->make(true);
     }
 } 

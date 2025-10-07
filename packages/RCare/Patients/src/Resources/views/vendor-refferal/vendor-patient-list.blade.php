@@ -122,6 +122,7 @@
             <div class="modal-body" style="max-height: 80vh; overflow-y: auto; position: relative;">
                 <input type="hidden" name="selectVendorPatient_id" id="selectVendorPatient_id">
                 <input type="hidden" name="surgery_id" id="surgery_id">
+                <input type="hidden" name="physician_id" id="physician_id">
                 <div class="row">
                     <div class="form-group">
                         <div class="col-md-12  form-group mb-3" id="row_patient_name"><b>Patient Name : </b> <span id ="select_vendor_patient_name"></span></div>
@@ -511,6 +512,16 @@ $(document).on("change", "#vendor_type_patient", function () {
         // { data: 'vendor_mob', name: 'vendor_mob' }, // Mobile Number
         { data: 'status', name: 'status'},
         { data: 'admin_notes', name: 'admin_notes' },
+         // ✅ Vendor Order Button Column
+        {
+            data: null,
+            name: 'vendor_order',
+            orderable: false,
+            searchable: false,
+            render: function(data, type, row, meta) {
+                return '<button class="btn btn-sm btn-primary vendor-order-btn" data-id="' + row.id + '">Vendor Order</button>';
+            }
+        },
         {data: 'created_at', type: 'date-dd-mmm-yyyy', name: 'created_at',
             "render":function (value) {
                 if (value === null) return "";

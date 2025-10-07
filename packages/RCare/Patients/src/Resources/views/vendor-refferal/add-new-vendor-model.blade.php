@@ -142,6 +142,7 @@
                         <th width="30px">Fax</th>
                         <th width="30px">Status</th>
                         <th width="20px">Notes</th>
+                        <th width="20px">Vendor Resposne</th>
                         <th width="20px">Request Date</th>
                     </tr>
                 </thead>
