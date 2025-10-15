@@ -125,21 +125,19 @@
             </span>
         </div>
 
-        <div class="info-row">
+        <!-- <div class="info-row">
             <span class="info-label">Surgery Name:</span>
-            <span class="info-value">  <?php echo $surgeryRecord->surgeryName->name ?? ''; ?> </span>
+            <span class="info-value">  <?php //echo $surgeryRecord->surgeryName->name ?? ''; ?> </span>
         </div>
 
         <div class="info-row">
             <span class="info-label">Surgery Date:</span>
             <span class="info-value">
                <?php 
-                    echo !empty($surgeryRecord->surgery_date)
-                        ? \Carbon\Carbon::parse($surgeryRecord->surgery_date)->format('m/d/Y')
-                        : ''; 
+                   // echo !empty($surgeryRecord->surgery_date)? \Carbon\Carbon::parse($surgeryRecord->surgery_date)->format('m/d/Y'): ''; 
                 ?>
             </span>
-        </div>
+        </div> -->
 
         <div class="info-row">
             <span class="info-label">Vendor Name:</span>

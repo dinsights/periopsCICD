@@ -1,55 +1,38 @@
 @section('page-css')
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
 @endsection
- <div class="row">
-        <div class="col-md-12 mb-4">
-            <div class="card text-left">   
-                <div class="card-body">
-                    <form id="" name="" method="post" action ="">
-                        @csrf
-                        <div class="form-row">
-                            <?php if(session()->get('role')!=2){?>
-                            <div class="col-md-3 form-group mb-6">
-                                <label for="providerename">Physician</label>
-                                @selectpcpprovider("provider_id", ["id" => "provider"]) 
-                            </div>
-                            <div class="col-md-3 form-group mb-6">
-                                <label for="practicename">Clinic</label>
-                                @selectpracticespcp("practice_id", ["id" => "practices"]) 
-                            </div>
-                            <div class="col-md-3 form-group mb-6">
-                                <label for="patientname">Patient</label>
-                                @selectpatient("patient_id", ["id" => "patient"]) 
-                            </div> 
-                            <?php }else{ ?> 
-                            <div class="col-md-3 form-group mb-6">  
-                                <label for="patientname">Patient</label>
-                                @selectassignpatient("patient_id", ["id" => "patient"]) 
-                            </div> 
-                            <?php }?>
-                            <div class="col-md-3 form-group mb-3"> 
-                                <label for="surgerydate">Surgery Date</label> 
-                                @date("surgery_date", ["id" => "filtersurgery_date","placeholder" => "Enter Date"])              
-                            </div>
-                            <!--div class="col-md-3 form-group mb-3">
-                                <label for="questionstatus">Questionnaire Status</label> 
-                                <select id="questionstatus" name="questionstatus" class="custom-select show-tick" >
-                                    <option value="" selected>All</option> 
-                                    <option value="1">Yes</option>
-                                    <option value="0">No</option>      
-                                </select>                           
-                            </div-->
-                            <div class="col-md-3 form-group mb-3"> 
-                                <button type="button" class="btn btn-primary mt-4" id="filters">Search</button>
-                                <button type="button" class="btn btn-primary mt-4" id="reset">Reset</button>
-                            </div>
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card text-left">   
+            <div class="card-body">
+                <form id="" name="" method="post" action ="">
+                    @csrf
+                    <div class="form-row">
+                        <?php if(session()->get('role')!=2)?>
+                        <div class="col-md-3 form-group mb-6">
+                            <label for="providerename">Physician</label>
+                            @selectpcpprovider("provider_id", ["id" => "provider"]) 
                         </div>
-                    </form> 
-                </div>
+                        <div class="col-md-3 form-group mb-6">
+                            <label for="status">Status</label>
+                            <select name="statusfilter" id="statusfilter" class="custom-select show-tick form-control">
+                                <option value="">Select Status</option>
+                                <option value="submitted" {{ old('status') == 'submitted' ? 'selected' : '' }}>Submitted</option>
+                                <option value="accepted" {{ old('status') == 'accepted' ? 'selected' : '' }}>Accepted</option>
+                                <option value="denied" {{ old('status') == 'denied' ? 'selected' : '' }}>Denied</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 form-group mb-3"> 
+                            <button type="button" class="btn btn-primary mt-4" id="filters">Search</button>
+                            <button type="button" class="btn btn-primary mt-4" id="reset">Reset</button>
+                        </div>
+                    </div>
+                </form> 
             </div>
         </div>
     </div>
 </div>
+
 <div class="tsf-step-content">
   <div class="row">
     <div class="col-lg-12 mb-3">
@@ -249,19 +232,22 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Reject Vendor</h5>
-                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label>Reason for Rejection</label>
-                    <textarea name="admin_notes" class="form-control" required></textarea>
+                    <label>Reason for Rejection <span class="text-danger">*</span></label>
+                    <textarea name="admin_notes" id="admin_notes" class="form-control" required></textarea>
+                    <!-- <textarea name="admin_notes" class="form-control" required></textarea> -->
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-danger">Reject</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                 <button type="button" class="btn btn-outline-secondary m-1"  data-dismiss="modal" id="cancel_reject_vendor">Cancel</button>
+                <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button> -->
             </div>
         </div>
     </form>
   </div>
 </div>
+    

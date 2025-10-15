@@ -8,11 +8,11 @@
             <thead>
                 <tr>
                     <th>Sr No.</th>
-                    <th>Order ID</th>
                     <th>Patient Name</th>
                     <th>Physician Name</th>
                     <th>Vendor Name</th>
                     <th>Vendor Notes</th>
+                    <th>Order ID</th>
                     <th>Order Status</th>
                 </tr>
             </thead>

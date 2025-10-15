@@ -93,7 +93,7 @@
                 <!-- Embed PDF / iframe / image overflow:auto;" -->
                 <iframe id="pdfPreview" src="" style="width:100%; height:100%;" frameborder="0"></iframe>
             </div>
-            <a href="#" id="pdfDownload" class="btn btn-link mt-2" target="_blank">Download</a>
+            <a href="#" id="pdfDownload" class="btn btn-primary mt-2" target="_blank">Download</a>
         </div>
                
         <!-- Order Information -->
@@ -126,6 +126,7 @@
           </div>
           <button type="button" class="btn btn-primary" id="saveOrder">Save</button>
         </div>
+        <br>
         <!-- Respond to Physician -->
         <div class="border p-3">
           <h6>Respond to Physician</h6>
@@ -133,6 +134,10 @@
             <label for="physicianNote">Note to Physician:</label>
             <textarea id="physicianNote" name="physician_note" class="form-control" rows="3"></textarea>
           </div>
+          <div class="form-group">
+            <label for="description">Description:</label>
+            <input id="description" name="description" class="form-control">
+          </div> 
           <div class="form-group">
             <label for="uploadFile">Upload File:</label>
             <input type="file" id="uploadFile" name="upload_file" class="form-control-file">
@@ -149,6 +154,9 @@
   </div>
 </div>
 
+<div id="modal-loader" class="tex-t-center" style="display:none;position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); z-index:1051;">
+    <img src="/images/loading.gif" width="120" height="120">
+</div>
 
 @endsection  
 
@@ -227,9 +235,13 @@
               $("#physicianName").text(data.physician_name);
               $("#vendorName").text(data.vendor_name);
               $("#orderDate").text(data.order_date);
-              $("#orderType").text(data.order_type);
-
+              $("#orderType").text(data.order_type); 
               $("#orderStatus").val(data.status);
+              if (data.status === 'completed') {
+                  $("#orderStatus").prop('disabled', true);
+              } else {
+                  $("#orderStatus").prop('disabled', false);
+              }
               $("#vendorNote").val(data.vendor_note);
               $("#physicianNote").val(data.note_to_physicians);
           },
@@ -278,28 +290,28 @@ $("#saveOrder").on("click", function () {
         success: function () {
             alert("Details saved successfully!");
             renderVendorsReferalList();
-
             // ✅ Reset modal fields
-            $("#order_ref_hid_id").val("");
-            $("#order_ref_via").val("");
-            $("#patientId").val("");
-            $("#orderStatus").val("");
-            $("#vendorNote").val("");
-            $("#physicianNote").val("");
-            $("#uploadFile").val("");
+            // $("#order_ref_hid_id").val("");
+            // $("#order_ref_via").val("");
+            // $("#patientId").val("");
+            // $("#orderStatus").val("");
+            // $("#vendorNote").val("");
+            // $("#physicianNote").val("");
+            // $("#uploadFile").val("");
 
             // Reset text labels
-            $("#patientName, #physicianName, #vendorName, #orderDate, #orderType").text("");
+            // $("#patientName, #physicianName, #vendorName, #orderDate, #orderType").text("");
 
             // Reset pdf preview
-            $("#pdfPreview").attr("src", "");
-            $("#pdfDownload").attr("href", "#");
+            // $("#pdfPreview").attr("src", "");
+            // $("#pdfDownload").attr("href", "#");
 
             // ✅ Close modal
-            $("#vendorDetailsModal").modal("hide");
+            // $("#vendorDetailsModal").modal("hide");
         }
     });
 });
+
 
 $('#sendResponse').on('click', function() {
     let formData = new FormData();
@@ -308,11 +320,15 @@ $('#sendResponse').on('click', function() {
     formData.append('type', $("#order_ref_via").val());
     formData.append('patient_id', $('#patientId').val());
     formData.append('physician_note', $('#physicianNote').val());
+    formData.append('description', $('#description').val());
 
     let fileInput = $('#uploadFile')[0].files[0];
     if (fileInput) {
         formData.append('upload_file', fileInput);
     }
+
+    // ✅ Show loader
+    $("#modal-loader").show();
 
     $.ajax({
         url: '/org/vendors/physician/response',
@@ -326,18 +342,25 @@ $('#sendResponse').on('click', function() {
 
             // ✅ Reset modal fields
             $('#physicianNote').val('');
-            $('#uploadFile').val('');        // clear file input
+            $('#uploadFile').val('');
             $('#order_ref_hid_id').val('');
             $('#order_ref_via').val('');
             $('#patientId').val('');
             $('#pdfPreview').attr('src', ''); 
             $('#pdfDownload').attr('href', '#'); 
-
-            // ✅ Close modal
             $('#vendorDetailsModal').modal('hide');
+        },
+        error: function(xhr) {
+            alert("Failed to send response. Please try again.");
+            console.error(xhr.responseText);
+        },
+        complete: function() {
+            // ✅ Hide loader in both success/error cases
+            $("#modal-loader").hide();
         }
     });
 });
+
 
 
 

@@ -47,8 +47,14 @@ class VendorReferalOrdersStatusHistory  extends Model
     // Relationships (optional – you can extend later)
     public function patient()
     {
-        return $this->belongsTo(Patients::class, 'patient_id');
+        return $this->belongsTo(Patients::class, 'patient_id','pid');
     }    
+
+     public function vendorTypeName()
+    {
+        return $this->belongsTo(VendorTypes::class,'type');
+    }
+
 
     public function vendors()
     {

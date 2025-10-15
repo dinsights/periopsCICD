@@ -266,6 +266,7 @@ public function sendResponse(Request $request)
         'physician_id' => $order->physician_id,
         'vendor_id'    => $order->vendor_id,
         'note'         => $request->physician_note,
+        'description'  => $request->description,
         'file_path'    => $fileUrl,
         'created_by'   => session()->get('userid'),
     ]);

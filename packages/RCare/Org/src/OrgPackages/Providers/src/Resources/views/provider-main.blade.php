@@ -480,86 +480,65 @@ function loadVendorListTable(physicianId) {
                     }
                 },
                 {
-        data: null,
-        name: 'vendor_order',
-        orderable: false,
-        searchable: false,
-        render: function (data, type, row) {
-            return `<button class="btn btn-primary btn-sm" onclick="handleVendorOrder(${row.physician_id})">Vendor Order</button>`;
-        }
-    },
+    data: 'name',
+    name: 'vendor_response',
+    orderable: false,
+    searchable: false,
+    render: function(data, type, row) {
+        return `
+            <button 
+                class="btn btn-primary btn-sm open-physician-vendor-response-modal"
+                data-physician-id="${row.physician_id}"
+            >
+                Vendor Order
+            </button>
+        `;
+    }
+},
+
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ];
         var table = util.renderDataTable('providerList', "{{ route('org_providers_list') }}", columns, "{{ asset('') }}");   
     };
 
+  var renderVendorOrderHistoryTable = function(physicianId) {
+    var url = "{{ route('org_order_details', ['physicianId' => '__ID__']) }}".replace('__ID__', physicianId);
 
-    function handleVendorOrder(physicianId) {
-      getVendorOrderHistoryList(physicianId);
-      getPhysicianResponseList(physicianId);
+    var columns = [
+        {
+            data: null,
+            name: 'DT_RowIndex',
+            render: function(data, type, row, meta) {
+                return meta.row + 1; // Serial number
+            },
+            orderable: false,
+            searchable: false
+        },
+        {data: 'patient_name', name: 'patient_name'},
+        {data: 'vendor_name', name: 'vendor_name'},
+        {data: 'vendor_services', name: 'vendor_services'},
+        {data: 'order_id', name: 'order_id'},
+        {data: 'order_status', name: 'order_status'}
+    ];
 
-       $('#VendorOrderHistoryListModal').modal('show');
-}
-
-  var getVendorOrderHistoryList = function(physicianId = null) {
-        var columns = [
-            { data: 'DT_RowIndex', name: 'DT_RowIndex' },
-            { data: 'order_id', name: 'order_id' },
-            { data: 'patient_name', name: 'patient_name' },
-            { data: 'physician_name', name: 'physician_name' },
-            { data: 'vendor_name', name: 'vendor_name' },
-            { data: 'vendor_notes', name: 'vendor_notes' },
-            { data: 'order_status', name: 'order_status' },
-        ];
-
-        util.renderDataTable('vendor-order-history-list', 
-            "{{ route('vendor_order_history') }}?physician_id=" + physicianId, 
-            columns, 
-            "{{ asset('') }}"
-        );
-
-       
-
-    }
-
-     var getPhysicianResponseList = function(physicianId = null) {
-        var columns = [
-            { data: 'DT_RowIndex', name: 'DT_RowIndex' },
-            { data: 'order_id', name: 'order_id' },
-            { data: 'patient_name', name: 'patient_name' },
-            { data: 'physician_name', name: 'physician_name' },
-            // { data: 'vendor_name', name: 'vendor_name' },
-            { data: 'note', name: 'note' },
-           // { data: 'file_path', name: 'file_path' },
-          {
-    data: 'file_path',
-    name: 'file_path',
-    render: function(data, type, row) {
-        if (!data) return '';
-
-        // Check if it's already a full URL (e.g., starts with http or https)
-        const isFullUrl = /^(http|https):\/\//.test(data);
-        const url = isFullUrl ? data : "{{ asset('') }}" + data;
-
-        // Extract just the file name
-        const fileName = url.split('/').pop();
-
-        return `<a href="${url}" target="_blank">${fileName}</a>`;
-    }
-},
+    // Reuse your util method, just like renderSpecialityTable
+    var table = util.renderDataTable('vendor-order-table', url, columns, "{{ asset('') }}");
+};
 
 
-            { data: 'created_at', name: 'created_at' },
-        ];
 
-        util.renderDataTable('physician-resposne-history-list', 
-            "{{ route('physician-response-history') }}?physician_id=" + physicianId, 
-            columns, 
-            "{{ asset('') }}"
-        );
+$(document).on('click', '.open-physician-vendor-response-modal', function() {
+    var physicianId = $(this).data('physician-id');
 
 
-    }
+    // var baseUrl = "{{ route('org_order_details', ['physicianId' => 'PHYSICIANID_PLACEHOLDER']) }}";
+    // var url = baseUrl.replace('PHYSICIANID_PLACEHOLDER', physicianId);
+
+     renderVendorOrderHistoryTable(physicianId);
+
+
+    $('#VendorOrderHistoryListModal').modal('show');
+});
 
     
 

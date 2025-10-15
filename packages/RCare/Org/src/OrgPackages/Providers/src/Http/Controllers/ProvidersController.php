@@ -167,6 +167,9 @@ class ProvidersController extends Controller {
         // dd($data);
         return Datatables::of($data) 
         ->addIndexColumn()
+        ->addColumn('physician_id', function ($row) {
+        return $row->physician_id;
+        })
         ->addColumn('action', function($row){
             $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editProvider" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
             
@@ -767,60 +770,37 @@ public function updatePhysicianVendor(Request $request)
     }
 
     //Vendor Order History 
-    public function getOrderHistory(Request $request)
-    {
-        $physicianId = $request->input('physician_id');
-
-    $query = DB::table('ren_core.vendor_referal_orders_status_history as o')
-        ->leftJoin('patients.patient_new as p', 'p.pid', '=', 'o.patient_id')
-        ->leftJoin('ren_core.users as u', 'u.id', '=', 'o.physician_id')
-        ->leftJoin('ren_core.vendors as v', 'v.id', '=', 'o.vendor_id')
+public function getOrderDetails($physicianId)
+{
+    $order = DB::table('patients.patient_vendor_refferal as pvr')
+        ->join('patients.patient_new as pn', 'pvr.patient_id', '=', 'pn.pid')
+        ->join('ren_core.vendor_type as vt', 'pvr.vendor_type_id', '=', 'vt.id')
+        ->join('ren_core.vendors as v', 'pvr.vendor_id', '=', 'v.id')
+        ->join('ren_core.users as u', 'pvr.created_by', '=', 'u.id')
+        ->leftJoin('ren_core.fax_log_history as flh', 'pvr.id', '=', 'flh.patient_referral_id')
+        ->leftJoin('ren_core.vendor_referal_orders as vro', 'pvr.id', '=', 'vro.patient_referral_id')
+        ->join('ren_core.physician_vendor as pv', 'pv.vendor_id', '=', 'pvr.vendor_id')
+        ->where('pv.physician_id', $physicianId)
+        ->orderBy('pvr.created_at', 'desc')
         ->select([
-            'o.order_id',
-            DB::raw("CONCAT(p.fname, ' ', p.lname) as patient_name"),
-            DB::raw("CONCAT(u.f_name, ' ', u.l_name) as physician_name"),
-            'v.vendor_name as vendor_name',
-            'o.vendor_notes',
-            'o.order_status',
+            DB::raw("COALESCE(flh.order_id, vro.order_id) as order_id"),
+            'v.vendor_name',
+            DB::raw("CONCAT(pn.fname, ' ', pn.lname) as patient_name"),
+            'vt.name as vendor_services',
+            DB::raw("COALESCE(flh.order_status, vro.order_status) as order_status")
         ])
-        ->where('o.physician_id', $physicianId);
+        ->get(); 
 
-    return DataTables::of($query)
-        ->addIndexColumn() // adds 'DT_RowIndex' as sr_no
-        ->editColumn('order_status', function ($row) {
-            // Optional: format status
-            return ucfirst($row->order_status);
-        })
-        ->make(true);
-    }
+      //  dd($order);
 
-     //Physician Resposne History 
-    public function getPhysicianResponseHistory(Request $request)
-    {
-        $physicianId = $request->input('physician_id');
 
-    $query = DB::table('ren_core.physician_responses as pr')
-        ->leftJoin('patients.patient_new as p', 'p.pid', '=', 'pr.patient_id')
-        ->leftJoin('ren_core.users as u', 'u.id', '=', 'pr.physician_id')
-     //   ->leftJoin('ren_core.vendors as v', 'v.id', '=', 'pr.vendor_id')
-        ->select([
-            'pr.order_id',
-            DB::raw("CONCAT(p.fname, ' ', p.lname) as patient_name"),
-            DB::raw("CONCAT(u.f_name, ' ', u.l_name) as physician_name"),
-           // 'v.vendor_name as vendor_name',
-            'pr.note',
-            'pr.file_path',
-            'pr.created_at',
-        ])
-        ->where('pr.physician_id', $physicianId)
-        ->orderBy('pr.created_at', 'desc');
+     return response()->json([
+        'data' => $order
+    ]);
+}
 
-    return DataTables::of($query)
-        ->addIndexColumn() // adds 'DT_RowIndex' as sr_no
-        // ->editColumn('order_status', function ($row) {
-        //     // Optional: format status
-        //     return ucfirst($row->order_status);
-        // })
-        ->make(true);
-    }
+
+
+   
+    
 } 

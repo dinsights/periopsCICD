@@ -36,8 +36,6 @@ Route::middleware(["auth", "web"])->group(function () {
     //Auth::routes();
     Route::prefix('org')->group(function () {
         Route::get("/org-providers-list", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerList")->name("org_providers_list");
-        Route::get("/vendor-order-history", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getOrderHistory")->name("vendor_order_history");
-        Route::get("/physician-response-history", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getPhysicianResponseHistory")->name("physician-response-history");
 
         Route::post("create-org-provider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@createprovider")->name("create_org_provider");
         Route::post('update-org-provider','RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@updateprovider')->name('update_org_provider');
@@ -90,6 +88,11 @@ Route::middleware(["auth", "web"])->group(function () {
          
         Route::get("/ajax/practiceprovider/{id}/practicewiseprovider", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@practicewiseprovider")->name("ajax.practicewiseprovider");
         Route::get("/ajax/surgery/{id}/providerwisesurgery", "RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@providerwisesurgery")->name("ajax.providerwisesurgery");
+
+        //admin vendor order reposne
+        Route::get('/get-order-details/{physicianId}', 'RCare\Org\OrgPackages\Providers\src\Http\Controllers\ProvidersController@getOrderDetails')->name('org_order_details');
+
+        
 
     });
 });

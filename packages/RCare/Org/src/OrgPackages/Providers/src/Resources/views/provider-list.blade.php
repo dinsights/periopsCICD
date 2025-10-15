@@ -332,30 +332,35 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body"> 
-              <ul class="nav nav-tabs" id="myIconTab" role="tablist">
-                  <li class="nav-item">
-                      <a class="nav-link active" id="order-icon-tab" data-toggle="tab" href="#order" role="tab" aria-controls="order" aria-selected="true">
-                          <i class="nav-icon color-icon i-Telephone mr-1"></i>Order Details Note</a> 
-                  </li>
-                  <li class="nav-item">
-                      <a class="nav-link" id="response-icon-tab" data-toggle="tab" href="#response" role="tab" aria-controls="response" aria-selected="false">
-                          <i class="nav-icon color-icon i-Home1 mr-1"></i>Response to Physician</a>
-                  </li>
-              </ul>
-              <div class="tab-content" id="myIconTabContent">
-                  <div class="tab-pane show active" id="order" role="tabpanel" aria-labelledby="order-icon-tab">
-                    @include('Providers::order-details-note')
-                  </div>
-                  
-                  <div class="tab-pane " id="response" role="tabpanel" aria-labelledby="response-icon-tab">
-                      @include('Providers::response-to-physician')
-                  </div>
-              </div>
+
+            <div class="modal-body">
+
+                 <table id="vendor-order-table" class="display table table-striped table-bordered nowrap" style="width: 100%; font-size: small;">
+            <thead>
+                <tr>
+                    <th>Sr no</th>
+                    <th>Patient Name</th> 
+                    <th>Vendor Name</th>
+                    <th>Vendor Type</th> 
+                    <th>Order ID</th>
+                    <th>Order Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Populated by DataTable -->
+            </tbody>
+        </table>
+
+
+    <!-- ✅ Dynamic Content Injected Here -->
+                <div id="dynamic-order-details">
+                    <!-- This will be filled via AJAX -->
+                </div>
+
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal" id="close_order">Close</button>
             </div>
         </div>
     </div>

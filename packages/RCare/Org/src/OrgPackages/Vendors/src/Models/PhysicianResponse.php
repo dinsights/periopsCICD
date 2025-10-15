@@ -25,6 +25,7 @@ class PhysicianResponse extends Model
         'physician_id',
         'note',
         'file_path',
+        'description',
         'created_by',
     ];
 

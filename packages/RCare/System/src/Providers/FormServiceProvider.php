@@ -1380,6 +1380,39 @@ class FormServiceProvider extends ServiceProvider
             ?>';
         });
 
+               Blade::directive('selectpendingstatus', function ($expression) {
+                    return "<?php
+                        \$params     = [$expression];
+                        \$name       = \$params[0];
+                        \$attributes = defaultParameter(\$params, 1, []);
+                        \$selected   = defaultParameter(\$params, 2, '');
+
+                        \$attrs = '';
+                        foreach (\$attributes as \$key => \$value) {
+                            \$attrs .= \" \$key='\$value'\";
+                        }
+
+                        // Options
+                        \$options = [
+                            'submitted' => 'Submitted',
+                            'accepted' => 'Accepted',
+                            'denied' => 'Denied'
+                        ];
+
+                        echo \"<select name='\$name' class='form-control'\$attrs>\";
+                        echo \"<option value=''>Select Status</option>\";
+                        foreach (\$options as \$value => \$label) {
+                            \$selectedAttr = (\$selected === \$value) ? 'selected' : '';
+                            echo \"<option value='\$value' \$selectedAttr>\$label</option>\";
+                        }
+                        echo \"</select>\";
+                    ?>";
+                });
+
+
+
+
+
         Blade::directive("selectpcpprovidermulti", function ($expression) {
             return '<?php
                $params     = [' . $expression . '];

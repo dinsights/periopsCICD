@@ -11,6 +11,7 @@ use RCare\Org\OrgPackages\Providers\src\Http\Requests\providersAddRequest;
 use RCare\Org\OrgPackages\Providers\src\Http\Requests\ProviderUpdateRequest;
 
 use RCare\Org\OrgPackages\Vendors\src\Http\Requests\VendorServicesRequest;
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorReferalOrdersStatusHistory;
 use RCare\Patients\Http\Requests\NewVendorsAddRequest;
 use RCare\Org\OrgPackages\Vendors\src\Models\Services;
 use RCare\Org\OrgPackages\Providers\src\Models\PhysicianVendor;
@@ -406,42 +407,63 @@ class VendorsController extends Controller
         }));
     }
 
-    public function pendingVendorList(Request $request)
-    {
-        if ($request->ajax()) {
-            $pendingVendors = PendingVendor::with(['vendorType', 'physician'])
-                // ->where('status', 'submitted')
-                ->orderBy('created_at', 'desc'); // 👈 added ordering
 
-            return Datatables::of($pendingVendors)
-                ->addIndexColumn()
-                ->addColumn('vendor_type', function ($row) {
-                    return $row->vendorType->name ?? 'N/A';
-                })
-                ->addColumn('physician', function ($row) {
-                    return trim(($row->physician->f_name ?? '') . ' ' . ($row->physician->l_name ?? ''));
-                })
-                ->addColumn('action', function ($row) {
-                    if ($row->status == 'submitted') {
-                        $btn  = '<button data-id="' . $row->id . '" class="btn btn-success btn-sm approveVendor">Accepted</button>';
-                        $btn .= ' <button data-id="' . $row->id . '" class="btn btn-danger btn-sm rejectVendor">Denied</button>';
-                    } elseif ($row->status == 'accepted') {
-                        $btn = '<span style="color:green">' . ucfirst($row->status) . '</span>';
-                    } elseif ($row->status == 'denied') {
-                        $btn = '<span style="color:red">' . ucfirst($row->status) . '</span>';
-                    } else {
-                        $btn = ucfirst($row->status); // fallback for other statuses
-                    }
 
-                    return $btn;
-                })
+public function pendingVendorList(Request $request)
+{
+    if ($request->ajax()) {
+        $provider_id = $request->get('provider_id', null);
+        $status = $request->get('status', null);
 
-                ->rawColumns(['action'])
-                ->make(true);
+        $pendingVendors = PendingVendor::with(['vendorType', 'physician'])
+            ->orderBy('created_at', 'desc');
+
+        // Filter by physician/provider if provided
+        if (!is_null($provider_id)) {
+            $pendingVendors->where('physician_id', $provider_id);
         }
 
-        return view('Vendors::pending-vendor-list');
+        // Filter by status if provided (expects string like 'submitted', 'accepted', 'denied')
+        if (!is_null($status)) {
+            $pendingVendors->where('status', $status);
+        }
+
+        return Datatables::of($pendingVendors)
+            ->addIndexColumn()
+            ->addColumn('vendor_type', function ($row) {
+                return $row->vendorType->name ?? 'N/A';
+            })
+            ->addColumn('physician', function ($row) {
+                return trim(($row->physician->f_name ?? '') . ' ' . ($row->physician->l_name ?? ''));
+            })
+            ->addColumn('action', function ($row) {
+                if ($row->status === 'submitted') {
+                    return '<button data-id="' . $row->id . '" class="btn btn-success btn-sm approveVendor">Accepted</button>
+                            <button data-id="' . $row->id . '" class="btn btn-danger btn-sm rejectVendor">Denied</button>';
+                }
+
+                if ($row->status === 'accepted') {
+                    return '<span style="color:green">' . ucfirst($row->status) . '</span>';
+                }
+
+                if ($row->status === 'denied') {
+                    return '<span style="color:red">' . ucfirst($row->status) . '</span>';
+                }
+
+                return ucfirst($row->status);
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
+
+    return view('Vendors::pending-vendor-list');
+}
+
+
+
+
+
+
 
     public function getPendingVendor($id)
     {
@@ -896,6 +918,7 @@ public function rejectVendor(Request $request, $id)
             return "Activated";
         }
     }
+
 
 
 }
