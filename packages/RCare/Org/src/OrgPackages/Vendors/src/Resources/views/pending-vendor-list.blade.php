@@ -190,7 +190,7 @@
                   <div class="input-group">
                       @text("addnew_vendor_password", ["id" => "addnew_vendor_password", "type" => "password", "class" => "form-control"])
                       <button type="button" class="togglePassword" data-target="#addnew_vendor_password">
-                          <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                          <i class="text-20 i-Eye" style="color: #2196F3;"></i> 
                       </button>
                   </div>
               </div>
@@ -237,7 +237,8 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label>Reason for Rejection <span class="text-danger">*</span></label>
-                    <textarea name="admin_notes" id="admin_notes" class="form-control" required></textarea>
+                    <textarea name="admin_notes" id="admin_notes" class="form-control"></textarea>
+                    <div class="invalid-feedback admin_notes_error"></div>
                     <!-- <textarea name="admin_notes" class="form-control" required></textarea> -->
                 </div>
             </div>

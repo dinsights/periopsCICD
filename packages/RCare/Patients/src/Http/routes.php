@@ -88,9 +88,6 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/vendor-populate/{id}/vendordatapopulate', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@getPopulateVendorUserdata')->name('vendor.user.populate');
         Route::get('/vendorUser-delete/{id}/vendorUserDelete', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@changeVendorUserDataStatus')->name("delete.vendorUser");
         
-        Route::get("/vendor-order-history", "RCare\Patients\Http\Controllers\VendorPatientRefferalController@getOrderHistory")->name("vendor_order_history");
-        Route::get("/physician-response-history", "RCare\Patients\Http\Controllers\VendorPatientRefferalController@getPhysicianResponseHistory")->name("physician-response-history");
-
         
         Route::get('/questionnaire-listing/{id}','RCare\Patients\Http\Controllers\PatientController@schdulerListingQuestionnaire');//withoutLoginQuestionnaire
 

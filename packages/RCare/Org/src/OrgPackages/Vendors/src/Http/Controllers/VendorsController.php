@@ -342,7 +342,7 @@ class VendorsController extends Controller
     {
         $data = vendors::with('users','vendorTypeName')->orderBy('id','desc')->get();
         //dd($data);
-        return Datatables::of($data)
+        return Datatables::of($data) 
             ->addIndexColumn() 
             ->addColumn('action', function ($row) {
                 $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="' . $row->id . '" data-original-title="Edit" class="editVendor" title="Edit"><i class=" editform i-Pen-4"></i></a>';

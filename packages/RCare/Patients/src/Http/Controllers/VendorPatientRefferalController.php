@@ -675,7 +675,7 @@ class VendorPatientRefferalController extends Controller {
             $physician     = Users::find($physician_id);
             $devices       = json_decode($patient_ref_data->devices, true);
             
-            $patient_email      = patients::find($patient_id);
+            $patient_details      = patients::find($patient_id);
             
 
             // Generate PDF
@@ -686,11 +686,11 @@ class VendorPatientRefferalController extends Controller {
 
             $faxNumber   = $vendor->fax_number ?? '';
             $vendorEmail = $vendorUser->email ?? null;
-            $patientEmail   = $patient_email->email ?? null;
+            $patientEmail   = $patient_details->email ?? null;
             $physicianEmail = $physician->email ?? null;
             
             $subject = "Vendor Referral from Dr. {$physician->f_name} {$physician->l_name}";
-            $mailBody = "Dear {$vendor->vendor_name},\n\nAttached is a new vendor referral order for patient {$patient_email->f_name} {$patient_email->l_name}.\n\nThank you.";
+            $mailBody = "Dear {$vendor->vendor_name},\n\nAttached is a new vendor referral order for patient {$patient_details->fname} {$patient_details->lname}.\n\nThank you.";
 
             /**
              * Priority 1: FAX 
@@ -1032,76 +1032,5 @@ class VendorPatientRefferalController extends Controller {
         ]);
     }
 
-     //Vendor Order History 
-    public function getOrderHistory(Request $request)
-    {
-        $loggedIn = session()->get('userid');
-        $physicianId = $loggedIn;
-
-    $vendorName = $request->input('vendor_name');
-
-    $query = DB::table('ren_core.vendor_referal_orders_status_history as o')
-        ->leftJoin('patients.patient_new as p', 'p.pid', '=', 'o.patient_id')
-        ->leftJoin('ren_core.users as u', 'u.id', '=', 'o.physician_id')
-        ->leftJoin('ren_core.vendors as v', 'v.id', '=', 'o.vendor_id')
-        ->select([
-            'o.order_id',
-            DB::raw("CONCAT(p.fname, ' ', p.lname) as patient_name"),
-            DB::raw("CONCAT(u.f_name, ' ', u.l_name) as physician_name"),
-            'v.vendor_name as vendor_name',
-            'o.vendor_notes',
-            'o.order_status',
-        ])
-        ->where('o.physician_id', $physicianId);
-
-        if ($vendorName) {
-        $query->where('v.vendor_name', $vendorName);
-    }
-
-    return DataTables::of($query)
-        ->addIndexColumn() // adds 'DT_RowIndex' as sr_no
-        ->editColumn('order_status', function ($row) {
-            // Optional: format status
-            return ucfirst($row->order_status);
-        })
-        ->make(true);
-    }
-
-     //Physician Resposne History 
-    public function getPhysicianResponseHistory(Request $request)
-    {
-        $loggedIn = session()->get('userid');
-        $physicianId = $loggedIn;
-
-         $vendorName = $request->input('vendor_name');
-
-    $query = DB::table('ren_core.physician_responses as pr')
-        ->leftJoin('patients.patient_new as p', 'p.pid', '=', 'pr.patient_id')
-        ->leftJoin('ren_core.users as u', 'u.id', '=', 'pr.physician_id')
-        // ->leftJoin('ren_core.vendors as v', 'v.id', '=', 'pr.vendor_id')
-        ->select([
-            'pr.order_id',
-            DB::raw("CONCAT(p.fname, ' ', p.lname) as patient_name"),
-            DB::raw("CONCAT(u.f_name, ' ', u.l_name) as physician_name"),
-          //  'v.vendor_name as vendor_name',
-            'pr.note',
-            'pr.file_path',
-            'pr.created_at',
-        ])
-        ->where('pr.physician_id', $physicianId)
-        ->orderBy('pr.created_at', 'desc');
-
-    //       if ($vendorName) {
-    //     $query->where('v.vendor_name', $vendorName);
-    // }
-
-    return DataTables::of($query)
-        ->addIndexColumn() // adds 'DT_RowIndex' as sr_no
-        // ->editColumn('order_status', function ($row) {
-        //     // Optional: format status
-        //     return ucfirst($row->order_status);
-        // })
-        ->make(true);
-    }
     
 }

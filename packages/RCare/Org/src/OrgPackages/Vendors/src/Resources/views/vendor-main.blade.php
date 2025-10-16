@@ -99,7 +99,6 @@
 @section('page-js')
 <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
-
 <script type="text/javascript">
     
     $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
@@ -934,7 +933,6 @@ $(document).on('click', '.togglePassword', function () {
                     $("#addnew_vendor_country_code").val(response.data.country_code).trigger("change");
                     $("#addnew_vendor_mob").val(response.data.phone_number);
                     $("#addnew_vendor_email").val(response.data.email);
-
                     // Open modal
                     $("#approveVendorModal").modal("show");
                 }
@@ -978,6 +976,7 @@ $(document).on('click', '.togglePassword', function () {
 
 
                     $('#pendingvendorlist').DataTable().ajax.reload();
+                    renderVendorsTable();
                 }
             },
             error: function (xhr) {
@@ -1021,11 +1020,22 @@ $(document).on('click', '.togglePassword', function () {
 
     $('#rejectForm').submit(function(e){
         e.preventDefault();
-        let reason = $('#admin_notes').val().trim();
+        // let reason = $('#admin_notes').val().trim();
+    // if (reason === '') {
+    //     alert('Please enter a reason before denial.'); // ✅ User prompt
+    //     return;
+    // }
+    const input = $('#admin_notes');
+    const reason = input.val().trim();
+
+    // Remove old error first
+    input.removeClass('is-invalid');
+    $('.admin_notes_error').text('');
 
     if (reason === '') {
-        alert('Please enter a reason before denial.'); // ✅ User prompt
-        return;
+        input.addClass('is-invalid');
+        $('.admin_notes_error').text('Please enter a reason before denial.');
+        return; // Stop submission
     }
 
     let vendorId = $('#rejectVendorId').val();
