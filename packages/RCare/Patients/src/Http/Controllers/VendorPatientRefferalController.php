@@ -675,7 +675,8 @@ class VendorPatientRefferalController extends Controller {
             $physician     = Users::find($physician_id);
             $devices       = json_decode($patient_ref_data->devices, true);
             
-            $patient_details      = patients::find($patient_id);
+            $patient_email      = patients::find($patient_id);
+
             
 
             // Generate PDF
@@ -686,11 +687,11 @@ class VendorPatientRefferalController extends Controller {
 
             $faxNumber   = $vendor->fax_number ?? '';
             $vendorEmail = $vendorUser->email ?? null;
-            $patientEmail   = $patient_details->email ?? null;
+            $patientEmail   = $patient_email->email ?? null;
             $physicianEmail = $physician->email ?? null;
             
             $subject = "Vendor Referral from Dr. {$physician->f_name} {$physician->l_name}";
-            $mailBody = "Dear {$vendor->vendor_name},\n\nAttached is a new vendor referral order for patient {$patient_details->fname} {$patient_details->lname}.\n\nThank you.";
+            $mailBody = "Dear {$vendor->vendor_name},\n\nAttached is a new vendor referral order for patient {$patient_email->f_name} {$patient_email->l_name}.\n\nThank you.";
 
             /**
              * Priority 1: FAX 
