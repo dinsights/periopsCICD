@@ -55,7 +55,7 @@ Route::prefix('org')->group(function () {
         
         Route::post("/create-threshold-practice", "RCare\Org\OrgPackages\Practices\src\Http\Controllers\PracticesController@addpracticethreshold")->name("create_threshold_practice");
         Route::post("/create-threshold-org", "RCare\Org\OrgPackages\Practices\src\Http\Controllers\PracticesController@addorgthreshold")->name("create_threshold_org");
-        
+      
         // Route::post('update-org-practice','RCare\Org\OrgPackages\Practices\src\Http\Controllers\PracticesController@updatePractice')->name('update_org_practice');
         // Route::post('/ajax/rCare/deleteRole/{id}/delete','RCare\Org\OrgPackages\Practices\src\Http\Controllers\PracticesController@deleteRole');
         // Route::Post('/ajax/rCare/deleteProviderName/{id}/deletprovidername','RCare\Org\OrgPackages\Practices\src\Http\Controllers\PracticesController@deleteProviderName');

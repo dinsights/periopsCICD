@@ -64,6 +64,10 @@
                                     <a class="nav-link" id="vendor-pending-icon-tab" data-toggle="tab" href="#vendor-pending" role="tab" aria-controls="vendor-pending" aria-selected="false">
                                         <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendor Requests</a>
                                 </li>
+                                <li class="nav-item"> 
+                                    <a class="nav-link" id="vendor-default-icon-tab" data-toggle="tab" href="#vendor-default" role="tab" aria-controls="vendor-default" aria-selected="false">
+                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Default Vendor</a>
+                                </li>
                             </ul>
                             <div class="tab-content" id="myIconTabContent">
                                 <div class="tab-pane show active" id="vendor" role="tabpanel" aria-labelledby="vendor-icon-tab">
@@ -84,6 +88,9 @@
                                 </div>
                                 <div class="tab-pane" id="vendor-pending" role="tabpanel" aria-labelledby="vendor-pending-icon-tab">
                                     @include('Vendors::pending-vendor-list') 
+                                </div>
+                                <div class="tab-pane" id="vendor-default" role="tabpanel" aria-labelledby="vendor-default-icon-tab">
+                                    @include('Vendors::default-vendor-list') 
                                 </div>
                             </div>
                         </div>

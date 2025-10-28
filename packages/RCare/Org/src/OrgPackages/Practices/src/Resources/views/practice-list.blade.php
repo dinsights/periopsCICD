@@ -104,3 +104,89 @@
         </div>
     </div>
 </div>
+
+ <!-- Vendors Modal start -->
+<div class="modal fade" id="vendor_practice_modal" aria-hidden="true" style="display:none">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h4 class="modal-title" id="modelHeading1">Vendors</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                    <!-- <form action="{{ route('getvendorsphysiciandata') }}" method="GET" name="vendorPracticeForm" id="vendorPhysicianForm">
+                    {{ csrf_field() }} -->
+                    <form name="vendorPracticeForm" id="vendorPracticeForm">
+
+                    <div id="vendor-error-msg"></div>
+
+                    <input type="hidden" name="hidden_edit_vendor_id" id="hidden_edit_vendor_id"> 
+                    <input type="hidden" name="practice_id" id="practice_id">
+
+                    <div class="row">
+                        <div class="form-group" style="margin-left: 15px;">
+                            <div class="col-md-12 form-group mb-3">
+                                <b>Practice Name:</b> <span id="vendor_practice_name"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-5 form-group mb-3 pl-3" style="margin-left: 9px;">            
+                                <label for="vendor_name">Vendor Name <span class='error'>*</span></label>
+                                @selectsurgery("vendor_id[]", ["id" => "vendor_name", "placeholder" => "Select Vendor"])
+                            </div>
+                        </div>
+
+                        <div class="col-md-12 form-group mb-3" id="append_vendors"></div>
+
+                        <i class="plus-icons i-Add" id="plus_icon_vendor_btn" onclick="additionalVendor(this)" title="Add Vendor"  style="cursor:pointer;"></i>
+                    </div>
+
+                    <!-- Hidden container holding the selectsurgery dropdown rendered by Blade -->
+                    <div id="vendor-select-template" style="display: none;">
+                        @selectsurgery("vendor_id[]", ["class" => "vendor-select", "placeholder" => "Select Vendor"])
+                    </div>
+
+
+                    <div class="card-footer"> 
+                        <div class="mc-footer">
+                            <div class="row">
+                                <div class="col-lg-12 text-right">
+                                    <button type="submit" class="btn btn-primary m-1">Save</button>
+                                    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="table-responsive" style="margin:10px;">
+                                <table id="vendors-list" class="display table table-striped table-bordered" style="width:95%">
+                                    <thead>
+                                        <tr>
+                                            <th>Sr No.</th>
+                                            <th>Vendor Name</th>
+                                            <th>Status</th>
+                                            <th>Action</th> 
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Data loads dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Vendors Modal end -->
