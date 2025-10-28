@@ -413,7 +413,6 @@ class LoginController extends Controller
             $mob=$MobileNo->number;
             $emailID = Users::select('email','f_name','l_name','token','otp_code')->where('id',$id)->first();
             $email = $emailID->email; 
-1
             if($otp_by_sms==1 && ($otp_by_email== ''||$otp_by_email== 0 ||$otp_by_email==null ||$otp_by_email=='null')){//otp sent in phn 
                 // dd($otp_by_sms);
                 if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
@@ -422,7 +421,6 @@ class LoginController extends Controller
                     $receiverNumber =$MobileNo->country_code.$MobileNo->number;
                     $text_message = "Multifactor Authentication login code is ". $code ." from PeriOp Ortho.";
                     $sms = Configurations::where('config_type','sms')->orderBy('created_at', 'desc')->first();
-                    dd($sms);
                     if(isset($sms->configurations)){
                         $sms_detail = json_decode($sms->configurations);
                         $account_sid = $sms_detail->username;

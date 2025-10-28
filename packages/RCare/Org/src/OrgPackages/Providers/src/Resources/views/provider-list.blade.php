@@ -173,11 +173,25 @@
                                     <div class="row">
                                       <div class="col-md-6 form-group mb-3">
                                           <label for="password"><span class="error">*</span> Password</label>
-                                          @password("password", ["id" => "edit-password",  "placeholder" => "Enter Password"])
-                                      </div>
+                                          <div class="input-group">
+                                          @password("password", ["id" => "edit-password",  "placeholder" => "Enter Password" , "class" => "form-control"])
+                                       <div class="input-group-append">
+                                          <button type="button" class="toggleEditPassword  btn btn-light" data-target="#edit-password">
+                                              <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                                          </button>
+                                        </div>
+                                        </div>
+                                        </div>
                                       <div class="col-md-6 form-group mb-3" >
                                           <label for="repassword"><span class="error">*</span> Confirm Password</label>
-                                          @password("password_confirmation", ["id" => "edit-password_confirmation",  "placeholder" => "Confirm password"])
+                                           <div class="input-group">
+                                          @password("password_confirmation", ["id" => "edit-password_confirmation",  "placeholder" => "Confirm password" , "class" => "form-control"])
+                                           <div class="input-group-append">
+                                          <button type="button" class="toggleEditPassword  btn btn-light" data-target="#edit-password_confirmation">
+                                              <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                                          </button>
+                                        </div>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
@@ -268,11 +282,25 @@
               </div> 
               <div class="col-md-6 form-group mb-3">
                   <label for="password"><span class="error">*</span> Password</label>
-                  @password("password", ["id" => "password",  "placeholder" => "Enter Password"])
+                  <div class="input-group">
+                  @password("password", ["id" => "password",  "placeholder" => "Enter Password" , "class" => "form-control"])
+                  <div class="input-group-append">
+                  <button type="button" class="togglePassword btn btn-light" data-target="#password">
+                      <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                  </button>
+                </div>
+                 </div>
               </div>
               <div class="col-md-6 form-group mb-3" >
                   <label for="repassword"><span class="error">*</span> Confirm Password</label>
-                  @password("password_confirmation", ["id" => "password_confirmation",  "placeholder" => "Confirm password"])
+                    <div class="input-group">
+                  @password("password_confirmation", ["id" => "password_confirmation",  "placeholder" => "Confirm password" , "class" => "form-control"])
+                  <div class="input-group-append">
+                   <button type="button" class="togglePassword btn btn-light" data-target="#password_confirmation">
+            <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+              </button>
+              </div>
+              </div>
               </div>
               <!-- <div class="col-6 form-group mb-3">
                   <label for="city">City</label>
