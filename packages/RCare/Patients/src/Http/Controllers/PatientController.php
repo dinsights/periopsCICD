@@ -1509,9 +1509,9 @@ WHERE p.status = 1
                     'patient_name' => $fname . ' ' . $lname,
                     'email' => $email,
                     'mobile' => $mob,
+                    'base_url' => $base_url, 
                 ], function ($message) use ($admins) {
-                    $message->to($admins)
-                            ->subject('New Patient Added ');
+                    $message->to($admins)->subject('New Patient Added ');
                 });
             }
             DB::commit();

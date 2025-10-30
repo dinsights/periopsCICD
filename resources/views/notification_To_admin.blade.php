@@ -1,23 +1,3 @@
-<!-- <!DOCTYPE html>
-<html>
-<head>
-    <title>New Patient Registration</title>
-</head>
-<body>
-    <h2>New Patient Registered</h2>
-
-    <p><strong>Provider Name:</strong> {{ $provider_name }}</p>
-    <p><strong>Patient Name:</strong> {{ $patient_name }}</p>
-    <p><strong>Email:</strong> {{ $email }}</p>
-    <p><strong>Mobile Number:</strong> {{ $mobile }}</p>
-
-     <p>
-        This is to inform you that the above physician has added a new patient to the system.
-    </p>
-    <p>Please login to the admin panel to review this New Patient.</p>
-</body>
-</html> -->
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -64,14 +44,14 @@
         <p><strong>Patient Name:</strong> {{ $patient_name }}</p>
         <p><strong>Email Address:</strong> {{ $email }}</p>
         <p><strong>Mobile Number:</strong> {{ $mobile }}</p>
-
+        
         <p>
-            Kindly log in to the admin panel to review the patient details and take any necessary action.
+            Kindly log in to the admin panel to review the patient details and take any necessary action. <strong>{{ $base_url }}</strong>
         </p>
 
         <div class="footer">
             <p>Thank you,</p>
-            <p>Healthcare Management System</p>
+            <p><img class="ps-3 img-fluid" src="<?php echo asset('assets/images/logo.png') ?>" alt="PeriOp Logo" style="max-width: 120px;"></p>
         </div>
     </div>
 </body>
