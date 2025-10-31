@@ -1619,7 +1619,7 @@ class CommonFunctionController extends Controller
 
             $token = "";
             if (!empty($que_temp_id)) {
-                $token = CommonFunctionController::encodeTokenForQuestionnaireURL($patient_id, $que_temp_id);
+                $token = CommonFunctionController::encodeTokenForQuestionnaireURL($patient_id, $que_temp_id,$scheduler_id);
                 $take_template_decision_tree = DB::select("
                     SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
                     FROM ren_core.questionnaire_templates qt
@@ -1664,7 +1664,6 @@ class CommonFunctionController extends Controller
             $text_message = $append_notifying_text.$clean_text_message;
             Log::info('Mandatory Module Message', ['message' => $text_message, 'patientId' => $patient_id]);
             $msg = sendTextMessage($receiverNumber, $text_message, $patient_id, 8, 0, $token,0,$temp_id);
-
             Log::info('Message sent', ['message' => $msg, 'patientId' => $patient_id]);
             $allMessages[] = $msg;
         }
@@ -1886,7 +1885,7 @@ class CommonFunctionController extends Controller
 
             $token = "";
             if (!empty($que_temp_id)) {
-                $token = CommonFunctionController::encodeTokenForQuestionnaireURL($patient_id, $que_temp_id);
+                $token = CommonFunctionController::encodeTokenForQuestionnaireURL($patient_id, $que_temp_id, $scheduler_id);
                 $take_template_decision_tree = DB::select("
                     SELECT p.fname, p.lname, p.suffix, p.mob, p.pid, qt.id as question_id, pss.surgery_date
                     FROM ren_core.questionnaire_templates qt
