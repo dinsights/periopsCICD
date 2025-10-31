@@ -260,7 +260,7 @@ class PatientController extends Controller
         $que_temp_id = sanitizeVariable($request->que_temp_id);
         $base_url = strtolower(URL::to('/')); 
         $patient_details = Patients::where('pid',$patientId)->where('status',1)->get(); 
-
+        $scheduler_id = null;
         if($patient_details[0]->text_consent != 1){
             return response(['Message' =>'Patient has not given consent to send text message']);
         } else if($patient_details[0]->enrollment_consent != 1){
@@ -271,7 +271,7 @@ class PatientController extends Controller
         $mob = $patient_details[0]->mob;
         $country_code = $patient_details[0]->country_code;
         // $url = $base_url.'/questionnaire/'.$patientId.'/'.$que_temp_id; 
-        $token        = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id);
+        $token        = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id,$scheduler_id);
         // dd($token);
         $url          = $base_url.'/questionnaire/'.$token;
         // dd($url);

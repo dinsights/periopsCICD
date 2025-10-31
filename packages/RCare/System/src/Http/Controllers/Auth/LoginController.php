@@ -413,7 +413,6 @@ class LoginController extends Controller
             $mob=$MobileNo->number;
             $emailID = Users::select('email','f_name','l_name','token','otp_code')->where('id',$id)->first();
             $email = $emailID->email; 
-1
             if($otp_by_sms==1 && ($otp_by_email== ''||$otp_by_email== 0 ||$otp_by_email==null ||$otp_by_email=='null')){//otp sent in phn 
                 // dd($otp_by_sms);
                 if(($country_code=="" || $country_code==null) || ($mob=="" || $mob==null)){
