@@ -171,7 +171,11 @@ class LoginController extends Controller
                         $userStatus = Auth::guard('renCore_user')->user()->status;
                         Users::where('id',sanitizeVariable($request->userid))->update(['max_attempts' =>0,'otp_date'=>Carbon::now()]);
                         $this->setAfterLogInLog_renCore($request->userid,$chk_attempts->email);
-                        return response(['sucsses'=>1,'message'=>'patients/patients']);
+                         if($roleId == 5){
+                            return response(['sucsses'=>1,'message'=>'org/patients-referral-list']);
+                        }else{
+                            return response(['sucsses'=>1,'message'=>'patients/patients']);
+                        }
 
                 }else{
                     return response(['sucsses'=>0,'message'=>'You entered wrong authentication code.']);
@@ -707,7 +711,12 @@ class LoginController extends Controller
                                         $this->setAfterLogInLog_renCore($id,$email);
                                         // $this->clearLoginAttempts($request);
                                         $response['success']='y';
-                                        $response['url'] = 'patients/patients';
+                                        if($roleId == 5){
+                                                 $response['url'] = 'org/patients-referral-list';
+                                        }else{
+                                            $response['url'] = 'patients/patients';
+                                        }
+                                        
                                         $response['error']='';
                                         // return redirect()->route("org_users_list");
                                     }else{
@@ -784,10 +793,15 @@ class LoginController extends Controller
                                 $id=Auth::guard('renCore_user')->user()->id;
                                 if($userStatus=='1'){
                                     // dd('in userstatus');
+                                    $roleId = Auth::guard('renCore_user')->user()->role;
                                     $this->setAfterLogInLog_renCore($id,$email);
                                     // $this->clearLoginAttempts($request);
                                         $response['success']='y';
-                                        $response['url'] = 'patients/patients';
+                                        if($roleId == 5){
+                                            $response['url'] = 'org/patients-referral-list';
+                                        }else{
+                                            $response['url'] = 'patients/patients';
+                                        }
                                         $response['error']='';
                                 }else{
                                     // dd('ELSE-else');

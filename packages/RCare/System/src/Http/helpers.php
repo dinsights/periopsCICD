@@ -617,6 +617,12 @@
         //return $redirectTime;
     }
 
+    function AddvendorRequestCount() {
+        return DB::table('ren_core.pending_vendors')
+                ->where('status', 'submitted')
+                ->count();
+    }
+
     function mainMenus()
     {
 
@@ -1134,7 +1140,6 @@
         $sms = RCare\RCareAdmin\AdminPackages\Configuration\src\Models\Configurations::where('config_type', 'sms')->where('status', '1')->orderBy('created_at', 'desc')->first();
         if (isset($sms->configurations)) {
             $sms_detail = json_decode($sms->configurations);
-
             $sid = $sms_detail->username;
             $token = $sms_detail->password;
             $client = new Client($sid, $token);

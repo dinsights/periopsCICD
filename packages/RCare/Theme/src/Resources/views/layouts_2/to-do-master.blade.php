@@ -621,10 +621,18 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
                 type: 'GET',
                 success: function(res) {
                     let messageCount = res.messageCount;
-                    let notifications = res.notifications; 
+                    let notifications = res.notifications;
+                    let vendorCount = res.vendorCount; // ✅ new vendor count from backend
                     
                     $(".message-notification").html('');
                     $(".message-notification").append(messageCount); // Update UI with message count
+                    
+                    if (vendorCount > 0) { // 🔹 Update vendor badge count dynamically
+                        $(".vendor-notification").html(vendorCount).show();
+                    } else {
+                        $(".vendor-notification").hide();
+                    }
+                    
 
                     if (window.location.pathname === '/messaging/message-log') {
                         return; // If we're on the message log page, skip showing the notification
@@ -692,9 +700,18 @@ if (session()->get('darkmode') == '1' || $activemode == '1') {
 
                     let messageCount = res.messageCount;
                     let notifications = res.notifications; // Array of notifications for each patient
+                    let vendorCount = res.vendorCount; // ✅ new vendor count from backend
+
 
                     $(".message-notification").html('');
                     $(".message-notification").append(messageCount); // Update UI with message count
+                     
+                    if (vendorCount > 0) { // 🔹 Update vendor badge count dynamically
+                        $(".vendor-notification").html(vendorCount).show();
+                    } else {
+                        $(".vendor-notification").hide();
+                    }
+                    
                     
                     if (window.location.pathname === '/messaging/message-log') {
                         return; // If we're on the message log page, skip showing the notification

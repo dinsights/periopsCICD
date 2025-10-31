@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('ccm.message_log', function (Blueprint $table) {
-               $table->string('token')->nullable()->after('message');
+        Schema::table('ren_core.vendors_location', function (Blueprint $table) {
+            $table->string('fax_number')->nullable()->after('email'); // Adjust "after" as needed
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('ccm.message_log', function (Blueprint $table) {
-             $table->dropColumn('token'); 
+        Schema::table('ren_core.vendors_location', function (Blueprint $table) {
+            $table->dropColumn('fax_number');
         });
     }
 };

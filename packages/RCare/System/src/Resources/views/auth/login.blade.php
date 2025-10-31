@@ -26,7 +26,7 @@
 </head>
 
 <body>
-    <div class="auth-layout-login" style="background:#55b6d2;">
+    <div class="auth-layout-wrap" style="background:#55b6d2;">
         <div class="auth-content" id="hd_login"> 
             <div class="card o-hidden">
                 <div class="row">
@@ -45,6 +45,10 @@
                                     <span id= "success"></span>.
                                 </p>       
                                     @csrf 
+                                </p>   
+                                 <input type="hidden" name="redirect_source" value="{{ request()->get('redirect_source') }}">    
+                                    <input type="hidden" id="device_fingerprint" name="device_fingerprint">
+
                                     <div class="form-group row">
                                         <label for="email" class="col-md-4 col-form-label text-md-right">{{ __('E-Mail Address') }}</label>
 
@@ -135,8 +139,8 @@
 
    
 <!---2FA otp screen--->
-<div id="hd_otp" style="display: none">
-    <div class="">
+<div class="container" id="hd_otp" style="display: none">
+    <div class="row justify-content-center" >
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header"> <!--<img src="{{asset('assets/images/logo.png')}}" alt="">--> <b>Multifactor authentication<b/></div>
