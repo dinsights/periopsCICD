@@ -1,44 +1,38 @@
-<div class="tsf-step-content">
-  <div class="row">
-    <div class="col-lg-12 mb-3">
-      <div class="card">
-        <div class="alert alert-success" id="success-alert" style="display: none;">
-          <button type="button" class="close" data-dismiss="alert">x</button>
-          <strong>Sub Category  Data saved successfully! </strong><span id="text"></span>
-        </div>
-        <div id="subcategory_success"></div>
-        <div class=" card-body">
-          <div class="row">
-            <div class="col-md-10">
-              <!-- <h4 class="card-title mb-3">Physicians</h4> -->
-            </div>
-            <div class="col-md-2">
-              <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addSubcategory"> Add Sub Category </a>  
-            </div>
-            <div class="separator-breadcrumb border-top"></div>
-            <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
-            @include('Theme::layouts.flash-message')
-            <div class="table-responsive">
-              <table id="SubCategoryList" class="display table table-striped table-bordered" style="width:100%">
-                <thead>
-                  <tr>
-                    <th width='20px'>Sr No.</th>
-                    <th width='20px'>Category </th> 
-                    <th width='20px'>Sub Category</th>
-                    <th width='20px'>Last Modifed By</th>
-                    <th width='20px'>Last Modifed On</th>
-                    <th width='20px'>Action</th>
-                  </tr>
-                </thead>
-              </table>
-            </div>
+
+<div class="row">
+  <div class="col-lg-12 mb-3">
+    <div class="card">
+      <div id="subcategory_success"></div>
+      <div class=" card-body">
+        <div class="row">
+          <div class="col-md-10">
+            <!-- <h4 class="card-title mb-3">Physicians Type</h4> -->
+          </div>
+          <div class="col-md-2">
+            <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addSubcategory"> Add Sub Category </a>  
+          </div>
+          <div class="separator-breadcrumb border-top"></div>
+          <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->            
+          @include('Theme::layouts.flash-message')
+          <div class="table-responsive">
+            <table id="SubCategoryList" class="display table table-striped table-bordered" style="width:100%">
+              <thead>
+                <tr>
+                  <th width='20px'>Sr No.</th>
+                  <th width='20px'>Category </th> 
+                  <th width='20px'>Sub Category</th>
+                  <th width='20px'>Last Modifed By</th>
+                  <th width='20px'>Last Modifed On</th>
+                  <th width='20px'>Action</th>
+                </tr>
+              </thead>
+            </table>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div> 
-
+</div>
 
 <!-- Modal -->
 
@@ -123,6 +117,7 @@
     </div>
   </div> 
 </div>
+ 
 <script>
   
     var renderSubcategoryTable =  function() {

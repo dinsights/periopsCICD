@@ -9,6 +9,8 @@ use RCare\Org\OrgPackages\Medication\src\Models\Medication;
 use RCare\Org\OrgPackages\Medication\src\Models\ClinicPhysicianSurgery;
 use RCare\Org\OrgPackages\Medication\src\Models\Category;
 use RCare\Org\OrgPackages\Medication\src\Models\SubCategory;
+
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes;
 //use RCare\Org\OrgPackages\Medication\src\Models\Providers;
 use DataTables;
 use Hash;
@@ -19,9 +21,11 @@ use Illuminate\Validation\Rule;
 use Validator;
 
 class MedicationController extends Controller {
-    // public function index1() {
-    //     return view('Medication::medications_list');
-    // }
+
+    public function index() {
+        $vendorTypes = vendorTypes::where('status',1)->get();
+        return view('Medication::surgery-main',compact('vendorTypes'));
+    }
     
     public function activeCategory(Request $request){
         return Category::where("status", 1)->orderBy('category','asc')->distinct('category')->get();
@@ -77,9 +81,8 @@ class MedicationController extends Controller {
     public function MedicationList(Request $request) {
         if ($request->ajax()) {
         $data = Medication::with('users','category','subcategory')->orderBy('id', 'DESC')->get();
-        // dd($data);
         return Datatables::of($data)
-        ->addIndexColumn()
+        ->addIndexColumn() 
         ->addColumn('action', function($row){
         $btn =    '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->id.'" data-original-title="Edit" class="editMedication" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
         // if($row->status == 1){
@@ -94,7 +97,12 @@ class MedicationController extends Controller {
         }
         return $btn;
         })
-        ->rawColumns(['action'])
+        ->addColumn('addVendor', function ($row) {
+            $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'/'.$row->name.'" 
+            data-original-title="Add Vendors" class="addVendorsType" id = "addVendorsType" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
+            return $btn;
+        })
+        ->rawColumns(['action','addVendor'])
         ->make(true);
         }
         // return view('Medication::surgery-list');

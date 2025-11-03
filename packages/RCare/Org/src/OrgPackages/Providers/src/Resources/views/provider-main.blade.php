@@ -35,11 +35,436 @@
     </div>
 </div>
 <div id="app"></div>
+
+
+ <!-- Vendors Modal start -->
+<div class="modal fade" id="vendor_physician_modal" aria-hidden="true" style="display:none">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h4 class="modal-title" id="modelHeading1">Vendors</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                    <!-- <form action="{{ route('getvendorsphysiciandata') }}" method="GET" name="vendorPhysicianForm" id="vendorPhysicianForm">
+                    {{ csrf_field() }} -->
+                     <form name="vendorPhysicianForm" id="vendorPhysicianForm">
+
+                    <div id="vendor-error-msg"></div>
+
+                    <input type="hidden" name="hidden_edit_vendor_id" id="hidden_edit_vendor_id"> 
+                    <input type="hidden" name="physician_id" id="physician_id">
+
+                    <div class="row">
+                        <div class="form-group" style="margin-left: 15px;">
+                            <div class="col-md-12 form-group mb-3">
+                                <b>Physician Name:</b> <span id="vendor_physician_name"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-md-5 form-group mb-3 pl-3" style="margin-left: 9px;">            
+                                <label for="vendor_name">Vendor Name <span class='error'>*</span></label>
+                                @selectsurgery("vendor_id[]", ["id" => "vendor_name", "placeholder" => "Select Vendor"])
+                            </div>
+                        </div>
+
+                        <div class="col-md-12 form-group mb-3" id="append_vendors"></div>
+
+                        <i class="plus-icons i-Add" id="plus_icon_vendor_btn" onclick="additionalVendor(this)" title="Add Vendor"  style="cursor:pointer;"></i>
+                    </div>
+
+                    <!-- Hidden container holding the selectsurgery dropdown rendered by Blade -->
+                    <div id="vendor-select-template" style="display: none;">
+                        @selectsurgery("vendor_id[]", ["class" => "vendor-select", "placeholder" => "Select Vendor"])
+                    </div>
+
+
+                    <div class="card-footer"> 
+                        <div class="mc-footer">
+                            <div class="row">
+                                <div class="col-lg-12 text-right">
+                                    <button type="submit" class="btn btn-primary m-1">Save</button>
+                                    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="table-responsive" style="margin:10px;">
+                                <table id="vendors-list" class="display table table-striped table-bordered" style="width:95%">
+                                    <thead>
+                                        <tr>
+                                            <th>Sr No.</th>
+                                            <th>Vendor Name</th>
+                                            <th>Status</th>
+                                            <th>Action</th> 
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Data loads dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+  <!-- Vendors Modal end -->
+
 @endsection
 @section('page-js')
 <script src="{{asset('assets/js/vendor/datatables.min.js')}}"></script>
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
 <script type="text/javascript"> 
+
+
+
+
+let vendorCount = 0;
+
+function additionalVendor(triggerElement) {
+    vendorCount++;
+
+    // Clone the select from the original field
+    let $selectOriginal = $('#vendor_name');
+    let $selectClone = $selectOriginal.clone();
+
+    $selectClone
+        .attr('id', 'vendor_name_' + vendorCount)  // unique ID
+       // .attr('name', 'vendor_id[]') // ✅ This line ensures form submission
+        .val('')                                   // clear selected value
+        .removeClass('select2-hidden-accessible')  // remove previous select2
+        .next('.select2-container').remove();      // remove previous select2 container
+
+         $selectClone.val(''); // clear selected value new added in code 
+
+    let $wrapper = $(`
+        <div class="row btn_remove mb-2 align-items-center" id="vendor_wrapper_${vendorCount}">
+            <div class="col-md-5 form-group mb-3 pl-3">
+                <label>Vendor Name <span class='error'>*</span></label>
+            </div>
+            <div class="col-md-1 d-flex align-items-center">
+                <i class="remove-icons i-Remove" title="Remove Vendor" style="cursor:pointer;"></i>
+            </div>
+        </div>
+    `);
+
+    // Add the cloned select inside the label div
+    $wrapper.find('.col-md-5').append($selectClone);
+
+    // Add remove event only for this wrapper
+    $wrapper.find('i.remove-icons').on('click', function () {
+        $(this).closest('.btn_remove').remove();  // only this one gets removed
+    });
+
+    // Append the wrapper to the target container
+    $(triggerElement).closest('form').find('#append_vendors').append($wrapper);
+
+     // ✅ Re-initialize select2
+   // $selectClone.select2();
+
+}
+
+// Then below your function, add the event listener for dropdown change
+$(document).on('change', 'select[name="vendor_id[]"]', function() {
+    let selectedVendorIds = [];
+    $('select[name="vendor_id[]"]').each(function() {
+        let val = $(this).val();
+        if (val) {
+            selectedVendorIds.push(val);
+        }
+    });
+    console.log('Selected vendor IDs:', selectedVendorIds);
+});
+
+
+// $('#vendorPhysicianForm').on('submit', function (e) {
+//     e.preventDefault();
+
+//     let physicianId = $('#physician_id').val();
+//     let vendorRowId = $('#vendor_name').val();
+//     console.log('vendorRowId:', vendorRowId);
+//     let vendorIds = [];
+//     let hasError = false;
+
+//     $('#vendor-error-msg').html('');
+
+//     const visibleVendorSelects = $('select[name="vendor_id[]"]:visible');
+
+//     visibleVendorSelects.each(function () {
+//         let val = $(this).val();
+//         if (!val || val.trim() === "") {
+//             $(this).addClass('is-invalid');
+//             hasError = true;
+//         } else {
+//             $(this).removeClass('is-invalid');
+//             vendorIds.push(val);
+//         }
+//     });
+
+//     if (hasError || vendorIds.length === 0) {
+//         $('#vendor-error-msg').html('<div class="alert alert-danger">Please select all vendor dropdowns.</div>');
+//         return;
+//     }
+
+//     let url = vendorRowId
+//         ? "{{ route('update.physician.vendor') }}"
+//         : "{{ route('save.physician.vendors') }}";
+
+//     let dataToSend = {
+//         _token: "{{ csrf_token() }}",
+//         physician_id: physicianId,
+//         vendor_ids: vendorIds
+//     };
+
+//     if (vendorRowId) {
+//         dataToSend.id = vendorRowId;
+//     }
+
+//     $.ajax({
+//         url: url,
+//         method: "POST",
+//         data: dataToSend,
+//         success: function (response) {
+//             if (response.success) {
+//                 $('#vendor-error-msg').html('<div class="alert alert-success">' + response.message + '</div>');
+
+//                 // Clear and reset form
+//                 $('select[name="vendor_id[]"]:visible').val('').trigger('change');
+//                 $('#vendor_name').val('');
+//                 $('.btn-primary[type="submit"]').text('Save'); // Reset button to Save
+
+//                 // Optionally reload the DataTable
+//                 $('#vendors-list').DataTable().ajax.reload();
+
+//                 // Close modal
+//                 setTimeout(function () {
+//                     $('#vendor_physician_modal').modal('hide');
+//                 }, 1000);
+//             } else {
+//                 $('#vendor-error-msg').html('<div class="alert alert-danger">' + response.message + '</div>');
+//             }
+//         },
+//         error: function (xhr) {
+//             let msg = 'An error occurred.';
+//             if (xhr.responseJSON && xhr.responseJSON.message) {
+//                 msg = xhr.responseJSON.message;
+//             }
+//             $('#vendor-error-msg').html('<div class="alert alert-danger">' + msg + '</div>');
+//         }
+//     });
+// });
+
+$(document).on('click', '.editVendor', function() {
+    // Get the vendor ID from data-id
+    let rowId = $(this).data('id');
+
+    console.log('Editing row:', rowId);
+
+    let vendorId = $(this).data('vendor_id');
+
+    console.log('Vendor ID:', vendorId);
+
+
+    // Clear error messages and reset the form
+    $('#vendor-error-msg').html('');
+    $('#vendorPhysicianForm')?.trigger('reset');
+
+     // Set the hidden input to the original record id
+    $('#hidden_edit_vendor_id').val(rowId);
+    console.log('hidden_edit_vendor_id set to:', $('#hidden_edit_vendor_id').val());
+
+    // Set the vendor dropdown to the clicked vendor
+    $('#vendor_name').val(vendorId).trigger('change');
+
+    // Change submit button text to "Update"
+    $('.btn-primary[type="submit"]').text('Update');
+
+    $('#plus_icon_vendor_btn').hide();
+});
+
+// Bind once on page load
+$(document).ready(function() {
+  $('#vendor_name').on('change', function() {
+    let newVendorId = $(this).val();
+    console.log('User changed vendor to:', newVendorId);
+  });
+});
+
+
+$('#vendorPhysicianForm').on('submit', function (e) {
+    e.preventDefault();
+
+    let physicianId = $('#physician_id').val();
+
+    // Get original record id from hidden input
+    let vendorRowId = $('#hidden_edit_vendor_id').val();
+    console.log('SeDVDDV:', vendorRowId);
+
+      let isEdit = vendorRowId !== "";
+
+    let vendorIds = [];
+    let hasError = false;
+
+    $('#vendor-error-msg').html('');
+
+    const visibleVendorSelects = $('select[name="vendor_id[]"]:visible');
+
+    visibleVendorSelects.each(function () {
+        let val = $(this).val();
+        if (!val || val.trim() === "") {
+            $(this).addClass('is-invalid');
+            hasError = true;
+        } else {
+            $(this).removeClass('is-invalid');
+            vendorIds.push(val);
+        }
+    });
+
+    if (hasError || vendorIds.length === 0) {
+        $('#vendor-error-msg').html('<div class="alert alert-danger">Please select all vendor dropdowns.</div>');
+        return;
+    }
+
+     // Check for duplicates
+    let duplicates = vendorIds.filter((item, index) => vendorIds.indexOf(item) !== index);
+    if (duplicates.length > 0) {
+        $('#vendor-error-msg').html('<div class="alert alert-danger">Duplicate vendors selected. Please choose different vendors.</div>');
+        return;
+    }
+
+    // ✅ 3. Check against existing saved vendors in the table
+    let existingVendorIds = [];
+
+    $('#vendors-list tbody tr').each(function () {
+        let rowVendorId = $(this).find('.editVendor').data('vendor_id');
+        let rowId = $(this).find('.editVendor').data('id');
+
+        // In edit mode, skip the row being edited
+        if (isEdit && rowId == vendorRowId) {
+            return;
+        }
+
+        if (rowVendorId) {
+            existingVendorIds.push(rowVendorId.toString());
+        }
+    });
+
+    // Check if any selected vendor is already in the table
+    let alreadyAssigned = vendorIds.filter(id => existingVendorIds.includes(id));
+    if (alreadyAssigned.length > 0) {
+        $('#vendor-error-msg').html('<div class="alert alert-danger">One or more vendors are already assigned. Please select different vendors.</div>');
+        return;
+    }
+
+
+    // let url = vendorRowId
+    //     ? "{{ route('update.physician.vendor') }}"
+    //     : "{{ route('save.physician.vendors') }}";
+
+
+  
+
+let url = isEdit && vendorIds.length === 1
+    ? "{{ route('update.physician.vendor') }}"
+    : "{{ route('save.physician.vendors') }}";
+
+
+    let dataToSend = {
+        _token: "{{ csrf_token() }}",
+        physician_id: physicianId,
+        vendor_ids: vendorIds
+    };
+
+    // if (vendorRowId) {
+    //     dataToSend.id = vendorRowId;  // send original record id for update
+    // }
+
+    if (isEdit && vendorIds.length === 1) {
+    dataToSend.id = vendorRowId;
+}
+
+
+
+    $.ajax({
+        url: url,
+        method: "POST",
+        data: dataToSend,
+        success: function (response) {
+            if (response.success) {
+                $('#vendor-error-msg').html('<div class="alert alert-success">' + response.message + '</div>');
+
+                $('select[name="vendor_id[]"]:visible').val('').trigger('change');
+                $('#vendor_name').val('');
+                $('#hidden_edit_vendor_id').val('');  // clear hidden input after update
+                $('.btn-primary[type="submit"]').text('Save');
+
+                $('#vendors-list').DataTable().ajax.reload();
+
+                setTimeout(function () {
+                    $('#vendor_physician_modal').modal('hide');
+                }, 1000);
+            } else {
+                $('#vendor-error-msg').html('<div class="alert alert-danger">' + response.message + '</div>');
+            }
+        },
+        error: function (xhr) {
+            let msg = 'An error occurred.';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                msg = xhr.responseJSON.message;
+            }
+            $('#vendor-error-msg').html('<div class="alert alert-danger">' + msg + '</div>');
+        }
+    });
+});
+
+
+
+
+
+
+
+
+
+function loadVendorListTable(physicianId) {
+    if ($.fn.DataTable.isDataTable('#vendors-list')) {
+        $('#vendors-list').DataTable().destroy();
+    }
+
+    $('#vendors-list').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: "{{ route('get.physician.vendors.table') }}", // Define this route in web.php
+            data: { physician_id: physicianId }
+        },
+        columns: [
+            { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+            { data: 'vendor_name', name: 'vendor_name' },
+            { data: 'status', name: 'status' },
+            { data: 'action', name: 'action', orderable: false, searchable: false }
+        ]
+    });
+}
+
+
+
+
+
+
+
     var renderProvidersTable =  function() {
         var columns=[
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
@@ -145,6 +570,124 @@
                     $("#surgery_id").val(selectedsurgery).trigger('change');
                 });
             });
+
+
+        $('body').on('click', '.vendorProvider', function () {
+    var id = $(this).data('id');
+
+     console.log('Vendor button clicked');
+
+    $("input").removeClass("is-invalid");
+    $("select").removeClass("is-invalid");
+    $('.invalid-feedback').html('');
+
+     // Reset the form to clear all inputs and selects
+    $('#vendorPhysicianForm')[0].reset();
+
+    // Clear the error/success message container
+    $('#vendor-error-msg').html('');
+
+     // Remove dynamically added vendor selects
+    $('#append_vendors').html('');
+
+    // Clear and reset the original vendor select
+    $('#vendor_name').empty().append('<option value="">Select Vendor</option>');
+
+     // Reset submit button text to Save
+    $('.btn-primary[type="submit"]').text('Save');
+    $('#plus_icon_vendor_btn').show();
+
+    $('#hidden_edit_vendor_id').val('');
+    $('#vendor_physician_modal').modal('show');
+
+    // Clear previous options in dropdown
+    $('#vendor_name').empty().append('<option value="">Select Vendor</option>');
+
+
+    // Fetch Physician Data (like editProvider)
+    $.get("/org/ajax/provider_populate/" + id + "/providerpopulate", function (data) {
+        if (data.EditProviderForm && data.EditProviderForm[0]) {
+            $('#physician_id').val(data.EditProviderForm[0].uid); // hidden input
+            $('#vendor_physician_name').text(data.EditProviderForm[0].f_name + ' ' + data.EditProviderForm[0].l_name);
+
+             // ✅ After setting physician ID, load their assigned vendors
+             loadVendorListTable(data.EditProviderForm[0].uid);
+        }
+    });
+
+    let vendorOptionsHTML = '<option value="">Select Vendor</option>';  
+
+    // Fetch Vendors
+    $.ajax({
+        url: "{{ route('getvendorsphysiciandata') }}",
+        method: "GET",
+        success: function (response) {
+            if (response.vendors) {
+                 response.vendors.sort((a, b) => a.vendor_name.localeCompare(b.vendor_name));
+
+                $.each(response.vendors, function (index, vendor) {
+                    //$('#vendor_name').append('<option value="' + vendor.id + '">' + vendor.vendor_name + '</option>');
+                     vendorOptionsHTML += '<option value="' + vendor.id + '">' + vendor.vendor_name + '</option>';
+                });
+
+                // Populate the initial select dropdown
+            $('#vendor_name').html(vendorOptionsHTML);
+
+            }
+        },
+        error: function () {
+            console.error("Error fetching vendors.");
+        }
+    });
+
+
+});
+//   Vendors Script end 
+
+$('body').on('click', '.updateVendorStatus', function () {
+    var rowId = $(this).data('id');  // This is your pivot table row id
+    console.log('Pivot row id:', rowId);
+    var title = $(this).attr('title');
+    console.log('Clicked title:', title);
+
+    if (confirm("Are you sure you want to " + title + " this vendor?")) {
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+
+        $.ajax({
+            type: 'POST',
+            url: '/org/changeVendorStatus/' + rowId,
+            success: function (response) {
+                $('#vendors-list').DataTable().ajax.reload(null, false); // reload without resetting pagination
+
+               // $("#provider_success").show();
+                var txt = '<div class="alert alert-success alert-block" style="margin: 1em;"><button type="button" class="close" data-dismiss="alert">×</button><strong>Vendor ' + response.message + ' Successfully!</strong></div>';
+                $('#vendor-error-msg').html(txt).show();
+                //$("#provider_success").html(txt);
+
+                setTimeout(function () {
+                    //$("#provider_success").hide();
+                      $('#vendor-error-msg').fadeOut('500', function () {
+            $(this).html('');  // Clear message after fade out
+            $(this).show();    // Reset display to allow future messages
+        });
+                }, 1000);
+            },
+            error: function(xhr) {
+                alert("An error occurred: " + (xhr.responseJSON?.message || xhr.statusText));
+            }
+        });
+    }
+});
+
+
+
+
+
+
 
             var onPhysicianSaveData = function (formObj, fields, response) {
                 var form_name = 'AddProviderForm';//fields.values.form_name;

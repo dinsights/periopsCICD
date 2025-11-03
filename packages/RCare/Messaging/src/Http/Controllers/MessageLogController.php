@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use RCare\TaskManagement\Models\UserPatients;
+use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Messaging\Models\MessageLog;
 use RCare\Ccm\Models\CallWrap;
 use RCare\Org\OrgPackages\Modules\src\Models\Module;
@@ -102,7 +103,7 @@ class MessageLogController extends Controller
       if ($role_id == 1) {
           $messageCountQuery = "SELECT COUNT(DISTINCT patient_id) AS messageCount FROM ccm.message_log WHERE 
                                 patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE status = 1) 
-                                AND read_status IN (2,1)";
+                                AND read_status = 1 ";
 
           // $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
           //                     patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE status = 1) 
@@ -121,7 +122,7 @@ class MessageLogController extends Controller
       } else {
           $messageCountQuery = "SELECT COUNT(DISTINCT patient_id) AS messageCount FROM ccm.message_log WHERE 
                                 patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE provider_id = $id AND status = 1) 
-                                AND read_status IN (2,1)";
+                                AND read_status = 1";
 
           // $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
           //                     patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE provider_id = $id AND status = 1) 
@@ -155,10 +156,15 @@ class MessageLogController extends Controller
               'timestamp' => $data->latest_timestamps
           ];
       }
+       // ✅ Add vendor request count
+    $vendorCount = DB::table('ren_core.pending_vendors')
+                     ->where('status', 'submitted')
+                     ->count();
       // dd($notifications);
       return response()->json([
           'messageCount' => $messageCount, 
-          'notifications' => $notifications
+          'notifications' => $notifications,
+          'vendorCount' => $vendorCount
       ]);
   }
 
@@ -430,7 +436,6 @@ class MessageLogController extends Controller
     //print_r($data->to_phone);
     sendTextMessage($number, $content, $id, $module_id, $stage_id); 
     //$record_time  = CommonFunctionController::recordTimeSpent($start_time, $end_time, $id, $module_id, $component_id, $stage_id, $billable, $id, $step_id, $form_name);
-
     $text_note = array(
       'uid'                 => $id,
       'record_date'         => Carbon::now(),
@@ -475,4 +480,55 @@ class MessageLogController extends Controller
 
   }
 
+  public function getPatientNumber(Request $request)
+  {
+      $patientId = $request->input('patient_id');
+      
+      // Get the patient number from your database
+      $patient = Patient::find($patientId);
+      
+      if ($patient) {
+          return response()->json([
+              'success' => true,
+              'patient_number' => $patient->phone_number // adjust field name as needed
+          ]);
+      }
+      
+      return response()->json([
+          'success' => false,
+          'message' => 'Patient not found'
+      ]);
+  }
+
+  public function togglemute(Request $request){
+    $id = session()->get('userid');
+    $user = Users::find($id);
+    if (!$user) {
+        return response()->json(['error' => 'User not found'], 404);
+    }
+
+    // $user->notification_mute = $user->notification_mute ? 0 : 1;
+
+    $current = is_null($user->notification_mute) ? 0 : $user->notification_mute;
+    $user->notification_mute = $current ? 0 : 1;
+    $user->save();
+
+    return response()->json([
+        'status' => 'success',
+        'notification_muted' => $user->notification_mute
+    ]);
+  }
+  
+  public function getmutestatus(Request $request){
+    $id = session()->get('userid');
+    $user = Users::find($id);
+
+    // If null, default to 0 (unmuted)
+    $notificationMuted = is_null($user->notification_mute) ? 0 : $user->notification_mute;
+
+    return response()->json([
+        'status' => 'success',
+        'notification_muted' => $notificationMuted
+    ]);
+  }
 }

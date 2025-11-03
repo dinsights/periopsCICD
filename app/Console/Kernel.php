@@ -24,6 +24,8 @@ class Kernel extends ConsoleKernel
      */
         protected $commands = [
             \App\Console\Commands\SchedulerTest::class,
+			\App\Console\Commands\GenerateVapidKeys::class,
+            \App\Console\Commands\DeleteExpiredFiles::class,
         ];
 
     /**
@@ -48,6 +50,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('test:message')->everyFiveMinutes();
         $currentdate = now()->format('Y-m-d');
         $currenttime = now()->format('H:i:s');
+
+       //$schedule->command('app:delete-expired')->everyMinute(); // ✅ CORRECT
+       $schedule->command('app:delete-expired')->twiceDaily(1, 13);
+
+
         
         // $schedulerDataList = DB::table('ren_core.scheduler')
         //     ->join('patients.patient_surgery', function ($join) {
@@ -159,7 +166,7 @@ then
                 $cronExpression = "$time1[1] $time1[0] * * *";
                 // $cronExpression = "* * * * *";
                 $schedule->command('test:scheduler', [$id, $patient_id, $content_temp_id, $que_temp_id])->cron($cronExpression);
-               // Log::info("Scheduled command: test:scheduler with cron expression: $cronExpression for patient_id: $patient_id");
+            //    Log::info("Scheduled command: test:scheduler with cron expression: $cronExpression for patient_id: $patient_id");
             } catch (\Exception $e) {
                 Log::error("Exception caught while scheduling command: " . $e->getMessage());
             }

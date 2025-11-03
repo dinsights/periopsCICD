@@ -200,6 +200,11 @@
                   </div>
           </div>
       </div>
+
+
+     
+
+
       <!-- <div class="card-footer">
           <div class="mc-footer">
               <div class="row">
@@ -212,8 +217,11 @@
       </div> -->
     </div>
 </div>
-
 </div>
+
+
+
+
 <div class="modal fade" id="add_provider_modal" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -320,5 +328,6 @@
         // $("#surgery_name").select2();
         // $("#surgery_name").val(selectedsurgery).trigger('change');
       });
+
     
 </script>

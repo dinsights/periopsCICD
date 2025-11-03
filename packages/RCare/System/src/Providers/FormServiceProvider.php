@@ -399,7 +399,81 @@ class FormServiceProvider extends ServiceProvider
             return Form::select("Discharged To", $name, config("form")["discharged_to"], $attributes, $selected);
         });
 
-         Blade::directive("selectrole", function ($expression) {
+        
+        
+        Blade::directive("selectvendor", function ($expression) {
+             return '<?php  
+                $params     = [' . $expression . '];
+                $name       = $params[0];
+                $attributes = defaultParameter($params, 1, []);
+                $selected   = defaultParameter($params, 2, "");
+                $options    = [];
+                foreach (RCare\Org\OrgPackages\Vendors\src\Models\Vendors::activeVendor() as $vendor) {
+                    $options[$vendor->id] = $vendor->vendor_name; 
+                }
+                $options = array_unique($options);
+                echo RCare\System\Support\Form::select("Vendor", $name, $options, $attributes, $selected);
+            ?>';
+        }); 
+
+        Blade::directive("selectservice", function ($expression) {
+             return '<?php  
+                $params     = [' . $expression . '];
+                $name       = $params[0];
+                $attributes = defaultParameter($params, 1, []);
+                $selected   = defaultParameter($params, 2, "");
+                $options    = [];
+                foreach (RCare\Org\OrgPackages\Vendors\src\Models\Services::activeServices() as $services) {
+                    $options[$services->id] = $services->service_name; 
+                }
+                $options = array_unique($options);
+                echo RCare\System\Support\Form::select("Services", $name, $options, $attributes, $selected);
+            ?>';
+        });
+        
+        Blade::directive("selectvendortype", function ($expression) {
+             return '<?php  
+                $params     = [' . $expression . '];
+                $name       = $params[0];
+                $attributes = defaultParameter($params, 1, []); 
+                $selected   = defaultParameter($params, 2, "");
+                $options    = [];
+                foreach (RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes::active() as $vendor_type) {
+                    $options[$vendor_type->id] = $vendor_type->name; 
+                }
+                $options = array_unique($options);
+                echo RCare\System\Support\Form::select("Vendor Type", $name, $options, $attributes, $selected);
+            ?>';
+        }); 
+
+
+        Blade::directive("selectservicedevice", function ($expression) {
+            return '<?php  
+                $params     = [' . $expression . '];
+                $name       = $params[0];
+                $attributes = defaultParameter($params, 1, []);
+                $selected   = defaultParameter($params, 2, "");
+                $options = []; 
+
+                foreach (RCare\Org\OrgPackages\Vendors\src\Models\Services::activedevice() as $services) {
+                    $deviceNames = json_decode(html_entity_decode($services->device), true);
+                    if (is_array($deviceNames)) {
+                        foreach ($deviceNames as $device) {
+                            $options[$device] = $device;
+                        }
+                    }
+                }
+
+                $options = array_unique($options);
+
+                // Remove empty string key just in case
+                unset($options[""]);
+
+                echo RCare\System\Support\Form::select("Device", $name, $options, $attributes, $selected);
+            ?>';
+        });
+
+        Blade::directive("selectrole", function ($expression) {
              return '<?php
                 $params     = [' . $expression . '];
                 $name       = $params[0];
@@ -413,6 +487,7 @@ class FormServiceProvider extends ServiceProvider
                 echo RCare\System\Support\Form::select("Role", $name, $options, $attributes, $selected);
             ?>';
         });
+        
          
         Blade::directive("selectUsers", function ($expression) {
             return '<?php
@@ -1156,6 +1231,27 @@ class FormServiceProvider extends ServiceProvider
                echo RCare\System\Support\Form::select("Surgery", $name, $options, $attributes, $selected);
            ?>';
        });
+
+       //Vendors dropdown
+       Blade::directive("selectvendor", function ($expression) {
+    return '<?php 
+        $params     = [' . $expression . '];
+        $name       = $params[0]; 
+        $attributes = defaultParameter($params, 1, []);
+        $selected   = defaultParameter($params, 2, "");
+        
+        $options = [];   
+        foreach (RCare\Org\OrgPackages\Vendors\src\Models\Vendors::activeVendor() as $vendor) {
+            $options[$vendor->id] = $vendor->vendor_name;
+        }
+        $options = array_unique($options);
+        
+        echo RCare\System\Support\Form::select("Vendor", $name, $options, $attributes, $selected);
+    ?>';
+});
+
+
+
        Blade::directive("selectsurgerymulti", function ($expression) {
             return '<?php
             $params     = [' . $expression . '];
@@ -1573,6 +1669,24 @@ class FormServiceProvider extends ServiceProvider
                 echo RCare\System\Support\Form::select("Question", $name, $options, $attributes, $selected);
             ?>';
         });
+        
+        Blade::directive("selectVendorTypeList", function ($expression) {
+            return '<?php
+                $params        = [' . $expression . '];
+                $name          = $params[0];
+                $attributes    = $params[1];
+                $vendor_type_id = isset($params[2]) ? $params[2] : "";
+                $selected      = isset($params[3]) ? $params[3] : "";
+                $options       = ["" => "None"];
+
+                $vendor_temps  = \RCare\Org\OrgPackages\Vendors\src\Models\VendorsLocation::vendor_type_name_list($vendor_type_id);
+                foreach ($vendor_temps as $vendors_temp) {
+                    $options[$vendors_temp->id] = $vendors_temp->vendor_id;
+                }
+                echo RCare\System\Support\Form::select("Vendor", $name, $options, $attributes, $selected);
+            ?>';
+        });
+
 
 
         Blade::directive("selectdesiciontitle", function ($expression) {

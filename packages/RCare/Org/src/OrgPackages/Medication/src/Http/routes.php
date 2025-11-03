@@ -13,11 +13,7 @@
 Route::prefix('org')->group(function () {
     Route::middleware(["auth", "web"])->group(function () { 
         Route::middleware(["roleAccess"])->group(function () {
-            Route::get("/org-surgery", function(){
-                    return view('Medication::surgery-main');
-                })->name("org_surgery"); 
-                
-            
+            Route::get("/org-surgery","RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@index")->name("org_surgery");    
         }); 
         Route::get("/org-medication-list", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@MedicationList")->name("org_medication_list");
         Route::post("create-org-medication", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@addMedication")->name("create_org_medication");
@@ -29,6 +25,12 @@ Route::prefix('org')->group(function () {
         // Route::get('ajax/medication/list', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@getMedicationName')->name("ajax.medication.exist");
          // Route::post('editMedication', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@editMedication')->name("editMedication");
        
+        //surgery vendor
+            Route::get('/SurgeryVendorType/list/{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\SurgeryVendorTypeController@VendorTypeList')->name('SurgeryVendorTypeList');
+            Route::post('/SurgeryVendorType/store', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\SurgeryVendorTypeController@store')->name('SurgeryVendorTypeStore');
+            Route::get('/SurgeryVendorType/show{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\SurgeryVendorTypeController@show')->name('SurgeryVendorTypeShow');
+            Route::put('/SurgeryVendorType/update{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\SurgeryVendorTypeController@update')->name('SurgeryVendorTypeListUpdate');
+            Route::delete('/SurgeryVendorType/destroy{id}', 'RCare\Org\OrgPackages\Medication\src\Http\Controllers\SurgeryVendorTypeController@destroy')->name('SurgeryVendorTypeListDestroy');
         //category
         Route::get("/org-medication-category-list", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@CategoryList")->name("org_medication_category_list");
         Route::post("create-org-category", "RCare\Org\OrgPackages\Medication\src\Http\Controllers\MedicationController@createCategory")->name("create_org_category");
