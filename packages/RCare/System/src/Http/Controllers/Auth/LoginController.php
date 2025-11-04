@@ -421,7 +421,6 @@ class LoginController extends Controller
                     $receiverNumber =$MobileNo->country_code.$MobileNo->number;
                     $text_message = "Multifactor Authentication login code is ". $code ." from PeriOp Ortho.";
                     $sms = Configurations::where('config_type','sms')->orderBy('created_at', 'desc')->first();
-                    dd($sms);
                     if(isset($sms->configurations)){
                         $sms_detail = json_decode($sms->configurations);
                         $account_sid = $sms_detail->username;

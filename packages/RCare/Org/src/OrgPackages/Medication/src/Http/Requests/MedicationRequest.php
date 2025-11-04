@@ -31,9 +31,9 @@ class MedicationRequest extends FormRequest
             'name' => [
                 'required',
                 // 'regex:/^(?!.*[-\']{2})(?!.*\s{2})[a-zA-ZÀ-ÖØ-öø-ÿ0-9\s\'-]+$/'
-                'regex:/^(?!.*[-\']{2})[a-zA-ZÀ-ÖØ-öø-ÿ0-9\s\'-]+$/' //allow multiple space
+                // 'regex:/^(?!.*[-\']{2})[a-zA-ZÀ-ÖØ-öø-ÿ0-9\s\'-]+$/' //allow multiple space
             ],
-            'duration' => 'nullable|regex:/^\d+(\.\d+)?$/'
+            'duration' => 'nullable|regex:/^\d+(\.\d+)?$/'  
 
         ];
     }
