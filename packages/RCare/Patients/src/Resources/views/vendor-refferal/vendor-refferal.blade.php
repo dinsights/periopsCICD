@@ -356,7 +356,7 @@ function generatePdfPreview(data) {
         doc.setFontSize(17);
         doc.setTextColor(blue);
         doc.setFont('Helvetica', 'bold');
-        doc.text('Periops Ortho', centerX, y, { align: 'center' });
+        doc.text('Periop Ortho', centerX, y, { align: 'center' });
         y += 20;
 
         doc.setDrawColor(blue);

@@ -72,7 +72,7 @@
     <div class="container">
         <div class="header">
             <img src="<?php echo public_path('assets/images/logo.png') ?>" alt="Logo">
-            <h3>Periops Ortho</h3>
+            <h3>Periop Ortho</h3>
         </div>
 
         <h4 class="header">Patient Vendor Referral</h4>
