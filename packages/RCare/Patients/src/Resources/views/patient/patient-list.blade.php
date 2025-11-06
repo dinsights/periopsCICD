@@ -207,15 +207,11 @@
 
             </div>
             <?php }?>
-            <div class="row" style="display:none">
-            <div class="col-12">
-            <div class="form-group">
+            <div class="row"><!-- style="display:none" -->
+            <div class="col-6 form-group mb-3">
             <label for="addr1">Address</label>
             @text("address", ["id" => "address"])
             </div>
-            </div>
-            </div>    
-            <div class="row" style="display:none">
             <div class="col-6 form-group mb-3">
             <label for="city">City</label>
             @text("city", ["id" => "city", "class" => "capitalize"])
@@ -316,7 +312,7 @@
             @email("email", ["id" => "edit-email", "class" => "email"])
             </div>
             </div>  
-            <div class="row" style="display:none">
+            <div class="row"> <!--  style="display:none" -->
             <div class="col-6 form-group mb-3">
             <label for="addr1">Address</label>
             @text("address", ["id" => "edit-address"])
@@ -329,15 +325,15 @@
 
             <div class="col-6 form-group mb-3">
             <label for="state">State</label>
-            @selectstate("state", request()->input("state"))
+            @selectstate("state", ["id" => "edit-state", "selected" => request()->input("state")])
             </div>
 
             <div class="col-6 form-group mb-3">
             <label for="zipcode">zipcode</label>
-            @text("Zipcode", ["id" => "edit-zipcode", "class" => "capitalize"])
+            @text("zipcode", ["id" => "edit-zipcode", "class" => "capitalize"])
             </div>
 
-            </div>
+            </div> 
             
             </div>    
             <div class="card-footer">
@@ -709,7 +705,7 @@ document.addEventListener('DOMContentLoaded', function() {
             $("#edit-number").val(data.static.mob);
             $("#edit-address").val(data.static.address);
             $("#edit-city").val(data.static.city);
-            $("#edit-state").val(data.static.state).trigger('change');
+            $("#edit-state").val(data.static.state).trigger('change'); 
             $("#edit-zipcode").val(data.static.zipcode);
             $("#edit-email").val(data.static.email); 
             $("#edit-practices").val(data.static.practice_id).trigger('change');
