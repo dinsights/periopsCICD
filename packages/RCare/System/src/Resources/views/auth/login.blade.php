@@ -36,11 +36,8 @@
                                 <div class="card-body"> 
                                 <p class="alert alert-danger" id="danger" style= "display:none"; >
                                     <span id= "success"></span>.
-                                </p>       
-                                    @csrf 
-                                    <!-- @if(session('redirect_source'))
-                                        <input type="hidden" name="redirect" value="{{ session('redirect_source') }}">
-                                    @endif -->
+                                </p>   
+                                 <input type="hidden" name="redirect_source" value="{{ request()->get('redirect_source') }}">    
                                     <input type="hidden" id="device_fingerprint" name="device_fingerprint">
 
                                     <div class="form-group row">

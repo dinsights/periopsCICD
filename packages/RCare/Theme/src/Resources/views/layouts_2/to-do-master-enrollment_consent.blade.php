@@ -98,7 +98,10 @@
             @csrf <!-- Laravel CSRF Token -->
             <div class="section">
                 <h3>I consent to the use of Periop Ortho for my perioperative care.</h3>
-                <p>Persons/Organization receiving medical records: Periop Ortho and ABC Hospital</p>
+                <p>Persons/Organization receiving medical records: Periop Ortho and <?php if(isset($patient[0]->practices['name'])){
+                echo $patient[0]->practices['name'].' '. $patient[0]->practices['location']; 
+                }?>
+                Hospital.</p>
             </div>
 
             <div class="row">
@@ -129,7 +132,27 @@
                             </tr>
                             <tr>
                                 <td class="label">Patient's Address:</td>
-                                <td><?php echo $patient[0]->address?></td>
+                                <td>
+                                <?php
+                                    if (!empty($patient) && isset($patient[0])) {
+                                        $addressParts = array_filter([
+                                            $patient[0]->address ?? '',
+                                            $patient[0]->city ?? '',
+                                            $patient[0]->state ?? '',
+                                            $patient[0]->pincode ?? ''
+                                        ]);
+
+                                        if (!empty($addressParts)) {
+                                            echo implode(', ', $addressParts);
+                                        } else {
+                                            echo 'N/A'; // or leave blank: echo '';
+                                        }
+                                    } else {
+                                        echo 'N/A'; // or leave blank if no patient record
+                                    }
+                                ?>
+                                </td>
+
                             </tr>
                         </table>
                     </div>

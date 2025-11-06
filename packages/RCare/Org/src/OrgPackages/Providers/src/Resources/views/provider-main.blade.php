@@ -738,6 +738,24 @@ $('body').on('click', '.updateVendorStatus', function () {
 });
 
 
+$(document).on('click', '.togglePassword', function () {
+    let target = $($(this).data('target'));
+    let inputType = target.attr('type') === 'password' ? 'text' : 'password';
+    target.attr('type', inputType);
+
+    // Toggle the icon (Eye ↔ Close)
+    $(this).find('i').toggleClass('i-Eye i-Close');
+});
+
+
+$(document).on('click', '.toggleEditPassword', function () {
+    let target = $($(this).data('target'));
+    let inputType = target.attr('type') === 'password' ? 'text' : 'password';
+    target.attr('type', inputType);
+
+    // Toggle icon
+    $(this).find('i').toggleClass('i-Eye i-Close');
+});
 
 
 

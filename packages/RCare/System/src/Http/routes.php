@@ -60,17 +60,7 @@ Route::middleware(['web','mfa.device'])->group(function () {
 
     // In your routes/web.php or appropriate routes file
 
-
-
     Route::post("/login", "RCare\System\Http\Controllers\Auth\LoginController@login");
-    //Route::get('/login', 'RCare\System\Http\Controllers\Auth\LoginController@showLoginForm')->name('login_form');
-    
-    Route::get('/set-redirect/{redirect}', function ($redirect) {
-    session(['redirect_source' => $redirect]);
-    return redirect('/login');  // <-- this redirects to /login and changes browser URL
-});
-
-
 
     //ask otp code on login screen
     Route::post("/login-verification", "RCare\System\Http\Controllers\Auth\LoginController@loginVerify");
