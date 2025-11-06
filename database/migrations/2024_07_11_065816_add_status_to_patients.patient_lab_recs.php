@@ -11,12 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table(
-            'patients.patient_lab_recs',
-            function (Blueprint $table) {
-                $table->integer('status')->default(1);
-            }
-        );
+
+        Schema::table('patients.patient_lab_recs', function (Blueprint $table) {
+        if (!Schema::hasColumn('patients.patient_lab_recs', 'status')) {
+            $table->integer('status')->default(1);
+        }
+        });
     }
 
     /**

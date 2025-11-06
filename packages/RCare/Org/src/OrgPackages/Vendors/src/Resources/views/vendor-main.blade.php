@@ -334,10 +334,76 @@
         util.renderDataTable('vendorList',"{{ route('org_vendor_list') }}",columns,"{{ asset('') }}");
     };
 
+    
+    var renderDefaultVendorsTable = function() {
+        var columns = [{
+                data: 'DT_RowIndex',
+                name: 'DT_RowIndex'
+            },
+            
+            {data: 'vendor_type_name', mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        return data['name'] ;
+                    }else { return '';}    
+                },orderable: false
+            },
+
+            {
+                data: 'vendor_name',
+                name: 'vendor_name'
+            },
+
+            {data: 'practice.name', mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        return data['name'] ;
+                    }else { return '';}    
+                },orderable: false
+            },
+
+            
+            {data: 'users', mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        if(data['l_name'] == null && data['f_name'] == null){
+                            return '';
+                        }else{
+                            return data['f_name'] + ' ' + data['l_name'];
+                        }
+                    }else { return '';}    
+                },orderable: false
+            },
+            {
+                data: 'updated_at',
+                name: 'updated_at',
+                render: function (value) {
+                    if (!value) return "";
+                    return util.viewsDateFormatWithTime(value);
+                }
+            },
+            {
+                data: 'created_at',
+                name: 'created_at',
+                render: function (value) {
+                    if (!value) return "";
+                    return util.viewsDateFormatWithTime(value);
+                }
+            },
+            {
+                data: 'action',
+                name: 'action',
+                orderable: false, 
+                searchable: false
+            }
+        ];
+
+        util.renderDataTable('defaultvendors',"{{ route('default_vendor') }}",columns,"{{ asset('') }}");
+    };
+
+ 
     renderVendorsTable();
     renderVendorsLocationTable();
     renderVendorsTypeTable();
     renderServiceTable();
+    renderDefaultVendorsTable();
 
     $('#pendingvendorlist').DataTable({
         processing: true,
@@ -983,19 +1049,42 @@ $('#approveVendorModal').on('hidden.bs.modal', function () {
 
 
 $(document).on('click', '.rejectVendor', function() {
-        $('#rejectVendorId').val($(this).data('id'));
-        $('#rejectModal').modal('show');
-    });
+    $('#rejectVendorId').val($(this).data('id'));
+    $('#rejectModal').modal('show');
+});
 
-    $('#rejectForm').submit(function(e){
-        e.preventDefault();
-        $.post("{{ route('vendors.reject', '') }}/" + $('#rejectVendorId').val(), $(this).serialize(), function(res){
-            $('#rejectModal').modal('hide');
-            $('#pendingvendorlist').DataTable().ajax.reload();
-            alert(res.message);
-        });
+$('#rejectForm').submit(function(e){
+    e.preventDefault();
+    $.post("{{ route('vendors.reject', '') }}/" + $('#rejectVendorId').val(), $(this).serialize(), function(res){
+        $('#rejectModal').modal('hide');
+        $('#pendingvendorlist').DataTable().ajax.reload();
+        alert(res.message);
     });
+});
 
+
+// =============================================================DeafaultVEndor==========================================
+
+var onDefaultVendorStoreData = function(formObj, fields, response) {
+    var form_name = 'vendorDefaultForm'; //fields.values.form_name;
+    if (response.status == 200) {
+        renderDefaultVendorsTable();
+        $("#defaultvendor_success").show();
+        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor data saved Successfully!</strong></div>';
+        $("#defaultvendor_success").html(txt);
+        $('#vendorDefaultForm').trigger("reset");
+        var scrollPos = $(".main-content").offset().top;
+        $(window).scrollTop(scrollPos);
+        setTimeout(function() {
+            $("#defaultvendor_success").hide();
+        }, 5000);
+
+    }
+};
+form.ajaxForm("vendorDefaultForm", onDefaultVendorStoreData, function() {
+    debugger;
+    return true;
+});
 
 
 </script>

@@ -4,11 +4,13 @@
 <div class="row">
     <div class="col-lg-12 mb-3">
         <div class="card">
-            <div id="vendor_type_success"></div>
+            <div id="defaultvendor_success"></div>
             <div class=" card-body">
-                <form name="vendorPhysicianForm" id="vendorPhysicianForm">
+                <form name="vendorDefaultForm" id="vendorDefaultForm" method="post" action="{{ route('save_update_default_vendor') }}">
+                    @csrf
+
                     <div id="vendor-error-msg"></div>
-                    <input type="hidden" name="hidden_edit_vendor_id" id="hidden_edit_vendor_id"> 
+                    <input type="hidden" name="hidden_edit_vendor_id" id="hidden_edit_vendor_id">
                     
                     <div class="form-group">
                         <div class="col-md-6  form-group mb-3">
@@ -45,13 +47,16 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="table-responsive" style="margin:10px;">
-                                <table id="vendors-list" class="display table table-striped table-bordered" style="width:95%">
+                                <table id="defaultvendors-list" class="display table table-striped table-bordered" style="width:95%">
                                     <thead>
                                         <tr>
                                             <th>Sr No.</th>
                                             <th>Vendor Type</th>
                                             <th>Vendor Name</th>
                                             <th>Practice Name</th>
+                                            <th>Last Modified By</th>   
+                                            <th>Last Modified at</th>
+                                            <th>Created at</th>
                                             <th>Action</th> 
                                         </tr>
                                     </thead>
@@ -66,5 +71,5 @@
             </div>
         </div>
       </div>
-    </div>
+    </div> 
 </div>

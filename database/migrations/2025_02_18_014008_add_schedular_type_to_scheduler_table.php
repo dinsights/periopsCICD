@@ -12,25 +12,32 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Add columns only if they don't already exist
         Schema::table('ren_core.scheduler', function (Blueprint $table) {
-            $table->tinyInteger('scheduler_type')
-                ->after('day_before_surgery')
-                ->default(0)
-                ->comment('0 = Pre-Surgery, 1 = Post-Surgery');
+            if (!Schema::hasColumn('ren_core.scheduler', 'scheduler_type')) {
+                $table->tinyInteger('scheduler_type')
+                    ->after('day_before_surgery')
+                    ->default(0)
+                    ->comment('0 = Pre-Surgery, 1 = Post-Surgery');
+            }
 
-            $table->string('template_type', 10)
-                ->after('scheduler_type')
-                ->nullable() // Make it nullable first
-                ->comment('DT = Decision Tree, CT = Content Template');
+            if (!Schema::hasColumn('ren_core.scheduler', 'template_type')) {
+                $table->string('template_type', 10)
+                    ->after('scheduler_type')
+                    ->nullable()
+                    ->comment('DT = Decision Tree, CT = Content Template');
+            }
         });
 
-        // Step 2: Update existing rows with a default value
-        DB::table('ren_core.scheduler')->update(['template_type' => 'CT']);
+        // Update only if the column exists
+        if (Schema::hasColumn('ren_core.scheduler', 'template_type')) {
+            DB::table('ren_core.scheduler')->update(['template_type' => 'CT']);
 
-        // Step 3: Alter the column to make it NOT NULL
-        Schema::table('ren_core.scheduler', function (Blueprint $table) {
-            $table->string('template_type', 10)->nullable(false)->change();
-        });
+            // Make it NOT NULL if needed
+            Schema::table('ren_core.scheduler', function (Blueprint $table) {
+                $table->string('template_type', 10)->nullable(false)->change();
+            });
+        }
     }
 
     /**
@@ -39,8 +46,13 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('ren_core.scheduler', function (Blueprint $table) {
-            $table->dropColumn('scheduler_type');
-            $table->dropColumn('template_type');
+            if (Schema::hasColumn('ren_core.scheduler', 'scheduler_type')) {
+                $table->dropColumn('scheduler_type');
+            }
+
+            if (Schema::hasColumn('ren_core.scheduler', 'template_type')) {
+                $table->dropColumn('template_type');
+            }
         });
     }
 };
