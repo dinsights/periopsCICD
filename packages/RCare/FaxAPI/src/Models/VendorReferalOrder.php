@@ -25,10 +25,28 @@ class VendorReferalOrder extends Model
         'status',
         'log',
         'order_type',
-        'order_status',
+        'order_status', 
+        'vendor_note',
+        'note_to_physician',
+        'upload_file',
+        'vendor_note_status'
     ];
 
     public $incrementing = true; // keep this if using auto-incrementing ID
     protected $keyType = 'int'; // or 'string' if UUID is the primary key
+
+    
+    public function vendors()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\Vendors', 'vendor_id');
+    }
+    public function Physician()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users', 'physician_id');
+    }
+    public function users()
+    {
+         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','vendor_id');
+    }
 }
   

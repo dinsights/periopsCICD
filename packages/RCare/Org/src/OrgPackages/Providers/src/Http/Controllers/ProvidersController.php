@@ -141,6 +141,7 @@ class ProvidersController extends Controller {
         // if ($request->ajax()) {
         $data = DB::select("SELECT 
                 a.id, 
+                a.physician_id,
                 CONCAT(u.f_name, ' ', u.l_name) AS name, 
                 u.number, 
                 u.address, 
@@ -166,6 +167,9 @@ class ProvidersController extends Controller {
         // dd($data);
         return Datatables::of($data) 
         ->addIndexColumn()
+        ->addColumn('physician_id', function ($row) {
+        return $row->physician_id;
+        })
         ->addColumn('action', function($row){
             $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editProvider" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
             
@@ -764,4 +768,39 @@ public function updatePhysicianVendor(Request $request)
         $provider = Providers::where("practice_id", $id)->get();//->where("status", 1);
         return response()->json($provider);
     }
+
+    //Vendor Order History 
+public function getOrderDetails($physicianId)
+{
+    $order = DB::table('patients.patient_vendor_refferal as pvr')
+        ->join('patients.patient_new as pn', 'pvr.patient_id', '=', 'pn.pid')
+        ->join('ren_core.vendor_type as vt', 'pvr.vendor_type_id', '=', 'vt.id')
+        ->join('ren_core.vendors as v', 'pvr.vendor_id', '=', 'v.id')
+        ->join('ren_core.users as u', 'pvr.created_by', '=', 'u.id')
+        ->leftJoin('ren_core.fax_log_history as flh', 'pvr.id', '=', 'flh.patient_referral_id')
+        ->leftJoin('ren_core.vendor_referal_orders as vro', 'pvr.id', '=', 'vro.patient_referral_id')
+        ->join('ren_core.physician_vendor as pv', 'pv.vendor_id', '=', 'pvr.vendor_id')
+        ->where('pv.physician_id', $physicianId)
+        ->orderBy('pvr.created_at', 'desc')
+        ->select([
+            DB::raw("COALESCE(flh.order_id, vro.order_id) as order_id"),
+            'v.vendor_name',
+            DB::raw("CONCAT(pn.fname, ' ', pn.lname) as patient_name"),
+            'vt.name as vendor_services',
+            DB::raw("COALESCE(flh.order_status, vro.order_status) as order_status")
+        ])
+        ->get(); 
+
+      //  dd($order);
+
+
+     return response()->json([
+        'data' => $order
+    ]);
+}
+
+
+
+   
+    
 } 

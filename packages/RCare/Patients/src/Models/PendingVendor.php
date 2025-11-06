@@ -49,6 +49,10 @@ class PendingVendor extends Model
         'updated_by',
     ];
 
+    protected $casts = [
+        'status' => 'string', // Ensure status is treated as string
+    ];
+
     public function physician()
     {
         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users', 'physician_id');

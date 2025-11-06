@@ -30,7 +30,8 @@
                     <th width='10px'>Phone Number</th>
                     <th width='10px'>Email ID</th>   
                     <th width='10px'>Last Modifed By</th>
-                    <th width='10px'>Last Modifed On</th>    
+                    <th width='10px'>Last Modifed On</th> 
+                    <th width='10px'>Vendor Response</th>  
                     <th width='10px'>Action</th>
                   </tr>
                 </thead>
@@ -41,7 +42,6 @@
     </div>
   </div>
 </div>
-
 <!-- Modal -->
 <div class="modal fade" id="edit_provider_modal" aria-hidden="true">
     <div class="modal-dialog">
@@ -348,13 +348,59 @@
     </div>
   </div> 
 </div>
+
+
+<!-- Modal for vendor Order History List -->
+<div class="modal fade" id="VendorOrderHistoryListModal" tabindex="-1" role="dialog" aria-labelledby="referralListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document"> <!-- XL size for wider table -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vendor Order History</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                 <table id="vendor-order-table" class="display table table-striped table-bordered nowrap" style="width: 100%; font-size: small;">
+            <thead>
+                <tr>
+                    <th>Sr no</th>
+                    <th>Patient Name</th> 
+                    <th>Vendor Name</th>
+                    <th>Vendor Type</th> 
+                    <th>Order ID</th>
+                    <th>Order Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Populated by DataTable -->
+            </tbody>
+        </table>
+
+
+    <!-- ✅ Dynamic Content Injected Here -->
+                <div id="dynamic-order-details">
+                    <!-- This will be filled via AJAX -->
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal" id="close_order">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
-  $(document).ready(function(){
-        // var selectedsurgery = <?php //echo json_encode($surgery); ?>;
-        // console.log(selectedsurgery);
-        // $("#surgery_name").select2();
-        // $("#surgery_name").val(selectedsurgery).trigger('change');
-      });
+  // $(document).ready(function(){
+  //       // var selectedsurgery = <?php //echo json_encode($surgery); ?>;
+  //       // console.log(selectedsurgery);
+  //       // $("#surgery_name").select2();
+  //       // $("#surgery_name").val(selectedsurgery).trigger('change');
+  //     });
 
     
 </script>
