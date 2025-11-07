@@ -224,17 +224,18 @@ class VendorPatientRefferalController extends Controller {
                 return is_array($devices) ? implode(', ', $devices) : 'N/A';
             })
             ->addColumn('action', function ($row) {
-                if ($row->order_type == 'sent_via_portal') {
+                if ($row->order_type == 'sent_via_fax') {
                     // ✅ use selected aliases
-                    $previewUrl = url("/patients/patient-populate/{$row->patient_id}/{$row->type}/{$row->id}/null/vendorpatientprint");
-                    return '<a href="' . $previewUrl . '" target="_blank" title="Preview File">
-                                <i class="text-20 i-Eye" style="color: #2196F3;"></i>
-                            </a>';
-                } else {
                     $previewUrl = url('/FaxAPI/fax/download/' . $row->download_file . '?format=pdf');
                     return '<a href="' . $previewUrl . '" target="_blank" title="Preview File">
                                 <i class="text-20 i-Eye" style="color: #2196F3;"></i>
                             </a>';
+                } else {
+                    $previewUrl = url("/patients/patient-populate/{$row->patient_id}/{$row->type}/{$row->id}/null/vendorpatientprint");
+                    return '<a href="' . $previewUrl . '" target="_blank" title="Preview File">
+                                <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                            </a>';
+
                 }
             })
             ->rawColumns(['action']) 
@@ -667,17 +668,15 @@ class VendorPatientRefferalController extends Controller {
             $lastInserted_id = $patient_ref_data->id;
 
             // Fetch related data
-            $patient       = patients::find($patient_id);//patients::getpatient($patient_id)?->population();
+            $patient       = patients::getpatient($patient_id)?->population();
             $surgeryRecord = PatientSurgery::with('surgeryName')->where('patient_id', $patient_id)->latest()->first();
             $vendorType    = VendorTypes::find($vendor_type_id);
             $vendor        = Vendors::find($vendor_id);
             $vendorUser    = VendorsLocation::where('vendor_id', $vendor_id)->first();
             $physician     = Users::find($physician_id);
             $devices       = json_decode($patient_ref_data->devices, true);
-            
-            $patient_email      = patients::find($patient_id);
 
-            
+            $patient_email      = patients::find($patient_id);
 
             // Generate PDF
             $pdfContent = Pdf::loadView(
@@ -691,7 +690,7 @@ class VendorPatientRefferalController extends Controller {
             $physicianEmail = $physician->email ?? null;
             
             $subject = "Vendor Referral from Dr. {$physician->f_name} {$physician->l_name}";
-            $mailBody = "Dear {$vendor->vendor_name},\n\nAttached is a new vendor referral order for patient {$patient_email->f_name} {$patient_email->l_name}.\n\nThank you.";
+            $mailBody = "Dear {$vendor->vendor_name},\n\nAttached is a new vendor referral order for patient {$patient_email->fname} {$patient_email->fname}.\n\nThank you.";
 
             /**
              * Priority 1: FAX 
@@ -732,7 +731,7 @@ class VendorPatientRefferalController extends Controller {
                     // ALSO send email copies to patient and physician
                     if (!empty($patientEmail) || !empty($physicianEmail)) {
                         Mail::raw(
-                            "Dear Recipient,\n\nA vendor referral has been sent for patient {$patient->fname} {$patient->lname}.\n\nThank you.",
+                            "Dear Recipient,\n\nA vendor referral has been sent for patient {$patient_email->fname} {$patient_email->lname}.\n\nThank you.",
                             function ($message) use ($patientEmail, $physicianEmail, $pdfContent, $subject) {
                                 $message->subject($subject)
                                     ->attachData($pdfContent, 'vendor_order.pdf', ['mime' => 'application/pdf']);
@@ -1017,13 +1016,15 @@ class VendorPatientRefferalController extends Controller {
             ->where('order_id', $orderId)
             ->orderBy('created_at', 'asc')
             ->get();
-
+            
+        // dd($orderDetails);
         // ✅ 2. Get Vendor Responses (from PhysicianResponse)
         $vendorResponse = PhysicianResponse::select('note', 'file_path', 'created_at', 'description')
         ->where('order_id', $orderId)
         ->orderBy('created_at', 'desc')
         ->get();
 
+        // dd($vendorResponse);
 
         // Return JSON response
         return response()->json([
