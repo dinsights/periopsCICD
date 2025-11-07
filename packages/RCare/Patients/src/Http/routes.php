@@ -78,6 +78,10 @@ Route::middleware(["auth", "web"])->group(function () {
         Route::get('/patient-populate/{id}/{vendor_type}/{vendor_id}/{surgery_id}/vendorpatientprint', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@printVendorPatient')->name('patient.vendor.print');
         Route::post('/vendorpatient-save', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@savePatientVendorRefferal')->name("patient.vendorpatient.save");
         Route::get('/physician-vendor-listing/{id}','RCare\Patients\Http\Controllers\VendorPatientRefferalController@vendorListing');//withoutLoginQuestionnaire
+
+        //Order Histroy of vendor and resposnse to Physician
+       Route::get('/get-vendor-order-details/{orderId}', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@getOrderDetails')->name('patient.getOrderDetails');
+
       
         Route::post('/newVendor-save', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@saveNewVendor')->name("new.vendor.save");
         Route::get('/addnewvendor-listing/addnewvendorsearch','RCare\Patients\Http\Controllers\VendorPatientRefferalController@addnewVendorList'); 

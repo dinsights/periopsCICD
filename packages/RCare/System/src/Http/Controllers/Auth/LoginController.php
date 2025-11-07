@@ -279,8 +279,8 @@ class LoginController extends Controller
             $otp_by_email = $user_level_email;//$server_domain->otp_email;
             // dd($otp_by_email);
             $code = rand(pow(10, $otp_digit-1), pow(10, $otp_digit)-1); 
-            $code_data =array('otp_code'=>$code,'created_by'=>$id, 'updated_by'=>$id);
-            Users::where('id',$id)->update($code_data);
+            $code_data =array('otp_code'=>$code,'created_by'=>$id, 'updated_by'=>$id); 
+            Users::where('id',$id)->update($code_data); 
             $MobileNo = Users::select('number','country_code')->where('id',$id)->first();
             $country_code=$MobileNo->country_code;
             $mob=$MobileNo->number;
