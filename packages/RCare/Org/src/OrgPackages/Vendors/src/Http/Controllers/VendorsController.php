@@ -899,9 +899,9 @@ class VendorsController extends Controller
 
     public function defaultVendorList()
     {
-        $data = VendorDefault::with('vendorTypes','users', 'vendors','practice')->orderBy('id','desc')->get();
-        // dd($data)
-        return Datatables::of($data)
+        $data = VendorDefault::with('vendorTypes','users', 'vendor','practice')->orderBy('id','desc')->get();
+        // dd($data);
+        return Datatables::of($data) 
         ->addIndexColumn() 
         ->addColumn('action', function ($row) {
             $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="' . $row->id . '" data-original-title="Edit" class="editVendorDefault" title="Edit"><i class=" editform i-Pen-4"></i></a>';
@@ -953,6 +953,8 @@ class VendorsController extends Controller
                 'vendor_id' => $request->vendor_id,
                 'practice_id' => $request->practice_id,
                 'default_clinic' => $request->default_clinic ? 1 : 0,
+                // 'created_by'   => session()->get('userid'),
+                'updated_by'   => session()->get('userid'),
             ]);
             $message = 'Vendor updated successfully.';
         } else {
@@ -961,6 +963,8 @@ class VendorsController extends Controller
                 'vendor_id' => $request->vendor_id,
                 'practice_id' => $request->practice_id,
                 'default_clinic' => $request->default_clinic ? 1 : 0,
+                'created_by'   => session()->get('userid'),
+                'updated_by'   => session()->get('userid'),
             ]);
             $message = 'Vendor created successfully.';
         }

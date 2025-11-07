@@ -11,7 +11,7 @@ use RCare\Org\OrgPackages\Vendors\src\Models\VendorsMaster;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
 
 
-class VendorDefault extends Model
+class VendorDefault extends Model 
 {
     use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     // DatesTimezoneConversion;
@@ -64,14 +64,14 @@ class VendorDefault extends Model
 
     public function  vendor()
     {
-        return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\VendorMaster', 'vendor_id');
+        return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\Vendors', 'vendor_id');
     }
     public function  vendorTypes()
     {
         return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\VendorTypes', 'vendor_type');
     }
     public function users()
-    {
+    { 
          return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','updated_by');
     }
     public function  practice()

@@ -341,25 +341,20 @@
                 name: 'DT_RowIndex'
             },
             
-            {data: 'vendor_type_name', mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        return data['name'] ;
-                    }else { return '';}    
-                },orderable: false
+            {
+                data: 'vendor_types.name',
+                name: 'vendor_types.name'
             },
 
             {
-                data: 'vendor_name',
-                name: 'vendor_name'
+                data: 'vendor.vendor_name',
+                name: 'vendor.vendor_name'
             },
 
-            {data: 'practice.name', mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        return data['name'] ;
-                    }else { return '';}    
-                },orderable: false
+            {
+                data: 'practice.name',
+                name: 'practice.name'
             },
-
             
             {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -395,7 +390,7 @@
             }
         ];
 
-        util.renderDataTable('defaultvendors',"{{ route('default_vendor') }}",columns,"{{ asset('') }}");
+        util.renderDataTable('defaultvendors-list',"{{ route('default_vendor') }}",columns,"{{ asset('') }}");
     };
 
  
@@ -1070,7 +1065,7 @@ var onDefaultVendorStoreData = function(formObj, fields, response) {
     if (response.status == 200) {
         renderDefaultVendorsTable();
         $("#defaultvendor_success").show();
-        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Vendor data saved Successfully!</strong></div>';
+        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Default Vendor data saved Successfully!</strong></div>';
         $("#defaultvendor_success").html(txt);
         $('#vendorDefaultForm').trigger("reset");
         var scrollPos = $(".main-content").offset().top;
