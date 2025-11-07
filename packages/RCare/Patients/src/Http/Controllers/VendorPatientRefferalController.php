@@ -668,7 +668,7 @@ class VendorPatientRefferalController extends Controller {
             $lastInserted_id = $patient_ref_data->id;
 
             // Fetch related data
-            $patient       = patients::getpatient($patient_id)?->population();
+            $patient       = patients::find($patient_id);//patients::getpatient($patient_id)?->population();
             $surgeryRecord = PatientSurgery::with('surgeryName')->where('patient_id', $patient_id)->latest()->first();
             $vendorType    = VendorTypes::find($vendor_type_id);
             $vendor        = Vendors::find($vendor_id);
@@ -731,7 +731,9 @@ class VendorPatientRefferalController extends Controller {
                     // ALSO send email copies to patient and physician
                     if (!empty($patientEmail) || !empty($physicianEmail)) {
                         Mail::raw(
+
                             "Dear Recipient,\n\nA vendor referral has been sent for patient {$patient_email->fname} {$patient_email->lname}.\n\nThank you.",
+
                             function ($message) use ($patientEmail, $physicianEmail, $pdfContent, $subject) {
                                 $message->subject($subject)
                                     ->attachData($pdfContent, 'vendor_order.pdf', ['mime' => 'application/pdf']);
