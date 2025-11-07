@@ -915,7 +915,6 @@ class VendorsController extends Controller
         ->rawColumns(['action'])
         ->make(true);
         return view('Vendors::default-vendor-list');
-
     }
 
     // Create or update
@@ -933,7 +932,7 @@ class VendorsController extends Controller
 
         // Check if same combination already exists (excluding current record when updating)
         $exists = VendorDefault::where('vendor_type', $request->vendor_type)
-            ->where('vendor_id', $request->vendor_id)
+            // ->where('vendor_id', $request->vendor_id)
             ->where('practice_id', $request->practice_id)
             ->when($id, fn($query) => $query->where('id', '!=', $id))
             ->exists();
@@ -941,8 +940,8 @@ class VendorsController extends Controller
         if ($exists) {
             return response()->json([
                 'success' => false,
-                'message' => 'This Vendor Type, Vendor Name, and Practice combination already exists.'
-            ], 409);
+                'message' => 'This Vendor Type and Practice combination already exists.'
+            ], 409); //Vendor Name,
         }
 
         // If ID is provided → update record, otherwise create new
@@ -956,24 +955,24 @@ class VendorsController extends Controller
                 // 'created_by'   => session()->get('userid'),
                 'updated_by'   => session()->get('userid'),
             ]);
-            $message = 'Vendor updated successfully.';
+            // $message = 'Vendor updated successfully.';
         } else {
             $record = VendorDefault::create([
                 'vendor_type' => $request->vendor_type,
                 'vendor_id' => $request->vendor_id,
-                'practice_id' => $request->practice_id,
+                'practice_id' => $request->practice_id, 
                 'default_clinic' => $request->default_clinic ? 1 : 0,
                 'created_by'   => session()->get('userid'),
                 'updated_by'   => session()->get('userid'),
             ]);
-            $message = 'Vendor created successfully.';
+            // $message = 'Vendor created successfully.';
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => $message,
-            'data' => $record
-        ]);
+        // return response()->json([
+        //     'success' => true,
+        //     'message' => $message,
+        //     'data' => $record
+        // ]);
     }
 
     

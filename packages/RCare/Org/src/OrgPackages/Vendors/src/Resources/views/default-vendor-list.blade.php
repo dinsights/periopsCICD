@@ -15,15 +15,15 @@
                     <div class="form-group">
                         <div class="col-md-6  form-group mb-3">
                             <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
-                            @selectvendortype("vendor_type",["id" => "type"])
+                            @selectvendortype("vendor_type",["id" => "default_type"])
                         </div>
                         <div class="col-md-6 form-group mb-3">            
                             <label for="vendor_name">Vendor Name <span class='error'>*</span></label>
-                                @selectvendor("vendor_id",["id"=>"vendor_id"])
+                                @selectvendor("vendor_id",["id"=>"default_vendor_id"])
                         </div>
                         <div class="col-md-6  form-group mb-3">
                             <label for="physicianame">Select Clinic <span class='error'>*</span></label>
-                            @selectpractices("practice_id", ["id" => "practice_id", "placeholder" => "Select Clinic Name" ])
+                            @selectpractices("practice_id", ["id" => "default_practice_id", "placeholder" => "Select Clinic Name" ])
                         </div>
                         <div class="form-check mt-2">
                             <input class="form-check-input" type="checkbox" id="default_clinic" name="default_clinic" value="1">

@@ -1060,6 +1060,22 @@ $('#rejectForm').submit(function(e){
 
 // =============================================================DeafaultVEndor==========================================
 
+$("#default_type").change(function () {
+    var vendorType = $("#default_type").val() || null;
+        $.ajax({
+            url: '/patients/get-all-vendor-name/' + vendorType + '/allvendorsearch',
+            type: 'GET',
+            success: function (response) {
+                $('#all_vendor_id').html(response); // response is expected to be HTML options
+            },
+            error: function (xhr) {
+                console.error("An error occurred while fetching vendor names.");
+                $('#vendor_id').html('<option value="">Error loading vendors</option>');
+            }
+        });
+});
+
+
 var onDefaultVendorStoreData = function(formObj, fields, response) {
     var form_name = 'vendorDefaultForm'; //fields.values.form_name;
     if (response.status == 200) {
