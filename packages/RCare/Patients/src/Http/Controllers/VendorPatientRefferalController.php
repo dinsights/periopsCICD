@@ -281,7 +281,6 @@ class VendorPatientRefferalController extends Controller {
         $logged_in_id = session()->get('userid');  
         $vendorNames = collect(); // default empty collection
         if ($vendor_type== null || $vendor_type == "null") {
-            // dd($vendor_type);
         }else{
             if ($vendor_type != 1 && $vendor_type != 3) {   // ✅ fixed condition
                 $patient = patients::where('pid', $patient_id)->first();
@@ -321,7 +320,6 @@ class VendorPatientRefferalController extends Controller {
                 //     ->distinct()
                 //     ->select('v.id', 'v.vendor_name', 'v.zipcode')
                 //     ->get();
-
                 $vendorNames = DB::table('ren_core.vendors as v')
                 ->select('v.id', 'v.vendor_name', 'v.zipcode')
                 ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
@@ -1016,15 +1014,13 @@ class VendorPatientRefferalController extends Controller {
             ->where('order_id', $orderId)
             ->orderBy('created_at', 'asc')
             ->get();
-            
         // dd($orderDetails);
         // ✅ 2. Get Vendor Responses (from PhysicianResponse)
         $vendorResponse = PhysicianResponse::select('note', 'file_path', 'created_at', 'description')
         ->where('order_id', $orderId)
         ->orderBy('created_at', 'desc')
         ->get();
-
-        // dd($vendorResponse);
+        
 
         // Return JSON response
         return response()->json([
