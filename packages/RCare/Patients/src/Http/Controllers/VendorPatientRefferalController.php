@@ -670,7 +670,7 @@ class VendorPatientRefferalController extends Controller {
             $vendorType    = VendorTypes::find($vendor_type_id);
             $vendor        = Vendors::find($vendor_id);
             $vendorUser    = VendorsLocation::where('vendor_id', $vendor_id)->first();
-            $physician     = Users::find($physician_id);
+            $physician     = Users::find($physician_id); 
             $devices       = json_decode($patient_ref_data->devices, true);
 
             $patient_email      = patients::find($patient_id);
