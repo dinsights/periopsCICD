@@ -906,9 +906,9 @@ class VendorsController extends Controller
         ->addColumn('action', function ($row) {
             $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="' . $row->id . '" data-original-title="Edit" class="editVendorDefault" title="Edit"><i class=" editform i-Pen-4"></i></a>';
             if ($row->status == 1) {
-                $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="updateVendorDefaultStatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+                $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="changeVendorDefaultStatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
             } else {
-                $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="updateVendorDefaultStatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
+                $btn = $btn . '<a href="javascript:void(0)" data-id="' . $row->id . '" class="changeVendorDefaultStatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
             }
             return $btn;
         })
@@ -924,15 +924,14 @@ class VendorsController extends Controller
             'vendor_type' => 'required|integer',
             'vendor_id' => 'required|integer',
             'practice_id' => 'required|integer',
-            'default_clinic' => 'nullable|boolean',
-            'id' => 'nullable|integer'
+            'default' => 'nullable|boolean',
+            'hidden_edit_vendor_id' => 'nullable|integer',
         ]);
 
-        $id = $request->id;
+        $id = $request->hidden_edit_vendor_id;
 
-        // Check if same combination already exists (excluding current record when updating)
+        // 🔹 Check if the same Vendor Type + Practice combination already exists (exclude current record)
         $exists = VendorDefault::where('vendor_type', $request->vendor_type)
-            // ->where('vendor_id', $request->vendor_id)
             ->where('practice_id', $request->practice_id)
             ->when($id, fn($query) => $query->where('id', '!=', $id))
             ->exists();
@@ -940,41 +939,49 @@ class VendorsController extends Controller
         if ($exists) {
             return response()->json([
                 'success' => false,
-                'message' => 'This Vendor Type and Practice combination already exists.'
-            ], 409); //Vendor Name,
+                'message' => 'This Vendor Type and Practice combination already exists.',
+            ]);
         }
 
-        // If ID is provided → update record, otherwise create new
+        // Normalize boolean safely
+        $isDefault = (bool) $request->default_clinic;
+
+        // 🔹 Update or create
         if ($id) {
             $record = VendorDefault::findOrFail($id);
             $record->update([
                 'vendor_type' => $request->vendor_type,
                 'vendor_id' => $request->vendor_id,
                 'practice_id' => $request->practice_id,
-                'default_clinic' => $request->default_clinic ? 1 : 0,
-                // 'created_by'   => session()->get('userid'),
-                'updated_by'   => session()->get('userid'),
+                'default' => $isDefault,
+                'updated_by' => session()->get('userid'),
             ]);
-            // $message = 'Vendor updated successfully.';
+            $message = 'Default Vendor updated successfully.';
         } else {
             $record = VendorDefault::create([
                 'vendor_type' => $request->vendor_type,
                 'vendor_id' => $request->vendor_id,
-                'practice_id' => $request->practice_id, 
-                'default_clinic' => $request->default_clinic ? 1 : 0,
-                'created_by'   => session()->get('userid'),
-                'updated_by'   => session()->get('userid'),
+                'practice_id' => $request->practice_id,
+                'default' => $isDefault,
+                'created_by' => session()->get('userid'),
+                'updated_by' => session()->get('userid'),
             ]);
-            // $message = 'Vendor created successfully.';
+            $message = 'Default Vendor created successfully.';
         }
 
-        // return response()->json([
-        //     'success' => true,
-        //     'message' => $message,
-        //     'data' => $record
-        // ]);
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'data' => $record,
+        ]);
     }
 
+    //edit & populate
+    public function getDefaultVendor($id)
+    {
+        $vendor = VendorDefault::findOrFail($id);
+        return response()->json(['data' => $vendor]);
+    }
     
     // Delete
     public function destroy($id)
@@ -984,5 +991,40 @@ class VendorsController extends Controller
         return response()->json(['success' => true]);
     }
 
+    public function fetchVendorName(Request $request){
+        $vendor_type = sanitizeVariable($request->route('vendorType'));
+        $html = '<option value="">Select Vendor</option>';
+        if($vendor_type && $vendor_type != 'null'){
+            $vendorNames = DB::table('ren_core.vendors as v')
+                ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
+                ->where('v.status', 1)
+                ->where('v.type', $vendor_type)
+                ->distinct()
+                ->select('v.id', 'v.vendor_name', 'v.zipcode')
+                ->get();
+
+            foreach ($vendorNames as $vendor) {
+                $html .= '<option value="' . $vendor->id . '">' . e($vendor->vendor_name) . '</option>';
+            }
+        }
+
+        return response($html);
+    }
+    
+    public function changeDefaultVendorstatus($id){
+            $id = sanitizeVariable($id);
+            $row = VendorDefault::find($id);
+            $status = $row->status;
+            if ($status == 1) {
+                $status = array('status' => 0, 'updated_by' => session()->get('userid'));
+            
+                $update_query = VendorDefault::where('id', $id)->orderBy('id', 'desc')->update($status);
+                return "Deactivated";
+            } else {
+                $status = array('status' => 1, 'updated_by' => session()->get('userid'));
+                $update_query = VendorDefault::where('id', $id)->orderBy('id', 'desc')->update($status);
+                return "Activate";
+            }
+    }
 
 }

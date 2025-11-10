@@ -355,6 +355,17 @@
                 data: 'practice.name',
                 name: 'practice.name'
             },
+
+            {data: 'default', mRender: function(data, type, full, meta){
+                    if(data!='' && data!='NULL' && data!=undefined){
+                        if(data['default'] == null && data['default'] == false){
+                            return 'No';
+                        }else{
+                            return 'Yes'; 
+                        }
+                    }else { return '';}    
+                },orderable: false
+            },
             
             {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -1059,43 +1070,152 @@ $('#rejectForm').submit(function(e){
 
 
 // =============================================================DeafaultVEndor==========================================
-
+// 🔹 When "Vendor Type" changes → update Vendor Name dropdown
 $("#default_type").change(function () {
-    var vendorType = $("#default_type").val() || null;
-        $.ajax({
-            url: '/patients/get-all-vendor-name/' + vendorType + '/allvendorsearch',
-            type: 'GET',
-            success: function (response) {
-                $('#all_vendor_id').html(response); // response is expected to be HTML options
-            },
-            error: function (xhr) {
-                console.error("An error occurred while fetching vendor names.");
-                $('#vendor_id').html('<option value="">Error loading vendors</option>');
+    var vendorType = $("#default_type").val();
+
+    if (!vendorType) {
+        $('#default_vendor_id').html('<option value="">Select Vendor</option>');
+        return;
+    }
+
+    $.ajax({
+        url: '/org/vendor-name/' + vendorType + '/vendorsearch',
+        type: 'GET',
+        success: function (response) {
+            // response should be <option> list (from Laravel)
+            $('#default_vendor_id').html(response);
+        },
+        error: function (xhr) {
+            console.error("Error fetching vendor names:", xhr);
+            $('#default_vendor_id').html('<option value="">Error loading vendors</option>');
+        }
+    });
+});
+
+$("#save_default_vendor").click(function (e) {
+    e.preventDefault(); // prevent form submit refresh
+
+    var $alertBox = $("#defaultvendor_success");
+    $alertBox.hide().html('');
+
+    $.ajax({
+        url: "/org/save-update-vendor-default", // 🔹 adjust to your actual route
+        method: "POST",
+        data: $("#vendorDefaultForm").serialize(),
+        success: function (response) {
+            // ✅ SUCCESS / DUPLICATE HANDLING BASED ON BACKEND
+            if (response.success) {
+                // Success alert
+                renderDefaultVendorsTable();
+                var txt = `
+                    <div class="alert alert-success alert-block" style="margin-left:1.1em;margin-right:1.1em;">
+                        <button type="button" class="close" data-dismiss="alert">×</button>
+                        <strong>${response.message}</strong>
+                    </div>`;
+                $alertBox.show().html(txt);
+                $('#vendorDefaultForm').trigger("reset");
+            } else {
+                // Validation or duplicate error (success=false)
+                var txt = `
+                    <div class="alert alert-danger alert-block" style="margin-left:1.1em;margin-right:1.1em;">
+                        <button type="button" class="close" data-dismiss="alert">×</button>
+                        <strong>${response.message}</strong>
+                    </div>`;
+                $alertBox.show().html(txt);
+            }
+
+            // Scroll to alert
+            $('html, body').animate({ scrollTop: $(".main-content").offset().top }, 500);
+            setTimeout(() => $alertBox.fadeOut(), 5000);
+        },
+
+        // ❌ AJAX ERROR (like 409 Conflict or 500 Server Error)
+        error: function (xhr) {
+            const msg = xhr.responseJSON?.message || "Unexpected server error.";
+            var txt = `
+                <div class="alert alert-danger alert-block" style="margin-left:1.1em;margin-right:1.1em;">
+                    <button type="button" class="close" data-dismiss="alert">×</button>
+                    <strong>${msg}</strong>
+                </div>`;
+            $alertBox.show().html(txt);
+            $('html, body').animate({ scrollTop: $(".main-content").offset().top }, 500);
+            setTimeout(() => $alertBox.fadeOut(), 5000);
+        }
+    });
+});
+
+
+$('body').on('click', '.editVendorDefault', function() {
+    var id = $(this).data('id');
+    $("input, select").removeClass("is-invalid");
+    $('.invalid-feedback').html('');
+
+    $.get("/org/edit-vendor-default/" + id + "/defaultVendorpopulate", function(response) {
+        $('#hidden_edit_vendor_id').val(id);
+        $('#default_type').val(response.data.vendor_type).trigger('change');
+
+        // ⏳ Wait for vendors to load before selecting vendor_id
+        setTimeout(() => {
+            $('#default_vendor_id').val(response.data.vendor_id).trigger('change');
+        }, 500);
+
+        $('#default_practice_id').val(response.data.practice_id).trigger('change');
+        $('#default_clinic').prop('checked', response.data.default == true);
+    });
+});
+
+$('body').on('click', '.changeVendorDefaultStatus', function() {
+    var id = $(this).data('id');
+    var title = $(this).attr('data-original-title');
+    if (confirm("Are you sure you want to " + title + " this default vendor.")) {
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             }
         });
-});
-
-
-var onDefaultVendorStoreData = function(formObj, fields, response) {
-    var form_name = 'vendorDefaultForm'; //fields.values.form_name;
-    if (response.status == 200) {
-        renderDefaultVendorsTable();
-        $("#defaultvendor_success").show();
-        var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Default Vendor data saved Successfully!</strong></div>';
-        $("#defaultvendor_success").html(txt);
-        $('#vendorDefaultForm').trigger("reset");
-        var scrollPos = $(".main-content").offset().top;
-        $(window).scrollTop(scrollPos);
-        setTimeout(function() {
-            $("#defaultvendor_success").hide();
-        }, 5000);
-
+        $.ajax({
+            type: 'post',
+            url: '/org/changeDefaultVendorstatus/' + id,
+            // data: {"_token": "{{ csrf_token() }}","id": id},
+            data: {
+                "id": id
+            },
+            success: function(response) {
+                renderDefaultVendorsTable();
+                $("#defaultvendor_success").show();
+                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Default Vendor ' + response + ' Successfully!</strong></div>';
+                $("#defaultvendor_success").html(txt);
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+                setTimeout(function () {
+                    $("#defaultvendor_success").fadeOut('slow', function () {
+                        $(this).empty(); // Clean up the alert
+                    });
+                }, 5000);
+            }
+        });
+    } else {
+        return false;
     }
-};
-form.ajaxForm("vendorDefaultForm", onDefaultVendorStoreData, function() {
-    debugger;
-    return true;
 });
+
+// Cancel button handler
+$(document).on('click', '#cancel_default_vendor', function () {
+    // Reset the form
+    $('#vendorDefaultForm').trigger("reset");
+    // Clear any hidden field (edit ID)
+    $('#hidden_edit_vendor_id').val('');
+    // Optionally reset selects (if they use Select2 or similar)
+    $('#default_type').val(null).trigger('change');
+    $('#default_vendor_id').val(null).trigger('change');
+    $('#default_practice_id').val(null).trigger('change');
+    // Clear alert messages
+    $('#defaultvendor_success').hide().html('');
+    // Optionally reload the table (if desired)
+    // renderDefaultVendorsTable();
+});
+
 
 
 </script>

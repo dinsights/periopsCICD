@@ -6,12 +6,12 @@
         <div class="card">
             <div id="defaultvendor_success"></div>
             <div class=" card-body">
-                <form name="vendorDefaultForm" id="vendorDefaultForm" method="post" action="{{ route('save_update_default_vendor') }}">
+                <form name="vendorDefaultForm" id="vendorDefaultForm">
+                    <!-- method="post" action="{{ route('save_update_default_vendor') }} -->
                     @csrf
 
                     <div id="vendor-error-msg"></div>
                     <input type="hidden" name="hidden_edit_vendor_id" id="hidden_edit_vendor_id">
-                    
                     <div class="form-group">
                         <div class="col-md-6  form-group mb-3">
                             <label for="Vendor_type">Select Vendor Type <span class='error'>*</span></label>
@@ -26,7 +26,7 @@
                             @selectpractices("practice_id", ["id" => "default_practice_id", "placeholder" => "Select Clinic Name" ])
                         </div>
                         <div class="form-check mt-2">
-                            <input class="form-check-input" type="checkbox" id="default_clinic" name="default_clinic" value="1">
+                            <input class="form-check-input" type="checkbox" id="default_clinic" name="default" value="1">
                             <label class="form-check-label" for="default_clinic">
                                 Set as default clinic
                             </label>
@@ -37,8 +37,8 @@
                         <div class="mc-footer">
                             <div class="row">
                                 <div class="col-lg-12 text-right">
-                                    <button type="submit" class="btn btn-primary m-1">Save</button>
-                                    <button type="button" class="btn btn-outline-secondary m-1" data-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-primary m-1" id="save_default_vendor">Save</button>
+                                    <button type="button" class="btn btn-outline-secondary m-1" id="cancel_default_vendor">Cancel</button>
                                 </div>
                             </div>
                         </div>
@@ -54,6 +54,7 @@
                                             <th>Vendor Type</th>
                                             <th>Vendor Name</th>
                                             <th>Practice Name</th>
+                                            <th>Default vendor</th>
                                             <th>Last Modified By</th>   
                                             <th>Last Modified at</th>
                                             <th>Created at</th>
