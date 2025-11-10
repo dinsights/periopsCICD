@@ -674,13 +674,17 @@ class VendorPatientRefferalController extends Controller {
             $devices       = json_decode($patient_ref_data->devices, true);
 
             $patient_email      = patients::find($patient_id);
+            
+            $patientVendorRefferalData = PatientVendorRefferal::where('patient_id', $patient_id)
+            ->orderBy('id', 'desc')
+            ->first();
 
             // Generate PDF  
             $pdfContent = Pdf::loadView(
                 'Patients::vendor-refferal.vendor-patient-details-print',
-                compact('patient', 'surgeryRecord', 'vendorType', 'vendor', 'vendorUser', 'devices', 'patient_ref_data')
+                compact('patient', 'surgeryRecord', 'vendorType', 'vendor', 'vendorUser', 'devices', 'patient_ref_data','patientVendorRefferalData')
             )->output();
-
+ 
             $faxNumber   = $vendor->fax_number ?? '';
             $vendorEmail = $vendorUser->email ?? null;
             $patientEmail   = $patient_email->email ?? null;
