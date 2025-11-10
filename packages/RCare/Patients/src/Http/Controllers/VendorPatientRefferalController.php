@@ -629,7 +629,6 @@ class VendorPatientRefferalController extends Controller {
     }
     public function savePatientVendorRefferal(PatientVendorReferralRequest $request){
         DB::beginTransaction();
-
         try {
             // Sanitize input
             $patient_id     = sanitizeVariable($request->hidden_patient_id);
@@ -666,7 +665,7 @@ class VendorPatientRefferalController extends Controller {
             $lastInserted_id = $patient_ref_data->id;
 
             // Fetch related data
-            $patient       = patients::find($patient_id);//patients::getpatient($patient_id)?->population();
+            $patient       = patients::getpatient($patient_id)?->population();
             $surgeryRecord = PatientSurgery::with('surgeryName')->where('patient_id', $patient_id)->latest()->first();
             $vendorType    = VendorTypes::find($vendor_type_id);
             $vendor        = Vendors::find($vendor_id);
@@ -676,7 +675,7 @@ class VendorPatientRefferalController extends Controller {
 
             $patient_email      = patients::find($patient_id);
 
-            // Generate PDF
+            // Generate PDF  
             $pdfContent = Pdf::loadView(
                 'Patients::vendor-refferal.vendor-patient-details-print',
                 compact('patient', 'surgeryRecord', 'vendorType', 'vendor', 'vendorUser', 'devices', 'patient_ref_data')
