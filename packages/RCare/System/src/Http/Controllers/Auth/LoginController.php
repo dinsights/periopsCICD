@@ -820,8 +820,14 @@ class LoginController extends Controller
                        /* $response['success']='n';
                         $response['url']='';
                         $response['error']='Your URL Domain Not Valid';*/
+                        
+                        $roleId = Auth::guard('renCore_user')->user()->role;
                         $response['success']='y';
+                        if($roleId == 5){    
+                        $response['url'] = 'org/patients-referral-list';
+                        }else{    
                         $response['url'] = 'patients/patients';
+                        }
                         $response['error']='';
                         session()->put(['email'=>Auth::guard('renCore_user')->user()->email,'userid'=>Auth::guard('renCore_user')->user()->id, 'status'=>Auth::guard('renCore_user')->user()->status,'role'=>Auth::guard('renCore_user')->user()->role,'f_name'=>Auth::guard('renCore_user')->user()->f_name,'l_name'=>Auth::guard('renCore_user')->user()->l_name,'profile_img'=>Auth::guard('renCore_user')->user()->profile_img,
 
