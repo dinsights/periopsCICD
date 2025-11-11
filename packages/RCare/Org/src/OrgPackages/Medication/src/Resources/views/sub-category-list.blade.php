@@ -21,6 +21,7 @@
                   <th width='20px'>Sr No.</th>
                   <th width='20px'>Category </th> 
                   <th width='20px'>Sub Category</th>
+                  <th width='20px'>Created At</th>
                   <th width='20px'>Last Modifed By</th>
                   <th width='20px'>Last Modifed On</th>
                   <th width='20px'>Action</th>
@@ -124,7 +125,12 @@
         var columns=[
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
             {data: 'category.category', name: 'category.category'}, 
-            {data: 'sub_category', name: 'sub_category'},    
+            {data: 'sub_category', name: 'sub_category'},  
+             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },  
             {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                         if(data!='' && data!='NULL' && data!=undefined){
                             return data + ' ' + full.users.l_name;

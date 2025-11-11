@@ -114,6 +114,12 @@
                 data: 'name',
                 name: 'name'
             },
+
+             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
             
             {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -178,6 +184,12 @@
                 data: 'mob',
                 name: 'mob'
             },
+
+            {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
             
             {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -238,6 +250,11 @@
                     return '';
                 }
             },
+             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
 
             // {
             //     data: 'status', name: 'status',
@@ -299,6 +316,12 @@
                 data: 'fax_number',
                 name: 'fax_number'
             },
+             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
+
             {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['l_name'] == null && data['f_name'] == null){
@@ -363,13 +386,14 @@ $(document).ready(function() {
         { data: 'city', name: 'city' },
         { data: 'fax_number', name: 'fax_number' },
         {
-            data: 'created_at', 
-            name: 'created_at',
-            render: function(value) {
-                if (value === null) return "";
-                return moment(value).format('MM-DD-YYYY');
-            }
-        },
+        data: 'created_at',
+        type: 'date-dd-mm-yyyy h:i:s',
+        name: 'created_at',
+        render: function(value) {
+            if (!value) return "";
+            return util.viewsDateFormatWithTime(value); // Use your custom function here
+        }
+    },
         { data: 'action', name: 'action', orderable: false, searchable: false }
     ];
 

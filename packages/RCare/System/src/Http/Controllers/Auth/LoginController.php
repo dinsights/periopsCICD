@@ -446,7 +446,6 @@ class LoginController extends Controller
                             return array(['mob'=>$receiverNumber.'/','userid_otp'=>$id,'sucsses'=>$response['success'],
                             'msg'=>$response['message'],'message_id'=>$response['message_id']]);
                         } catch (TwilioException $e) {
-                            dd($e->getCode() . ' : ' .$e->getMessage());
                             $response['message'] = "We are currently not able to deliver the text, kindly use email for authentication method.";
                             return array(['mob'=>$receiverNumber.'/','userid_otp'=>$id,'sucsses'=>"n",'msg'=>$response['message']]);
                         }

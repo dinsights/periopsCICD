@@ -102,6 +102,7 @@
             <!--th>Clinic</th>
             <th>Upcoming Surgery</th-->
             <th>Surgery Date</th>
+            <th>Created At</th>
             <th>Days to/from Surgery</th>
             <th>Surgeries</th>
             <th>Total Questions</th>
@@ -1024,6 +1025,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     return moment(value).format('MM-DD-YYYY');
                 } 
             },
+
+             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
+
+
             {
                 data: 'surgery_date',
                 type: 'date-dd-mmm-yyyy',

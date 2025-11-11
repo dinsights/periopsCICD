@@ -27,6 +27,7 @@
                    <th>NPI</th>
                    <th>Address</th>
                    <th>Fax Number</th>
+                   <th>Created At</th>
                    <th>Last Modifed By</th>
                    <th>Last Modifed On</th>
                    <th>Action</th>

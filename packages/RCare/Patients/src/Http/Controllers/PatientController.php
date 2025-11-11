@@ -592,6 +592,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     p.email,
     p.mob,
     p.dob,
+    p.created_at,
     pp.name AS pracname,
     u.f_name,
     u.l_name,

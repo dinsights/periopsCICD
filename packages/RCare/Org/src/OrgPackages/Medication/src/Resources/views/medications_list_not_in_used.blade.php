@@ -37,7 +37,8 @@
               <th width="235px">Name</th>      
               <th width="50px">Code</th>  
               <th width="235px">Description</th>      
-              <th width="50px"> Category</th>  
+              <th width="50px"> Category</th>
+              <th width="50px"> Created At</th>
               <th width="235px">Sub Category</th>      
               <th width="50px">Tentative Duration</th>  
               <th width="50px">Last Modified By</th>
@@ -192,6 +193,11 @@
     {data: 'code', name: 'code'},
     {data: 'description', name: 'description'},
     {data: 'category', name: 'category'},
+    {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
     {data: 'sub_category', name: 'sub_category'},
     {data: 'duration', name: 'duration'},
     {data: 'users',

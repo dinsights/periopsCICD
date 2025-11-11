@@ -24,6 +24,7 @@
                   <th>Vendor Name</th>
                   <th>Email</th>
                   <th>Phone</th>
+                  <th>Created At</th>
                   <th>Last Modified By</th>
                   <th>Last Modified On</th>
                   <th>Action</th>
