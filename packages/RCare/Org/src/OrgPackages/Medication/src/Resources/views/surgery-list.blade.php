@@ -26,7 +26,7 @@
                     <th width="15px">Sub Category</th>      
                     <th width="15px">Tentative Duration</th>
                     <th width="15px">Vendors</th>
-                    <th width="15px">Created On</th>   
+                    <th width="15px">Created At</th>   
                     <th width="15px">Last Modified By</th>
                     <th width="15px">Last Modified On</th>                 
                     <th width="15px">Action</th>

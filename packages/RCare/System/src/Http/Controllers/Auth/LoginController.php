@@ -141,7 +141,7 @@ class LoginController extends Controller
         if(sanitizeVariable($request->input('page_name')=='login')){
             $request->validate([
                 'code'=>'required', 
-            ]);
+            ]); 
             $DomainFeatures = DomainFeatures::where('features','2FA')
             ->where(DB::raw('lower(url)'), $base_url)
             ->first();
