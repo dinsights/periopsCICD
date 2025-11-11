@@ -493,7 +493,8 @@ function loadVendorListTable(physicianId) {
     var renderSpecialityTable =  function() {
         var columns=[
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {data: 'speciality', name: 'speciality'},    
+            {data: 'speciality', name: 'speciality'}, 
+            {data: 'created_at', name: 'created_at'}, 
             {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                         if(data!='' && data!='NULL' && data!=undefined){
                             return data + ' ' + full.users.l_name;

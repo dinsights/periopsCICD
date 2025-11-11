@@ -1049,7 +1049,7 @@ class LoginController extends Controller
     //     echo '{ "data":[ '. json_encode( $response) .']}';  
     // }
 
-          public function login(Request $request)
+    public function login(Request $request)
     {  
 
         $base_url = strtolower(URL::to('/')); 
