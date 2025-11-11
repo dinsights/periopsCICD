@@ -54,8 +54,7 @@ public function patientsReferralList(Request $request)
         $vendorId = DB::table('ren_core.vendors_location')
             ->where('vendor_location_id', session()->get('userid'))
             ->value('vendor_id'); //34
-
-        // dd($vendorId);
+    
         $query = DB::table('patients.patient_vendor_refferal as pvr')
             ->join('patients.patient_new as pn', 'pvr.patient_id', '=', 'pn.pid')
             ->join('ren_core.vendor_type as vt', 'pvr.vendor_type_id', '=', 'vt.id')
@@ -66,7 +65,7 @@ public function patientsReferralList(Request $request)
             ->select([
                 'pvr.patient_id',
                 'pvr.vendor_type_id',
-                'pvr.vendor_id',  // needed for action link
+                'pvr.vendor_id',  // needed for action link 
                 DB::raw("CONCAT(pn.fname, ' ', pn.lname) AS patient"),
                 DB::raw("CONCAT(u.f_name, ' ', u.l_name) AS physician"),
                 'vt.name as vendor_services',
@@ -93,7 +92,7 @@ public function patientsReferralList(Request $request)
                 return is_array($devices) ? implode(', ', $devices) : 'N/A';
             })
             ->addColumn('action', function ($row) {
-                if ($row->order_type == 'sent_via_portal') { 
+                if ($row->order_type == 'sent_via_email') { 
                     $btn = '<a href="javascript:void(0)" 
                             data-toggle="tooltip" 
                             data-id="' .$row->vendor_portalorder_id .'/'.$row->order_type.  '"  
@@ -125,7 +124,7 @@ public function patientsReferralList(Request $request)
         ->rawColumns(['action'])
         ->make(true);
     }
-
+    
     return view('Vendors::patients-referral-list');
 }
 
@@ -134,7 +133,7 @@ public function fetchOrderDetails(Request $request)
     $id = sanitizeVariable($request->route('id'));
     $type = sanitizeVariable($request->route('type'));
 
-    if($type=='sent_via_portal'){
+    if($type=='sent_via_email'){
         $ref_detail = VendorReferalOrder::with(['Physician', 'vendors'])->find($id);                 
     }else{
         $ref_detail = FaxLogHistory::with(['Physician', 'vendors'])->find($id);
@@ -155,7 +154,7 @@ public function fetchOrderDetails(Request $request)
     if (!$patient) {
         return response()->json(['error' => 'Patient not found'], 404);
     }
-    if($type=='sent_via_portal'){
+    if($type=='sent_via_email'){
         $previewUrl = '/patients/patient-populate/'.$patient->pid.'/'.$patient_ref_details->vendor_type_id.'/'.$ref_detail->vendor_id.'/null/vendorpatientprint';
     }else{
         $previewUrl ='/FaxAPI/fax/download/' .$ref_detail->fax_id . '?format=pdf';
@@ -183,7 +182,7 @@ public function saveReferralDetails(Request $request){
     $order_status = sanitizeVariable($request->status);
     $vendor_notes = sanitizeVariable($request->vendor_note);
     $order_ref_via = sanitizeVariable($request->type);
-    if($order_ref_via=='sent_via_portal'){
+    if($order_ref_via=='sent_via_email'){
         $order = VendorReferalOrder::with(['Physician', 'vendors'])->find($id);
     }else{
         $order = FaxLogHistory::with(['Physician', 'vendors'])->find($id);
@@ -248,7 +247,7 @@ public function sendResponse(Request $request)
 
     $order_ref_via = sanitizeVariable($request->type);
     $id = sanitizeVariable($request->id);
-    if ($order_ref_via == 'sent_via_portal') {
+    if ($order_ref_via == 'sent_via_email') {
         $order = VendorReferalOrder::with(['Physician', 'vendors'])->find($id);
     } else {
         $order = FaxLogHistory::with(['Physician', 'vendors'])->find($id);

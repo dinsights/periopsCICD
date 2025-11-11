@@ -224,17 +224,18 @@ class VendorPatientRefferalController extends Controller {
                 return is_array($devices) ? implode(', ', $devices) : 'N/A';
             })
             ->addColumn('action', function ($row) {
-                if ($row->order_type == 'sent_via_portal') {
+                if ($row->order_type == 'sent_via_fax') {
                     // ✅ use selected aliases
-                    $previewUrl = url("/patients/patient-populate/{$row->patient_id}/{$row->type}/{$row->id}/null/vendorpatientprint");
-                    return '<a href="' . $previewUrl . '" target="_blank" title="Preview File">
-                                <i class="text-20 i-Eye" style="color: #2196F3;"></i>
-                            </a>';
-                } else {
                     $previewUrl = url('/FaxAPI/fax/download/' . $row->download_file . '?format=pdf');
                     return '<a href="' . $previewUrl . '" target="_blank" title="Preview File">
                                 <i class="text-20 i-Eye" style="color: #2196F3;"></i>
                             </a>';
+                } else {
+                    $previewUrl = url("/patients/patient-populate/{$row->patient_id}/{$row->type}/{$row->id}/null/vendorpatientprint");
+                    return '<a href="' . $previewUrl . '" target="_blank" title="Preview File">
+                                <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                            </a>';
+
                 }
             })
             ->rawColumns(['action']) 
@@ -280,7 +281,6 @@ class VendorPatientRefferalController extends Controller {
         $logged_in_id = session()->get('userid');  
         $vendorNames = collect(); // default empty collection
         if ($vendor_type== null || $vendor_type == "null") {
-            // dd($vendor_type);
         }else{
             if ($vendor_type != 1 && $vendor_type != 3) {   // ✅ fixed condition
                 $patient = patients::where('pid', $patient_id)->first();
@@ -320,7 +320,6 @@ class VendorPatientRefferalController extends Controller {
                 //     ->distinct()
                 //     ->select('v.id', 'v.vendor_name', 'v.zipcode')
                 //     ->get();
-
                 $vendorNames = DB::table('ren_core.vendors as v')
                 ->select('v.id', 'v.vendor_name', 'v.zipcode')
                 ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
@@ -630,7 +629,6 @@ class VendorPatientRefferalController extends Controller {
     }
     public function savePatientVendorRefferal(PatientVendorReferralRequest $request){
         DB::beginTransaction();
-
         try {
             // Sanitize input
             $patient_id     = sanitizeVariable($request->hidden_patient_id);
@@ -672,26 +670,28 @@ class VendorPatientRefferalController extends Controller {
             $vendorType    = VendorTypes::find($vendor_type_id);
             $vendor        = Vendors::find($vendor_id);
             $vendorUser    = VendorsLocation::where('vendor_id', $vendor_id)->first();
-            $physician     = Users::find($physician_id);
+            $physician     = Users::find($physician_id); 
             $devices       = json_decode($patient_ref_data->devices, true);
-            
+
             $patient_email      = patients::find($patient_id);
-
             
+            $patientVendorRefferalData = PatientVendorRefferal::where('patient_id', $patient_id)
+            ->orderBy('id', 'desc')
+            ->first();
 
-            // Generate PDF
+            // Generate PDF  
             $pdfContent = Pdf::loadView(
                 'Patients::vendor-refferal.vendor-patient-details-print',
-                compact('patient', 'surgeryRecord', 'vendorType', 'vendor', 'vendorUser', 'devices', 'patient_ref_data')
+                compact('patient', 'surgeryRecord', 'vendorType', 'vendor', 'vendorUser', 'devices', 'patient_ref_data','patientVendorRefferalData')
             )->output();
-
+ 
             $faxNumber   = $vendor->fax_number ?? '';
             $vendorEmail = $vendorUser->email ?? null;
             $patientEmail   = $patient_email->email ?? null;
             $physicianEmail = $physician->email ?? null;
             
             $subject = "Vendor Referral from Dr. {$physician->f_name} {$physician->l_name}";
-            $mailBody = "Dear {$vendor->vendor_name},\n\nAttached is a new vendor referral order for patient {$patient_email->f_name} {$patient_email->l_name}.\n\nThank you.";
+            $mailBody = "Dear {$vendor->vendor_name},\n\nAttached is a new vendor referral order for patient {$patient_email->fname} {$patient_email->fname}.\n\nThank you.";
 
             /**
              * Priority 1: FAX 
@@ -732,7 +732,9 @@ class VendorPatientRefferalController extends Controller {
                     // ALSO send email copies to patient and physician
                     if (!empty($patientEmail) || !empty($physicianEmail)) {
                         Mail::raw(
-                            "Dear Recipient,\n\nA vendor referral has been sent for patient {$patient->f_name} {$patient->l_name}.\n\nThank you.",
+
+                            "Dear Recipient,\n\nA vendor referral has been sent for patient {$patient_email->fname} {$patient_email->lname}.\n\nThank you.",
+
                             function ($message) use ($patientEmail, $physicianEmail, $pdfContent, $subject) {
                                 $message->subject($subject)
                                     ->attachData($pdfContent, 'vendor_order.pdf', ['mime' => 'application/pdf']);
@@ -1017,13 +1019,13 @@ class VendorPatientRefferalController extends Controller {
             ->where('order_id', $orderId)
             ->orderBy('created_at', 'asc')
             ->get();
-
+        // dd($orderDetails);
         // ✅ 2. Get Vendor Responses (from PhysicianResponse)
         $vendorResponse = PhysicianResponse::select('note', 'file_path', 'created_at', 'description')
         ->where('order_id', $orderId)
         ->orderBy('created_at', 'desc')
         ->get();
-
+        
 
         // Return JSON response
         return response()->json([
