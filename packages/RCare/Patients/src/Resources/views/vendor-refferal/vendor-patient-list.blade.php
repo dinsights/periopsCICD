@@ -10,10 +10,10 @@
             width: 95% !important;
         }
 
-          /* Prevent last_access_time column content from wrapping */
-    #uploaded-files-table td:nth-child(3) {
-        white-space: nowrap;
-    }
+            /* Prevent last_access_time column content from wrapping */
+        #uploaded-files-table td:nth-child(3) {
+            white-space: nowrap;
+        }
     </style>
 @endsection
 
@@ -81,6 +81,7 @@
             <th>Phone No. </th>
             <th>Surgery</th>
             <th>Surgery Date</th>
+            <th>Created At</th>
             <th>Last Modified By</th>
             <th>Vendor Refferal</th>
             <th>Action</th> 
@@ -105,7 +106,7 @@
             </div>
             <div class="modal-body">
                 @include('Patients::vendor-refferal.add-new-vendor-model')
-            </div>
+            </div> 
         </div>
    </div>
 </div>
@@ -116,12 +117,13 @@
             <!-- Modal content-->
             <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="modelHeading1">Vendor</h4>
+                <h4 class="modal-title" id="modelHeading1">Vendor Refferal Order</h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body" style="max-height: 80vh; overflow-y: auto; position: relative;">
                 <input type="hidden" name="selectVendorPatient_id" id="selectVendorPatient_id">
                 <input type="hidden" name="surgery_id" id="surgery_id">
+                <input type="hidden" name="physician_id" id="physician_id">
                 <div class="row">
                     <div class="form-group">
                         <div class="col-md-12  form-group mb-3" id="row_patient_name"><b>Patient Name : </b> <span id ="select_vendor_patient_name"></span></div>
@@ -453,6 +455,11 @@ $(document).on("change", "#vendor_type_patient", function () {
                     return moment(value).format('MM-DD-YYYY');
                 } 
             },
+            {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
             {data: 'f_name',name: 'f_name',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -511,6 +518,7 @@ $(document).on("change", "#vendor_type_patient", function () {
         // { data: 'vendor_mob', name: 'vendor_mob' }, // Mobile Number
         { data: 'status', name: 'status'},
         { data: 'admin_notes', name: 'admin_notes' },
+         // ✅ Vendor Order Button Column
         {data: 'created_at', type: 'date-dd-mmm-yyyy', name: 'created_at',
             "render":function (value) {
                 if (value === null) return "";
@@ -520,6 +528,7 @@ $(document).on("change", "#vendor_type_patient", function () {
         ]                   
         util.renderDataTable('addnewvendors-list',"/patients/addnewvendor-listing/addnewvendorsearch", columns, "{{ asset('') }}");  
     };
+
 
         var onNewVendorSaveData = function (formObj, fields, response) {
         var form_name = "NewVendorForm";
@@ -585,6 +594,9 @@ $(document).on("change", "#vendor_type_patient", function () {
     form.ajaxForm("NewVendorForm", onNewVendorSaveData, function () {
         return true; // 🔑 prevents default form submission (no page reload)
     });
+
+
+
 
     $('body').on('click', '.editNewVendor', function () {
         var id = $(this).data('id'); 

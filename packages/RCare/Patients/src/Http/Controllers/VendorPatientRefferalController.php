@@ -15,10 +15,14 @@ use RCare\Org\OrgPackages\Users\src\Models\Users;
 use RCare\Org\OrgPackages\Medication\src\Models\SurgeryVendorDevices;
 use RCare\Patients\Models\PatientVendorRefferal;
 
+use RCare\Org\OrgPackages\Vendors\src\Models\PhysicianResponse;
+
 
 use RCare\FaxAPI\Models\FaxVendor;
 use RCare\FaxAPI\Models\FaxLogHistory;
 use RCare\FaxAPI\Models\FaxRetryHistory;
+
+use RCare\Org\OrgPackages\Vendors\src\Models\VendorReferalOrdersStatusHistory;
 
 use RCare\Patients\Models\PatientMedication;
 use Illuminate\Http\Request;
@@ -65,6 +69,7 @@ class VendorPatientRefferalController extends Controller {
                 ->where('ps.patient_id', $patient_id)
                 ->whereDate('ps.surgery_date', '>', DB::raw('CURRENT_DATE'))
                 ->where('ps.status', 1)
+                ->whereNotNull('s.name') 
                 ->select('ps.id','s.name','ps.surgery_date')
                 ->orderBy('ps.surgery_date', 'asc')
                 ->limit(1)
@@ -459,8 +464,8 @@ class VendorPatientRefferalController extends Controller {
         return $pdf->stream('patient_vendor_referral_' . $patientId . '.pdf');
     }
 
-    public function savePatientVendorRefferal(PatientVendorReferralRequest $request){
-        DB::beginTransaction();
+    public function savePatientVendorRefferalBK(PatientVendorReferralRequest $request){
+        DB::beginTransaction(); 
         try {
             $patient_id                = sanitizeVariable($request->hidden_patient_id);
             $ref_via                   = sanitizeVariable($request->ref_via);
@@ -623,108 +628,280 @@ class VendorPatientRefferalController extends Controller {
             ]);
         }
     }
+    public function savePatientVendorRefferal(PatientVendorReferralRequest $request){
+        DB::beginTransaction();
 
-    public function saveNewVendor(Request $request)
-{
-    
-    // ✅ Validate request
-        $validated = $request->validate([
-            // 'vendor_name'    => 'required|string|max:255',
-            'vendor_name' => [
-                'required',
-                'string',
-                'max:255',
-                function ($attribute, $value, $fail) use ($request) {
-                    $exists = \DB::table('ren_core.vendors')
-                        ->whereRaw('LOWER(vendor_name) = ?', [strtolower($value)])
-                        ->where('type', $request->vendor_type_id)
-                        ->exists();
+        try {
+            // Sanitize input
+            $patient_id     = sanitizeVariable($request->hidden_patient_id);
+            $physician_id   = sanitizeVariable($request->provider_id);
+            $vendor_type_id = sanitizeVariable($request->vendor_type);
 
-                    if ($exists) {
-                        $fail('The vendor name already exists for this type.');
+            $vendor_id = 0;
+            if (!empty($request->vendor_id) && $request->vendor_id != 0) {
+                $vendor_id = sanitizeVariable($request->vendor_id);
+            } elseif (!empty($request->all_vendor_id)) {
+                $vendor_id = sanitizeVariable($request->all_vendor_id);
+            }
+
+            if (empty($vendor_id) || $vendor_id == 0) {
+                DB::rollBack();
+                return response()->json(['success' => false, 'message' => 'Vendor not available.']);
+            }
+
+            // Save referral record
+            $patient_ref_data = PatientVendorRefferal::create([
+                'patient_id'                 => $patient_id,
+                'vendor_type_id'             => $vendor_type_id,
+                'vendor_id'                  => $vendor_id,
+                'comment'                    => sanitizeVariable($request->comment),
+                'relevant_clinical_notes'    => sanitizeVariable($request->relevant_clinical_notes),
+                'site_specific_instructions' => sanitizeVariable($request->site_specific_instructions),
+                'schedule_start_date'        => sanitizeVariable($request->schedule_start_date),
+                'schedule_time'              => sanitizeVariable($request->schedule_time),
+                'devices'                    => json_encode(array_keys(array_filter($request->input('device_id', [])))),
+                'created_by'                 => session()->get('userid'),
+                'updated_by'                 => session()->get('userid'),
+            ]);
+
+            $lastInserted_id = $patient_ref_data->id;
+
+            // Fetch related data
+            $patient       = patients::getpatient($patient_id)?->population();
+            $surgeryRecord = PatientSurgery::with('surgeryName')->where('patient_id', $patient_id)->latest()->first();
+            $vendorType    = VendorTypes::find($vendor_type_id);
+            $vendor        = Vendors::find($vendor_id);
+            $vendorUser    = VendorsLocation::where('vendor_id', $vendor_id)->first();
+            $physician     = Users::find($physician_id);
+            $devices       = json_decode($patient_ref_data->devices, true);
+            
+            $patient_email      = patients::find($patient_id);
+
+            
+
+            // Generate PDF
+            $pdfContent = Pdf::loadView(
+                'Patients::vendor-refferal.vendor-patient-details-print',
+                compact('patient', 'surgeryRecord', 'vendorType', 'vendor', 'vendorUser', 'devices', 'patient_ref_data')
+            )->output();
+
+            $faxNumber   = $vendor->fax_number ?? '';
+            $vendorEmail = $vendorUser->email ?? null;
+            $patientEmail   = $patient_email->email ?? null;
+            $physicianEmail = $physician->email ?? null;
+            
+            $subject = "Vendor Referral from Dr. {$physician->f_name} {$physician->l_name}";
+            $mailBody = "Dear {$vendor->vendor_name},\n\nAttached is a new vendor referral order for patient {$patient_email->f_name} {$patient_email->l_name}.\n\nThank you.";
+
+            /**
+             * Priority 1: FAX 
+             */
+            if (!empty($faxNumber)) {
+                $cleaned = preg_replace('/\D/', '', $faxNumber);
+                if (substr($cleaned, 0, 1) !== '1') {
+                    $cleaned = '1' . $cleaned;
+                }
+                $fax_receiver_number = '+' . $cleaned;
+
+                $fax_file_base64 = base64_encode($pdfContent);
+                $result          = FaxController::uploadPdfFaxFile($fax_file_base64);
+                $uploadData      = $result->getData(true);
+                $ref_via         = 'sent_via_fax';
+
+                if (!empty($uploadData['file_path']) && !empty($uploadData['uid'])) {
+                    FaxController::sendVendorFax(
+                        $fax_receiver_number,
+                        $uploadData['file_path'],
+                        [
+                            "name_to"   => $vendor->vendor_name,
+                            "name_from" => $physician->f_name . ' ' . $physician->l_name,
+                            "subject"   => $subject,
+                            "message"   => "Physician Order",
+                            "flags"     => ['urgent']
+                        ],
+                        ['retry' => ['count' => 3, 'delay' => 5]],
+                        $request->comment,
+                        $physician_id,
+                        $vendor_id,
+                        $lastInserted_id,
+                        true,
+                        $ref_via,
+                        'Pending'
+                    );
+
+                    // ALSO send email copies to patient and physician
+                    if (!empty($patientEmail) || !empty($physicianEmail)) {
+                        Mail::raw(
+                            "Dear Recipient,\n\nA vendor referral has been sent for patient {$patient->f_name} {$patient->l_name}.\n\nThank you.",
+                            function ($message) use ($patientEmail, $physicianEmail, $pdfContent, $subject) {
+                                $message->subject($subject)
+                                    ->attachData($pdfContent, 'vendor_order.pdf', ['mime' => 'application/pdf']);
+                                if (!empty($patientEmail)) {
+                                    $message->to($patientEmail);
+                                }
+                                if (!empty($physicianEmail)) {
+                                    $message->cc($physicianEmail);
+                                }
+                            }
+                        );
                     }
-                },
-            ],
-            'vendor_type_id' => 'required',
-            'fax_number'     => 'nullable|string|max:50',
 
-            'npi_number'     => 'nullable|string|max:10',
-            'tax_id'         => 'nullable|string|max:9',
-            'hipaa_compliant'=> 'required|boolean',
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'Referral sent successfully via FAX']);
+                } else {
+                    DB::rollBack();
+                    return response()->json(['success' => false, 'message' => 'Fax upload failed.']);
+                }
+            }
 
-            'address1'       => 'nullable|string|max:255',
-            'city'           => 'nullable|string|max:100',
-            'state'          => 'nullable|string|max:100',
-            'zip_code'       => 'nullable|string|max:20',
-            'first_name'     => 'nullable|string|max:100',
-            'middle_name'    => 'nullable|string|max:100',
+            /**
+             * Priority 2: EMAIL
+             */
+            if (!empty($vendorEmail)) {
+                try {
+                    Mail::raw($mailBody, function ($message) use ($vendorEmail, $pdfContent, $subject, $patientEmail, $physicianEmail) {
+                        $message->to($vendorEmail)
+                            ->subject($subject)
+                            ->attachData($pdfContent, 'vendor_order.pdf', ['mime' => 'application/pdf']);
 
-            'last_name'      => 'nullable|string|max:100',
-            'country_code'   => 'required|string|max:5',
+                        // CC to patient and physician
+                        if (!empty($patientEmail)) {
+                            $message->cc($patientEmail);
+                        }
+                        if (!empty($physicianEmail)) {
+                            $message->cc($physicianEmail);
+                        }
+                    });
 
-            'phone_number'   => 'required|string|max:20',
-            'email'          => 'required|email|max:255',
-        ]);
+                    $ref_via = 'sent_via_email';
 
-    DB::beginTransaction();
+                    FaxController::sendVendorPortal(
+                        $vendor_id,
+                        $physician_id,
+                        $lastInserted_id,
+                        $ref_via,
+                        'Pending'
+                    );
 
-    try {
-        // ✅ Create pending vendor
-        $pendingVendor = PendingVendor::create([
-            'physician_id'    => session()->get('userid'),
-            'vendor_name'     => $validated['vendor_name'],
-            'vendor_type_id'  => $validated['vendor_type_id'],
-            'fax_number'      => $validated['fax_number'] ?? null,
-            'npi_number'      => $validated['npi_number'] ?? null,
-            'tax_id'          => $validated['tax_id'] ?? null,
-            'hipaa_compliant' => $validated['hipaa_compliant'],
-            'address1'        => $validated['address1'] ?? null,
-            'city'            => $validated['city'] ?? null,
-            'state'           => $validated['state'] ?? null,
-            'zip_code'        => $validated['zip_code'] ?? null,
-            'first_name'      => $validated['first_name'] ?? null,
-            'middle_name'     => $validated['middle_name'] ?? null,
-            'last_name'       => $validated['last_name'] ?? null,
-            'country_code'    => $validated['country_code'] ?? null,
-            'phone_number'    => $validated['phone_number'] ?? null,
-            'email'           => $validated['email'] ?? null,
-            'status'          => 'submitted',
-            'created_by'      => session()->get('userid'),
-        ]);
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'Referral sent successfully via EMAIL']);
+                } catch (\Exception $e) {
+                    DB::rollBack();
+                    return response()->json(['success' => false, 'message' => 'Email sending failed', 'error' => $e->getMessage()]);
+                }
+            }
 
-        // ✅ Fetch admin emails
-        $admins = Users::where('role', 1)
-            ->where('status', 1)
-            ->pluck('email')
-            ->toArray();
+            // No fax or email found
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Vendor Fax or Email not found.']);
 
-        // ✅ Send mail
-        Mail::send('emails.new_pending_vendor', [
-            'vendorName' => $pendingVendor->vendor_name,
-            'vendorType' => $pendingVendor->vendorType->name ?? '',
-            'physician'  => trim(($pendingVendor->physician->f_name ?? '') . ' ' . ($pendingVendor->physician->l_name ?? '')),
-            'createdAt'  => $pendingVendor->created_at,
-        ], function ($message) use ($admins) {
-            $message->to($admins)
-                    ->subject('New Vendor Pending Approval');
-        });
-
-        // ✅ Commit transaction
-        DB::commit();
-
-        return response()->json([
-            'message' => 'Vendor submitted successfully and pending for admin approval.',
-            'success' => true,
-        ], 200);
-
-    }  catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json([
-            'success' => false,
-            'message' => $e->getMessage()
-        ], 500);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Unexpected failure: ' . $e->getMessage()]);
+        }
     }
-}
+
+
+    public function saveNewVendor(Request $request){
+    
+        // ✅ Validate request
+            $validated = $request->validate([
+                // 'vendor_name'    => 'required|string|max:255',
+                'vendor_name' => [
+                    'required',
+                    'string',
+                    'max:255',
+                    function ($attribute, $value, $fail) use ($request) {
+                        $exists = \DB::table('ren_core.vendors')
+                            ->whereRaw('LOWER(vendor_name) = ?', [strtolower($value)])
+                            ->where('type', $request->vendor_type_id)
+                            ->exists();
+
+                        if ($exists) {
+                            $fail('The vendor name already exists for this type.');
+                        }
+                    },
+                ],
+                'vendor_type_id' => 'required',
+                'fax_number'     => 'nullable|string|max:50',
+
+                'npi_number'     => 'nullable|string|max:10',
+                'tax_id'         => 'nullable|string|max:9',
+                'hipaa_compliant'=> 'required|boolean',
+
+                'address1'       => 'nullable|string|max:255',
+                'city'           => 'nullable|string|max:100',
+                'state'          => 'nullable|string|max:100',
+                'zip_code'       => 'nullable|string|max:20',
+                'first_name'     => 'nullable|string|max:100',
+                'middle_name'    => 'nullable|string|max:100',
+
+                'last_name'      => 'nullable|string|max:100',
+                'country_code'   => 'required|string|max:5',
+
+                'phone_number'   => 'required|string|max:20',
+                'email'          => 'required|email|max:255',
+            ]);
+
+        DB::beginTransaction();
+
+        try {
+            // ✅ Create pending vendor
+            $pendingVendor = PendingVendor::create([
+                'physician_id'    => session()->get('userid'),
+                'vendor_name'     => $validated['vendor_name'],
+                'vendor_type_id'  => $validated['vendor_type_id'],
+                'fax_number'      => $validated['fax_number'] ?? null,
+                'npi_number'      => $validated['npi_number'] ?? null,
+                'tax_id'          => $validated['tax_id'] ?? null,
+                'hipaa_compliant' => $validated['hipaa_compliant'],
+                'address1'        => $validated['address1'] ?? null,
+                'city'            => $validated['city'] ?? null,
+                'state'           => $validated['state'] ?? null,
+                'zip_code'        => $validated['zip_code'] ?? null,
+                'first_name'      => $validated['first_name'] ?? null,
+                'middle_name'     => $validated['middle_name'] ?? null,
+                'last_name'       => $validated['last_name'] ?? null,
+                'country_code'    => $validated['country_code'] ?? null,
+                'phone_number'    => $validated['phone_number'] ?? null,
+                'email'           => $validated['email'] ?? null,
+                'status'          => 'submitted',
+                'created_by'      => session()->get('userid'),
+            ]);
+
+            // ✅ Fetch admin emails
+            $admins = Users::where('role', 1)
+                ->where('status', 1)
+                ->pluck('email')
+                ->toArray();
+
+            // ✅ Send mail
+            Mail::send('emails.new_pending_vendor', [
+                'vendorName' => $pendingVendor->vendor_name,
+                'vendorType' => $pendingVendor->vendorType->name ?? '',
+                'physician'  => trim(($pendingVendor->physician->f_name ?? '') . ' ' . ($pendingVendor->physician->l_name ?? '')),
+                'createdAt'  => $pendingVendor->created_at,
+            ], function ($message) use ($admins) {
+                $message->to($admins)
+                        ->subject('New Vendor Pending Approval');
+            });
+
+            // ✅ Commit transaction
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Vendor submitted successfully and pending for admin approval.',
+                'success' => true,
+            ], 200);
+
+        }  catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 
     public function addnewVendorList(){
         $loggedIn = session()->get('userid');
@@ -830,5 +1007,31 @@ class VendorPatientRefferalController extends Controller {
         return $vendorData;
 
     }
+
+
+    //All order details and Physician Response 
+   public function getOrderDetails($orderId)
+    {
+        // Fetch order details by order ID
+        $orderDetails = VendorReferalOrdersStatusHistory::select('order_status', 'vendor_notes', 'created_at')
+            ->where('order_id', $orderId)
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        // ✅ 2. Get Vendor Responses (from PhysicianResponse)
+        $vendorResponse = PhysicianResponse::select('note', 'file_path', 'created_at', 'description')
+        ->where('order_id', $orderId)
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+
+        // Return JSON response
+        return response()->json([
+            'success' => true,
+            'data' => $orderDetails,
+            'vendor_responses' => $vendorResponse
+        ]);
+    }
+
     
 }

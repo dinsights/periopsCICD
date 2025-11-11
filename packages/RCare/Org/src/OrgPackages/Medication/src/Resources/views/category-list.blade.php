@@ -23,6 +23,7 @@
                 <tr>
                   <th width='20px'>Sr No.</th>
                   <th width='20px'>Category</th> 
+                  <th>Created At</th>
                   <th width='20px'>Last Modifed By</th>
                   <th width='20px'>Last Modifed On</th>   
                   <th width='20px'>Action</th>
@@ -119,7 +120,12 @@
   var renderCategoryTable =  function() {
       var columns=[
           {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-          {data: 'category', name: 'category'},    
+          {data: 'category', name: 'category'}, 
+          {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },   
           {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                       if(data!='' && data!='NULL' && data!=undefined){
                           return data + ' ' + full.users.l_name;

@@ -12,7 +12,7 @@ use App\Http\Controllers\VendorsController;
 | routes are loaded by the RouteServicevendor within a group which
 | contains the "web" middleware group. Now create something great!
 |
-*/
+*/ 
 
 Route::prefix('org')->group(function () {
     Route::middleware(["auth", "web"])->group(function () {
@@ -24,7 +24,9 @@ Route::prefix('org')->group(function () {
 
         //Patients Referral List
         Route::get('/patients-referral-list', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsDetailsController@patientsReferralList')->name('patients_referral_list');
-
+        Route::get('/vendors/{id}/{type}/details', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsDetailsController@fetchOrderDetails')->name('fetch_order_details');
+        Route::post('/vendors/save-referral-details', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsDetailsController@saveReferralDetails')->name('save_referral_details');
+        Route::post('/vendors/physician/response','RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsDetailsController@sendResponse')->name('physician.response.store');
         Route::get("/org-vendor-list", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@vendorList")->name("org_vendor_list");
         Route::post('create-org-vendor', "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@createvendor")->name('create_org_vendor');
         Route::post('update-org-vendor', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@updatevendor')->name('update_org_vendor');
@@ -62,10 +64,13 @@ Route::prefix('org')->group(function () {
         Route::get('/populate-vendor-services/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@populateVendorservices');
         Route::post('/changeVendorServicesstatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeVendorServicesstatus');
 
-         Route::get("/pending_vendor", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@pendingVendorList")->name("pending_vendor");
-         Route::get("/pending_vendor/{id}", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@getPendingVendor");
-         Route::post('/newVendor-save', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@approveVendor')->name("new.vendors.save");
-          Route::post('/vendor-reject/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@rejectVendor')->name("vendors.reject");
+        Route::get("/pending_vendor", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@pendingVendorList")->name("pending_vendor");
+
+        Route::get("/pending_vendor/{id}", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@getPendingVendor");
+        Route::post('/newVendor-save', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@approveVendor')->name("new.vendors.save");
+        Route::post('/vendor-reject/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@rejectVendor')->name("vendors.reject");
+
+        
         
     });
 });

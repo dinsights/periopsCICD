@@ -102,6 +102,7 @@
             <!--th>Clinic</th>
             <th>Upcoming Surgery</th-->
             <th>Surgery Date</th>
+            <th>Created At</th>
             <th>Days to/from Surgery</th>
             <th>Surgeries</th>
             <th>Total Questions</th>
@@ -207,15 +208,11 @@
 
             </div>
             <?php }?>
-            <div class="row" style="display:none">
-            <div class="col-12">
-            <div class="form-group">
+            <div class="row"><!-- style="display:none" -->
+            <div class="col-6 form-group mb-3">
             <label for="addr1">Address</label>
             @text("address", ["id" => "address"])
             </div>
-            </div>
-            </div>    
-            <div class="row" style="display:none">
             <div class="col-6 form-group mb-3">
             <label for="city">City</label>
             @text("city", ["id" => "city", "class" => "capitalize"])
@@ -316,7 +313,7 @@
             @email("email", ["id" => "edit-email", "class" => "email"])
             </div>
             </div>  
-            <div class="row" style="display:none">
+            <div class="row"> <!--  style="display:none" -->
             <div class="col-6 form-group mb-3">
             <label for="addr1">Address</label>
             @text("address", ["id" => "edit-address"])
@@ -329,15 +326,15 @@
 
             <div class="col-6 form-group mb-3">
             <label for="state">State</label>
-            @selectstate("state", request()->input("state"))
+            @selectstate("state", ["id" => "edit-state", "selected" => request()->input("state")])
             </div>
 
             <div class="col-6 form-group mb-3">
             <label for="zipcode">zipcode</label>
-            @text("Zipcode", ["id" => "edit-zipcode", "class" => "capitalize"])
+            @text("zipcode", ["id" => "edit-zipcode", "class" => "capitalize"])
             </div>
 
-            </div>
+            </div> 
             
             </div>    
             <div class="card-footer">
@@ -709,7 +706,7 @@ document.addEventListener('DOMContentLoaded', function() {
             $("#edit-number").val(data.static.mob);
             $("#edit-address").val(data.static.address);
             $("#edit-city").val(data.static.city);
-            $("#edit-state").val(data.static.state).trigger('change');
+            $("#edit-state").val(data.static.state).trigger('change'); 
             $("#edit-zipcode").val(data.static.zipcode);
             $("#edit-email").val(data.static.email); 
             $("#edit-practices").val(data.static.practice_id).trigger('change');
@@ -1028,6 +1025,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     return moment(value).format('MM-DD-YYYY');
                 } 
             },
+
+             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
+
+
             {
                 data: 'surgery_date',
                 type: 'date-dd-mmm-yyyy',

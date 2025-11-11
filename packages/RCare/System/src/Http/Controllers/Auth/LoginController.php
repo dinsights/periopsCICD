@@ -406,7 +406,7 @@ class LoginController extends Controller
 
             // dd($otp_by_sms);
             $code = rand(pow(10, $otp_digit-1), pow(10, $otp_digit)-1); 
-            $code_data =array('otp_code'=>$code,'created_by'=>$id, 'updated_by'=>$id);
+            $code_data =array('otp_code'=>$code,'created_by'=>$id, 'updated_by'=>$id); 
             Users::where('id',$id)->update($code_data); 
             $MobileNo = Users::select('number','country_code')->where('id',$id)->first();
             $country_code=$MobileNo->country_code;
@@ -421,7 +421,6 @@ class LoginController extends Controller
                     $receiverNumber =$MobileNo->country_code.$MobileNo->number;
                     $text_message = "Multifactor Authentication login code is ". $code ." from PeriOp Ortho.";
                     $sms = Configurations::where('config_type','sms')->orderBy('created_at', 'desc')->first();
-                    dd($sms);
                     if(isset($sms->configurations)){
                         $sms_detail = json_decode($sms->configurations);
                         $account_sid = $sms_detail->username;
@@ -447,7 +446,6 @@ class LoginController extends Controller
                             return array(['mob'=>$receiverNumber.'/','userid_otp'=>$id,'sucsses'=>$response['success'],
                             'msg'=>$response['message'],'message_id'=>$response['message_id']]);
                         } catch (TwilioException $e) {
-                            dd($e->getCode() . ' : ' .$e->getMessage());
                             $response['message'] = "We are currently not able to deliver the text, kindly use email for authentication method.";
                             return array(['mob'=>$receiverNumber.'/','userid_otp'=>$id,'sucsses'=>"n",'msg'=>$response['message']]);
                         }

@@ -704,12 +704,12 @@ public function downloadFaxFile($faxId, Request $request)
 }
 
 //Send Vendor Portal 
- public static function sendVendorPortal( int $vendor_id,
+public static function sendVendorPortal( int $vendor_id,
     int $physician_id,
     ?int $patient_referral_id = null,
     ?string $order_type = null,
     ?string $order_status = null)
-    {
+{
         $order = VendorReferalOrder::create([
         'order_id' => (string) Str::uuid(),
         'vendor_id' => $vendor_id,
@@ -723,12 +723,12 @@ public function downloadFaxFile($faxId, Request $request)
         'order_status' => 'Pending',
     ]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Vendor portal order saved successfully.',
-            'data' => $order
-        ]);
-    }
+    return response()->json([
+        'success' => true,
+        'message' => 'Vendor portal order saved successfully.',
+        'data' => $order
+    ]);
+}
 
     //Handle Send Vendor
 public function handleSendVendor(

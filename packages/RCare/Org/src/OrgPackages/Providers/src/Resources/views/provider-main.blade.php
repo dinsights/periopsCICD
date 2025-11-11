@@ -484,10 +484,69 @@ function loadVendorListTable(physicianId) {
                         return util.viewsDateFormatWithTime(value);
                     }
                 },
+                {
+    data: 'name',
+    name: 'vendor_response',
+    orderable: false,
+    searchable: false,
+    render: function(data, type, row) {
+        return `
+            <button 
+                class="btn btn-primary btn-sm open-physician-vendor-response-modal"
+                data-physician-id="${row.physician_id}"
+            >
+                Vendor Order
+            </button>
+        `;
+    }
+},
+
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ];
         var table = util.renderDataTable('providerList', "{{ route('org_providers_list') }}", columns, "{{ asset('') }}");   
     };
+
+  var renderVendorOrderHistoryTable = function(physicianId) {
+    var url = "{{ route('org_order_details', ['physicianId' => '__ID__']) }}".replace('__ID__', physicianId);
+
+    var columns = [
+        {
+            data: null,
+            name: 'DT_RowIndex',
+            render: function(data, type, row, meta) {
+                return meta.row + 1; // Serial number
+            },
+            orderable: false,
+            searchable: false
+        },
+        {data: 'patient_name', name: 'patient_name'},
+        {data: 'vendor_name', name: 'vendor_name'},
+        {data: 'vendor_services', name: 'vendor_services'},
+        {data: 'order_id', name: 'order_id'},
+        {data: 'order_status', name: 'order_status'}
+    ];
+
+    // Reuse your util method, just like renderSpecialityTable
+    var table = util.renderDataTable('vendor-order-table', url, columns, "{{ asset('') }}");
+};
+
+
+
+$(document).on('click', '.open-physician-vendor-response-modal', function() {
+    var physicianId = $(this).data('physician-id');
+
+
+    // var baseUrl = "{{ route('org_order_details', ['physicianId' => 'PHYSICIANID_PLACEHOLDER']) }}";
+    // var url = baseUrl.replace('PHYSICIANID_PLACEHOLDER', physicianId);
+
+     renderVendorOrderHistoryTable(physicianId);
+
+
+    $('#VendorOrderHistoryListModal').modal('show');
+});
+
+    
+
 
 
     var renderSpecialityTable =  function() {
@@ -685,6 +744,24 @@ $('body').on('click', '.updateVendorStatus', function () {
 });
 
 
+$(document).on('click', '.togglePassword', function () {
+    let target = $($(this).data('target'));
+    let inputType = target.attr('type') === 'password' ? 'text' : 'password';
+    target.attr('type', inputType);
+
+    // Toggle the icon (Eye ↔ Close)
+    $(this).find('i').toggleClass('i-Eye i-Close');
+});
+
+
+$(document).on('click', '.toggleEditPassword', function () {
+    let target = $($(this).data('target'));
+    let inputType = target.attr('type') === 'password' ? 'text' : 'password';
+    target.attr('type', inputType);
+
+    // Toggle icon
+    $(this).find('i').toggleClass('i-Eye i-Close');
+});
 
 
 

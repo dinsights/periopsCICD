@@ -21,12 +21,28 @@ class FaxLogHistory extends Model
         'fax_id', 
         'status',
         'log',
-         'patient_referral_id',  // ✅ newly added
+        'patient_referral_id',  // ✅ newly added
         'fax_from',             // ✅ newly added
         'fax_to',
         'order_id',
         'order_type',
         'order_status',
+        'vendor_note',         // ✅ new
+        'note_to_physician',   // ✅ new
+        'upload_file',         // ✅ new
+        'vendor_note_status',  // ✅ new
     ];
+    public function vendors()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Vendors\src\Models\Vendors', 'vendor_id');
+    }
+    public function Physician()
+    {
+        return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users', 'physician_id');
+    }
+    public function users()
+    {
+         return $this->belongsTo('RCare\Org\OrgPackages\Users\src\Models\Users','vendor_id');
+    }
 }
  

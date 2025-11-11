@@ -31,7 +31,8 @@
                     <th width='10px'>Email ID</th>   
                     <th width='10px'>Created At</th>   
                     <th width='10px'>Last Modifed By</th>
-                    <th width='10px'>Last Modifed On</th>    
+                    <th width='10px'>Last Modifed On</th> 
+                    <th width='10px'>Vendor Response</th>  
                     <th width='10px'>Action</th>
                   </tr>
                 </thead>
@@ -42,7 +43,6 @@
     </div>
   </div>
 </div>
-
 <!-- Modal -->
 <div class="modal fade" id="edit_provider_modal" aria-hidden="true">
     <div class="modal-dialog">
@@ -174,11 +174,25 @@
                                     <div class="row">
                                       <div class="col-md-6 form-group mb-3">
                                           <label for="password"><span class="error">*</span> Password</label>
-                                          @password("password", ["id" => "edit-password",  "placeholder" => "Enter Password"])
-                                      </div>
+                                          <div class="input-group">
+                                          @password("password", ["id" => "edit-password",  "placeholder" => "Enter Password" , "class" => "form-control"])
+                                       <div class="input-group-append">
+                                          <button type="button" class="toggleEditPassword  btn btn-light" data-target="#edit-password">
+                                              <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                                          </button>
+                                        </div>
+                                        </div>
+                                        </div>
                                       <div class="col-md-6 form-group mb-3" >
                                           <label for="repassword"><span class="error">*</span> Confirm Password</label>
-                                          @password("password_confirmation", ["id" => "edit-password_confirmation",  "placeholder" => "Confirm password"])
+                                           <div class="input-group">
+                                          @password("password_confirmation", ["id" => "edit-password_confirmation",  "placeholder" => "Confirm password" , "class" => "form-control"])
+                                           <div class="input-group-append">
+                                          <button type="button" class="toggleEditPassword  btn btn-light" data-target="#edit-password_confirmation">
+                                              <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                                          </button>
+                                        </div>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
@@ -269,11 +283,25 @@
               </div> 
               <div class="col-md-6 form-group mb-3">
                   <label for="password"><span class="error">*</span> Password</label>
-                  @password("password", ["id" => "password",  "placeholder" => "Enter Password"])
+                  <div class="input-group">
+                  @password("password", ["id" => "password",  "placeholder" => "Enter Password" , "class" => "form-control"])
+                  <div class="input-group-append">
+                  <button type="button" class="togglePassword btn btn-light" data-target="#password">
+                      <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                  </button>
+                </div>
+                 </div>
               </div>
               <div class="col-md-6 form-group mb-3" >
                   <label for="repassword"><span class="error">*</span> Confirm Password</label>
-                  @password("password_confirmation", ["id" => "password_confirmation",  "placeholder" => "Confirm password"])
+                    <div class="input-group">
+                  @password("password_confirmation", ["id" => "password_confirmation",  "placeholder" => "Confirm password" , "class" => "form-control"])
+                  <div class="input-group-append">
+                   <button type="button" class="togglePassword btn btn-light" data-target="#password_confirmation">
+            <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+              </button>
+              </div>
+              </div>
               </div>
               <!-- <div class="col-6 form-group mb-3">
                   <label for="city">City</label>
@@ -321,13 +349,59 @@
     </div>
   </div> 
 </div>
+
+
+<!-- Modal for vendor Order History List -->
+<div class="modal fade" id="VendorOrderHistoryListModal" tabindex="-1" role="dialog" aria-labelledby="referralListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document"> <!-- XL size for wider table -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Vendor Order History</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                 <table id="vendor-order-table" class="display table table-striped table-bordered nowrap" style="width: 100%; font-size: small;">
+            <thead>
+                <tr>
+                    <th>Sr no</th>
+                    <th>Patient Name</th> 
+                    <th>Vendor Name</th>
+                    <th>Vendor Type</th> 
+                    <th>Order ID</th>
+                    <th>Order Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Populated by DataTable -->
+            </tbody>
+        </table>
+
+
+    <!-- ✅ Dynamic Content Injected Here -->
+                <div id="dynamic-order-details">
+                    <!-- This will be filled via AJAX -->
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal" id="close_order">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
-  $(document).ready(function(){
-        // var selectedsurgery = <?php //echo json_encode($surgery); ?>;
-        // console.log(selectedsurgery);
-        // $("#surgery_name").select2();
-        // $("#surgery_name").val(selectedsurgery).trigger('change');
-      });
+  // $(document).ready(function(){
+  //       // var selectedsurgery = <?php //echo json_encode($surgery); ?>;
+  //       // console.log(selectedsurgery);
+  //       // $("#surgery_name").select2();
+  //       // $("#surgery_name").val(selectedsurgery).trigger('change');
+  //     });
 
     
 </script>
