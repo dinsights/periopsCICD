@@ -150,6 +150,7 @@ class ProvidersController extends Controller {
                 u.status,
                 b.name AS practices, 
                 sp.speciality, 
+                a.created_at,
                 CONCAT(uc.f_name, ' ', uc.l_name) AS created_by_name,  -- Name of the user who created the record
                 to_char(a.updated_at AT TIME ZONE '".$configTZ."' AT TIME ZONE '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') AS updated_at
             FROM 
@@ -162,7 +163,7 @@ class ProvidersController extends Controller {
                 ren_core.users AS u ON a.physician_id = u.id
             LEFT JOIN 
                 ren_core.users AS uc ON a.created_by = uc.id  -- Join to get the user who created the record
-            order by id desc;
+            order by created_at desc;
             ");
         // dd($data);
         return Datatables::of($data) 

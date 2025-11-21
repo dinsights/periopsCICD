@@ -52,6 +52,11 @@ var renderPracticeTable =  function() {
           {data: 'number', name: 'number'},
           {data: 'address', data:'address'},
           {data: 'phone', name: 'phone'},
+           {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
           {data: 'users',
               mRender: function(data, type, full, meta){
                   if(data!='' && data!='NULL' && data!=undefined){

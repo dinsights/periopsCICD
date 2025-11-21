@@ -26,7 +26,7 @@
                     <th width="15px">Sub Category</th>      
                     <th width="15px">Tentative Duration</th>
                     <th width="15px">Vendors</th>
-                    <th width="15px">Created On</th>   
+                    <th width="15px">Created At</th>   
                     <th width="15px">Last Modified By</th>
                     <th width="15px">Last Modified On</th>                 
                     <th width="15px">Action</th>
@@ -249,12 +249,17 @@
           {data: 'subcategory.sub_category', name: 'subcategory.sub_category'},
           {data: 'duration', name: 'duration'}, 
           {data: 'addVendor', name: 'addVendor', orderable: false, searchable: false},
-          {data: 'created_at',name:'created_at',
-              render: function(data, type, row) {
-              var date = new Date(data);
-              return date.toLocaleDateString(); // Formats the date according to the user's locale
-              }
-          },
+          // {data: 'created_at',name:'created_at',
+          //     render: function(data, type, row) {
+          //     var date = new Date(data);
+          //     return date.toLocaleDateString(); // Formats the date according to the user's locale
+          //     }
+          // },
+           {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
           {data: 'users',
               mRender: function(data, type, full, meta){
               if(data!='' && data!='NULL' && data!=undefined){

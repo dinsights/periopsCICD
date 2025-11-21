@@ -81,6 +81,7 @@
             <th>Phone No. </th>
             <th>Surgery</th>
             <th>Surgery Date</th>
+            <th>Created At</th>
             <th>Last Modified By</th>
             <th>Vendor Refferal</th>
             <th>Action</th> 
@@ -454,6 +455,11 @@ $(document).on("change", "#vendor_type_patient", function () {
                     return moment(value).format('MM-DD-YYYY');
                 } 
             },
+            {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
             {data: 'f_name',name: 'f_name',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){

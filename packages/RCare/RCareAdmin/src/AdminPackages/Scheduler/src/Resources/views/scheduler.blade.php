@@ -46,6 +46,7 @@
                                 <th>Days before/after Surgery date</th>               
                                 <th>Time of Execution (CST)</th> 
                                 <th>Type of Scheduler</th> 
+                                <th>Created At</th>
                                 <th>Created by</th>
                                 <th style="max-width: 15%;">Comments</th> 
                                 <th>Action</th> 
@@ -232,6 +233,11 @@ var getSchedulerlisting =  function() {
                     }  
                 }
             },
+             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
             // {data: 'time_of_execution_converted',name:'time_of_execution_converted'},
             {data:'users',
              mRender: function(data, type, full, meta){

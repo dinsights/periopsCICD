@@ -473,6 +473,11 @@ function loadVendorListTable(physicianId) {
             {data: 'speciality', name: 'speciality'},
             {data: 'number', name: 'number'},
             {data: 'email', name: 'email'},
+            {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                if (value === null) return "";
+                    return util.viewsDateFormatWithTime(value);
+                }
+            },
             {data: 'created_by_name', name: 'created_by_name'},
             {data: 'updated_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
                    if (value === null) return "";
@@ -547,7 +552,8 @@ $(document).on('click', '.open-physician-vendor-response-modal', function() {
     var renderSpecialityTable =  function() {
         var columns=[
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {data: 'speciality', name: 'speciality'},    
+            {data: 'speciality', name: 'speciality'}, 
+            {data: 'created_at', name: 'created_at'}, 
             {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                         if(data!='' && data!='NULL' && data!=undefined){
                             return data + ' ' + full.users.l_name;

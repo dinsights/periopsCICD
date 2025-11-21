@@ -46,6 +46,7 @@
                         <th>Block Time</th>
                         <th>Business Start Time</th>
                         <th>Business End Time</th>
+                        <th>Created At</th>
                         <th>Last Modified By</th>
                         <th>Last Modified On</th>
                         <th width="100px">Action</th>
@@ -364,6 +365,11 @@ var domainfeatureslistData = function(){
                   {data: 'block_time', name: 'block_time'}, 
                   {data: 'business_start_time', name: 'business_start_time'}, 
                   {data: 'business_end_time', name: 'business_end_time'}, 
+                  {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
                   {data: 'users', mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
                         if(data['l_name'] == null && data['f_name'] == null){

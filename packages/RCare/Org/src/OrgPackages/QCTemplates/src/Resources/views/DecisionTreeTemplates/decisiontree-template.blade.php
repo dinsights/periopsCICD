@@ -29,6 +29,7 @@
                             <th>Questionnaire Name</th>
                             <th>Sequence</th>
                             <th>Mandatory Module</th> 
+                            <th>Created At</th>
                             <th>Last Modified By</th>
                             <th>Last Modified On</th>
                             <th>Action</th>
@@ -64,6 +65,11 @@
                             return '';
                         }
                     },
+                     {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
                     {data: 'users.f_name', name: 'users.f_name',render: function(data, type, full, meta){
                         if(data!='' && data!='NULL' && data!=undefined){
                             return data + ' ' + full.users.l_name;
