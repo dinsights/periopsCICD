@@ -5,6 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    
+    <!-- <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico')}}">-->
+	<!-- <meta http-equiv="cache-control" content="max-age=0" />
+<meta http-equiv="cache-control" content="no-cache" />
+<meta http-equiv="expires" content="0" />
+<meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" /> 
+<meta http-equiv="pragma" content="no-cache" /> -->
     <title>Periop Ortho</title> 
     <!-- <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,400i,600,700,800,900" rel="stylesheet"> -->
     <link rel="stylesheet" href="{{ asset('assets/styles/external-css/fonts-googleapis.css')}}">
@@ -25,7 +32,7 @@
                 <div class="row">
                     <div class="col-md-12">
                         <div class="mt-4">
-                            <meta name="csrf-token" content="{{ csrf_token() }}">
+                        <meta name="csrf-token" content="{{ csrf_token() }}">
                             <div class="auth-logo text-center mb-4">
                                 <img src="{{asset('assets/images/logo.png')}}" alt="">
                             </div>
@@ -36,6 +43,8 @@
                                 <div class="card-body"> 
                                 <p class="alert alert-danger" id="danger" style= "display:none"; >
                                     <span id= "success"></span>.
+                                </p>       
+                                    @csrf 
                                 </p>   
                                  <input type="hidden" name="redirect_source" value="{{ request()->get('redirect_source') }}">    
                                     <input type="hidden" id="device_fingerprint" name="device_fingerprint">
@@ -109,6 +118,9 @@
                                             <button type="button" id="login_btn" class="btn btn-primary">
                                                 {{ __('Login') }}
                                             </button>
+<!--                                             <button type="button" id="otp_code_btn" class="btn btn-primary" disabled>
+                                                {{ __('Send Verification Code') }}
+                                            </button> -->
                                             @if (Route::has('password_requestform'))
                                                 <a class="btn btn-link" href="{{route('password_requestform')}}">
                                                     {{ __('Forgot Your Password?') }}
@@ -126,63 +138,63 @@
         </div>
 
    
-        <!---2FA otp screen--->
-        <div  class="container" id="hd_otp" style="display: none">
-            <div class="row justify-content-center">
-                <div class="col-md-8"> 
-                    <div class="card">
-                        <div class="card-header"> <!--<img src="{{asset('assets/images/logo.png')}}" alt="">--> <b>Multifactor authentication<b/></div>
-                            <!-- <form method="POST" action="{{ route('2fapost') }}"> -->
-                        <form id="2faotp">
-                        @csrf
-                        <div class="card-body"> 
-                            <p class="alert alert-danger" id="otp_danger" style= "display:none"; ></p>
-                            <p class="alert alert-success" id="otp_success" style= "display:none"; ></p> 
-                            <!-- <span id= "otp_success"></span> -->
-                             <input type="hidden" id="device_fingerprint1" name="device_fingerprint">
-                                <p class="text-center">We have sent authentication code to you on  : <b id="otp_num"></b> from PeriOp Ortho system </p>
-                                <div class="form-group row">
-                                    <label for="code" class="col-md-4 col-form-label text-md-right">Security Code : </label>
-                                    <div class="col-md-6">
-                                        <input type="text" id="code" name="code" minlength="1" class="form-control"> 
-                                        <!-- " onkeypress="return isNumber(event)"  required>  -->
-                                        <!-- autocomplete="code" autofocus -->
+<!---2FA otp screen--->
+<div class="container" id="hd_otp" style="display: none">
+    <div class="row justify-content-center" >
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header"> <!--<img src="{{asset('assets/images/logo.png')}}" alt="">--> <b>Multifactor authentication<b/></div>
+                    <!-- <form method="POST" action="{{ route('2fapost') }}"> -->
+                <form id="2faotp">
+                @csrf
+                <div class="card-body"> 
+                	<p class="alert alert-danger" id="otp_danger" style= "display:none"; ></p>
+                    <p class="alert alert-success" id="otp_success" style= "display:none"; ></p> 
+                    <!-- <span id= "otp_success"></span> -->
+                        <p class="text-center">We have sent authentication code to you on  : <b id="otp_num"></b> from RCARE system </p>
+                        <div class="form-group row">
+                            <label for="code" class="col-md-4 col-form-label text-md-right">Security Code : </label>
+                              <div class="col-md-6">
 
-                                        <span class="invalid-feedback" id="otp_feedback" role="alert">
-                                                <strong id="otp_error_msg"></strong>
-                                        </span>
-                                        <span class="error" id="mfa_msg_status"></span>
-                                        <input type="hidden" id="number" name="number" >
-                                        <input type="hidden" id="userid" name="userid" >
-                                        <input type="hidden"  class = "timezone"  id="timezone" name="timezone" value ="<?php echo config('app.timezone_US');?>">
-                                        <input type="hidden" id="role" name="role" >
-                                        <input type="hidden" id="page_name" name="page_name" value='login'>
-                                        <input type="hidden" id="mfa_method" name="mfa_method">
-                                    </div>
-                                </div>
-                        </div>
-                        <div class="card-footer">
-                            <div class="mc-footer">
-                                <div class="row">
-                                    <div class="col-lg-12 text-center">
-                                    <button type="button" id="opt_save" class="btn btn-primary">Submit</button>
-                                    <button type="button" id="resend_otp" class="btn btn-primary">Resend</button>
-                                    <a class="btn btn-link change_method_email" id="change_method_email" href="" style="display: none">Sent MFA Code on Email.</a>
-                                    <a class="btn btn-link change_method_sms"  id="change_method_sms" href="" style="display: none">Sent MFA Code on Text.</a>
-                                    
-                                    <!-- <button type="button" id="back_login" class="btn btn-primary">Back</button> -->
-                                    <!-- <a class="btn btn-link" id="resend_otp" href="">Resend Code?</a> -->
-                                    </div>
-                                </div>    
+                                <input type="text" id="code" name="code" minlength="1" class="form-control"> 
+                                <!-- " onkeypress="return isNumber(event)"  required>  -->
+                                <!-- autocomplete="code" autofocus -->
+
+                                <span class="invalid-feedback" id="otp_feedback" role="alert">
+                                        <strong id="otp_error_msg"></strong>
+                                </span>
+                                <span class="error" id="mfa_msg_status"></span>
+                                <input type="hidden" id="number" name="number" >
+  						        <input type="hidden" id="userid" name="userid" >
+                                <input type="hidden"  class = "timezone"  id="timezone" name="timezone" value ="<?php echo config('app.timezone_US');?>">
+                                <input type="hidden" id="role" name="role" >
+                                <input type="hidden" id="page_name" name="page_name" value='login'>
+                                <input type="hidden" id="mfa_method" name="mfa_method">
                             </div>
                         </div>
-                        </form>
+                </div>
+                <div class="card-footer">
+                    <div class="mc-footer">
+                        <div class="row">
+                            <div class="col-lg-12 text-center">
+                            <button type="button" id="opt_save" class="btn btn-primary">Submit</button>
+                            <button type="button" id="resend_otp" class="btn btn-primary">Resend</button>
+                            <a class="btn btn-link change_method_email" id="change_method_email" href="" style="display: none">Sent MFA Code on Email.</a>
+                            <a class="btn btn-link change_method_sms"  id="change_method_sms" href="" style="display: none">Sent MFA Code on Text.</a>
+                            
+                            <!-- <button type="button" id="back_login" class="btn btn-primary">Back</button> -->
+                            <!-- <a class="btn btn-link" id="resend_otp" href="">Resend Code?</a> -->
+                            </div>
+                        </div>    
                     </div>
                 </div>
+                </form>
             </div>
         </div>
-        <!--=============================================================================-->
     </div>
+</div>
+<!--=============================================================================-->
+</div>
 
 <div id="confirm_url" class="modal fade" role="dialog">
     <div class="modal-dialog">
@@ -233,27 +245,6 @@
 <script src="{{asset('assets/js/script.js')}}"></script>
 <script src="{{asset('assets/js/jquery.validate.min.js')}}"></script> 
 <script src="{{asset('assets/js/moment.min.js')}}"></script> 
-<!-- {{-- Fingerprint Script --}} -->
-<script>
-    async function generateDeviceFingerprint() {
-        const fingerprint = {
-            screen_resolution: window.screen.width + "x" + window.screen.height,
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            language: navigator.language,
-            platform: navigator.platform,
-            userAgent: navigator.userAgent,
-            hardwareConcurrency: navigator.hardwareConcurrency || 0,
-            deviceMemory: navigator.deviceMemory || 0,
-            touchSupport: 'ontouchstart' in window,
-        };
-
-        // Store in hidden input
-        document.getElementById('device_fingerprint').value = JSON.stringify(fingerprint);
-        document.getElementById('device_fingerprint1').value = JSON.stringify(fingerprint);
-    }
-
-    window.onload = generateDeviceFingerprint;
-</script>
     <script type="text/javascript">
          $("#password").keypress(function (event) {
             if (event.keyCode === 13) {
@@ -329,6 +320,9 @@
         var timezone = moment.tz.guess();
         // alert(timezone);
 		$('.timezone').val(timezone);
+
+
+
 
             if (window.matchMedia("(max-width: 767px)").matches){
              // window.location.href = "/login-access-denied";// The viewport is less than 768 pixels wide ->mobile
@@ -520,7 +514,76 @@ $(function () {
 });
 
 
-    
+    // $("#otp_code_btn").click(function(event){
+    //     var options_checked = $('#mfa_status:checked').val(); 
+    //     // alert(options_checked);
+    //     if(options_checked!=undefined){
+    //         $('#mfa-valid').hide();
+    //         if($("form[name='login_form']").valid()){
+    //         var base_url = "<?php echo url('').'/'; ?>"; 
+    //         $('#code').val('');
+    //             $.ajax({
+    //             type: "POST",
+    //             url: "/login-with-otp",
+    //             dataType:"json",
+    //             data: $('#login_form').serialize(),
+    //             success: function(response) {
+    //                 success = response.data[0].success;
+    //                 url = response.data[0].url;
+    //                 error = response.data[0].error;
+    //                 if(success=='y'){
+    //                     var otp_verify=response.data[0].userid_otp;
+    //                     var role=response.data[0].role;
+    //                    if(url=="login-otp"){
+    //                         var mob=response.data[0].mob;
+    //                         var myArray = mob.split("/");
+    //                         var s1= myArray[1].substr(0, myArray[1].indexOf('@'));
+    //                         if(myArray[0]!=''){
+    //                             var mob_res = myArray[0].substring(0,7)+"****"+Number(String(myArray[0]).slice(-2));              
+    //                         }else{
+    //                             mob_res='';
+    //                         }
+    //                         if(myArray[1]!=''){
+    //                             var email_res = s1.substring(0, 2)+"****"+String(myArray[1]).slice(10);
+    //                         }else{
+    //                             email_res='';
+    //                         }
+    //                         var res_send = mob_res +' '+email_res;
+    //                         $('#hd_otp').show();
+    //                         $('#hd_login').hide();
+    //                         $('#number').val(mob);
+    //                         $('#userid').val(otp_verify);
+    //                         $('#timezone').val(timezone);
+    //                         $('#role').val(role);
+    //                         $('#otp_num').html(res_send); 
+    //                    }else{
+    //                         $('#hd_otp').hide();
+    //                         $('#hd_login').show();
+    //                         window.location.href=base_url+''+url;
+    //                    }
+                       
+    //                 }
+    //                 else{
+    //                     // alert('eroror');
+    //                         $("#danger").show(0).delay(3000).hide(0);
+    //                         $("#success").html(error);
+    //                 }
+    //             },
+    //             error: function (request, status, error) {
+    //                 if(request.responseJSON.errors !== undefined) {
+    //                     if(request.responseJSON.errors.email) {
+    //                         $("#danger").html(request.responseJSON.errors.email);
+    //                         $("#danger").show(0).delay(150000).hide(0);
+    //                     }
+    //                 }
+    //             }
+    //             });
+    //         }
+    //     }else{
+    //         $('#mfa-valid').show();          
+    //     }
+    // });
+
     $("#login_btn").click(function(event){
       event.preventDefault();
       if($("form[name='login_form']").valid()){
