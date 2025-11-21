@@ -94,6 +94,7 @@
             <thead>
             <tr>
             <th>Sr No.</th>
+            <th>Created At</th>
             <th>Patient</th>
             <th>DOB</th>
             <th>Email</th> 
@@ -102,7 +103,6 @@
             <!--th>Clinic</th>
             <th>Upcoming Surgery</th-->
             <th>Surgery Date</th>
-            <th>Created At</th>
             <th>Days to/from Surgery</th>
             <th>Surgeries</th>
             <th>Total Questions</th>
@@ -974,6 +974,13 @@ document.addEventListener('DOMContentLoaded', function() {
     var getPatientList = function(patient_id = null,practice_id = null, provider_id = null,surgery_date = null, que_status = null) {
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+
+            {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
+                
             {data: 'fname',name: 'fname',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -1026,11 +1033,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 } 
             },
 
-             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
-                   if (value === null) return "";
-                        return util.viewsDateFormatWithTime(value);
-                    }
-                },
 
 
             {
