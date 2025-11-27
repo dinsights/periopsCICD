@@ -240,30 +240,73 @@ $(document).on("change", "#vendor_type_patient", function () {
 }); 
 
 
+
+    // $("#vendor_id").change(function () {
+    //     var patient_id = $("#selectVendorPatient_id").val();
+    //     var vendor_id = $("#vendor_id").val();
+    //     var vendorType = $("#vendor_type_patient").val() || null;
+    //     if (vendor_id == 0) {
+    //         $("#show_all_vendor").show();
+    //         $("#show_needed_vendor").hide();
+    //         $.ajax({
+    //             url: '/patients/get-all-vendor-name/' + vendorType + '/allvendorsearch',
+    //             type: 'GET',
+    //             success: function (response) {
+    //                 $('#all_vendor_id').html(response); // response is expected to be HTML options
+    //             },
+    //             error: function (xhr) {
+    //                 console.error("An error occurred while fetching vendor names.");
+    //                 $('#vendor_id').html('<option value="">Error loading vendors</option>');
+    //             }
+    //         });
+
+    //     } else {
+    //         $("#show_needed_vendor").show();
+    //         $("#show_all_vendor").hide(); 
+    //         // 👇 Call your existing function, assuming it's defined somewhere 
+    //         populatePatientForm(patient_id,vendorType);
+    //     }
+    // });
+
     $("#vendor_id").change(function () {
         var patient_id = $("#selectVendorPatient_id").val();
-        var vendor_id = $("#vendor_id").val();
+        var vendor_id = $("#vendor_id").val(); // always a string
         var vendorType = $("#vendor_type_patient").val() || null;
-        if (vendor_id == 0) {
+
+        // If user picks "0" (Not recommended vendor)
+        if (vendor_id === "0") {
+
+            // Confirmation alert
+            if (!confirm("⚠️ Are you sure you want to change the default vendor?")) {
+                // Revert dropdown selection on cancel
+                $("#vendor_id").val("");
+                return;
+            }
+
+            // Show all vendor section
             $("#show_all_vendor").show();
             $("#show_needed_vendor").hide();
+
             $.ajax({
                 url: '/patients/get-all-vendor-name/' + vendorType + '/allvendorsearch',
                 type: 'GET',
                 success: function (response) {
-                    $('#all_vendor_id').html(response); // response is expected to be HTML options
+                    $('#all_vendor_id').html(response);
                 },
                 error: function (xhr) {
                     console.error("An error occurred while fetching vendor names.");
-                    $('#vendor_id').html('<option value="">Error loading vendors</option>');
+                    $('#all_vendor_id').html('<option value="">Error loading vendors</option>');
                 }
             });
 
         } else {
-            $("#show_needed_vendor").show();
-            $("#show_all_vendor").hide(); 
-            // 👇 Call your existing function, assuming it's defined somewhere 
-            populatePatientForm(patient_id,vendorType);
+            // Show recommended vendor section
+            $("#show_needed_vendor").show(); 
+            $("#show_all_vendor").hide();
+            if (vendorType !=null) {    
+                // Call your existing function
+                populatePatientForm(patient_id, vendorType);
+            }
         }
     });
 
@@ -486,6 +529,8 @@ $(document).on("change", "#vendor_type_patient", function () {
             keyboard: false      // Prevent close on Esc
         });
         $("#password_fields").show();
+    //      const form = $("#NewVendorForm")[0];
+    //    if (form) form.reset();   // prevents the error
         $("#NewVendorForm")[0].reset();
         $(".invalid-feedback").text("");
         $(".form-control").removeClass("is-invalid");

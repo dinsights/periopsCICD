@@ -450,150 +450,282 @@ class VendorsController extends Controller
         return response()->json(['data' => $vendor]);
     }
 
-     public function approveVendor(Request $request)
-    {
-        // ✅ Validate inside controller
-        $request->validate([
-            'addnew_vendor_name'       => 'required|string|max:255',
-            'addnew_vendor_type'       => 'required|integer',
-            'addnew_vendor_address_1'  => 'required|string|max:255',
-            'addnew_vendor_city'       => 'required|string|max:100',
-            'addnew_vendor_state'      => 'required|string|max:50',
-            'addnew_vendor_f_name'     => 'required|string|max:100',
-            'addnew_vendor_l_name'     => 'required|string|max:100',
+   
 
-            // ✅ Unique constraints
-            'addnew_vendor_fax_number' => 'nullable|string|unique:ren_core.vendors,fax_number',
-            'addnew_vendor_email'      => 'required|email|unique:ren_core.users,email',
-            'addnew_vendor_mob'        => 'required|string|max:20|unique:ren_core.users,number',
-            'addnew_vendor_npi_number' => 'nullable|string|max:10|unique:ren_core.vendors,npi_number',
-            'addnew_vendor_tax_id'     => 'nullable|string|max:9|unique:ren_core.vendors,tax_id',
+// public function approveVendor(Request $request)
+// {
+//     // ✅ Validation
+//     $request->validate([
+//         'addnew_vendor_name'       => 'required|string|max:255',
+//         'addnew_vendor_type'       => 'required|integer',
+//         'addnew_vendor_address_1'  => 'required|string|max:255',
+//         'addnew_vendor_city'       => 'required|string|max:100',
+//         'addnew_vendor_state'      => 'required|string|max:50',
+//         'addnew_vendor_f_name'     => 'required|string|max:100',
+//         'addnew_vendor_l_name'     => 'required|string|max:100',
 
-            // ✅ Password confirmation
-            'addnew_vendor_password'   => 'required|string|min:6|confirmed',
-        ],
-        [
-            // ✅ Custom error messages
-            'addnew_vendor_email.unique'      => 'The email is already registered.',
-            'addnew_vendor_mob.unique'        => 'The mobile number is already registered.',
-            'addnew_vendor_fax_number.unique' => 'The fax number must be unique.',
-            'addnew_vendor_password.confirmed'=> 'Password confirmation does not match.',
-            'addnew_vendor_npi_number.unique' => 'The Npi Number is already registered.',
-            'addnew_vendor_tax_id.unique'     => 'The Text ID is already registered.',
-        ],
-        [
-            // ✅ Rename attributes (remove addnew_)
-            'addnew_vendor_name'       => 'vendor name',
-            'addnew_vendor_type'       => 'vendor type',
-            'addnew_vendor_address_1'  => 'address',
-            'addnew_vendor_city'       => 'city',
-            'addnew_vendor_state'      => 'state',
-            'addnew_vendor_f_name'     => 'first name',
-            'addnew_vendor_l_name'     => 'last name',
-            'addnew_vendor_fax_number' => 'fax number',
-            'addnew_vendor_email'      => 'email',
-            'addnew_vendor_mob'        => 'mobile number',
-            'addnew_vendor_password'   => 'password',
+//         'addnew_vendor_fax_number' => 'nullable|string|unique:ren_core.vendors,fax_number',
+//         'addnew_vendor_email'      => 'required|email|unique:ren_core.users,email',
+//         'addnew_vendor_mob'        => 'required|string|max:20|unique:ren_core.users,number',
+//         'addnew_vendor_npi_number' => 'nullable|string|max:10|unique:ren_core.vendors,npi_number',
+//         'addnew_vendor_tax_id'     => 'nullable|string|max:9|unique:ren_core.vendors,tax_id',
+
+//         'addnew_vendor_password'   => 'required|string|min:6|confirmed',
+//     ]);
+
+//     // Load pending vendor
+//     $pendingVendor = PendingVendor::findOrFail($request->vendormaster_id);
+
+//     // 🔹 Normalize default to boolean
+//     $isDefault = (bool) $request->default_clinic;
+
+//     // 🔹 Check if physician already has a default vendor of this type
+//     if ($isDefault) {
+//         $existingDefault = PhysicianVendor::where('physician_id', $pendingVendor->physician_id)
+//             ->where('default', true)
+//             ->whereHas('vendor', function ($q) use ($request) {
+//                 $q->where('type', $request->addnew_vendor_type);
+//             })
+//             ->first();
+
+//         if ($existingDefault) {
+//             return response()->json([
+//                 'status'  => 'error',
+//                 'message' => 'A default vendor for this vendor type already exists for this physician.',
+//             ], 422);
+//         }
+//     }
+
+//     DB::beginTransaction();
+
+//     try {
+//         // ✅ Create Vendor
+//         $vendor = Vendors::create([
+//             'vendor_name'      => $request->addnew_vendor_name,
+//             'type'             => $request->addnew_vendor_type,
+//             'tax_id'           => $request->addnew_vendor_tax_id,
+//             'npi_number'       => $request->addnew_vendor_npi_number,
+//             'hippa_compliment' => $request->addnew_vendor_hippa_compliment ?? false,
+//             'address_1'        => $request->addnew_vendor_address_1,
+//             'address_2'        => $request->addnew_vendor_address_2,
+//             'city'             => $request->addnew_vendor_city,
+//             'state'            => $request->addnew_vendor_state,
+//             'zipcode'          => $request->addnew_vendor_zipcode,
+//             'fax_number'       => $request->addnew_vendor_fax_number,
+//             'created_by'       => session()->get('userid'),
+//             'updated_by'       => session()->get('userid'),
+//         ]);
+
+//         // ✅ Create User
+//         $user = Users::create([
+//             'f_name'       => $request->addnew_vendor_f_name,
+//             'm_name'       => $request->addnew_vendor_m_name,
+//             'l_name'       => $request->addnew_vendor_l_name,
+//             'role'         => 5,
+//             'country_code' => $request->addnew_vendor_country_code,
+//             'number'       => $request->addnew_vendor_mob,
+//             'email'        => $request->addnew_vendor_email,
+//             'password'     => Hash::make($request->addnew_vendor_password),
+//             'status'       => 1,
+//             'created_by'   => session()->get('userid'),
+//             'updated_by'   => session()->get('userid'),
+//         ]);
+
+//         // ✅ Vendor Location
+//         VendorsLocation::create([
+//             'vendor_location_id' => $user->id,
+//             'vendor_id'          => $vendor->id,
+//             'country_code'       => $request->addnew_vendor_country_code,
+//             'mob'                => $request->addnew_vendor_mob,
+//             'email'              => $request->addnew_vendor_email,
+//             'password'           => Hash::make($request->addnew_vendor_password),
+//             'status'             => 1,
+//             'created_by'         => session()->get('userid'),
+//             'updated_by'         => session()->get('userid'),
+//         ]);
+
+//         // Update pending vendor
+//         $pendingVendor->status = 'accepted';
+//         $pendingVendor->updated_by = session()->get('userid');
+//         $pendingVendor->save();
+
+//         // 🔹 Create PhysicianVendor with proper boolean default
+//         PhysicianVendor::create([
+//             'physician_id' => $pendingVendor->physician_id,
+//             'vendor_id'    => $vendor->id,
+//             'status'       => 1,
+//             'default'      => $isDefault, // ✅ Stored as boolean
+//         ]);
+
+//         DB::commit();
+
+//         // EMAIL
+//         $physician = Users::find($pendingVendor->physician_id);
+//         if ($physician && $physician->email) {
+//             $htmlContent = '
+//                 <p>Dear '.trim(($physician->f_name ?? "").' '.($physician->l_name ?? "")).',</p>
+//                 <p>The vendor <strong>'.$vendor->vendor_name.'</strong> 
+//                 (Type: '.($vendor->vendorType->name ?? '').') you submitted has been 
+//                 <span style="color:green;">accepted</span> successfully.</p>
+//                 <p>Vendor login has been created with the following details:</p>
+//                 <p><strong>Email:</strong> '.$user->email.'<br>
+//                 <strong>Mobile:</strong> '.$user->number.'</p>
+//                 <p>Regards,<br>Your Admin Team</p>
+//             ';
+
+//             Mail::send([], [], function ($message) use ($physician, $htmlContent) {
+//                 $message->to($physician->email)
+//                         ->subject('Vendor accepted Notification')
+//                         ->html($htmlContent);
+//             });
+//         }
+
+//         return response()->json([
+//             'status'    => 'success',
+//             'message'   => 'Vendor accepted and saved successfully!',
+//             'vendor_id' => $vendor->id,
+//         ]);
+
+//     } catch (\Exception $e) {
+//         DB::rollBack();
+//         return response()->json([
+//             'status'  => 'error',
+//             'message' => $e->getMessage(),
+//         ], 500);
+//     }
+// }
+
+
+public function approveVendor(Request $request)
+{
+    // Validate
+    $request->validate([
+        'addnew_vendor_name'       => 'required|string|max:255',
+        'addnew_vendor_type'       => 'required|integer',
+        'addnew_vendor_address_1'  => 'required|string|max:255',
+        'addnew_vendor_city'       => 'required|string|max:100',
+        'addnew_vendor_state'      => 'required|string|max:50',
+        'addnew_vendor_f_name'     => 'required|string|max:100',
+        'addnew_vendor_l_name'     => 'required|string|max:100',
+        'addnew_vendor_fax_number' => 'nullable|string|unique:ren_core.vendors,fax_number',
+        'addnew_vendor_email'      => 'required|email|unique:ren_core.users,email',
+        'addnew_vendor_mob'        => 'required|string|max:20|unique:ren_core.users,number',
+        'addnew_vendor_npi_number' => 'nullable|string|max:10|unique:ren_core.vendors,npi_number',
+        'addnew_vendor_tax_id'     => 'nullable|string|max:9|unique:ren_core.vendors,tax_id',
+        'addnew_vendor_password'   => 'required|string|min:6|confirmed',
+    ]);
+
+    // Load pending vendor
+    $pendingVendor = PendingVendor::findOrFail($request->vendormaster_id);
+
+    $isDefault    = (bool)$request->default_clinic;
+    $forceDefault = (bool)$request->force_default;
+
+    // Check existing default
+    $existingDefault = PhysicianVendor::where('physician_id', $pendingVendor->physician_id)
+        ->where('default', true)
+        ->whereHas('vendor', function ($q) use ($request) {
+            $q->where('type', $request->addnew_vendor_type);
+        })
+        ->first();
+
+    // If wants default but conflict exists
+    if ($isDefault && $existingDefault && !$forceDefault) {
+        return response()->json([
+            'status'  => 'error',
+            'code'    => 'default_conflict',
+            'message' => 'A default vendor for this vendor type already exists for this physician.',
+        ], 422);
+    }
+
+    DB::beginTransaction();
+
+    try {
+        // Create Vendor
+        $vendor = Vendors::create([
+            'vendor_name'      => $request->addnew_vendor_name,
+            'type'             => $request->addnew_vendor_type,
+            'tax_id'           => $request->addnew_vendor_tax_id,
+            'npi_number'       => $request->addnew_vendor_npi_number,
+            'hippa_compliment' => $request->addnew_vendor_hippa_compliment ?? false,
+            'address_1'        => $request->addnew_vendor_address_1,
+            'address_2'        => $request->addnew_vendor_address_2,
+            'city'             => $request->addnew_vendor_city,
+            'state'            => $request->addnew_vendor_state,
+            'zipcode'          => $request->addnew_vendor_zipcode,
+            'fax_number'       => $request->addnew_vendor_fax_number,
+            'created_by'       => session()->get('userid'),
+            'updated_by'       => session()->get('userid'),
         ]);
 
-        DB::beginTransaction();
+        // Create User
+        $user = Users::create([
+            'f_name'       => $request->addnew_vendor_f_name,
+            'm_name'       => $request->addnew_vendor_m_name,
+            'l_name'       => $request->addnew_vendor_l_name,
+            'role'         => 5,
+            'country_code' => $request->addnew_vendor_country_code,
+            'number'       => $request->addnew_vendor_mob,
+            'email'        => $request->addnew_vendor_email,
+            'password'     => Hash::make($request->addnew_vendor_password),
+            'status'       => 1,
+            'created_by'   => session()->get('userid'),
+            'updated_by'   => session()->get('userid'),
+        ]);
 
-        try {
-            // ✅ Create Vendor
-            $vendor = Vendors::create([
-                'vendor_name'      => $request->addnew_vendor_name,
-                'type'             => $request->addnew_vendor_type,
-                'tax_id'           => $request->addnew_vendor_tax_id,
-                'npi_number'       => $request->addnew_vendor_npi_number,
-                'hippa_compliment' => $request->addnew_vendor_hippa_compliment ?? false,
-                'address_1'        => $request->addnew_vendor_address_1,
-                'address_2'        => $request->addnew_vendor_address_2,
-                'city'             => $request->addnew_vendor_city,
-                'state'            => $request->addnew_vendor_state,
-                'zipcode'          => $request->addnew_vendor_zipcode,
-                'fax_number'       => $request->addnew_vendor_fax_number,
-                'created_by'       => session()->get('userid'),
-                'updated_by'       => session()->get('userid'),
-            ]);
+        // Vendor location
+        VendorsLocation::create([
+            'vendor_location_id' => $user->id,
+            'vendor_id'          => $vendor->id,
+            'country_code'       => $request->addnew_vendor_country_code,
+            'mob'                => $request->addnew_vendor_mob,
+            'email'              => $request->addnew_vendor_email,
+            'password'           => Hash::make($request->addnew_vendor_password),
+            'status'             => 1,
+            'created_by'         => session()->get('userid'),
+            'updated_by'         => session()->get('userid'),
+        ]);
 
-            // ✅ Create User (Vendor Login)
-            $user = Users::create([
-                'f_name'       => $request->addnew_vendor_f_name,
-                'm_name'       => $request->addnew_vendor_m_name,
-                'l_name'       => $request->addnew_vendor_l_name,
-                'role'         => 5, // vendor role
-                'country_code' => $request->addnew_vendor_country_code,
-                'number'       => $request->addnew_vendor_mob,
-                'email'        => $request->addnew_vendor_email,
-                'password'     => Hash::make($request->addnew_vendor_password),
-                'status'       => 1,
-                'created_by'   => session()->get('userid'),
-                'updated_by'   => session()->get('userid'),
-            ]);
+        // Accept pending vendor
+        $pendingVendor->status = 'accepted';
+        $pendingVendor->updated_by = session()->get('userid');
+        $pendingVendor->save();
 
-            // ✅ Vendor Location
-            VendorsLocation::create([
-                'vendor_location_id' => $user->id,
-                'vendor_id'          => $vendor->id,
-                'country_code'       => $request->addnew_vendor_country_code,
-                'mob'                => $request->addnew_vendor_mob,
-                'email'              => $request->addnew_vendor_email,
-                'password'           => Hash::make($request->addnew_vendor_password),
-                'status'             => 1,
-                'created_by'         => session()->get('userid'),
-                'updated_by'         => session()->get('userid'),
-            ]);
-
-            $pendingVendor = PendingVendor::findOrFail($request->vendormaster_id);
-
-            $pendingVendor->status = 'accepted';
-            $pendingVendor->updated_by = session()->get('userid');
-            $pendingVendor->save();
-
-            PhysicianVendor::create([
-                "physician_id" => $pendingVendor->physician_id,
-                "vendor_id" => $vendor->id,
-                "status" => 1,
-            ]);
-
-            DB::commit();
-
-            $physician = Users::find($pendingVendor->physician_id);
-
-            if ($physician && $physician->email) {
-                $htmlContent = '
-                    <p>Dear '.trim(($physician->f_name ?? "").' '.($physician->l_name ?? "")).',</p>
-                    <p>The vendor <strong>'.$vendor->vendor_name.'</strong> 
-                    (Type: '.($vendor->vendorType->name ?? '').') you submitted has been 
-                    <span style="color:green;">accepted</span> successfully.</p>
-                    <p>Vendor login has been created with the following details:</p>
-                    <p><strong>Email:</strong> '.$user->email.'<br>
-                    <strong>Mobile:</strong> '.$user->number.'</p>
-                    <p>Regards,<br>Your Admin Team</p>
-                ';
-
-                Mail::send([], [], function ($message) use ($physician, $htmlContent) {
-                    $message->to($physician->email)
-                            ->subject('Vendor accepted Notification')
-                            ->html($htmlContent);
-                });
-            }
-
-
-            return response()->json([
-                'status'    => 'success',
-                'message'   => 'Vendor accepted and saved successfully!',
-                'vendor_id' => $vendor->id,
-            ]);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'status'  => 'error',
-                'message' => $e->getMessage(),
-            ], 500);
+        // Remove old default if override is allowed
+        if ($isDefault && $existingDefault && $forceDefault) {
+            $existingDefault->default = false;
+            $existingDefault->save();
         }
+
+        // Create physician vendor
+        PhysicianVendor::create([
+            'physician_id' => $pendingVendor->physician_id,
+            'vendor_id'    => $vendor->id,
+            'status'       => 1,
+            'default'      => $isDefault,
+        ]);
+
+        DB::commit();
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => $forceDefault
+                ? "Vendor saved and default vendor replaced successfully!"
+                : "Vendor saved successfully!",
+        ]);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json([
+            'status'  => 'error',
+            'message' => $e->getMessage(),
+        ], 500);
     }
+}
+
+
+
+
 
     public function rejectVendor(Request $request, $id)
     {
@@ -933,6 +1065,7 @@ class VendorsController extends Controller
         // 🔹 Check if the same Vendor Type + Practice combination already exists (exclude current record)
         $exists = VendorDefault::where('vendor_type', $request->vendor_type)
             ->where('practice_id', $request->practice_id)
+            ->where('default', true)
             ->when($id, fn($query) => $query->where('id', '!=', $id))
             ->exists();
 
@@ -944,7 +1077,7 @@ class VendorsController extends Controller
         }
 
         // Normalize boolean safely
-        $isDefault = (bool) $request->default_clinic;
+        $isDefault = (bool) $request->default;
 
         // 🔹 Update or create
         if ($id) {
@@ -963,6 +1096,7 @@ class VendorsController extends Controller
                 'vendor_id' => $request->vendor_id,
                 'practice_id' => $request->practice_id,
                 'default' => $isDefault,
+                'status' => 1,
                 'created_by' => session()->get('userid'),
                 'updated_by' => session()->get('userid'),
             ]);

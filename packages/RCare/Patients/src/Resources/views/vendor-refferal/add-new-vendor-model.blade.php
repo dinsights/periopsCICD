@@ -100,6 +100,22 @@
                         <label for="email">Email <span class="error">*</span> </label>
                         @text("email", ["id" => "email"])
                     </div>
+
+                     <div class="col-md-12 form-group mb-3">
+                        <label for="notes">Notes</label><br>
+                        <textarea name="comment" class="form-control" id="note"></textarea>  
+                            <div class="invalid-feedback comments_error"></div>  
+                        </div>
+
+                        <!-- ✅ Add checkbox here -->
+                        <div class="col-md-12 form-group mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="default" name="default" value="1">
+                                <label class="form-check-label" for="default">
+                                    Set as default vendor for physician
+                                </label>
+                            </div>
+                        </div>
                 </div>
             </div>
             <!-- <div class="row form-group mb-3" id="password_fields">

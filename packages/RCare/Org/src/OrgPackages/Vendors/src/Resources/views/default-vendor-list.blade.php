@@ -28,13 +28,13 @@
                         <div class="form-check mt-2">
                             <input class="form-check-input" type="checkbox" id="default_clinic" name="default" value="1">
                             <label class="form-check-label" for="default_clinic">
-                                Set as default clinic
+                                Set as default clinic 
                             </label>
                         </div>
                     </div>
 
                     <div class="card-footer"> 
-                        <div class="mc-footer">
+                        <div class="mc-footer"> 
                             <div class="row">
                                 <div class="col-lg-12 text-right">
                                     <button type="button" class="btn btn-primary m-1" id="save_default_vendor">Save</button>

@@ -22,6 +22,7 @@
                     <th>Physician</th>
                     <th>City</th>
                     <th>Fax</th>
+                    <th>Notes</th>
                     <th>Created at</th>
                     <th>Action</th>
                 </tr>
@@ -172,6 +173,20 @@
                       </button>
                   </div>
               </div>
+
+              <div class="col-md-12 form-group mb-3">
+              <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="default_clinic" name="default_clinic" value="1">
+                  <label class="form-check-label" for="default_clinic">
+                      Set as default vendor for physician
+                  </label>
+              </div>
+          </div>
+
+
+
+
+
           </div>
 
         </div>

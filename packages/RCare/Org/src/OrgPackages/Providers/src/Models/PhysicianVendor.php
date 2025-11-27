@@ -19,11 +19,17 @@ class PhysicianVendor extends Model
         'physician_id',
         'vendor_id',
         'status',
+        'default',   // ✅ Added default column
+        'comment',   // ✅ Optional comment column
         'created_at',
         'updated_at',
     ];
 
     public $timestamps = true;
+
+     protected $casts = [
+        'default' => 'boolean',  // Ensures 0/1 stored correctly as boolean
+    ];
 
    public function physician()
 {

@@ -45,6 +45,8 @@ class PendingVendor extends Model
         'email',
         'status',
         'admin_notes',
+        'comment',              // ✅ add this
+        'default',    // ✅ add this
         'created_by',
         'updated_by',
     ];
