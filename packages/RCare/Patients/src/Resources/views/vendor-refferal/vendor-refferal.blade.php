@@ -25,6 +25,7 @@
                 <h4 class="card-title">Patient Details</h4>
             </div>
             <div class="card-body">
+                <input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
                 <div class="form-group">
                     <div class="row">
                         <div class="col-md-6 form-group mb-3">
@@ -37,6 +38,35 @@
                             @selectpcpprovider("edit_provider_id", ["id" => "edit-provider", 'disabled' => true]) 
                             @hidden("provider_id", ["id" => "edit-input-provider"])
                         </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 form-group mb-3">
+                        <label for="comments">Comments</label><br>
+                        <textarea name="comment" class="form-control" id="comment"></textarea>  
+                            <div class="invalid-feedback comments_error"></div>  
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <label for="relevant_clinical_notes">Relevant clinical notes</label><br>
+                            <textarea name="relevant_clinical_notes" class="form-control" id="relevant_clinical_notes"></textarea>  
+                            <div class="invalid-feedback relevant_clinical_notes_error"></div> 
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <label for="site_specific_instructions">Site specific instructions</label><br>
+                            <textarea name="site_specific_instructions" class="form-control" id="site_specific_instructionsment"></textarea>  
+                                <div class="invalid-feedback site_specific_instructions_error"></div>  
+                        </div> 
+                        <div class="col-md-6 form-group mb-3">
+                            <label>Scheduled start date</label>
+                                @date("schedule_start_date", ["placeholder" => "mm/dd/yyyy","id"=>"schedule_start_date"])     
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <div id="device-container" class="mt-3">
+                                <label>Select Devices <span style="color:red">*</span></label>
+                                <div id="device_list"></div> {{-- This will be populated dynamically --}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="col-md-3 form-group mb-3">
                             <label for="fname"><span class="error">*</span> First Name</label>
                             @text("fname", ["id" => "edit-fname", "class" => "capital-first", 'readonly' => true])
@@ -53,9 +83,6 @@
                             <label for="suffix">Suffix</label>
                             @text("suffix", ["id" => "edit-suffix", "class" => "capital-first", 'readonly' => true])
                         </div>
-                    </div>
-
-                    <div class="row">
                         <div class="col-md-6 form-group mb-3">
                             <label><span class="error">*</span> Date of Birth</label>
                             @date("dob", ["id" => "edit-dob", 'readonly' => true])
@@ -93,43 +120,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="form-group">
-                    <input type="hidden" id="edit_hidden_patient_id" name="hidden_patient_id">
-                    <input type="hidden" id="ref_via" name="ref_via">
-                    <div class="row">
-                        <div class="col-md-12 form-group mb-3">
-                        <label for="comments">Comments</label><br>
-                        <textarea name="comment" class="form-control" id="comment"></textarea>  
-                            <div class="invalid-feedback comments_error"></div>  
-                        </div>
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="relevant_clinical_notes">Relevant clinical notes</label><br>
-                            <textarea name="relevant_clinical_notes" class="form-control" id="relevant_clinical_notes"></textarea>  
-                            <div class="invalid-feedback relevant_clinical_notes_error"></div>  
-                        </div>
-                        <div class="col-md-6 form-group mb-3">
-                            <label for="site_specific_instructions">Site specific instructions</label><br>
-                            <textarea name="site_specific_instructions" class="form-control" id="site_specific_instructionsment"></textarea>  
-                                <div class="invalid-feedback site_specific_instructions_error"></div>  
-                        </div> 
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 form-group mb-3">
-                            <label>Scheduled start date <span style="color:red">*</span> </label>
-                                @date("schedule_start_date", ["placeholder" => "mm/dd/yyyy","id"=>"schedule_start_date"])     
-                        </div>
-                        <div class="col-md-6 form-group mb-3"> 
-                            <label for="time">Execution Time (CST) <span style="color:red">*</span></label>     
-                                @timetext("schedule_time",["id" => "schedule_time"]) 
-                        </div>
-                        <div class="col-md-5 form-group mb-3">
-                            <div id="device-container" class="mt-3">
-                                <label>Select Devices <span style="color:red">*</span></label>
-                                <div id="device_list"></div> {{-- This will be populated dynamically --}}
-                            </div>
-                        </div>
-                    </div>
-                </div> 
             </div>
             <div class="card-footer text-right" id="preview_vendor">
                 <button type="button" class="btn btn-primary" data-toggle="modal" id="preview_vendor_btn">PDF Preivew</button>
@@ -141,14 +131,15 @@
     <div id="pdfPreviewContainer" style="display:none;"></div>
     <!-- <div id="error-msg" class="alert alert-danger mt-3" style="display:none;"></div> -->
     <div class="card-footer text-right" id="save_vendor"  style="display:none">
-        <button type="submit" class="btn btn-primary m-1" id="send_fax">Send via E-fax</button>
-        <button type="submit" class="btn btn-primary m-1" id="send_portal">Send to Vendor Portal</button>
+        <!-- <button type="submit" class="btn btn-primary m-1" id="send_fax">Send via E-fax</button>
+        <button type="submit" class="btn btn-primary m-1" id="send_portal">Send to Vendor Portal</button> -->
+        <button type="submit" class="btn btn-outline-secondary m-1" id="send_pdf">Send</button>
         <button type="button" class="btn btn-outline-secondary m-1" id="remove_preview_btn">back</button>
     </div>
 </form>
 </div>
 
-<div id="modal-loader" class="text-center" style="display:none;position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); z-index:1051;">
+<div id="modal-loader" class="tex-t-center" style="display:none;position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); z-index:1051;">
     <img src="/images/loading.gif" width="120" height="120">
 </div>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -171,18 +162,9 @@ $("#remove_preview_btn").click(function() {
     $("#pdfPreviewContainer").hide().empty(); // remove iframe
     $("#preview_vendor").show();
     $("#save_vendor").hide();
-
     $("#error-msg").hide().empty(); // ✅ Reset error box on close
-    $("#ref_via").val(""); // ✅ Reset hidden field
 });
 
-     //   $("#send_portal").click(function(){
-      //      $("#ref_via").val("sent_via_portal");
-      //  }); 
-
-      //  $("#send_fax").click(function(){ 
-      //      $("#ref_via").val("sent_via_fax");
-       // });
 
 function scrollToModalTop() {
     const modalBody = $("#select_vendor_modal .modal-body");
@@ -190,11 +172,9 @@ function scrollToModalTop() {
         modalBody.animate({ scrollTop: 0 }, "slow");
     }
 }
-function submitReferral(refVia) {
-    $("#ref_via").val(refVia);
+function submitReferral() {
     $("#error-msg").hide().empty();
     $("#success-msg").hide().empty();
-
     const form = $("#patient_vendor_reffer_form");
     const url = form.attr("action");
     const formData = form.serialize();
@@ -284,17 +264,11 @@ function displayValidationErrors(errors) {
     });
 }
 
-
-// Hook buttons to use the above logic
-$("#send_portal").click(function (e) {
+$("#send_pdf").click(function (e) {
     e.preventDefault(); // prevent form submit
-    submitReferral("sent_via_portal");
+     submitReferral();
 });
 
-$("#send_fax").click(function (e) {
-    e.preventDefault(); // prevent form submit
-     submitReferral("sent_via_fax");
-});
 
 function gatherFormData() {
     // Set vendor_type using logic before return
@@ -382,7 +356,7 @@ function generatePdfPreview(data) {
         doc.setFontSize(17);
         doc.setTextColor(blue);
         doc.setFont('Helvetica', 'bold');
-        doc.text('Periops Ortho', centerX, y, { align: 'center' });
+        doc.text('Periop Ortho', centerX, y, { align: 'center' });
         y += 20;
 
         doc.setDrawColor(blue);
@@ -417,12 +391,12 @@ function generatePdfPreview(data) {
         // usage in your code
         drawRow('DOB', formatDateMMDDYYYY(data.patient.dob) || '');
         drawRow('Gender', data.patient.gender || '');
-        drawRow('Surgery Name', data.surgery_name || '');
-        drawRow('Surgery Date', formatDateMMDDYYYY(data.surgery_date) || '');
+        // drawRow('Surgery Name', data.surgery_name || '');
+        // drawRow('Surgery Date', formatDateMMDDYYYY(data.surgery_date) || '');
         drawRow('Vendor Name', data.vendor_name || '');
         drawRow('Vendor Type', data.vendor_type || '');
         drawRow('Scheduled Date', formatDateMMDDYYYY(data.schedule_start_date) || '');
-        drawRow('Execution Time (CST)', data.schedule_time || '');
+        // drawRow('Execution Time (CST)', data.schedule_time || '');
         drawRow('Comments', data.comment || 'N/A'); 
         drawRow('Relevant Clinical Notes', data.relevant_clinical_notes || 'N/A');
         drawRow('Site Specific Instructions', data.site_specific_instructions || 'N/A');

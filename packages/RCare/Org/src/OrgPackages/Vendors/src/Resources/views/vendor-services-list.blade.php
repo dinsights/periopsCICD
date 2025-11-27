@@ -28,6 +28,7 @@
                     <!-- <th>Vendor Type Name</th> -->
                     <th>CPT Code</th>
                     <th>Devices</th>
+                    <th>Created At</th>
                     <th>Last Modifed By</th>
                     <th>Last Modifed On</th>
                     <th>Actions</th>

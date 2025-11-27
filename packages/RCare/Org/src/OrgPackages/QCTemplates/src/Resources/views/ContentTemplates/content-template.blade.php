@@ -33,6 +33,7 @@
                             <th>No</th>
                             <th>Type</th> 
                             <th>Mandatory Module</th> 
+                            <th>Created At</th>
                             <!-- <th>Clinic</th> 
                             <th>Physician</th> 
                             <th>Surgeries</th>  -->
@@ -71,6 +72,11 @@
                             return '';
                         }
                     },
+                     {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
                     // {
                     //     data: 'clinic_templates',
                     //     name: 'clinic_templates',

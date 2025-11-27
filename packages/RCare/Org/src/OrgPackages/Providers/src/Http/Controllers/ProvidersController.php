@@ -141,6 +141,7 @@ class ProvidersController extends Controller {
         // if ($request->ajax()) {
         $data = DB::select("SELECT 
                 a.id, 
+                a.physician_id,
                 CONCAT(u.f_name, ' ', u.l_name) AS name, 
                 u.number, 
                 u.address, 
@@ -149,6 +150,7 @@ class ProvidersController extends Controller {
                 u.status,
                 b.name AS practices, 
                 sp.speciality, 
+                a.created_at,
                 CONCAT(uc.f_name, ' ', uc.l_name) AS created_by_name,  -- Name of the user who created the record
                 to_char(a.updated_at AT TIME ZONE '".$configTZ."' AT TIME ZONE '".$userTZ."', 'MM-DD-YYYY HH24:MI:SS') AS updated_at
             FROM 
@@ -161,11 +163,14 @@ class ProvidersController extends Controller {
                 ren_core.users AS u ON a.physician_id = u.id
             LEFT JOIN 
                 ren_core.users AS uc ON a.created_by = uc.id  -- Join to get the user who created the record
-            order by id desc;
+            order by created_at desc;
             ");
         // dd($data);
         return Datatables::of($data) 
         ->addIndexColumn()
+        ->addColumn('physician_id', function ($row) {
+        return $row->physician_id;
+        })
         ->addColumn('action', function($row){
             $btn =    '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'" data-original-title="Edit" class="editProvider" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
             
@@ -771,4 +776,39 @@ public function updatePhysicianVendor(Request $request)
         $provider = Providers::where("practice_id", $id)->get();//->where("status", 1);
         return response()->json($provider);
     }
+
+    //Vendor Order History 
+public function getOrderDetails($physicianId)
+{
+    $order = DB::table('patients.patient_vendor_refferal as pvr')
+        ->join('patients.patient_new as pn', 'pvr.patient_id', '=', 'pn.pid')
+        ->join('ren_core.vendor_type as vt', 'pvr.vendor_type_id', '=', 'vt.id')
+        ->join('ren_core.vendors as v', 'pvr.vendor_id', '=', 'v.id')
+        ->join('ren_core.users as u', 'pvr.created_by', '=', 'u.id')
+        ->leftJoin('ren_core.fax_log_history as flh', 'pvr.id', '=', 'flh.patient_referral_id')
+        ->leftJoin('ren_core.vendor_referal_orders as vro', 'pvr.id', '=', 'vro.patient_referral_id')
+        ->join('ren_core.physician_vendor as pv', 'pv.vendor_id', '=', 'pvr.vendor_id')
+        ->where('pv.physician_id', $physicianId)
+        ->orderBy('pvr.created_at', 'desc')
+        ->select([
+            DB::raw("COALESCE(flh.order_id, vro.order_id) as order_id"),
+            'v.vendor_name',
+            DB::raw("CONCAT(pn.fname, ' ', pn.lname) as patient_name"),
+            'vt.name as vendor_services',
+            DB::raw("COALESCE(flh.order_status, vro.order_status) as order_status")
+        ])
+        ->get(); 
+
+      //  dd($order);
+
+
+     return response()->json([
+        'data' => $order
+    ]);
+}
+
+
+
+   
+    
 } 

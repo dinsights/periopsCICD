@@ -260,7 +260,7 @@ class PatientController extends Controller
         $que_temp_id = sanitizeVariable($request->que_temp_id);
         $base_url = strtolower(URL::to('/')); 
         $patient_details = Patients::where('pid',$patientId)->where('status',1)->get(); 
-
+        $scheduler_id = null;
         if($patient_details[0]->text_consent != 1){
             return response(['Message' =>'Patient has not given consent to send text message']);
         } else if($patient_details[0]->enrollment_consent != 1){
@@ -271,7 +271,7 @@ class PatientController extends Controller
         $mob = $patient_details[0]->mob;
         $country_code = $patient_details[0]->country_code;
         // $url = $base_url.'/questionnaire/'.$patientId.'/'.$que_temp_id; 
-        $token        = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id);
+        $token        = CommonFunctionController::encodeTokenForQuestionnaireURL($patientId, $que_temp_id,$scheduler_id);
         // dd($token);
         $url          = $base_url.'/questionnaire/'.$token;
         // dd($url);
@@ -592,6 +592,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     p.email,
     p.mob,
     p.dob,
+    p.created_at,
     pp.name AS pracname,
     u.f_name,
     u.l_name,
@@ -1492,6 +1493,28 @@ WHERE p.status = 1
             $phoneNumber = $country_code.''.$mob;
             $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - Perioportho.com/privacy-policy';//'.$base_url.'/privacy-policy.';
             sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
+
+            if(session()->get('role')==2)
+            {
+                  $admins = Users::where('role', 1)
+                    ->where('status', 1)
+                    ->pluck('email')
+                    ->toArray();
+
+                $provider_user = Users::where('id', $provider_id)->first();
+                $provider_name = $provider_user ? $provider_user->f_name . ' ' . $provider_user->l_name : 'N/A';
+
+                // ✅ Send mail
+                Mail::send('notification_To_admin', [
+                    'provider_name' => $provider_name,
+                    'patient_name' => $fname . ' ' . $lname,
+                    'email' => $email,
+                    'mobile' => $mob,
+                    'base_url' => $base_url, 
+                ], function ($message) use ($admins) {
+                    $message->to($admins)->subject('New Patient Added ');
+                });
+            }
             DB::commit();
             // return response(['patient_id' =>$patient_id]);
         } catch (\Exception $ex) {

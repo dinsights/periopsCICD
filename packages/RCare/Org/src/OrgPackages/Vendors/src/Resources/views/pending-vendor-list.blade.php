@@ -1,6 +1,38 @@
 @section('page-css')
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
 @endsection
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card text-left">   
+            <div class="card-body">
+                <form id="" name="" method="post" action ="">
+                    @csrf
+                    <div class="form-row">
+                        <?php if(session()->get('role')!=2)?>
+                        <div class="col-md-3 form-group mb-6">
+                            <label for="providerename">Physician</label>
+                            @selectpcpprovider("provider_id", ["id" => "provider"]) 
+                        </div>
+                        <div class="col-md-3 form-group mb-6">
+                            <label for="status">Status</label>
+                            <select name="statusfilter" id="statusfilter" class="custom-select show-tick form-control">
+                                <option value="">Select Status</option>
+                                <option value="submitted" {{ old('status') == 'submitted' ? 'selected' : '' }}>Submitted</option>
+                                <option value="accepted" {{ old('status') == 'accepted' ? 'selected' : '' }}>Accepted</option>
+                                <option value="denied" {{ old('status') == 'denied' ? 'selected' : '' }}>Denied</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 form-group mb-3"> 
+                            <button type="button" class="btn btn-primary mt-4" id="filters">Search</button>
+                            <button type="button" class="btn btn-primary mt-4" id="reset">Reset</button>
+                        </div>
+                    </div>
+                </form> 
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="tsf-step-content">
   <div class="row">
     <div class="col-lg-12 mb-3">
@@ -159,7 +191,7 @@
                   <div class="input-group">
                       @text("addnew_vendor_password", ["id" => "addnew_vendor_password", "type" => "password", "class" => "form-control"])
                       <button type="button" class="togglePassword" data-target="#addnew_vendor_password">
-                          <i class="text-20 i-Eye" style="color: #2196F3;"></i>
+                          <i class="text-20 i-Eye" style="color: #2196F3;"></i> 
                       </button>
                   </div>
               </div>
@@ -215,19 +247,23 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Reject Vendor</h5>
-                <button type="button" class="close" data-bs-dismiss="modal">&times;</button>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label>Reason for Rejection</label>
-                    <textarea name="admin_notes" class="form-control" required></textarea>
+                    <label>Reason for Rejection <span class="text-danger">*</span></label>
+                    <textarea name="admin_notes" id="admin_notes" class="form-control"></textarea>
+                    <div class="invalid-feedback admin_notes_error"></div>
+                    <!-- <textarea name="admin_notes" class="form-control" required></textarea> -->
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-danger">Reject</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                 <button type="button" class="btn btn-outline-secondary m-1"  data-dismiss="modal" id="cancel_reject_vendor">Cancel</button>
+                <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button> -->
             </div>
         </div>
     </form>
   </div>
 </div>
+    

@@ -94,6 +94,7 @@
             <thead>
             <tr>
             <th>Sr No.</th>
+            <th>Created At</th>
             <th>Patient</th>
             <th>DOB</th>
             <th>Email</th> 
@@ -207,15 +208,11 @@
 
             </div>
             <?php }?>
-            <div class="row" style="display:none">
-            <div class="col-12">
-            <div class="form-group">
+            <div class="row"><!-- style="display:none" -->
+            <div class="col-6 form-group mb-3">
             <label for="addr1">Address</label>
             @text("address", ["id" => "address"])
             </div>
-            </div>
-            </div>    
-            <div class="row" style="display:none">
             <div class="col-6 form-group mb-3">
             <label for="city">City</label>
             @text("city", ["id" => "city", "class" => "capitalize"])
@@ -316,7 +313,7 @@
             @email("email", ["id" => "edit-email", "class" => "email"])
             </div>
             </div>  
-            <div class="row" style="display:none">
+            <div class="row"> <!--  style="display:none" -->
             <div class="col-6 form-group mb-3">
             <label for="addr1">Address</label>
             @text("address", ["id" => "edit-address"])
@@ -329,15 +326,15 @@
 
             <div class="col-6 form-group mb-3">
             <label for="state">State</label>
-            @selectstate("state", request()->input("state"))
+            @selectstate("state", ["id" => "edit-state", "selected" => request()->input("state")])
             </div>
 
             <div class="col-6 form-group mb-3">
             <label for="zipcode">zipcode</label>
-            @text("Zipcode", ["id" => "edit-zipcode", "class" => "capitalize"])
+            @text("zipcode", ["id" => "edit-zipcode", "class" => "capitalize"])
             </div>
 
-            </div>
+            </div> 
             
             </div>    
             <div class="card-footer">
@@ -709,7 +706,7 @@ document.addEventListener('DOMContentLoaded', function() {
             $("#edit-number").val(data.static.mob);
             $("#edit-address").val(data.static.address);
             $("#edit-city").val(data.static.city);
-            $("#edit-state").val(data.static.state).trigger('change');
+            $("#edit-state").val(data.static.state).trigger('change'); 
             $("#edit-zipcode").val(data.static.zipcode);
             $("#edit-email").val(data.static.email); 
             $("#edit-practices").val(data.static.practice_id).trigger('change');
@@ -977,6 +974,13 @@ document.addEventListener('DOMContentLoaded', function() {
     var getPatientList = function(patient_id = null,practice_id = null, provider_id = null,surgery_date = null, que_status = null) {
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+
+            {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
+                   if (value === null) return "";
+                        return util.viewsDateFormatWithTime(value);
+                    }
+                },
+                
             {data: 'fname',name: 'fname',
                 mRender: function(data, type, full, meta){
                     if(data!='' && data!='NULL' && data!=undefined){
@@ -1028,6 +1032,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     return moment(value).format('MM-DD-YYYY');
                 } 
             },
+
+
+
             {
                 data: 'surgery_date',
                 type: 'date-dd-mmm-yyyy',

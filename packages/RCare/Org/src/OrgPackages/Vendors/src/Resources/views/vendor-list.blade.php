@@ -1,17 +1,17 @@
  @section('page-css')
  <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
  @endsection
- <div class="row">
-   <div class="col-lg-12 mb-3">
-     <div class="card">
-       <div class=" card-body">
-         <div class="row">
-           <div class="col-md-10">
+<div class="row">
+  <div class="col-lg-12 mb-3">
+    <div class="card">
+      <div class=" card-body">
+        <div class="row">
+          <div class="col-md-10">
             <div id="vendor_success"></div>
-           </div>
-           <div class="col-md-2">
-             <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addVendor">Add Vendor</a>
-           </div>
+          </div>
+          <div class="col-md-2">
+            <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addVendor">Add Vendor</a>
+          </div>
            <div class="separator-breadcrumb border-top"></div>
            <!--  <a class="btn btn-success btn-sm " href="javascript:void(0)" id="addUser"> Add Role</a>    -->
            @include('Theme::layouts.flash-message')
@@ -27,6 +27,7 @@
                    <th>NPI</th>
                    <th>Address</th>
                    <th>Fax Number</th>
+                   <th>Created At</th>
                    <th>Last Modifed By</th>
                    <th>Last Modifed On</th>
                    <th>Action</th>
@@ -34,11 +35,11 @@
                </thead>
              </table>
            </div>
-         </div>
-       </div>
-     </div>
-   </div>
- </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
  <!-- Modal -->
 <div class="modal fade" id="edit_vendor_modal" aria-hidden="true"> 

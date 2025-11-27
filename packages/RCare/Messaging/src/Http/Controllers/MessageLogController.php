@@ -103,7 +103,7 @@ class MessageLogController extends Controller
       if ($role_id == 1) {
           $messageCountQuery = "SELECT COUNT(DISTINCT patient_id) AS messageCount FROM ccm.message_log WHERE 
                                 patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE status = 1) 
-                                AND read_status IN (2,1)";
+                                AND read_status = 1 ";
 
           // $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
           //                     patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE status = 1) 
@@ -122,7 +122,7 @@ class MessageLogController extends Controller
       } else {
           $messageCountQuery = "SELECT COUNT(DISTINCT patient_id) AS messageCount FROM ccm.message_log WHERE 
                                 patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE provider_id = $id AND status = 1) 
-                                AND read_status IN (2,1)";
+                                AND read_status = 1";
 
           // $notifyCountQuery = "SELECT COUNT(DISTINCT patient_id) AS notifyCount FROM ccm.message_log WHERE 
           //                     patient_id IN (SELECT DISTINCT pid FROM patients.patient_new WHERE provider_id = $id AND status = 1) 
