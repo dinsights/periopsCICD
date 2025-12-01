@@ -107,6 +107,7 @@ class VendorPatientRefferalController extends Controller {
                 'ps1.surgery_date',
                 'p.enrollment_consent',
                 'p.text_consent',
+                'p.created_at',
             ])
             ->leftJoin(DB::raw("
                 (
