@@ -682,6 +682,7 @@ WHERE p.status = 1
                         p.email,
                         p.mob,
                         p.dob,
+                        p.created_at,
                         pp.name AS pracname,
                         u.f_name,
                         u.l_name,
