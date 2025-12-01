@@ -976,7 +976,8 @@ document.addEventListener('DOMContentLoaded', function() {
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
 
             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
-                   if (value === null) return "";
+                   if (value === null || value == 'null' ||value =='') 
+                        return "";
                         return util.viewsDateFormatWithTime(value);
                     }
                 },

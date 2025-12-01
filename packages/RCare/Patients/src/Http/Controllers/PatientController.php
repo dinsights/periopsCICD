@@ -421,13 +421,13 @@ or
 ((s.content_temp_id = ts.template_id and upper(ts.template_type) = 'CT')
 or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
 		$data = DB::select($qry);
-		dd($data);		
+		// dd($data);		
 	}
    
     public function index() {
         return view('Patients::patient.patient-list'); 
     }
-
+    
     // public function withoutLoginQuestionnaire(Request $request) {
     //     $patient_id   = sanitizeVariable($request->route('id'));
     //     $temp_id = sanitizeVariable($request->route('temp_id'));
@@ -668,8 +668,8 @@ WHERE p.status = 1
                 $qry .= " AND p.que_status = $que_status";
             }
             // Group by clause
-            // $qry .= "ORDER BY p.id DESC";
-            $qry .= " ORDER BY p.pid, p.id DESC";
+            // $qry .= "ORDER BY p.pid, p.id  DESC";
+            $qry .= " ORDER BY p.created_at DESC";
 
         } else {
             $qry = "SELECT DISTINCT
@@ -750,8 +750,8 @@ WHERE p.status = 1
             }
 
             // Group by clause
-            // $qry .= " ORDER BY p.id DESC";
-            $qry .= " ORDER BY p.pid, p.id DESC";
+            // $qry .= " ORDER BY p.pid, p.id DESC";
+            $qry .= " ORDER BY p.created_at DESC";
         }
 
         // dd($qry); 
