@@ -571,7 +571,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         $que_status = sanitizeVariable($request->route('que_status'));
         $logged_in_id = session()->get('userid'); 
         $role = session()->get('role');
-        //   dd($role);
+        $surgery_name = sanitizeVariable($request->route('surgery_name'));
         if($role != 2){
              $provider = sanitizeVariable($request->route('provider_id'));
              $practice = sanitizeVariable($request->route('practice_id'));
@@ -580,76 +580,73 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             $get_details = Providers::where('physician_id',$provider)->orderBy('is_active', 'desc')->get();
             $practice = $get_details[0]->practice_id;
         }
-        if ($role != 2) {
-
+         if ($role != 2) {
             $qry = "SELECT DISTINCT 
-    p.id,
-    p.pid,
-    p.fname,
-    p.lname,
-    p.mname,
-    p.suffix,
-    p.email,
-    p.mob,
-    p.dob,
-    p.created_at,
-    pp.name AS pracname,
-    u.f_name,
-    u.l_name,
-    qtc.total_ques_resp,
-    pqc.pending_ques_resp,
-    s.name AS surgery_name,
-    ps1.surgery_date,
-    -- Calculate days difference from today
-    DATE_PART('day', ps1.surgery_date::timestamp - NOW()::timestamp) AS days_to_from_surgery,
-    p.enrollment_consent,
-    p.text_consent
-FROM patients.patient_new AS p
-LEFT JOIN (
-    SELECT DISTINCT ON (patient_id)
-        patient_id,
-        surgery_id,
-        surgery_date
-    FROM patients.patient_surgery
-    WHERE status = 1
-    -- Filter surgeries within the range of next 30 days and past 30 days
-    AND (
-        surgery_date >= NOW() - INTERVAL '30 days' -- past 30 days
-        AND surgery_date <= NOW() + INTERVAL '30 days' -- future 30 days
-    )
-    ORDER BY
-        patient_id,
-        CASE 
-            WHEN surgery_date >= NOW() THEN 0  -- future surgeries first
-            ELSE 1                             -- then past surgeries
-        END,
-        ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
+                p.id,
+                p.pid,
+                p.fname,
+                p.lname,
+                p.mname,
+                p.suffix,
+                p.email,
+                p.mob,
+                p.dob,
+                p.created_at,
+                pp.name AS pracname,
+                u.f_name,
+                u.l_name,
+                qtc.total_ques_resp,
+                pqc.pending_ques_resp,
+                s.name AS surgery_name,
+                ps1.surgery_date,
+                -- Calculate days difference from today
+                DATE_PART('day', ps1.surgery_date::timestamp - NOW()::timestamp) AS days_to_from_surgery,
+                p.enrollment_consent,
+                p.text_consent
+                FROM patients.patient_new AS p
+                LEFT JOIN (
+                    SELECT DISTINCT ON (patient_id)
+                        patient_id,
+                        surgery_id,
+                        surgery_date
+                    FROM patients.patient_surgery
+                    WHERE status = 1
+                    -- Filter surgeries within the range of next 30 days and past 30 days
+                    AND (
+                        surgery_date >= NOW() - INTERVAL '30 days' -- past 30 days
+                        AND surgery_date <= NOW() + INTERVAL '30 days' -- future 30 days
+                    )
+                    ORDER BY
+                        patient_id,
+                        CASE 
+                            WHEN surgery_date >= NOW() THEN 0  -- future surgeries first
+                            ELSE 1                             -- then past surgeries
+                        END,
+                        ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
 
-) AS ps1 ON ps1.patient_id = p.pid
-LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
-LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
-LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
-LEFT JOIN (
-    SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
-    FROM ccm.questionnaire_templates_usage_history qtuh2
-    LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
-    LEFT JOIN LATERAL (
-        SELECT COUNT(*) AS total_ques
-        FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
-    ) AS qtc2 ON true
-    WHERE qtuh2.step_id = 0
-    GROUP BY qtuh2.patient_id
-) AS qtc ON qtc.patient_id = p.pid
-LEFT JOIN (
-    SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
-    FROM ccm.questionnaire_templates_usage_history qtuh
-    WHERE qtuh.step_id = 0
-    GROUP BY qtuh.patient_id
-) AS pqc ON pqc.patient_id = p.pid
-WHERE p.status = 1
-";
-
-
+                ) AS ps1 ON ps1.patient_id = p.pid
+                LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+                LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+                LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+                LEFT JOIN (
+                    SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
+                    FROM ccm.questionnaire_templates_usage_history qtuh2
+                    LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
+                    LEFT JOIN LATERAL (
+                        SELECT COUNT(*) AS total_ques
+                        FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
+                    ) AS qtc2 ON true
+                    WHERE qtuh2.step_id = 0
+                    GROUP BY qtuh2.patient_id
+                ) AS qtc ON qtc.patient_id = p.pid
+                LEFT JOIN (
+                    SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
+                    FROM ccm.questionnaire_templates_usage_history qtuh
+                    WHERE qtuh.step_id = 0
+                    GROUP BY qtuh.patient_id
+                ) AS pqc ON pqc.patient_id = p.pid
+                WHERE p.status = 1
+                ";
 
             // Add search filters conditionally
             if ($patient != 'null') {
@@ -667,95 +664,111 @@ WHERE p.status = 1
             if ($que_status != 'null') {
                 $qry .= " AND p.que_status = $que_status";
             }
+            if ($surgery_name != 'null') {
+                $qry .= " AND EXISTS (
+                    SELECT 1
+                    FROM patients.patient_surgery ps
+                    WHERE ps.patient_id = p.pid
+                    AND ps.status = 1
+                    AND ps.surgery_id = $surgery_name
+                )";
+            }
             // Group by clause
             // $qry .= "ORDER BY p.pid, p.id  DESC";
             $qry .= " ORDER BY p.created_at DESC";
-
+        
         } else {
             $qry = "SELECT DISTINCT
-                        p.id,
-                        p.pid,
-                        p.fname,
-                        p.lname,
-                        p.mname,
-                        p.suffix,
-                        p.email,
-                        p.mob,
-                        p.dob,
-                        p.created_at,
-                        pp.name AS pracname,
-                        u.f_name,
-                        u.l_name,
-                        qtc.total_ques_resp,
-                        pqc.pending_ques_resp,
-                        s.name AS surgery_name,
-                        ps1.surgery_date,
-                        -- Calculate days difference from today
-                        DATE_PART('day', ps1.surgery_date::timestamp - NOW()::timestamp) AS days_to_from_surgery,
-                        p.enrollment_consent,
-                        p.text_consent
-                    FROM patients.patient_new AS p
-                    LEFT JOIN (
-                        SELECT DISTINCT ON (patient_id)
-                            patient_id,
-                            surgery_id,
-                            surgery_date
-                        FROM patients.patient_surgery
-                        WHERE status = 1
-                        -- Filter surgeries within the range of next 30 days and past 30 days
-                        --AND (
-                          --  surgery_date >= NOW() - INTERVAL '30 days' -- past 30 days
-                            --AND surgery_date <= NOW() + INTERVAL '30 days' -- future 30 days
-                        --)
-                        ORDER BY
-                            patient_id,
-                            CASE 
-                                WHEN surgery_date >= NOW() THEN 0  -- future surgeries first
-                                ELSE 1                             -- then past surgeries
-                            END,
-                            ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
-                    ) AS ps1 ON ps1.patient_id = p.pid
-                    LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
-                    LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
-                    LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
-                    LEFT JOIN (
-                        SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
-                        FROM ccm.questionnaire_templates_usage_history qtuh2
-                        LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
-                        LEFT JOIN LATERAL (
-                            SELECT COUNT(*) AS total_ques
-                            FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
-                        ) AS qtc2 ON true
-                        WHERE qtuh2.step_id = 0
-                        GROUP BY qtuh2.patient_id
-                    ) AS qtc ON qtc.patient_id = p.pid
-                    LEFT JOIN (
-                        SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
-                        FROM ccm.questionnaire_templates_usage_history qtuh
-                        WHERE qtuh.step_id = 0
-                        GROUP BY qtuh.patient_id
-                    ) AS pqc ON pqc.patient_id = p.pid
-                    WHERE p.status = 1
-                    AND p.provider_id = '" . $logged_in_id . "' 
-                    AND p.practice_id = '" . $practice . "'";
+                    p.id,
+                    p.pid,
+                    p.fname,
+                    p.lname,
+                    p.mname,
+                    p.suffix,
+                    p.email,
+                    p.mob,
+                    p.dob,
+                    p.created_at,
+                    pp.name AS pracname,
+                    u.f_name,
+                    u.l_name,
+                    qtc.total_ques_resp,
+                    pqc.pending_ques_resp,
+                    s.name AS surgery_name,
+                    ps1.surgery_date,
+                    -- Calculate days difference from today
+                    DATE_PART('day', ps1.surgery_date::timestamp - NOW()::timestamp) AS days_to_from_surgery,
+                    p.enrollment_consent,
+                    p.text_consent
+                FROM patients.patient_new AS p
+                LEFT JOIN (
+                    SELECT DISTINCT ON (patient_id)
+                        patient_id,
+                        surgery_id,
+                        surgery_date
+                    FROM patients.patient_surgery
+                    WHERE status = 1
+                    -- Filter surgeries within the range of next 30 days and past 30 days
+                    --AND (
+                        --  surgery_date >= NOW() - INTERVAL '30 days' -- past 30 days
+                        --AND surgery_date <= NOW() + INTERVAL '30 days' -- future 30 days
+                    --)
+                    ORDER BY
+                        patient_id,
+                        CASE 
+                            WHEN surgery_date >= NOW() THEN 0  -- future surgeries first
+                            ELSE 1                             -- then past surgeries
+                        END,
+                        ABS(DATE_PART('day', surgery_date::timestamp - NOW()::timestamp)) ASC -- Nearest surgery date (in absolute days)
+                ) AS ps1 ON ps1.patient_id = p.pid
+                LEFT JOIN ren_core.practices AS pp ON pp.id = p.practice_id
+                LEFT JOIN ren_core.users AS u ON u.id = p.provider_id
+                LEFT JOIN ren_core.surgery AS s ON s.id = ps1.surgery_id
+                LEFT JOIN (
+                    SELECT qtuh2.patient_id, SUM(qtc2.total_ques) AS total_ques_resp
+                    FROM ccm.questionnaire_templates_usage_history qtuh2
+                    LEFT JOIN ren_core.questionnaire_templates qt2 ON qtuh2.template_id = qt2.id
+                    LEFT JOIN LATERAL (
+                        SELECT COUNT(*) AS total_ques
+                        FROM jsonb_object_keys(qt2.question::jsonb -> 'question')
+                    ) AS qtc2 ON true
+                    WHERE qtuh2.step_id = 0
+                    GROUP BY qtuh2.patient_id
+                ) AS qtc ON qtc.patient_id = p.pid
+                LEFT JOIN (
+                    SELECT qtuh.patient_id, SUM(qtuh.tota_ansquestion) AS pending_ques_resp
+                    FROM ccm.questionnaire_templates_usage_history qtuh
+                    WHERE qtuh.step_id = 0
+                    GROUP BY qtuh.patient_id
+                ) AS pqc ON pqc.patient_id = p.pid
+                WHERE p.status = 1
+                AND p.provider_id = '" . $logged_in_id . "' 
+                AND p.practice_id = '" . $practice . "'";
 
-            // Add search filters conditionally
-            if ($patient != 'null') {
-                $qry .= " AND p.pid = $patient";
-            }
-            if ($surgery_date != 'null') {
-                $qry .= " AND ps1.surgery_date = '" . $surgery_date . "'";
-            }
-            if ($que_status != 'null') {
-                $qry .= " AND p.que_status = $que_status";
-            }
-
-            // Group by clause
-            // $qry .= " ORDER BY p.pid, p.id DESC";
-            $qry .= " ORDER BY p.created_at DESC";
+        // Add search filters conditionally
+        if ($patient != 'null') {
+            $qry .= " AND p.pid = $patient";
+        }
+        if ($surgery_date != 'null') {
+            $qry .= " AND ps1.surgery_date = '" . $surgery_date . "'";
+        }
+        if ($que_status != 'null') {
+            $qry .= " AND p.que_status = $que_status";
+        }
+        if ($surgery_name != 'null') {
+            $qry .= " AND EXISTS (
+                    SELECT 1
+                    FROM patients.patient_surgery ps
+                    WHERE ps.patient_id = p.pid
+                    AND ps.status = 1
+                    AND ps.surgery_id = $surgery_name
+            )";
+        }
+        // Group by clause
+        // $qry .= " ORDER BY p.pid, p.id DESC";
+        $qry .= " ORDER BY p.created_at DESC";
         }
 
-        // dd($qry); 
         $data = DB::select($qry);
         return Datatables::of($data)
             ->addIndexColumn()
@@ -1492,7 +1505,16 @@ WHERE p.status = 1
             // } 
 
             $phoneNumber = $country_code.''.$mob;
-            $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name[0]->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - Perioportho.com/privacy-policy';//'.$base_url.'/privacy-policy.';
+            $videoUrl = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/Enrollment-video-v1.mp4'; // or MP4 / YouTube / Vimeo link
+            $text = 'You are receiving this message from Periop Ortho on behalf of '
+            .$get_practice_name[0]->name.
+            '. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. '
+            .'Message and data rates may apply. Text STOP to opt out and HELP for assistance at any time. '
+            .'Message frequency varies based on interaction. '
+            .'Watch this short video for details: '.$videoUrl.' '
+            .'Privacy Policy: https://perioportho.com/privacy-policy';
+
+            //'.$base_url.'/privacy-policy.';
             sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
 
             if(session()->get('role')==2)

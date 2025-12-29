@@ -80,7 +80,7 @@ class MedicationController extends Controller {
     //showing list of roles 
     public function MedicationList(Request $request) {
         if ($request->ajax()) {
-        $data = Medication::with('users','category','subcategory')->orderBy('id', 'DESC')->get();
+        $data = Medication::with('users','category','subcategory')->where('status', 1)->orderBy('id', 'DESC')->get();
         return Datatables::of($data)
         ->addIndexColumn() 
         ->addColumn('action', function($row){
