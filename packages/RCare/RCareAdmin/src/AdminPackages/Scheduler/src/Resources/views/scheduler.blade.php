@@ -43,10 +43,12 @@
                                 <th width="50px">Sr No.</th>
                                 <th>Content Template</th>
                                 <th>Questionnaire Template</th>
+                                <th>Surgery</th>
+                                <th>Physician</th>
                                 <th>Days before/after Surgery date</th>               
                                 <th>Time of Execution (CST)</th> 
                                 <th>Type of Scheduler</th> 
-                                <th>Created At</th>
+                                <th>Created at</th>
                                 <th>Created by</th>
                                 <th style="max-width: 15%;">Comments</th> 
                                 <th>Action</th> 
@@ -188,40 +190,13 @@
 <script src="{{asset('assets/js/datatables.script.js')}}"></script>
 <script src="{{asset('assets/js/tooltip.script.js')}}"></script>
 <script type="text/javascript">
-var getSchedulerlisting =  function() { 
+    var getSchedulerlisting =  function() { 
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {
-                data: 'content.content_title',
-                name: 'content.content_title',
-                render: function (data, type, row) {
-                    return row.template_type === "DT" ? "" : data;  // Blank if DT, else show content_title
-                }
-            },
-            {
-                data: 'questionnaire_with_surgery',
-                name: 'questionnaire_with_surgery',
-                render: function (data, type, row) {
-                    return row.template_type === "CT" ? null : data; // Null if CT, else show questionnaire_with_surgery
-                }
-            },
-            // {data: 'content.content_title',name:'content.content_title'},
-            // {data: 'questionnaire_with_surgery',name:'questionnaire_with_surgery'},
-            // {data:'questionnaire_title',
-            //  mRender: function(data, type, full, meta){
-            //         if(data!='' && data!='NULL' && data!=undefined){
-            //             surgery_name = data['surgery_name'];
-            //             if(data['surgery_name'] == null && data['questionnaire_title'] == null){
-            //                 surgery_name = '';
-            //                 return '';
-            //             } else {
-            //                 return data['questionnaire_title'] + ' ' + surgery_name;
-            //             }
-            //         } else { 
-            //             return ''; 
-            //         }    
-            //     },orderable: false 
-            // },
+            {data: 'content_template',name:'content_template'},
+            {data: 'questionnaire_template',name:'questionnaire_template'},
+            {data:'surgery',name:'surgery'}, 
+            {data:'physician',name:'physician'},
             {data: 'day_before_surgery', name:'day_before_surgery'},
             {data: 'time_of_execution', name:'time_of_execution'},
             {data: 'scheduler_type', 
@@ -233,30 +208,14 @@ var getSchedulerlisting =  function() {
                     }  
                 }
             },
-             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
-                   if (value === null) return "";
-                        return util.viewsDateFormatWithTime(value);
-                    }
-                },
-            // {data: 'time_of_execution_converted',name:'time_of_execution_converted'},
-            {data:'users',
-             mRender: function(data, type, full, meta){
-                    if(data!='' && data!='NULL' && data!=undefined){
-                        l_name = data['l_name'];
-                        if(data['l_name'] == null && data['f_name'] == null){
-                            l_name = '';
-                            return '';
-                        } else {
-                            return data['f_name'] + ' ' + l_name;
-                        }
-                    } else { 
-                        return ''; 
-                    }    
-                },orderable: false 
-            }, 
+            {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'created_at',"render":function (value) {
+                if (value === null) return "";
+                    return util.viewsDateFormatWithTime(value);
+                }
+            },
+            {data: 'created_by',name:'created_by'},
             {data:'comments', name:'comments'}, 
-             
-            {data: 'action', name: 'action', orderable: false, searchable: false},
+            {data: 'action', name: 'action', orderable: false, searchable: false}, 
         ];
         var table = util.renderDataTable('scheduler-list', "{{ route('scheduler.list') }}", columns, "{{ asset('') }}");  
     };

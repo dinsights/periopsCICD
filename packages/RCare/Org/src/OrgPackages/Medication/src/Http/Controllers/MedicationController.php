@@ -78,35 +78,160 @@ class MedicationController extends Controller {
     }
 
     //showing list of roles 
-    public function MedicationList(Request $request) {
-        if ($request->ajax()) {
-        $data = Medication::with('users','category','subcategory')->where('status', 1)->orderBy('id', 'DESC')->get();
+    // public function MedicationListCopy(Request $request) {
+    //     if ($request->ajax()) {
+    //     $data = Medication::with('users','category','subcategory')->where('status', 1)->orderBy('id', 'DESC')->get();
+    //     return Datatables::of($data)
+    //     ->addIndexColumn() 
+    //     ->addColumn('action', function($row){
+    //     $btn =    '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->id.'" data-original-title="Edit" class="editMedication" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
+    //     // if($row->status == 1){
+    //     //     $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
+    //     // } else {
+    //     //     $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
+    //     // }
+    //     if($row->status == 1){
+    //         $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
+    //     }else {
+    //         $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
+    //     }
+    //     return $btn;
+    //     })
+    //     ->addColumn('addVendor', function ($row) {
+    //         $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'/'.$row->name.'" 
+    //         data-original-title="Add Vendors" class="addVendorsType" id = "addVendorsType" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
+    //         return $btn;
+    //     })
+    //     ->rawColumns(['action','addVendor'])
+    //     ->make(true);
+    //     }
+    //     // return view('Medication::surgery-list');
+    // }
+
+//     public function MedicationList(Request $request)
+// {
+//     if ($request->ajax()) {
+
+//         $role   = session()->get('role');
+//         $userId = session()->get('userid');
+
+
+//         if ($role == 1) {
+//             // ADMIN → see everything
+//             $data = Medication::with('users','category','subcategory')
+//                 ->where('status', 1)
+//                 ->orderBy('id', 'DESC')
+//                 ->get();
+//         } else {
+//             // $data = Medication::with('users','category','subcategory')
+//             //     ->where('status', 1)
+//             //     ->where('created_by', $userId)
+//             //     ->orderBy('id', 'DESC')
+//             //     ->get();
+//              $data = Medication::with('users','category','subcategory')
+//                 ->where('status', 1)
+//                 ->where(function ($q) use ($userId) {
+//                     $q->where('created_by', $userId) // own
+//                       ->orWhereHas('users', function ($u) {
+//                           $u->where('role', 1); // admin-created
+//                       });
+//                 })
+//                 ->orderBy('id', 'DESC')
+//                 ->get();
+//         }
+
+//         return Datatables::of($data)
+//             ->addIndexColumn()
+//             ->addColumn('action', function($row) use ($role, $userId) {
+
+//                 // Physician can edit ONLY own data
+//                 if ($role == 2 && $row->created_by != $userId) {
+//                     return ''; // No buttons
+//                 }
+
+//                 $btn = '<a href="javascript:void(0)" data-id="'.$row->id.'" 
+//                         class="editMedication" title="Edit">
+//                         <i class="editform i-Pen-4"></i></a>';
+
+//                 if ($row->status == 1) {
+//                     $btn .= '<a href="javascript:void(0)" data-id="'.$row->id.'" 
+//                              class="change_medicationstatus">
+//                              <i class="i-Yess i-Yes" style="color:green"></i></a>';
+//                 } else {
+//                     $btn .= '<a href="javascript:void(0)" data-id="'.$row->id.'" 
+//                              class="change_medicationstatus">
+//                              <i class="i-Closee i-Close" style="color:red"></i></a>';
+//                 }
+
+//                 return $btn;
+//             })
+//             ->rawColumns(['action'])
+//             ->make(true);
+//     }
+// }
+
+public function MedicationList(Request $request)
+{
+    if ($request->ajax()) {
+
+        $role   = session()->get('role');
+        $userId = session()->get('userid');
+
+        if ($role == 1) {
+            // ADMIN → see everything
+            $data = Medication::with('users','category','subcategory')
+                ->orderBy('id', 'DESC')
+                ->get();
+        } else {
+            // PHYSICIAN → see only their own + admin-created medications
+            $adminIds = \DB::table('ren_core.users')->where('role', 1)->pluck('id')->toArray();
+
+            $data = Medication::with('users','category','subcategory')
+                ->where('status', 1)
+                ->where(function ($q) use ($userId, $adminIds) {
+                    $q->where('created_by', $userId)     // Only own
+                      ->orWhereIn('created_by', $adminIds); // Admin-created
+                })
+                ->orderBy('id', 'DESC')
+                ->get();
+        }
+
         return Datatables::of($data)
-        ->addIndexColumn() 
-        ->addColumn('action', function($row){
-        $btn =    '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->id.'" data-original-title="Edit" class="editMedication" title="Edit"><i class=" editform i-Pen-4"></i></a>';  
-        // if($row->status == 1){
-        //     $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_active"><i class="i-Yess i-Yes" title="Active"></i></a>';
-        // } else {
-        //     $btn = $btn. '<a href="javascript:void(0)" data-id="'.$row->id.'/'.$row->status.'" class="change_medicationstatus" id="change_medicationstatus_deactive"><i class="i-Closee i-Close"  title="Inactive"></i></a>';
-        // }
-        if($row->status == 1){
-            $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive"><i class="i-Yess i-Yes"  style="color: green;" ></i></a>';
-        }else {
-            $btn = $btn.'<a href="javascript:void(0)" data-id="'.$row->id.'" class="change_medicationstatus" data-toggle="tooltip" data-original-title="Active" title="Active"><i class="i-Closee i-Close"  style="color: red;"></i></a>';
-        }
-        return $btn;
-        })
-        ->addColumn('addVendor', function ($row) {
-            $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->id.'/'.$row->name.'" 
-            data-original-title="Add Vendors" class="addVendorsType" id = "addVendorsType" title="Edit"> <i class="btn btn-success btn-sm add i-Add"></i></a>';  
-            return $btn;
-        })
-        ->rawColumns(['action','addVendor'])
-        ->make(true);
-        }
-        // return view('Medication::surgery-list');
+            ->addIndexColumn()
+            ->addColumn('action', function($row) use ($role, $userId) {
+
+                // Physicians can edit only their own data
+                if ($role == 2 && $row->created_by != $userId) {
+                    return ''; // No buttons
+                }
+
+                $btn = '<a href="javascript:void(0)" data-id="'.$row->id.'" 
+                        class="editMedication" title="Edit">
+                        <i class="editform i-Pen-4"></i></a>';
+
+                if ($row->status == 1) {
+                    $btn .= '<a href="javascript:void(0)" data-id="'.$row->id.'" 
+                             class="change_medicationstatus" data-toggle="tooltip" data-original-title="Deactive"  title="Deactive">
+                             <i class="i-Yess i-Yes" style="color:green"></i></a>';
+                } else {
+                    $btn .= '<a href="javascript:void(0)" data-id="'.$row->id.'" 
+                             class="change_medicationstatus" data-toggle="tooltip" data-original-title="Active" title="Active">
+                             <i class="i-Closee i-Close" style="color:red"></i></a>';
+                }
+
+                return $btn;
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
+}
+
+
+
+
+
+
+
 
 
     public function CategoryList(Request $request){
