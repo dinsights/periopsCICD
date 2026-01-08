@@ -1538,7 +1538,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 . 'Message and data rates may apply. Text STOP to opt out and HELP for assistance at any time. '
                 . "Message frequency varies based on interaction.\n\n"
                 // . "Watch these short videos for details:\n"
-                // . implode("\n", $videoLinks) . "\n\n"
+                // . implode("\n", $videoLinks) . "\n\n"    
                 . 'Privacy Policy: https://perioportho.com/privacy-policy';
 
 
