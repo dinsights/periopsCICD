@@ -1506,13 +1506,32 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
 
             $phoneNumber = $country_code.''.$mob;
             $videoUrl = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/Enrollment-video-v1.mp4'; // or MP4 / YouTube / Vimeo link
+            $videoUrl1 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Blood%20Pressure%20Module%20new%20version%202%20(1).mp4';
+            $videoUrl2 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Diabetes%20Management.mp4';
+            $videoUrl3 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Smoking%20Cessation%20Module%20new%20version2%20(1).mp4';
+            $videoUrl4 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/post-ops/Itching%20and%20Rashes.mp4';
+            $videoUrl5 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/post-ops/New%20Activity%20Guidelines.mp4';
+            $videoUrl6 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/post-ops/Wound%20Care%20and%20Dressing.mp4';
+
+            $videoLinks = [
+                $videoUrl,
+                $videoUrl1,
+                $videoUrl2,
+                $videoUrl3,
+                $videoUrl4,
+                $videoUrl5,
+                $videoUrl6,
+            ];
+
             $text = 'You are receiving this message from Periop Ortho on behalf of '
-            .$get_practice_name[0]->name.
-            '. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. '
-            .'Message and data rates may apply. Text STOP to opt out and HELP for assistance at any time. '
-            .'Message frequency varies based on interaction. '
-            .'Watch this short video for details: '.$videoUrl.' '
-            .'Privacy Policy: https://perioportho.com/privacy-policy';
+                . $get_practice_name[0]->name . ".\n\n"
+                . 'Reply YES if you consent to receive recurring automated text messages from Periop Ortho. '
+                . 'Message and data rates may apply. Text STOP to opt out and HELP for assistance at any time. '
+                . "Message frequency varies based on interaction.\n\n"
+                . "Watch these short videos for details:\n"
+                . implode("\n", $videoLinks) . "\n\n"
+                . 'Privacy Policy: https://perioportho.com/privacy-policy';
+
 
             //'.$base_url.'/privacy-policy.';
             sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
