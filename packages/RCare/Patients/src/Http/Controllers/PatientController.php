@@ -323,11 +323,13 @@ class PatientController extends Controller
 
     public function getEnrollQuestion(Request $request){
         $pid   = sanitizeVariable($request->route('id')); 
-        $patient = Patients::with('practices')->where('pid',$pid)->get(); 
-        return view('Theme::layouts_2.to-do-master-enrollment-questions',compact('patient')); 
+        $patient = Patients::with('practices')->where('pid',$pid)->get();
+        $survey = QuestionnaireTemplate::where('content_title','Enrollment Questions')->get();
+        $enroll_question = json_decode($survey[0]->question, true);
+        return view('Theme::layouts_2.to-do-master-enrollment-questions',compact('patient','enroll_question')); 
     }
     
-    public function savePatientEnrolQuestion(Request $request){ 
+    public function savePatientEnrolQuestionBK(Request $request){ 
     $patient_id   = sanitizeVariable($request->route('id'));
     //dd($request->all());
         DB::beginTransaction();
@@ -373,6 +375,38 @@ class PatientController extends Controller
          } 
     }
     
+    public function savePatientEnrolQuestion(Request $request)
+    {
+        $patient_id = sanitizeVariable($request->route('id'));
+
+        DB::beginTransaction();
+
+        try {
+            $answers = $request->input('question'); // already structured
+
+            Patients::updateOrCreate(
+                ['pid' => $patient_id],
+                ['enroll_question_answer' => json_encode($answers)]
+            );
+
+            DB::commit();
+
+            return response()->json([
+                'success'    => true,
+                'patient_id' => $patient_id
+            ]);
+
+        } catch (\Exception $ex) {
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to save enrollment questions',
+                'error'   => $ex->getMessage()
+            ], 500);
+        }
+    }
+
     public function generateTemporaryUrl($id){
         $id   = sanitizeVariable($id);
         $base_url = strtolower(URL::to('/'));
@@ -1422,158 +1456,366 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     }
  
  
-    public function savepatientRegistration(PatientAddRequest $request) { //
-        if(session()->get('role')!=2){ 
-            $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
-            $practice_id = sanitizeVariable($request->practice_id);
-        }else{ 
-            $provider_id = session()->get('userid');
-            $get_phy_prac = Providers::where('physician_id',$provider_id)->get();  
-            $provider_id = $get_phy_prac[0]->physician_id;
-            $practice_id = $get_phy_prac[0]->practice_id;
-        }
-        $get_practice_name =  Practices::where('id',$practice_id)->get();
+    // public function savepatientRegistration(PatientAddRequest $request) { //
+    //     if(session()->get('role')!=2){ 
+    //         $provider_id = sanitizeVariable($request->provider_id);//session()->get('userid');
+    //         $practice_id = sanitizeVariable($request->practice_id);
+    //     }else{ 
+    //         $provider_id = session()->get('userid');
+    //         $get_phy_prac = Providers::where('physician_id',$provider_id)->get();  
+    //         $provider_id = $get_phy_prac[0]->physician_id;
+    //         $practice_id = $get_phy_prac[0]->practice_id;
+    //     }
+    //     $get_practice_name =  Practices::where('id',$practice_id)->get();
         
-        $fname =  sanitizeVariable($request->fname);
-        $lname =  sanitizeVariable($request->lname);
-        $mname =  sanitizeVariable($request->mname);
-        $suffix = sanitizeVariable($request->suffix);
-        $gender = sanitizeVariable($request->gender);
-        $email =  sanitizeVariable($request->email);
-        $dob =  sanitizeVariable($request->dob);
-        $mob =  sanitizeVariable($request->mob);
-        $city =  sanitizeVariable($request->city);
-        $state =  sanitizeVariable($request->state); 
-        $address =  sanitizeVariable($request->address);
-        $zipcode =  sanitizeVariable($request->zipcode);
-        $country_code = sanitizeVariable($request->country_code);
-        $data     = DB::select("SELECT patients.generate_patient_uid('" . $fname . "' , '" . $dob . "', '" . $lname . "') AS id");
-        $uid      = $data[0]->id; 
-        $patient_id = $uid;
-        $surgery_id = sanitizeVariable($request->surgery_id);
-        $surgery_date = sanitizeVariable($request->surgery_date);
-        DB::beginTransaction();
-        try{
-            $patient_data = array(
-                'fname'                      => $fname, 
-                'mname'                      => $mname,
-                'lname'                      => $lname,
-                'pid'                        => $uid,
-                'mob'                        => $mob,
-                'dob'                        => $dob,
-                'email'                      => $email,
-                'gender'                     => $gender,
-                'practice_id'                => $practice_id,
-                'provider_id'                => $provider_id,
-                'city'                       => $city,
-                'state'                      => $state,
-                'address'                    => $address,
-                'country_code'               => $country_code,
-                'zipcode'                    => $zipcode,
-                'status'                     => 1,
-                'suffix'                     => $suffix,
-            ); 
-            // dd($patient_data);
-            $patient_data['created_by'] = session()->get('userid');
-            $patient_data['updated_by'] = session()->get('userid');
-            $patient    = Patients::createFromRequest($patient_data);
-            $base_url = strtolower(URL::to('/'));
+    //     $fname =  sanitizeVariable($request->fname);
+    //     $lname =  sanitizeVariable($request->lname);
+    //     $mname =  sanitizeVariable($request->mname);
+    //     $suffix = sanitizeVariable($request->suffix);
+    //     $gender = sanitizeVariable($request->gender);
+    //     $email =  sanitizeVariable($request->email);
+    //     $dob =  sanitizeVariable($request->dob);
+    //     $mob =  sanitizeVariable($request->mob);
+    //     $city =  sanitizeVariable($request->city);
+    //     $state =  sanitizeVariable($request->state); 
+    //     $address =  sanitizeVariable($request->address);
+    //     $zipcode =  sanitizeVariable($request->zipcode);
+    //     $country_code = sanitizeVariable($request->country_code);
+    //     $data     = DB::select("SELECT patients.generate_patient_uid('" . $fname . "' , '" . $dob . "', '" . $lname . "') AS id");
+    //     $uid      = $data[0]->id; 
+    //     $patient_id = $uid;
+    //     $surgery_id = sanitizeVariable($request->surgery_id);
+    //     $surgery_date = sanitizeVariable($request->surgery_date);
+    //     DB::beginTransaction();
+    //     try{
+    //         $patient_data = array(
+    //             'fname'                      => $fname, 
+    //             'mname'                      => $mname,
+    //             'lname'                      => $lname,
+    //             'pid'                        => $uid,
+    //             'mob'                        => $mob,
+    //             'dob'                        => $dob,
+    //             'email'                      => $email,
+    //             'gender'                     => $gender,
+    //             'practice_id'                => $practice_id,
+    //             'provider_id'                => $provider_id,
+    //             'city'                       => $city,
+    //             'state'                      => $state,
+    //             'address'                    => $address,
+    //             'country_code'               => $country_code,
+    //             'zipcode'                    => $zipcode,
+    //             'status'                     => 1,
+    //             'suffix'                     => $suffix,
+    //         ); 
+    //         // dd($patient_data);
+    //         $patient_data['created_by'] = session()->get('userid');
+    //         $patient_data['updated_by'] = session()->get('userid');
+    //         $patient    = Patients::createFromRequest($patient_data);
+    //         $base_url = strtolower(URL::to('/'));
 
+    //         $patient_id = $patient->pid;
+    //         // if(!empty($surgery_id)){ 
+    //              // Create the surgery data if it doesn't exist
+    //                 PatientSurgery::create([
+    //                     'patient_id' => $patient_id,
+    //                     'surgery_id' => $surgery_id,
+    //                     'surgery_date' => $surgery_date,
+    //                     'created_by' => session()->get('userid'),
+    //                     'updated_by' => session()->get('userid'),
+    //                     'status' => 1
+    //                 ]);
+    //                 // Log the insert action in `PatientSurgeryHistory`
+    //                 PatientSurgeryHistory::create([
+    //                     'patient_id' => $patient_id,
+    //                     'action' => 'Insert',
+    //                     'created_by' => session()->get('userid'),
+    //                     'updated_by' => session()->get('userid'),
+    //                     'record_date' => Carbon::now(),
+    //                     'changes' => json_encode([
+    //                     'surgery_id' => $surgery_id,
+    //                     'surgery_date' => $surgery_date,
+    //                     ])
+    //                 ]);
+    //         // } 
+
+    //         $phoneNumber = $country_code.''.$mob;
+    //         // $videoUrl = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/Enrollment-video-v1.mp4'; // or MP4 / YouTube / Vimeo link
+    //         // $videoUrl1 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Blood%20Pressure%20Module%20new%20version%202%20(1).mp4';
+    //         // $videoUrl2 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Diabetes%20Management.mp4';
+    //         // $videoUrl3 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Smoking%20Cessation%20Module%20new%20version2%20(1).mp4';
+    //         // $videoUrl4 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/post-ops/Itching%20and%20Rashes.mp4'; 
+    //         // $videoUrl5 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/post-ops/New%20Activity%20Guidelines.mp4';
+    //         // $videoUrl6 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/post-ops/Wound%20Care%20and%20Dressing.mp4';
+    //         // $videoUrl7 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Packing%20List%20for%20your%20surgery.mp4';
+    //         // $videoUrl8 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Pain%20and%20Nausea%20Management.mp4';
+    //         // $videoUrl9 ='https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20PreOp%20Reminder%203.mp4';
+    //         // $videoUrl10 ='https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20PreOp%20Reminder%205.mp4';
+    //         // $videoUrl11 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20PreOp%20Reminder%2014.mp4';
+    //         // $videoUrl12 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Support%20Network.mp4';
+    //         // $videoUrl13 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Transportation.mp4';
+    //         // $videoUrl14 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Water%20(EDU).mp4';
+    //         // $videoUrl15 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Why%20Home%20Health%20and%20Physical%20Therapy.mp4'; 
+
+    //         // $videoLinks = [
+    //         //     $videoUrl,
+    //         //     $videoUrl1,
+    //         //     $videoUrl2,
+    //         //     $videoUrl3,
+    //         //     $videoUrl4,
+    //         //     $videoUrl5,
+    //         //     $videoUrl6,
+    //         // ];
+
+    //         $text = 'You are receiving this message from Periop Ortho on behalf of '
+    //             . $get_practice_name[0]->name . ".\n\n"
+    //             . 'Reply YES if you consent to receive recurring automated text messages from Periop Ortho. '
+    //             . 'Message and data rates may apply. Text STOP to opt out and HELP for assistance at any time. '
+    //             . "Message frequency varies based on interaction.\n\n"
+    //             // . "Watch these short videos for details:\n"
+    //             // . implode("\n", $videoLinks) . "\n\n"    
+    //             . 'Privacy Policy: https://perioportho.com/privacy-policy';
+
+
+    //         //'.$base_url.'/privacy-policy.';
+    //         sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
+
+    //         if(session()->get('role')==2)
+    //         {
+    //               $admins = Users::where('role', 1)
+    //                 ->where('status', 1)
+    //                 ->pluck('email')
+    //                 ->toArray();
+
+    //             $provider_user = Users::where('id', $provider_id)->first();
+    //             $provider_name = $provider_user ? $provider_user->f_name . ' ' . $provider_user->l_name : 'N/A';
+
+    //             // ✅ Send mail
+    //             Mail::send('notification_To_admin', [
+    //                 'provider_name' => $provider_name,
+    //                 'patient_name' => $fname . ' ' . $lname,
+    //                 'email' => $email,
+    //                 'mobile' => $mob,
+    //                 'base_url' => $base_url, 
+    //             ], function ($message) use ($admins) {
+    //                 $message->to($admins)->subject('New Patient Added ');
+    //             });
+    //         }
+    //         DB::commit();
+    //         // return response(['patient_id' =>$patient_id]);
+    //     } catch (\Exception $ex) {
+    //         DB::rollBack(); 
+    //         return response(['message' => 'Something went wrong, please try again or contact administrator.!!'], 406);
+    //     }
+
+    // }
+ public function savepatientRegistration(PatientAddRequest $request) 
+{
+    // Determine provider and practice based on role
+    if(session()->get('role') != 2) { 
+        $provider_id = sanitizeVariable($request->provider_id);
+        $practice_id = sanitizeVariable($request->practice_id);
+    } else { 
+        $provider_id = session()->get('userid');
+        $get_phy_prac = Providers::where('physician_id', $provider_id)->first();  
+        if (!$get_phy_prac) {
+            return response(['message' => 'Provider not associated with any practice.'], 406);
+        }
+        $provider_id = $get_phy_prac->physician_id;
+        $practice_id = $get_phy_prac->practice_id;
+    }
+
+    $get_practice_name = Practices::where('id', $practice_id)->first();
+    $admin_user = Users::where('id', session()->get('userid'))->first();
+    $admin_name = $admin_user ? $admin_user->f_name . ' ' . $admin_user->l_name : 'Administrator';
+
+    // Sanitize inputs
+    $fname = sanitizeVariable($request->fname);
+    $lname = sanitizeVariable($request->lname);
+    $mname = sanitizeVariable($request->mname);
+    $suffix = sanitizeVariable($request->suffix);
+    $gender = sanitizeVariable($request->gender);
+    $email = sanitizeVariable($request->email);
+    $dob = sanitizeVariable($request->dob);
+    $mob = sanitizeVariable($request->mob);
+    $city = sanitizeVariable($request->city);
+    $state = sanitizeVariable($request->state); 
+    $address = sanitizeVariable($request->address);
+    $zipcode = sanitizeVariable($request->zipcode);
+    $country_code = sanitizeVariable($request->country_code);
+    $surgery_id = sanitizeVariable($request->surgery_id);
+    $surgery_date = sanitizeVariable($request->surgery_date);
+
+    // Check if patient already exists
+    $existing_patient = Patients::where('mob', $mob)
+        ->where('status', 1)
+        ->first();
+
+    if ($existing_patient) {
+        // Physician logged in
+        if (session()->get('role') == 2) {
+            if ($existing_patient->provider_id == $provider_id) {
+                return response([
+                    'message' => 'This patient is already assigned to you.'
+                ], 409);
+            } else {
+                // Assign patient to this physician (optional: update provider_id)
+                $patient_id = $existing_patient->pid;
+            }
+        } else {
+            // Admin can assign freely
+            $patient_id = $existing_patient->pid;
+        }
+    } else {
+        // New patient → generate UID
+        $data = DB::select("SELECT patients.generate_patient_uid('" . $fname . "' , '" . $dob . "', '" . $lname . "') AS id");
+        $patient_id = $data[0]->id; 
+    }
+
+    DB::beginTransaction();
+    try {
+        // Only create new patient if doesn't exist
+        if (!$existing_patient) {
+            $patient_data = [
+                'fname' => $fname, 
+                'mname' => $mname,
+                'lname' => $lname,
+                'pid' => $patient_id,
+                'mob' => $mob,
+                'dob' => $dob,
+                'email' => $email,
+                'gender' => $gender,
+                'practice_id' => $practice_id,
+                'provider_id' => $provider_id,
+                'city' => $city,
+                'state' => $state,
+                'address' => $address,
+                'country_code' => $country_code,
+                'zipcode' => $zipcode,
+                'status' => 1,
+                'suffix' => $suffix,
+                'created_by' => session()->get('userid'),
+                'updated_by' => session()->get('userid'),
+            ];
+
+            $patient = Patients::createFromRequest($patient_data);
             $patient_id = $patient->pid;
-            // if(!empty($surgery_id)){ 
-                 // Create the surgery data if it doesn't exist
-                    PatientSurgery::create([
-                        'patient_id' => $patient_id,
-                        'surgery_id' => $surgery_id,
-                        'surgery_date' => $surgery_date,
-                        'created_by' => session()->get('userid'),
-                        'updated_by' => session()->get('userid'),
-                        'status' => 1
-                    ]);
-                    // Log the insert action in `PatientSurgeryHistory`
-                    PatientSurgeryHistory::create([
-                        'patient_id' => $patient_id,
-                        'action' => 'Insert',
-                        'created_by' => session()->get('userid'),
-                        'updated_by' => session()->get('userid'),
-                        'record_date' => Carbon::now(),
-                        'changes' => json_encode([
-                        'surgery_id' => $surgery_id,
-                        'surgery_date' => $surgery_date,
-                        ])
-                    ]);
-            // } 
+        }
 
-            $phoneNumber = $country_code.''.$mob;
-            // $videoUrl = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/Enrollment-video-v1.mp4'; // or MP4 / YouTube / Vimeo link
-            // $videoUrl1 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Blood%20Pressure%20Module%20new%20version%202%20(1).mp4';
-            // $videoUrl2 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Diabetes%20Management.mp4';
-            // $videoUrl3 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Smoking%20Cessation%20Module%20new%20version2%20(1).mp4';
-            // $videoUrl4 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/post-ops/Itching%20and%20Rashes.mp4'; 
-            // $videoUrl5 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/post-ops/New%20Activity%20Guidelines.mp4';
-            // $videoUrl6 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/post-ops/Wound%20Care%20and%20Dressing.mp4';
-            // $videoUrl7 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Packing%20List%20for%20your%20surgery.mp4';
-            // $videoUrl8 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Pain%20and%20Nausea%20Management.mp4';
-            // $videoUrl9 ='https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20PreOp%20Reminder%203.mp4';
-            // $videoUrl10 ='https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20PreOp%20Reminder%205.mp4';
-            // $videoUrl11 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20PreOp%20Reminder%2014.mp4';
-            // $videoUrl12 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Support%20Network.mp4';
-            // $videoUrl13 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/New%20Transportation.mp4';
-            // $videoUrl14 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Water%20(EDU).mp4';
-            // $videoUrl15 = 'https://periopsfs.blr1.digitaloceanspaces.com/videos/pre-ops/Why%20Home%20Health%20and%20Physical%20Therapy.mp4'; 
+        // Handle surgery if provided
+        if(!empty($surgery_id)) { 
+            PatientSurgery::create([
+                'patient_id' => $patient_id,
+                'surgery_id' => $surgery_id,
+                'surgery_date' => $surgery_date,
+                'created_by' => session()->get('userid'),
+                'updated_by' => session()->get('userid'),
+                'status' => 1
+            ]);
 
-            // $videoLinks = [
-            //     $videoUrl,
-            //     $videoUrl1,
-            //     $videoUrl2,
-            //     $videoUrl3,
-            //     $videoUrl4,
-            //     $videoUrl5,
-            //     $videoUrl6,
-            // ];
+            PatientSurgeryHistory::create([
+                'patient_id' => $patient_id,
+                'action' => 'Insert',
+                'created_by' => session()->get('userid'),
+                'updated_by' => session()->get('userid'),
+                'record_date' => Carbon::now(),
+                'changes' => json_encode([
+                    'surgery_id' => $surgery_id,
+                    'surgery_date' => $surgery_date,
+                ])
+            ]);
+        }
 
-            $text = 'You are receiving this message from Periop Ortho on behalf of '
-                . $get_practice_name[0]->name . ".\n\n"
-                . 'Reply YES if you consent to receive recurring automated text messages from Periop Ortho. '
-                . 'Message and data rates may apply. Text STOP to opt out and HELP for assistance at any time. '
-                . "Message frequency varies based on interaction.\n\n"
-                // . "Watch these short videos for details:\n"
-                // . implode("\n", $videoLinks) . "\n\n"    
-                . 'Privacy Policy: https://perioportho.com/privacy-policy';
+        // Send consent SMS
+        $phoneNumber = $country_code . $mob;
+        $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name->name.'. Reply YES if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text STOP to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - Perioportho.com/privacy-policy';
+        sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
 
+        $base_url = strtolower(URL::to('/'));
 
-            //'.$base_url.'/privacy-policy.';
-            sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
+        // Notifications
+        if(session()->get('role') == 2) {
+            $admins = Users::where('role', 1)
+                ->where('status', 1)
+                ->pluck('email')
+                ->toArray();
 
-            if(session()->get('role')==2)
-            {
-                  $admins = Users::where('role', 1)
-                    ->where('status', 1)
-                    ->pluck('email')
-                    ->toArray();
+            $provider_user = Users::where('id', $provider_id)->first();
+            $provider_name = $provider_user ? $provider_user->f_name . ' ' . $provider_user->l_name : 'N/A';
 
-                $provider_user = Users::where('id', $provider_id)->first();
-                $provider_name = $provider_user ? $provider_user->f_name . ' ' . $provider_user->l_name : 'N/A';
+            Mail::send('notification_To_admin', [
+                'provider_name' => $provider_name,
+                'patient_name' => $fname . ' ' . $lname,
+                'email' => $email,
+                'mobile' => $mob,
+                'base_url' => $base_url, 
+            ], function ($message) use ($admins) {
+                $message->to($admins)->subject('New Patient Added');
+            });
+        }
 
-                // ✅ Send mail
-                Mail::send('notification_To_admin', [
+        if ($provider_id != null && session()->get('role') == 1) {
+            $provider_user = Users::where('id', $provider_id)
+                ->where('status', 1)
+                ->first();
+
+            $provider_email = null;
+            $provider_name = 'N/A';
+
+            if ($provider_user) {
+                $provider_name = $provider_user->f_name . ' ' . $provider_user->l_name;
+                $provider_email = $provider_user->email;
+            }
+
+            $admin_emails = Users::where('role', 1)
+                ->where('status', 1)
+                ->pluck('email')
+                ->toArray();
+
+            // Email to physician
+            if ($provider_email) {
+                Mail::send('notification_to_physician', [
                     'provider_name' => $provider_name,
                     'patient_name' => $fname . ' ' . $lname,
                     'email' => $email,
                     'mobile' => $mob,
-                    'base_url' => $base_url, 
-                ], function ($message) use ($admins) {
-                    $message->to($admins)->subject('New Patient Added ');
+                    'base_url' => $base_url,
+                    'admin_name' => $admin_name,
+                    'email_type' => 'physician'
+                ], function ($message) use ($provider_email) {
+                    $message->to($provider_email)->subject('New Patient Added');
                 });
             }
-            DB::commit();
-            // return response(['patient_id' =>$patient_id]);
-        } catch (\Exception $ex) {
-            DB::rollBack(); 
-            return response(['message' => 'Something went wrong, please try again or contact administrator.!!'], 406);
+
+            // Email to all admins
+            if (!empty($admin_emails)) {
+                Mail::send('notification_to_physician', [
+                    'provider_name' => $provider_name,
+                    'patient_name' => $fname . ' ' . $lname,
+                    'email' => $email,
+                    'mobile' => $mob,
+                    'base_url' => $base_url,
+                    'admin_name' => $admin_name,
+                    'email_type' => 'admin'
+                ], function ($message) use ($admin_emails) {
+                    $message->to($admin_emails)->subject('New Patient Added');
+                });
+            }
         }
 
+        DB::commit();
+        return response(['patient_id' => $patient_id, 'message' => 'Patient saved successfully.'], 200);
+
+    } catch (\Exception $ex) {
+        DB::rollBack(); 
+        return response(['message' => 'Something went wrong, please try again or contact administrator.!!', 'error' => $ex->getMessage()], 406);
     }
+}
+
+
+
+
+
+
     
     public function updatePatientDetails(PatientUpdateRequest $request) { //dd($request->all());
          $patient_Id = sanitizeVariable($request->hidden_patient_id);

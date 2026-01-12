@@ -25,6 +25,7 @@ class PatientAddRequest extends FormRequest
    */
    public function rules()
     {
+
 		return [
             "provider_id" => "nullable|required_if:role,1",
             "practice_id" => "nullable|required_if:role,1",
@@ -68,6 +69,7 @@ class PatientAddRequest extends FormRequest
         ]; 
             
     }
+
 
 
     

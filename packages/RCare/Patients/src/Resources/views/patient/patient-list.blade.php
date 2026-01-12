@@ -1329,6 +1329,7 @@ document.addEventListener('DOMContentLoaded', function() {
         //Family Data
         var onPatientData = function (formObj, fields, response) {
             var form_name = 'patient_registration_form';//fields.values.form_name;
+              $("#msg").html('').hide();
             if (response.status == 200) {
 
             getPatientList(null,null,null,null,null);
@@ -1345,6 +1346,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             }
         };
+
         
         form.ajaxForm("patient_registration_form", onPatientData, function () {
             return true;
