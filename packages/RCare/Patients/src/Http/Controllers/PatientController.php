@@ -123,8 +123,15 @@ class PatientController extends Controller
                 // $update_query = Users::where('id',$phy_id)->orderBy('id', 'desc')->update($status);
         $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
         $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
+        //enroll question answer
+        
+        $questionnaire = QuestionnaireTemplate::where('content_title', 'Enrollment Questions')->value('question');
+        $questionnaire = $questionnaire? json_decode($questionnaire, true):[];
+        $responses = patients::where('pid', $patient_id)->value('enroll_question_answer');
+        $responses = $responses ? json_decode($responses, true) : [];
+
         // dd($patient[0]->practices['name']);
-        return view('Patients::patient.patient-details', compact('patient','medication','patient_surgery','providers_name'));
+        return view('Patients::patient.patient-details', compact('patient','medication','patient_surgery','providers_name','responses','questionnaire'));
     }
   
     public function getTemplateQuestion($patientId ,$moduleId, $componentId, $stageID, $stepId){

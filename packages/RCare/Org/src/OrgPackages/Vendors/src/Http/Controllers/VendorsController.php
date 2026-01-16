@@ -579,6 +579,28 @@ public function pendingVendorList(Request $request)
 
         DB::commit();
 
+         // =====================================================
+        // 📧 SEND VENDOR LOGIN CREDENTIALS EMAIL (BLADE VIEW)
+        // =====================================================
+        $vendorName = trim(
+            ($user->f_name ?? '') . ' ' . ($user->l_name ?? '')
+        );
+
+        Mail::send('vendor_login_credentials', [
+            'vendor_name' => $vendorName,
+            'email'       => $user->email,
+            'password'    => $request->addnew_vendor_password,
+            'base_url'    => url('/login'),
+        ], function ($message) use ($user) {
+            $message->to($user->email)
+                    ->subject('Your Vendor Login Credentials');
+        });
+
+        // =====================================================
+        // 📧 PHYSICIAN NOTIFICATION (UNCHANGED)
+        // =====================================================
+
+
          $physician = Users::find($pendingVendor->physician_id);
 
         if ($physician && $physician->email) {

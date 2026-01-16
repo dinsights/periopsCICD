@@ -6,54 +6,40 @@
 <title>Periop Ortho</title>
 
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-<link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico')}}">
-<link rel="stylesheet" href="{{ asset('assets/styles/external-css/fonts-googleapis.css')}}">
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
 
 <style>
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f7f7f7;
-}
+body { background:#f7f7f7; font-family:Arial,sans-serif; }
 .container {
-    margin: 50px auto;
-    background-color: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    background:#fff;
+    margin:40px auto;
+    padding:25px;
+    border-radius:8px;
+    box-shadow:0 0 15px rgba(0,0,0,.1);
 }
-h1 { color: #0066cc; }
-.question { margin-bottom: 25px; }
+.question { margin-bottom:30px; }
 .followup {
-    border-left: 3px solid #e9ecef;
-    padding-left: 15px;
-    margin-top: 10px;
+    border-left:3px solid #e9ecef;
+    padding-left:15px;
+    margin-top:10px;
 }
-.submit-btn {
-    background-color: #0066cc;
-    color: white;
-    padding: 10px 20px;
-    border-radius: 5px;
-    border: none;
-}
-.submit-btn:hover { background-color: #004a99; }
 </style>
 </head>
 
 <body>
 
 <div class="container" id="success" style="display:none">
-    <h5 style="color:green;text-align:center">
-        Thank you for choosing Periop Ortho. Your response was submitted successfully.
+    <h5 class="text-success text-center">
+        Thank you! Your responses were submitted successfully.
     </h5>
 </div>
 
 <div class="container" id="saved">
-<h1>Welcome, {{ $patient[0]->fname }} {{ $patient[0]->lname }} {{ $patient[0]->suffix }} 👋</h1>
-<p>Please answer the following questions.</p>
+<h4>Welcome, {{ $patient[0]->fname }} {{ $patient[0]->lname }}</h4>
 
 <form id="enrollment_questions_form">
 @csrf
-<input type="hidden" name="pid" id="pid" value="{{ $patient[0]->pid }}">
+<input type="hidden" id="pid" value="{{ $patient[0]->pid }}">
 
 @foreach($enroll_question['question'] as $qIndex => $question)
 <div class="question">
@@ -63,7 +49,7 @@ Q{{ $qIndex }}. {{ $question['qs']['q'] }}
 </label>
 
 {{-- ================= TOP LEVEL OPTIONS ================= --}}
-@foreach($question['qs']['opt'] as $opt)
+@foreach($question['qs']['opt'] as $optIndex => $opt)
 
 {{-- RADIO --}}
 @if($question['qs']['AF'] == 3)
@@ -72,8 +58,7 @@ Q{{ $qIndex }}. {{ $question['qs']['q'] }}
         type="radio"
         name="question[{{ $qIndex }}][answer]"
         value="{{ $opt['val'] }}"
-        data-question="{{ $qIndex }}"
-        data-has-followup="{{ isset($opt['qs']) ? 1 : 0 }}">
+        data-followup="followup-{{ $qIndex }}-{{ $optIndex }}">
     <label class="form-check-label">{{ $opt['val'] }}</label>
 </div>
 @endif
@@ -81,40 +66,39 @@ Q{{ $qIndex }}. {{ $question['qs']['q'] }}
 {{-- CHECKBOX --}}
 @if($question['qs']['AF'] == 1)
 <div class="form-check">
-    <input class="form-check-input"
+    <input class="form-check-input other-trigger"
         type="checkbox"
         name="question[{{ $qIndex }}][answer][]"
-        value="{{ $opt['val'] }}">
+        value="{{ $opt['val'] }}"
+        data-other="{{ strtolower($opt['val']) == 'other' ? 1 : 0 }}"
+        data-q="{{ $qIndex }}">
     <label class="form-check-label">{{ $opt['val'] }}</label>
 </div>
 @endif
 
-@endforeach
+{{-- ================= FOLLOWUP ================= --}}
+@if(isset($opt['qs']))
+<div class="followup"
+     id="followup-{{ $qIndex }}-{{ $optIndex }}"
+     style="display:none">
 
-{{-- ================= FOLLOW UPS ================= --}}
-@php
-$yesOption = collect($question['qs']['opt'])->first(fn($o) => isset($o['qs']));
-@endphp
+@foreach($opt['qs'] as $subIndex => $subQ)
 
-@if($yesOption)
-<div class="followup" id="followup-{{ $qIndex }}" style="display:none">
-
-@foreach($yesOption['qs'] as $subIndex => $subQ)
-
-{{-- RADIO --}}
+{{-- SUB RADIO --}}
 @if($subQ['AF'] == 3)
-<div class="form-check">
-    <input class="form-check-input"
+<div class="form-check ml-3">
+    <input class="form-check-input sub-option"
         type="radio"
         name="question[{{ $qIndex }}][sub]"
-        value="{{ $subQ['q'] }}">
+        value="{{ $subQ['q'] }}"
+        data-nested="nested-{{ $qIndex }}-{{ $optIndex }}-{{ $subIndex }}">
     <label class="form-check-label">{{ $subQ['q'] }}</label>
 </div>
 @endif
 
-{{-- CHECKBOX --}}
+{{-- SUB CHECKBOX --}}
 @if($subQ['AF'] == 1)
-<div class="form-check">
+<div class="form-check ml-3">
     <input class="form-check-input"
         type="checkbox"
         name="question[{{ $qIndex }}][sub][]"
@@ -123,18 +107,33 @@ $yesOption = collect($question['qs']['opt'])->first(fn($o) => isset($o['qs']));
 </div>
 @endif
 
-{{-- TEXTAREA --}}
+{{-- SUB OTHER --}}
 @if(in_array($subQ['AF'], [2,5]))
-<label class="mt-2">{{ $subQ['q'] }}</label>
-<textarea class="form-control"
-    name="question[{{ $qIndex }}][other]"
-    placeholder="Please specify"></textarea>
+<div class="ml-4 mt-2">
+    <div class="form-check">
+        <input class="form-check-input sub-other-trigger"
+            type="checkbox"
+            data-target="sub-other-{{ $qIndex }}-{{ $subIndex }}">
+        <label class="form-check-label">{{ $subQ['q'] }}</label>
+    </div>
+
+    <textarea
+        id="sub-other-{{ $qIndex }}-{{ $subIndex }}"
+        class="form-control mt-2"
+        name="question[{{ $qIndex }}][sub_other]"
+        placeholder="Please specify"
+        style="display:none"></textarea>
+</div>
 @endif
 
-{{-- NESTED (Dialysis etc.) --}}
+{{-- ✅ NESTED (Dialysis Yes / No) --}}
 @if(isset($subQ['opt']))
+<div class="followup ml-4"
+     id="nested-{{ $qIndex }}-{{ $optIndex }}-{{ $subIndex }}"
+     style="display:none">
+
 @foreach($subQ['opt'] as $nested)
-<div class="form-check ml-4">
+<div class="form-check">
     <input class="form-check-input"
         type="radio"
         name="question[{{ $qIndex }}][nested]"
@@ -142,37 +141,119 @@ $yesOption = collect($question['qs']['opt'])->first(fn($o) => isset($o['qs']));
     <label class="form-check-label">{{ $nested['val'] }}</label>
 </div>
 @endforeach
+
+</div>
 @endif
 
 @endforeach
 </div>
 @endif
 
+@endforeach
+
+{{-- TOP LEVEL OTHER --}}
+<textarea class="form-control mt-2"
+    id="other-text-{{ $qIndex }}"
+    name="question[{{ $qIndex }}][other_text]"
+    style="display:none"
+    placeholder="Please specify"></textarea>
+
 </div>
 @endforeach
 
-<button type="button" id="submit-btn" class="submit-btn">Submit</button>
+<button type="button" id="submit-btn" class="btn btn-primary">Submit</button>
 </form>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-
 <script>
-$(document).on('change', '.main-option', function () {
-    let qIndex = $(this).data('question');
-    let hasFollowup = $(this).data('has-followup');
+/* MAIN OPTION */
+$(document).on('change','.main-option',function(){
+    let box=$(this).closest('.question');
+    box.find('.followup').slideUp().each(function(){ reset($(this)); });
+    let id=$(this).data('followup');
+    if(id){ $('#'+id).slideDown(); }
+});
 
-    $('#followup-' + qIndex).slideUp();
+/* SUB OPTION */
+$(document).on('change','.sub-option',function(){
+    let box=$(this).closest('.followup');
+    box.find('.followup').slideUp().each(function(){ reset($(this)); });
+    let id=$(this).data('nested');
+    if(id){ $('#'+id).slideDown(); }
+});
 
-    if (hasFollowup == 1 && $(this).val().toLowerCase() === 'yes') {
-        $('#followup-' + qIndex).slideDown();
-    } else {
-        $('#followup-' + qIndex).find('input,textarea')
-            .prop('checked', false).val('');
+/* OTHER TEXT */
+$(document).on('change','.other-trigger',function(){
+    let q=$(this).data('q');
+    let t=$('#other-text-'+q);
+    if($(this).data('other') && $(this).is(':checked')){
+        t.slideDown().prop('required',true);
+    }else if($(this).data('other')){
+        t.slideUp().val('').prop('required',false);
     }
 });
 
+/* SUB OTHER */
+$(document).on('change','.sub-other-trigger',function(){
+    let t=$('#'+$(this).data('target'));
+    if($(this).is(':checked')){
+        t.slideDown().prop('required',true);
+    }else{
+        t.slideUp().val('').prop('required',false);
+    }
+});
+
+/* SUBMIT */
 $('#submit-btn').on('click', function () {
+
+    let valid = true;
+
+    /* ================= TOP LEVEL QUESTIONS ================= */
+    $('.question').each(function () {
+
+        let answered = false;
+
+        // radio answered?
+        if ($(this).find('input[type=radio]').length) {
+            answered = $(this).find('input[type=radio]:checked').length > 0;
+        }
+
+        // checkbox answered?
+        if ($(this).find('input[type=checkbox]').length && !answered) {
+            answered = $(this).find('input[type=checkbox]:checked').length > 0;
+        }
+
+        if (!answered) {
+            valid = false;
+            $(this).addClass('border border-danger p-2');
+        } else {
+            $(this).removeClass('border border-danger p-2');
+        }
+    });
+
+    /* ================= FOLLOWUPS ================= */
+    $('.followup:visible').each(function () {
+
+        let hasAnswer =
+            $(this).find('input:checked').length > 0 ||
+            $(this).find('textarea').filter(function () {
+                return $(this).val().trim() !== '';
+            }).length > 0;
+
+        if (!hasAnswer) {
+            valid = false;
+            $(this).addClass('border border-danger');
+        } else {
+            $(this).removeClass('border border-danger');
+        }
+    });
+
+    if (!valid) {
+        alert('Please answer every question before submitting.');
+        return;
+    }
+
+    /* ================= SUBMIT ================= */
     $.ajax({
         url: '/ajax/save/enroll_question/' + $('#pid').val(),
         type: 'POST',
@@ -181,12 +262,18 @@ $('#submit-btn').on('click', function () {
             $('#saved').hide();
             $('#success').show();
             window.location.href = '/questionnaire_response';
-        }, 
+        },
         error: function () {
-            alert('Error submitting form');
+            alert('Submission failed');
         }
     });
 });
+
+
+function reset(c){
+    c.find('input').prop('checked',false).prop('required',false);
+    c.find('textarea').val('').prop('required',false);
+}
 </script>
 
 </body>

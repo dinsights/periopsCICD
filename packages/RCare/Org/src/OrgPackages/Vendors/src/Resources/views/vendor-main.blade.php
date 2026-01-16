@@ -385,6 +385,8 @@ $(document).ready(function() {
         { data: 'physician', name: 'physician', orderable: false, searchable: false },
         { data: 'city', name: 'city' },
         { data: 'fax_number', name: 'fax_number' },
+        { data: 'admin_notes', name: 'admin_notes' },
+        { data: 'email', name: 'email' },
         {
         data: 'created_at',
         type: 'date-dd-mm-yyyy h:i:s',
