@@ -98,10 +98,13 @@
             @csrf <!-- Laravel CSRF Token -->
             <div class="section">
                 <h3>I consent to the use of Periop Ortho for my perioperative care.</h3>
-                <p>Persons/Organization receiving medical records: Periop Ortho and <?php if(isset($patient[0]->practices['name'])){
-                echo $patient[0]->practices['name'].' '. $patient[0]->practices['location']; 
-                }?>
-                Hospital.</p>
+                <p>Persons/Organization receiving medical records: Periop Ortho
+                    <!-- and  -->
+                <?php //if(isset($patient[0]->practices['name'])){
+                    // echo $patient[0]->practices['name'].' '. $patient[0]->practices['location']; 
+                //}?>
+                <!-- Hospital -->
+                .</p>
             </div>
 
             <div class="row">
@@ -199,7 +202,8 @@
                     <li>My personal records</li>
                     <li>Sharing with other health care providers as needed</li>
                     <li>Preoperative evaluation and peri-operative care</li>
-                    <li>Research purposes of Periop Ortho and the Hospital</li>
+                    <li>Research purposes of Periop Ortho </li>
+                    <!-- and the Hospital</li> -->
                     <li>Other:</li>
                 </ul>
             </div>
@@ -220,7 +224,7 @@
                 <p>I understand that I have the right to revoke this authorization anytime. I understand that I must provide my revocation in writing to the entity privacy coordinator. I understand that the revocation does not apply to the information that has already been released in response to this authorization and hence cannot be revoked. I understand that the revocation will not apply to my health insurance provider when the law provides my insurance company with the right to contest a claim under my policy.</p>
                 <p>I understand that I may revoke this authorization at any time by notifying the Periop Ortho Health System Privacy Officer in writing, however, it will not affect the extent to which Periop Ortho took action in reliance on the authorization.</p>
                 <p>I understand that Periop Ortho may not condition the provision of treatment, payment, enrollment in a health plan, or eligibility for benefits on signing this authorization, except under the following circumstances:</p>
-                <p>I accept to participate in research projects for research purposes of Periop Ortho and The Hospital System on signing my authorization to use and disclose PHI in the research.</p>
+                <p>I accept to participate in research projects for research purposes of Periop Ortho <!--and The Hospital --> System on signing my authorization to use and disclose PHI in the research.</p>
                 <p>Initial enrollment in health plans can be conditioned on signing an authorization for the health plan to review PHI to make eligibility determinations.</p>
                 <p>Furnishing healthcare services to me at the request of a third party can be conditioned on me signing an authorization for disclosure for the PHI to the third party requesting the treatment.</p>
             </div>

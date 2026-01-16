@@ -67,7 +67,8 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
        'any_medications',
        'text_consent',  
        'suffix',
-       'mrn'
+       'mrn',
+       'enroll_question_answer'
     ];
 
 	

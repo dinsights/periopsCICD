@@ -805,7 +805,7 @@ class VendorPatientRefferalController extends Controller {
     }
 
 
-    public function saveNewVendor(Request $request){
+  public function saveNewVendor(Request $request){
     
         // ✅ Validate request
             $validated = $request->validate([
@@ -905,6 +905,7 @@ class VendorPatientRefferalController extends Controller {
             ], 500);
         }
     }
+
 
     public function addnewVendorList(){
         $loggedIn = session()->get('userid');

@@ -81,41 +81,109 @@ class SchedulerController extends Controller {
         if($request->ajax()){
             $configTZ = config('app.timezone');
             $userTZ   = Session::get('timezone') ? Session::get('timezone') : config('app.timezone');
-			//DB::enableQueryLog();
-            // $data = Scheduler::with(['content', 'questionnaire','users'])
-            // ->leftJoin('ren_core.questionnaire_templates as questionnaire', 'scheduler.que_temp_id', '=', 'questionnaire.id')
-            // ->leftJoin('ren_core.surgery as surgeries', 'questionnaire.surgery', '=', 'surgeries.id')
-            // ->leftJoin('ren_core.users as users', 'users.id', '=', 'scheduler.updated_by') // Added join for users table
-            // ->select(
-            //     DB::raw("CONCAT(questionnaire.content_title, ' - ', surgeries.name) as questionnaire_with_surgery"),
-            //     'users.*',
-            //     'scheduler.*'
-            // ) 
-            // ->orderBy('scheduler.id', 'DESC')
-            // ->get(); 
-            $data = Scheduler::with(['content', 'questionnaire','users'])
-            ->leftJoin('ren_core.questionnaire_templates as questionnaire', 'scheduler.que_temp_id', '=', 'questionnaire.id')
-            // ->leftJoin('ren_core.surgery as surgeries', function ($join) {
-            //     $join->whereRaw("surgeries.id = ANY(string_to_array(questionnaire.surgery, ',')::int[])");
-            // })
-            ->leftJoin('ren_core.users as users', 'users.id', '=', 'scheduler.updated_by')
-            ->select(
-                DB::raw("questionnaire.content_title as questionnaire_with_surgery"),
-                'users.*',
-                'scheduler.*'
-            ) 
-            ->groupBy([
-                'questionnaire.content_title', 
-                'scheduler.id', 
-                'users.id', 
-                'users.f_name', 
-                'users.l_name', 
-                'scheduler.status', 
-                'scheduler.created_at', 
-                'scheduler.updated_at'
-            ])
-            ->orderBy('scheduler.id', 'DESC')
-            ->get(); 
+
+            $data = DB::table('ren_core.scheduler as s')
+                ->where('s.status', 1)
+
+                // Content Template
+                ->leftJoin('ren_core.content_templates as ct', function ($join) {
+                    $join->on('ct.id', '=', 's.content_temp_id')
+                        ->where('ct.status', 1);
+                })
+
+                // Questionnaire Template
+                ->leftJoin('ren_core.questionnaire_templates as qt', function ($join) {
+                    $join->on('qt.id', '=', 's.que_temp_id')
+                        ->where('qt.status', 1);
+                })
+
+                // Template Surgeries
+                ->leftJoin('ren_core.template_surgeries as ts', function ($join) {
+                    $join->where('ts.status', 1)
+                        ->where(function ($q) {
+                            $q->where(function ($q1) {
+                                    $q1->on('ts.template_id', '=', 's.content_temp_id')
+                                    ->where('ts.template_type', 'CT');
+                                })
+                            ->orWhere(function ($q2) {
+                                    $q2->on('ts.template_id', '=', 's.que_temp_id')
+                                    ->where('ts.template_type', 'DT');
+                                });
+                        });
+                })
+
+                // Surgery Master
+                ->leftJoin('ren_core.surgery as su', function ($join) {
+                    $join->on('su.id', '=', 'ts.surgery_id')
+                        ->where('su.status', 1);
+                })
+
+                // Template Physicians
+                ->leftJoin('ren_core.template_physicians as tp', function ($join) {
+                    $join->where('tp.status', 1)
+                    ->where(function ($q) {
+                            $q->where(function ($q1) {
+                                    $q1->on('tp.template_id', '=', 's.content_temp_id')
+                                    ->where('tp.template_type', 'CT');
+                                })
+                            ->orWhere(function ($q2) {
+                                    $q2->on('tp.template_id', '=', 's.que_temp_id')
+                                    ->where('tp.template_type', 'DT');
+                                });
+                        });
+ 
+                })
+
+                // Providers
+                ->leftJoin('ren_core.providers as pro', function ($join) {
+                    $join->on('pro.id', '=', 'tp.physician_id')
+                        ->where('pro.is_active', 1);
+                })
+
+                // Physician Users
+                ->leftJoin('ren_core.users as phy', function ($join) {
+                    $join->on('phy.id', '=', 'pro.physician_id')
+                        ->where('phy.status', 1);
+                })
+
+                // Created By User
+                ->leftJoin('ren_core.users as cb', function ($join) {
+                    $join->on('cb.id', '=', 's.created_by')
+                        ->where('cb.status', 1);
+                })
+
+                ->select(
+                    's.id',
+                    'ct.content_title as content_template',
+                    'qt.content_title as questionnaire_template',
+                    DB::raw("STRING_AGG(DISTINCT su.name, ', ') AS surgery"),
+                    DB::raw("STRING_AGG(DISTINCT phy.f_name || ' ' || phy.l_name, ', ') AS physician"),
+                    's.day_before_surgery',
+                    's.time_of_execution',
+                    's.scheduler_type',
+                    's.created_at',
+                    DB::raw("cb.f_name || ' ' || cb.l_name AS created_by"),
+                    's.comments',
+                    's.status'
+                )
+
+                ->groupBy(
+                    's.id',
+                    'ct.content_title',
+                    'qt.content_title',
+                    's.day_before_surgery',
+                    's.time_of_execution',
+                    's.scheduler_type',
+                    's.created_at',
+                    'cb.f_name',
+                    'cb.l_name',
+                    's.comments',
+                    's.status'
+                )
+
+                ->orderBy('s.id', 'DESC')
+                ->get();
+
         //    dd($data);
             return Datatables::of($data) 
             ->addIndexColumn()

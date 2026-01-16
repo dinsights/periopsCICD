@@ -74,5 +74,6 @@ class Medication extends Model
     {
         return $this->hasMany('RCare\Org\OrgPackages\QCTemplates\src\Models\QuestionnaireTemplate');
     }
+    
 	
 }

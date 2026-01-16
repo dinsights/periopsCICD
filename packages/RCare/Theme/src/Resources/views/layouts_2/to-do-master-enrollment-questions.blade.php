@@ -1,295 +1,280 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Periop Ortho</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Periop Ortho</title>
 
-    <!-- Bootstrap CSS -->
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico')}}">
-    <link rel="stylesheet" href="{{ asset('assets/styles/external-css/fonts-googleapis.css')}}">
-    
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f7f7f7;
-        }
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
 
-        .container {
-            margin: 50px auto;
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-        }
-
-        h1 {
-            color: #0066cc;
-        }
-
-        .section {
-            margin-bottom: 20px;
-        }
-
-        .section h3 {
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .question {
-            margin-bottom: 20px;
-        }
-
-        .question label {
-            display: block;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-
-        /* .options {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 5px;
-        } */
-
-        .medication-input {
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .medication-input input {
-            flex: 1;
-            padding: 5px;
-            margin-right: 10px;
-        }
-
-        .plus-icon, .remove-icon {
-            font-size: 20px;
-            color: #007bff;
-            cursor: pointer;
-            margin-left: 10px;
-        }
-
-        .plus-icon:hover, .remove-icon:hover {
-            color: #0056b3;
-        }
-
-
-
-        .submit-btn {
-            display: inline-block;
-            padding: 10px 20px;
-            background-color: #0066cc;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            text-decoration: none;
-            text-align: center;
-        }
-
-        .submit-btn:hover {
-            background-color: #004a99;
-        }
-
-        h2 { font-size: 1rem; }
-
-@media (min-width: 576px) {
-    h2  { font-size: 1rem; }
+<style>
+body { background:#f7f7f7; font-family:Arial,sans-serif; }
+.container {
+    background:#fff;
+    margin:40px auto;
+    padding:25px;
+    border-radius:8px;
+    box-shadow:0 0 15px rgba(0,0,0,.1);
 }
-@media (min-width: 768px) {
-    h2  { font-size: 1rem; }
+.question { margin-bottom:30px; }
+.followup {
+    border-left:3px solid #e9ecef;
+    padding-left:15px;
+    margin-top:10px;
 }
-@media (min-width: 992px) {
-    h2 { font-size: 1.2rem; }
-}
-@media (min-width: 1200px) {
-    h2  { font-size: 1.5rem; }
-}
-    </style>
+</style>
 </head>
+
 <body>
-    <div class="container" id="success" style="display:none"><h5 style="color: green;text-align: center;">Thank you for choosing Periop Ortho as your care coordinator in partnership with your physician. We have received your enrollment consent successfully. </h5></div>
-    <div class="container" id="saved">
-        <h1>Welcome, <?php echo $patient[0]->fname;?> <?php echo $patient[0]->lname;?> <?php echo $patient[0]->suffix;?>! 👋</h1>
-        <p>Please answers the following questions.</p>
-        <form action="" method="post" id="enrollment_questions_form" name="enrollment_questions_form">
-            @csrf <!-- Laravel CSRF Token -->
-            <input type="hidden" name="pid" id="pid" value="<?php echo $patient[0]->pid ?>">
 
-            <div class="section">
-                <h3>Health Questionnaire</h3>
-                <div class="question">
-                <label>Do you have diabetes?</label>
-                <div class="options">
-                    <label>
-                        <input type="radio" name="diabetes" value="1" required> Yes
-                    </label>
-                    <label>
-                        <input type="radio" name="diabetes" value="0" required> No
-                    </label>
-                </div>
-            </div>
-            <div class="question">
-                <label>Do you have high blood pressure?</label>
-                <div class="options">
-                    <label>
-                        <input type="radio" name="blood_pressure" value="1" required> Yes
-                    </label>
-                    <label>
-                        <input type="radio" name="blood_pressure" value="0" required> No
-                    </label>
-                </div>
-            </div>
-            <div class="question">
-                <label>Do you smoke?</label>
-                <div class="options">
-                    <label>
-                        <input type="radio" name="smoke" value="1" required> Yes
-                    </label>
-                    <label>
-                        <input type="radio" name="smoke" value="0" required> No
-                    </label>
-                </div>
-            </div>
-            
-            <div class="question">
-                <label>Are you currently taking any medications?</label>
-                <div class="options">
-                    <label>
-                        <input type="radio" name="any_medications" value="1" required onclick="toggleMedications(true)">
-                        Yes
-                    </label>
-                    <label>
-                        <input type="radio" name="any_medications" value="0" required onclick="toggleMedications(false)">
-                        No
-                    </label>
-                </div>
-                <div id="medications-container" class="medications-container" style="display:none;">
-                    <div id="medication-inputs">
-                        <div class="medication-input">
-                            <input type="text" name="medications[]" placeholder="Enter medication name">
-                            <i class="fas fa-minus-circle remove-icon" style ="color:red" onclick="removeSpecificInput(this)" title="Remove Medication"></i>
-                        </div>
+<div class="container" id="success" style="display:none">
+    <h5 class="text-success text-center">
+        Thank you! Your responses were submitted successfully.
+    </h5>
+</div>
 
-                    </div>
-                    <div class="button-container">
-                        <i class="fas fa-plus-circle plus-icon" id="plus_icon_medication_btn" onclick="addMedicationInput()" title="Add Medication"></i>
-                    </div>
-                </div>
+<div class="container" id="saved">
+<h4>Welcome, {{ $patient[0]->fname }} {{ $patient[0]->lname }}</h4>
 
-            </div>
-            </div>
+<form id="enrollment_questions_form">
+@csrf
+<input type="hidden" id="pid" value="{{ $patient[0]->pid }}">
 
-            <div class="submit-btn-container">
-                <button type="button" class="submit-btn" id="submit-btn">Submit</button>
-            </div>
-        </form>
+@foreach($enroll_question['question'] as $qIndex => $question)
+<div class="question">
+
+<label class="font-weight-bold">
+Q{{ $qIndex }}. {{ $question['qs']['q'] }}
+</label>
+
+{{-- ================= TOP LEVEL OPTIONS ================= --}}
+@foreach($question['qs']['opt'] as $optIndex => $opt)
+
+{{-- RADIO --}}
+@if($question['qs']['AF'] == 3)
+<div class="form-check">
+    <input class="form-check-input main-option"
+        type="radio"
+        name="question[{{ $qIndex }}][answer]"
+        value="{{ $opt['val'] }}"
+        data-followup="followup-{{ $qIndex }}-{{ $optIndex }}">
+    <label class="form-check-label">{{ $opt['val'] }}</label>
+</div>
+@endif
+
+{{-- CHECKBOX --}}
+@if($question['qs']['AF'] == 1)
+<div class="form-check">
+    <input class="form-check-input other-trigger"
+        type="checkbox"
+        name="question[{{ $qIndex }}][answer][]"
+        value="{{ $opt['val'] }}"
+        data-other="{{ strtolower($opt['val']) == 'other' ? 1 : 0 }}"
+        data-q="{{ $qIndex }}">
+    <label class="form-check-label">{{ $opt['val'] }}</label>
+</div>
+@endif
+
+{{-- ================= FOLLOWUP ================= --}}
+@if(isset($opt['qs']))
+<div class="followup"
+     id="followup-{{ $qIndex }}-{{ $optIndex }}"
+     style="display:none">
+
+@foreach($opt['qs'] as $subIndex => $subQ)
+
+{{-- SUB RADIO --}}
+@if($subQ['AF'] == 3)
+<div class="form-check ml-3">
+    <input class="form-check-input sub-option"
+        type="radio"
+        name="question[{{ $qIndex }}][sub]"
+        value="{{ $subQ['q'] }}"
+        data-nested="nested-{{ $qIndex }}-{{ $optIndex }}-{{ $subIndex }}">
+    <label class="form-check-label">{{ $subQ['q'] }}</label>
+</div>
+@endif
+
+{{-- SUB CHECKBOX --}}
+@if($subQ['AF'] == 1)
+<div class="form-check ml-3">
+    <input class="form-check-input"
+        type="checkbox"
+        name="question[{{ $qIndex }}][sub][]"
+        value="{{ $subQ['q'] }}">
+    <label class="form-check-label">{{ $subQ['q'] }}</label>
+</div>
+@endif
+
+{{-- SUB OTHER --}}
+@if(in_array($subQ['AF'], [2,5]))
+<div class="ml-4 mt-2">
+    <div class="form-check">
+        <input class="form-check-input sub-other-trigger"
+            type="checkbox"
+            data-target="sub-other-{{ $qIndex }}-{{ $subIndex }}">
+        <label class="form-check-label">{{ $subQ['q'] }}</label>
     </div>
 
-    <!-- Add this in the <head> section -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <textarea
+        id="sub-other-{{ $qIndex }}-{{ $subIndex }}"
+        class="form-control mt-2"
+        name="question[{{ $qIndex }}][sub_other]"
+        placeholder="Please specify"
+        style="display:none"></textarea>
+</div>
+@endif
 
-    <!-- Bootstrap JS and dependencies (optional) -->
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.0.6/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+{{-- ✅ NESTED (Dialysis Yes / No) --}}
+@if(isset($subQ['opt']))
+<div class="followup ml-4"
+     id="nested-{{ $qIndex }}-{{ $optIndex }}-{{ $subIndex }}"
+     style="display:none">
 
-    <script>
+@foreach($subQ['opt'] as $nested)
+<div class="form-check">
+    <input class="form-check-input"
+        type="radio"
+        name="question[{{ $qIndex }}][nested]"
+        value="{{ $nested['val'] }}">
+    <label class="form-check-label">{{ $nested['val'] }}</label>
+</div>
+@endforeach
 
-        function toggleMedications(show) {
-        const medicationsContainer = document.getElementById("medications-container");
-        const medicationInputs = document.getElementById("medication-inputs");
+</div>
+@endif
 
-        if (show) {
-            medicationsContainer.style.display = "block";
-            // Ensure at least one input is present
-            if (medicationInputs.childElementCount === 0) {
-                addMedicationInput();
-            }
-        } else {
-            medicationsContainer.style.display = "none";
-            // Clear all inputs if "No" is selected
-            medicationInputs.innerHTML = '';
+@endforeach
+</div>
+@endif
+
+@endforeach
+
+{{-- TOP LEVEL OTHER --}}
+<textarea class="form-control mt-2"
+    id="other-text-{{ $qIndex }}"
+    name="question[{{ $qIndex }}][other_text]"
+    style="display:none"
+    placeholder="Please specify"></textarea>
+
+</div>
+@endforeach
+
+<button type="button" id="submit-btn" class="btn btn-primary">Submit</button>
+</form>
+</div>
+
+<script>
+/* MAIN OPTION */
+$(document).on('change','.main-option',function(){
+    let box=$(this).closest('.question');
+    box.find('.followup').slideUp().each(function(){ reset($(this)); });
+    let id=$(this).data('followup');
+    if(id){ $('#'+id).slideDown(); }
+});
+
+/* SUB OPTION */
+$(document).on('change','.sub-option',function(){
+    let box=$(this).closest('.followup');
+    box.find('.followup').slideUp().each(function(){ reset($(this)); });
+    let id=$(this).data('nested');
+    if(id){ $('#'+id).slideDown(); }
+});
+
+/* OTHER TEXT */
+$(document).on('change','.other-trigger',function(){
+    let q=$(this).data('q');
+    let t=$('#other-text-'+q);
+    if($(this).data('other') && $(this).is(':checked')){
+        t.slideDown().prop('required',true);
+    }else if($(this).data('other')){
+        t.slideUp().val('').prop('required',false);
+    }
+});
+
+/* SUB OTHER */
+$(document).on('change','.sub-other-trigger',function(){
+    let t=$('#'+$(this).data('target'));
+    if($(this).is(':checked')){
+        t.slideDown().prop('required',true);
+    }else{
+        t.slideUp().val('').prop('required',false);
+    }
+});
+
+/* SUBMIT */
+$('#submit-btn').on('click', function () {
+
+    let valid = true;
+
+    /* ================= TOP LEVEL QUESTIONS ================= */
+    $('.question').each(function () {
+
+        let answered = false;
+
+        // radio answered?
+        if ($(this).find('input[type=radio]').length) {
+            answered = $(this).find('input[type=radio]:checked').length > 0;
         }
-        updateRemoveButtons(); // Update visibility of "Remove" buttons
-    }
 
-    function addMedicationInput() {
-        const medicationInputs = document.getElementById("medication-inputs");
-
-        const newInputDiv = document.createElement("div");
-        newInputDiv.className = "medication-input";
-
-        newInputDiv.innerHTML = `
-            <input type="text" name="medications[]" placeholder="Enter medication name">
-            <i class="fas fa-minus-circle remove-icon" style ="color:red" onclick="removeSpecificInput(this)" title="Remove Medication"></i>
-        `;
-
-        medicationInputs.appendChild(newInputDiv);
-        updateRemoveButtons(); // Update visibility of "Remove" buttons
-    }
-
-    function removeSpecificInput(button) {
-        const inputDiv = button.parentNode;
-        const medicationInputs = document.getElementById("medication-inputs");
-
-        if (medicationInputs.childElementCount > 1) {
-            medicationInputs.removeChild(inputDiv);
-        } else {
-            alert("At least one medication input is required.");
+        // checkbox answered?
+        if ($(this).find('input[type=checkbox]').length && !answered) {
+            answered = $(this).find('input[type=checkbox]:checked').length > 0;
         }
-        updateRemoveButtons(); // Update visibility of "Remove" buttons
-    }
 
-    function updateRemoveButtons() {
-        const medicationInputs = document.getElementById("medication-inputs");
-        const removeButtons = medicationInputs.querySelectorAll(".remove-icon");
-
-        // Show "Remove" button only if there is more than one input
-        removeButtons.forEach(button => {
-            button.style.display = removeButtons.length > 1 ? "inline-block" : "none";
-        });
-    }
-
-    // Initialize the "Remove" button visibility on page load
-    document.addEventListener("DOMContentLoaded", () => {
-        updateRemoveButtons();
+        if (!answered) {
+            valid = false;
+            $(this).addClass('border border-danger p-2');
+        } else {
+            $(this).removeClass('border border-danger p-2');
+        }
     });
 
-        
-        $(document).ready(function () {
-            $('#submit-btn').on('click', function (e) {
-                e.preventDefault();
-                var pid = $("#pid").val(); 
-                // Check if the checkbox is checked
-                // if (!$('#enrollment_consent').is(':checked')) {
-                //     alert('Please accept the terms and conditions.');
-                //     return;
-                // }
-                // Serialize form data
-                var formData = $('#enrollment_questions_form').serialize();
-                $.ajax({
-                    url: '/ajax/save/enroll_question/'+pid, // Replace with your actual backend URL
-                    type: 'POST',
-                    data: formData,
-                    success: function (response) {
-                        $("#saved").hide();
-                        $("#success").show();
-                        // window.location.href = '/enroll_question/'+pid; 
-                        window.location.href = '/questionnaire_response'; 
-                    },
-                    error: function (xhr, status, error) {
-                        // Handle error response
-                        alert('Error submitting the form. Please try again.');
-                    }
-                });
-            });
-        });
-    </script>
+    /* ================= FOLLOWUPS ================= */
+    $('.followup:visible').each(function () {
+
+        let hasAnswer =
+            $(this).find('input:checked').length > 0 ||
+            $(this).find('textarea').filter(function () {
+                return $(this).val().trim() !== '';
+            }).length > 0;
+
+        if (!hasAnswer) {
+            valid = false;
+            $(this).addClass('border border-danger');
+        } else {
+            $(this).removeClass('border border-danger');
+        }
+    });
+
+    if (!valid) {
+        alert('Please answer every question before submitting.');
+        return;
+    }
+
+    /* ================= SUBMIT ================= */
+    $.ajax({
+        url: '/ajax/save/enroll_question/' + $('#pid').val(),
+        type: 'POST',
+        data: $('#enrollment_questions_form').serialize(),
+        success: function () {
+            $('#saved').hide();
+            $('#success').show();
+            window.location.href = '/questionnaire_response';
+        },
+        error: function () {
+            alert('Submission failed');
+        }
+    });
+});
+
+
+function reset(c){
+    c.find('input').prop('checked',false).prop('required',false);
+    c.find('textarea').val('').prop('required',false);
+}
+</script>
+
 </body>
 </html>
