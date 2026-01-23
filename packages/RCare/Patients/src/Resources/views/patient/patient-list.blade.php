@@ -209,7 +209,6 @@
             <label for="surgerydate"><span class="error">*</span> Surgery Date</label>
             @date("surgery_date", ["placeholder" => "Enter Surgery Date","id"=>"surgery_regi_date"])
             </div> 
-
             </div>
             <?php }?>
             <div class="row"><!-- style="display:none" -->
@@ -229,7 +228,6 @@
             <label for="zipcode">zipcode</label>
             @text("Zipcode", ["id" => "zipcode", "class" => "capitalize"])
             </div>
-            
             </div>
             
             </div>    
