@@ -1250,6 +1250,10 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     //     ]);
     // }
 
+    // ✅ Increment preview here
+        $file->increment('preview_count');
+        $file->update(['last_access_time' => now()]);
+
     //return redirect()->away($file->file_url);
     return view('Patients::patient.confirm-preview', ['file' => $file]);
 
@@ -1257,7 +1261,6 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
 
     public function uploadFile(Request $request)
      {
-
         $errors = [];
 
         if (!$request->hasFile('upload_file')) {
