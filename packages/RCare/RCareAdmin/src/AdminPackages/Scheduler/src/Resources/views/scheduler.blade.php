@@ -1,4 +1,4 @@
-@extends('Theme::layouts.master')
+@extends('Theme::layouts_2.to-do-master')
 @section('page-css')
 <link rel="stylesheet" href="{{asset('assets/styles/vendor/datatables.min.css')}}">
 <style>
@@ -35,7 +35,7 @@
   <div class="col-md-12 mb-4">
     <div class="card text-left">      
       <div class="card-body"> 
-                @include('Theme::layouts.flash-message')      
+        @include('Theme::layouts.flash-message')      
         <div class="table-responsive">
           <table id="scheduler-list" class="display table table-striped table-bordered capital" style="width:100%">
                         <thead>

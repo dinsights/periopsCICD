@@ -62,7 +62,8 @@ class PatientAddRequest extends FormRequest
             "state" => "nullable|max:35",
             "zipcode" => "nullable|digits_between:5,10|numeric",
             // "surgery_id" => "required_if:surgery_date", // surgery_id is required if surgery_date is present
-            "surgery_date" => "nullable|date|after_or_equal:today", // surgery_date is required if surgery_id is present
+            "surgery_id" => "required",
+            "surgery_date" => "required|nullable|date|after_or_equal:today", // surgery_date is required if surgery_id is present
 
         // 'surgery_id' => 'nullable|required_with:surgery_date|not_in:0,""|exists:surgeries,id',
         // 'surgery_date' => 'nullable|required_with:surgery_id|date|after_or_equal:today',

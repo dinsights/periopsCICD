@@ -46,23 +46,23 @@
                             <ul class="nav nav-tabs" id="myIconTab" role="tablist">
                                 <li class="nav-item">
                                     <a class="nav-link active" id="vendor-icon-tab" data-toggle="tab" href="#vendor" role="tab" aria-controls="vendor" aria-selected="true">
-                                        <i class="nav-icon color-icon i-Telephone mr-1"></i>Vendors</a>
+                                        <i class="nav-icon color-icon i-Shop mr-1"></i>Vendors</a>
                                 </li>
-                                <li class="nav-item">
+                                <li class="nav-item"> 
                                     <a class="nav-link" id="vendor-icon-tab" data-toggle="tab" href="#vendor-location" role="tab" aria-controls="vendor-location" aria-selected="true">
                                         <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendor Users</a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" id="vendor-icon-tab" data-toggle="tab" href="#vendor-type" role="tab" aria-controls="vendor-type" aria-selected="true">
-                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendor Types</a>
+                                        <i class="nav-icon color-icon i-ID-Card mr-1"></i>Vendor Types</a>
                                 </li>
                                 <li class="nav-item"> 
                                     <a class="nav-link" id="vendor-services-icon-tab" data-toggle="tab" href="#vendor-services" role="tab" aria-controls="vendor-services" aria-selected="false">
-                                        <i class="nav-icon color-icon i-Home1 mr-1"></i>Vendor DME Devices</a>
+                                        <i class="nav-icon color-icon i-Tag-4 mr-1"></i>Vendor DME Devices</a>
                                 </li>
                                 <li class="nav-item"> 
                                     <a class="nav-link" id="vendor-pending-icon-tab" data-toggle="tab" href="#vendor-pending" role="tab" aria-controls="vendor-pending" aria-selected="false">
-                                        <i class="nav-icon color-icon i-Administrator mr-1"></i>Vendor Requests</a>
+                                        <i class="nav-icon color-icon i-Professor mr-1"></i>Vendor Requests</a>
                                 </li>
                             </ul>
                             <div class="tab-content" id="myIconTabContent">

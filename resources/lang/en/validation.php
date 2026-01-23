@@ -702,6 +702,10 @@ return [
             'mimes' => 'Only PDF files are allowed.',
             'max' => 'The PDF file size must not exceed 10 MB.',
         ],
+        
+        'surgery_id' =>[
+            'required' => 'The surgery field is required.' 
+        ],
 
         'surgery_id' =>[
             'required_with' => 'The surgery field is required when surgery date is provided.' 
