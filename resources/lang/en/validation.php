@@ -702,10 +702,6 @@ return [
             'mimes' => 'Only PDF files are allowed.',
             'max' => 'The PDF file size must not exceed 10 MB.',
         ],
-        
-        'surgery_id' =>[
-            'required' => 'The surgery field is required.' 
-        ],
 
         'surgery_id' =>[
             'required_with' => 'The surgery field is required when surgery date is provided.' 
@@ -798,6 +794,7 @@ return [
         // 'validation.phone'           => "Please Enter 10 digit Number"
         "emr_monthly_summary_date.*" => "date",
         "date_of_execution"          => "date",
+        'surgery_id'                 => "surgery name",
         'surgery_id.*'               => "surgery name",
         'surgery_date.*'             => "surgery date",
         'time_of_execution'          => "execution time",

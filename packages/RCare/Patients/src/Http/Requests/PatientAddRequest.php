@@ -58,13 +58,12 @@ class PatientAddRequest extends FormRequest
             "zipcode" => "nullable|digits_between:5,10|numeric",
 
             // Surgery fields - conditional based on role
-            "surgery_id" => $role == '2' ? 'required|exists:surgeries,id' : 'nullable|exists:surgeries,id',
+            "surgery_id" => $role == '2' ? 'required' : 'nullable',
             "surgery_date" => $role == '2' 
-                ? 'required_with:surgery_id|date|after_or_equal:today' 
+                ? 'required|date|after_or_equal:today'
                 : 'nullable|date',
         ]; 
     }
-
 
 
 
