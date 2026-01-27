@@ -1695,7 +1695,13 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
 
         // Send consent SMS
         $phoneNumber = $country_code . $mob;
-        $text = 'You are receiving this message from Periop Ortho on behalf of '.$get_practice_name->name.'. Reply <strong>YES</strong> if you consent to receive recurring automated text messages from Periop Ortho. Message and data rates may apply. Text <strong>STOP</strong> to opt out and HELP for assistance at anytime. Message frequency varies based on interaction. For more information, visit - Perioportho.com/privacy-policy';
+        $text = 'You are receiving this message from Periop Ortho on behalf of '
+        . $get_practice_name->name . 
+        '. Reply *YES* if you consent to receive recurring automated text messages from Periop Ortho. '
+        . 'Message and data rates may apply. Text *STOP* to opt out and HELP for assistance at anytime. '
+        . 'Message frequency varies based on interaction. '
+        . 'For more information, visit - Perioportho.com/privacy-policy';
+
         sendTextMessage($phoneNumber, $text, $patient_id, 8, 0);
 
         $base_url = strtolower(URL::to('/'));
