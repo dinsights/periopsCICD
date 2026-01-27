@@ -833,10 +833,14 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                     class="sendQuestion"
                     title="Send Questions">
                     <i class="btn btn-success btn-sm">Send</i>
-                </a>';
+                </a>'; 
+    }) 
+    ->addColumn('addfile', function ($row) {
+        $btn = '<a href="javascript:void(0)" data-toggle="tooltip"  data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'" 
+        data-original-title="Send" class="uploadfile" id = "uploadfile" title="Send"> <i class="btn btn-success btn-sm">Send</i></a>';  
+        return $btn;
     })
-
-    ->rawColumns(['action', 'add', 'questions'])
+    ->rawColumns(['action', 'add', 'questions', 'addfile'])
     ->make(true);
 
 }
