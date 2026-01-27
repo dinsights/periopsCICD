@@ -782,33 +782,63 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     }
 
     $data = DB::select($qry);
-
     return Datatables::of($data)
-        ->addIndexColumn()
-        ->addColumn('action', function ($row) {
+    ->addIndexColumn()
 
-            $btn = '<a href="patientdetails/'.$row->pid.'">
-                <i class="text-20 i-Next1" style="color:#2cb8ea"></i>
-            </a>';
+    ->addColumn('action', function ($row) {
 
-            $btn .= '<a href="javascript:void(0)" data-id="'.$row->pid.'" class="editPatient">
-                <i class="text-20 i-Pen-4" style="color:#2cb8ea"></i>
-            </a>';
-
-            if ((int)$row->status ==1) {
-                $btn .= '<a href="javascript:void(0)" data-id="'.$row->pid.'"  data-status="'.$row->status.'" class="deletePatient" title="Deactivate">
-                    <i class="text-20 i-Close-Window" style="color:red"></i>
+        $btn = '<a href="patientdetails/'.$row->pid.'">
+                    <i class="text-20 i-Next1" style="color:#2cb8ea"></i>
                 </a>';
-            }else{
-                $btn .= '<a href="javascript:void(0)" data-id="'.$row->pid.'" data-status="'.$row->status.'" class="deletePatient" title="Activate">
-                    <i class="text-20 i-Yess i-Yes" style="color:green"></i>
-                </a>'; 
-            }
+
+        $btn .= '<a href="javascript:void(0)" data-id="'.$row->pid.'" class="editPatient">
+                    <i class="text-20 i-Pen-4" style="color:#2cb8ea"></i>
+                </a>';
+
+        if ((int) $row->status === 1) {
+            $btn .= '<a href="javascript:void(0)"
+                        data-id="'.$row->pid.'"
+                        data-status="'.$row->status.'"
+                        class="deletePatient"
+                        title="Deactivate">
+                        <i class="text-20 i-Close-Window" style="color:red"></i>
+                    </a>';
+        } else {
+            $btn .= '<a href="javascript:void(0)"
+                        data-id="'.$row->pid.'"
+                        data-status="'.$row->status.'"
+                        class="deletePatient"
+                        title="Activate">
+                        <i class="text-20 i-Yess i-Yes" style="color:green"></i>
+                    </a>';
+        }
 
             return $btn;
-        })
-        ->rawColumns(['action'])
-        ->make(true);
+    })
+
+    ->addColumn('add', function ($row) {
+        return '<a href="javascript:void(0)"
+                    data-toggle="tooltip"
+                    data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
+                    class="surgeryPatient"
+                    title="Edit">
+                    <i class="btn btn-success btn-sm add i-Add"></i>
+                </a>';
+    })
+
+    ->addColumn('questions', function ($row) {
+        return '<a href="javascript:void(0)"
+                    data-toggle="tooltip"
+                    data-id="'.$row->pid.'/'.$row->fname.'/'.$row->lname.'/'.$row->suffix.'"
+                    class="sendQuestion"
+                    title="Send Questions">
+                    <i class="btn btn-success btn-sm">Send</i>
+                </a>';
+    })
+
+    ->rawColumns(['action', 'add', 'questions'])
+    ->make(true);
+
 }
 
     
