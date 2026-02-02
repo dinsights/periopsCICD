@@ -1,7 +1,7 @@
 <div id="error-msg" class="alert alert-danger" style="display:none;"></div>
 <div id="success-msg" class="alert alert-success mt-3" style="display:none; position:relative; z-index:1061;"></div>
 <div class="card-body">
-<form action="{{ route('patient.vendorpatient.save') }}" method="POST" name="patient_vendor_reffer_form" id="patient_vendor_reffer_form">  
+<form action="{{ route('patient.vendorpatient.save') }}" method="POST" name="patient_vendor_reffer_form" id="patient_vendor_reffer_form" enctype="multipart/form-data">  
     @csrf     
     <div class="row" id="patient_vendor_reffer_form_page">   
         <div class="col-md-12  form-group mb-3">
@@ -55,10 +55,10 @@
                             <textarea name="site_specific_instructions" class="form-control" id="site_specific_instructionsment"></textarea>  
                                 <div class="invalid-feedback site_specific_instructions_error"></div>  
                         </div> 
-                        <div class="col-md-6 form-group mb-3">
+                        <!-- <div class="col-md-6 form-group mb-3">
                             <label>Scheduled start date</label>
-                                @date("schedule_start_date", ["placeholder" => "mm/dd/yyyy","id"=>"schedule_start_date"])     
-                        </div>
+                                date("schedule_start_date", ["placeholder" => "mm/dd/yyyy","id"=>"schedule_start_date"])     
+                        </div> -->
                         <div class="col-md-6 form-group mb-3">
                             <div id="device-container" class="mt-3">
                                 <label>Select Devices <span style="color:red">*</span></label>
@@ -83,14 +83,20 @@
                             <label for="suffix">Suffix</label>
                             @text("suffix", ["id" => "edit-suffix", "class" => "capital-first", 'readonly' => true])
                         </div>
-                        <div class="col-md-6 form-group mb-3">
+                        <!-- <div class="col-md-6 form-group mb-3">
                             <label><span class="error">*</span> Date of Birth</label>
-                            @date("dob", ["id" => "edit-dob", 'readonly' => true])
-                        </div>
+                            date("dob", ["id" => "edit-dob", 'readonly' => true])
+                        </div> -->
                         <div class="col-md-6 form-group mb-3">
                             <label><span class="error">*</span> Gender</label>
                             @select("Gender", "gender", [0 => "Male", 1 => "Female", 2 => "Other", 3 => "Prefer Not to Say"], ['id' => 'edit-gender', 'disabled' => true])
                         </div>
+                        
+                        <div class="col-md-6 form-group mb-3"><label>Upload Documents</label> 
+                            <input type="file" name="attachment_documents" id="attachment_documents" class="form-control">
+                        </div>
+
+
                     </div>
 
                     <div class="row">
@@ -172,84 +178,73 @@ function scrollToModalTop() {
         modalBody.animate({ scrollTop: 0 }, "slow");
     }
 }
+
 function submitReferral() {
     $("#error-msg").hide().empty();
     $("#success-msg").hide().empty();
-    const form = $("#patient_vendor_reffer_form");
-    const url = form.attr("action");
-    const formData = form.serialize();
+    $(".invalid-feedback").remove();
+    $(".form-control").removeClass("is-invalid");
+
+    const formEl = document.getElementById("patient_vendor_reffer_form");
+    const url = formEl.action;
+    const formData = new FormData(formEl); // ✅ FILE INCLUDED
 
     $.ajax({
         url: url,
         type: "POST",
         data: formData,
+        processData: false,
+        contentType: false,
 
         beforeSend: function () {
-            // Show loader inside modal
             $("#modal-loader").show();
         },
 
         success: function (response) {
-            $("#modal-loader").data("ajaxResponse", response);
+            $("#modal-loader").hide();
+
+            $("#success-msg")
+                .text(response.message)
+                .show();
+
+            scrollToModalTop();
+
+            setTimeout(() => {
+                $("#select_vendor_modal").modal("hide");
+                formEl.reset(); // clears file input correctly
+            }, 2000);
         },
 
         error: function (xhr) {
-            let errorData = { success: false, message: "", errors: {} };
-
-            if (xhr.status === 422) {
-                const res = xhr.responseJSON || {};
-                errorData.message = res.message || "Validation failed";
-                errorData.errors = res.errors || {};
-            } else {
-                errorData.message = "An unexpected error occurred.";
-            }
-
-            $("#modal-loader").data("ajaxResponse", errorData);
-        },
-        complete: function () {
             $("#modal-loader").hide();
 
-            const response = $("#modal-loader").data("ajaxResponse");
-            if (!response) return;
+            // ✅ HANDLE VALIDATION ERRORS
+            if (xhr.status === 422) {
+                const errors = xhr.responseJSON.errors;
+                displayValidationErrors(errors);
 
-            if (response.success) {
-                $("#success-msg").text(response.message).show();
-
-                // 🔹 Delay scroll to allow DOM to update
-                setTimeout(function () {
-                    scrollToModalTop();
-                }, 200);
-
-                // Hide modal after 2s (optional)
-                setTimeout(function () {
-                    $("#select_vendor_modal").modal("hide");
-                    form[0].reset();
-                    $("#success-msg").hide().empty();
-                }, 2000);
-
-            } else {
-                $("#success-msg").hide();
-                $("#error-msg")
-                    .html('<div class="alert alert-danger">' + response.message + "</div>")
-                    .show();
-
-                if (response.errors) {
-                    displayValidationErrors(response.errors);
+                // Special message for file input
+                if (errors.attachment_documents) {
+                    $("#attachment_documents")
+                        .addClass("is-invalid")
+                        .after(`<div class="invalid-feedback">${errors.attachment_documents[0]}</div>`);
                 }
 
-                // 🔹 Delay scroll so error is visible
-                setTimeout(function () {
-                    scrollToModalTop();
-                }, 200);
+                scrollToModalTop();
+                return;
             }
 
-            $("#modal-loader").removeData("ajaxResponse");
-        }
+            // Other errors
+            let msg = "Something went wrong";
+            if (xhr.responseJSON?.message) {
+                msg = xhr.responseJSON.message;
+            }
 
+            $("#error-msg").text(msg).show();
+            scrollToModalTop();
+        }
     });
 }
-
-
 
 function displayValidationErrors(errors) {
     $(".invalid-feedback").remove(); 
@@ -257,12 +252,13 @@ function displayValidationErrors(errors) {
 
     $.each(errors, function(field, messages) {
         const input = $(`[name="${field}"]`);
-        if(input.length) {
+        if (input.length) {
             input.addClass("is-invalid");
             input.after(`<div class="invalid-feedback">${messages[0]}</div>`);
         }
     });
 }
+
 
 $("#send_pdf").click(function (e) {
     e.preventDefault(); // prevent form submit
@@ -286,7 +282,7 @@ function gatherFormData() {
             lname: $("#edit-lname").val(),
             mname: $("#edit-mname").val(),
             suffix: $("#edit-suffix").val(),
-            dob: $("#edit-dob").val(),
+            // dob: $("#edit-dob").val(),
             gender: $("#edit-gender option:selected").text(),
             country_code: $("#edit-country_code").val(),
             number: $("#edit-number").val(),
@@ -298,12 +294,14 @@ function gatherFormData() {
         vendor_name: vendor_name, // from conditional logic above
         surgery_name: $("#edit-surgery-name option:selected").text(),
         surgery_date: $("#edit-surgery-date").val(),
-        schedule_start_date: $("#schedule_start_date").val(),
-        schedule_time: $("#schedule_time").val(),
+        // schedule_start_date: $("#schedule_start_date").val(),
+        // schedule_time: $("#schedule_time").val(),
         devices: getSelectedDevices(),
         comment: $("#comment").val(),
         relevant_clinical_notes: $("#relevant_clinical_notes").val(),
-        site_specific_instructions: $("#site_specific_instructionsment").val()
+        site_specific_instructions: $("#site_specific_instructionsment").val(),
+        attachment_documents: $("#attachment_documents")[0].files.length ? $("#attachment_documents")[0].files[0].name : 'N/A'
+
     };
 }
 
@@ -389,17 +387,19 @@ function generatePdfPreview(data) {
         drawRow('Email', data.patient.email || 'N/A');
         drawRow('Mobile', `${data.patient.country_code} ${data.patient.number}`);
         // usage in your code
-        drawRow('DOB', formatDateMMDDYYYY(data.patient.dob) || '');
+        // drawRow('DOB', formatDateMMDDYYYY(data.patient.dob) || '');
         drawRow('Gender', data.patient.gender || '');
         // drawRow('Surgery Name', data.surgery_name || '');
         // drawRow('Surgery Date', formatDateMMDDYYYY(data.surgery_date) || '');
         drawRow('Vendor Name', data.vendor_name || '');
         drawRow('Vendor Type', data.vendor_type || '');
-        drawRow('Scheduled Date', formatDateMMDDYYYY(data.schedule_start_date) || '');
+        // drawRow('Scheduled Date', formatDateMMDDYYYY(data.schedule_start_date) || '');
         // drawRow('Execution Time (CST)', data.schedule_time || '');
         drawRow('Comments', data.comment || 'N/A'); 
         drawRow('Relevant Clinical Notes', data.relevant_clinical_notes || 'N/A');
         drawRow('Site Specific Instructions', data.site_specific_instructions || 'N/A');
+        drawRow('Upload Documents', data.attachment_documents || 'N/A');
+        
 
         if (Array.isArray(data.devices) && data.devices.length) {
             doc.setFont('Helvetica', 'bold');
