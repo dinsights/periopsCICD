@@ -53,29 +53,204 @@ class MedicationController extends Controller {
         }
 
     }
-    
-    public function addMedication(MedicationRequest $request) {
-        $code = sanitizeVariable($request->code);
-        $name = sanitizeVariable($request->name);
-        $description = sanitizeVariable($request->description);
-        $category = sanitizeVariable($request->category);
-        $sub_category = sanitizeVariable($request->sub_category);
-        $duration = sanitizeVariable($request->duration);
-        $created_by  = session()->get('userid');
-        $status = '1';
-        $medication_array = array(
-            'code'   => $code,
-            'name'   => $name,
-            'description' => $description,
-            'category' => $category,
-            'sub_category' => $sub_category,
-            'duration' => $duration,
-            'status' => $status,
-            'created_by'  =>$created_by,
-            'updated_by' =>$created_by,
-        );
-        $insert_medication = Medication::create($medication_array);
+
+
+//     public function addMedication(MedicationRequest $request)
+// {
+//     $code = sanitizeVariable($request->code);
+//     //$name = sanitizeVariable($request->name);
+//     $description = sanitizeVariable($request->description);
+//     $category = sanitizeVariable($request->category);
+//     $sub_category = sanitizeVariable($request->sub_category);
+//     $sub_category_id = sanitizeVariable($request->sub_category); // 23
+//     $subCategoryModel = SubCategory::find($sub_category_id); // or your model name
+//     $name = $subCategoryModel ? $subCategoryModel->sub_category : null; // the actual name
+//     $duration = sanitizeVariable($request->duration);
+//     $created_by  = session()->get('userid');
+//     $status = 1;
+
+//     try {
+//         // ✅ Step 1: Handle Category (existing or new)
+//         if (is_numeric($category)) {
+//             $categoryId = $category;
+//         } else {
+//             // Check if category already exists (case-insensitive)
+//             $existingCategory = Category::whereRaw('LOWER(category) = ?', [strtolower($category)])->first();
+
+//             if ($existingCategory) {
+//                 return response()->json([
+//                     'status'  => 409,
+//                     'field'   => 'category',  // important
+//                     'message' => 'Category already exists: ' . $category
+//                 ], 409);
+//             }
+
+//             // Create new category
+//             $newCategory = Category::create([
+//                 'category'   => $category,
+//                 'status'     => $status,
+//                 'created_by' => $created_by,
+//                 'updated_by' => $created_by,
+//             ]);
+//             $categoryId = $newCategory->id;
+//         }
+
+//         // ✅ Step 2: Handle SubCategory (existing or new)
+//         if (is_numeric($sub_category)) {
+//             $subCategoryId = $sub_category;
+//         } else {
+//             // Check if subcategory already exists for this category
+//             $existingSubCategory = SubCategory::where('category', $categoryId)
+//                 ->whereRaw('LOWER(sub_category) = ?', [strtolower($sub_category)])
+//                 ->first();
+
+//             if ($existingSubCategory) {
+//                 return response()->json([
+//                     'status'  => 409,
+//                     'field'   => 'sub_category',  // important
+//                     'message' => 'Sub-category already exists under this category: ' . $sub_category
+//                 ], 409);
+//             }
+
+//             // Create new subcategory
+//             $newSubCategory = SubCategory::create([
+//                 'category'     => $categoryId,
+//                 'sub_category' => $sub_category,
+//                 'status'       => $status,
+//                 'created_by'   => $created_by,
+//                 'updated_by'   => $created_by,
+//             ]);
+//             $subCategoryId = $newSubCategory->id;
+//         }
+
+//         // ✅ Step 3: Create medication record
+//         $medication = Medication::create([
+//             'code'         => $code,
+//             'name'         => $name,
+//             'description'  => $description,
+//             'category'     => $categoryId,
+//             'sub_category' => $subCategoryId,
+//             'duration'     => $duration,
+//             'status'       => $status,
+//             'created_by'   => $created_by,
+//             'updated_by'   => $created_by,
+//         ]);
+
+//         return response()->json([
+//             'status'  => 200,
+//             'message' => 'Medication added successfully',
+//             'data'    => $medication
+//         ]);
+
+//     } catch (\Exception $e) {
+//         return response()->json([
+//             'status'  => 500,
+//             'message' => 'An error occurred while adding medication',
+//             'error'   => $e->getMessage()
+//         ], 500);
+//     }
+// }
+
+public function addMedication(MedicationRequest $request)
+{
+    $code        = sanitizeVariable($request->code);
+    $description = sanitizeVariable($request->description);
+    $category    = sanitizeVariable($request->category);
+    $sub_category = sanitizeVariable($request->sub_category);
+    $duration    = sanitizeVariable($request->duration);
+    $created_by  = session()->get('userid');
+    $status      = 1;
+
+    try {
+        // =========================
+        // Step 1: Handle Category (existing or new)
+        // =========================
+        if (is_numeric($category)) {
+            $categoryId = (int)$category;
+        } else {
+            // Check if category already exists (case-insensitive)
+            $existingCategory = Category::whereRaw('LOWER(category) = ?', [strtolower($category)])->first();
+
+            if ($existingCategory) {
+                $categoryId = $existingCategory->id; // use existing category
+            } else {
+                // Create new category
+                $newCategory = Category::create([
+                    'category'   => $category,
+                    'status'     => $status,
+                    'created_by' => $created_by,
+                    'updated_by' => $created_by,
+                ]);
+                $categoryId = $newCategory->id;
+            }
+        }
+
+        // =========================
+        // Step 2: Handle SubCategory (existing or new)
+        // =========================
+        if (is_numeric($sub_category)) {
+            // Existing sub-category by ID
+            $subCategoryId = (int)$sub_category;
+            $subCategoryModel = SubCategory::find($subCategoryId);
+            $name = $subCategoryModel ? $subCategoryModel->sub_category : null;
+        } else {
+            // New sub-category by name
+            $existingSubCategory = SubCategory::where('category', $categoryId)
+                ->whereRaw('LOWER(sub_category) = ?', [strtolower($sub_category)])
+                ->first();
+
+            if ($existingSubCategory) {
+                $subCategoryId = $existingSubCategory->id;
+                $name = $existingSubCategory->sub_category;
+            } else {
+                // Create new sub-category
+                $newSubCategory = SubCategory::create([
+                    'category'     => $categoryId,
+                    'sub_category' => $sub_category,
+                    'status'       => $status,
+                    'created_by'   => $created_by,
+                    'updated_by'   => $created_by,
+                ]);
+                $subCategoryId = $newSubCategory->id;
+                $name = $newSubCategory->sub_category;
+            }
+        }
+
+        // =========================
+        // Step 3: Create Medication
+        // =========================
+        $medication = Medication::create([
+            'code'         => $code,
+            'name'         => $name,
+            'description'  => $description,
+            'category'     => $categoryId,
+            'sub_category' => $subCategoryId,
+            'duration'     => $duration,
+            'status'       => $status,
+            'created_by'   => $created_by,
+            'updated_by'   => $created_by,
+        ]);
+
+        return response()->json([
+            'status'  => 200,
+            'message' => 'Medication added successfully',
+            'data'    => $medication
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'status'  => 500,
+            'message' => 'An error occurred while adding medication',
+            'error'   => $e->getMessage()
+        ], 500);
     }
+}
+
+
+
+
+  
+
 
     //showing list of roles 
     // public function MedicationListCopy(Request $request) {
@@ -290,59 +465,208 @@ public function MedicationList(Request $request)
     }
 
     // edit users
-    public function updateMedication(MedicationRequest $request)
+// public function updateMedication(MedicationRequest $request)
+// {
+//     $id = sanitizeVariable($request->id);
+//     $code = sanitizeVariable($request->code);
+//     //$name = sanitizeVariable($request->name);
+//     $description = sanitizeVariable($request->description);
+//     $category = sanitizeVariable($request->category);
+//     $sub_category = sanitizeVariable($request->sub_category);
+//     $sub_category_id = sanitizeVariable($request->sub_category); // 23
+//     $subCategoryModel = SubCategory::find($sub_category_id); // or your model name
+//     $name = $subCategoryModel ? $subCategoryModel->sub_category : null; // the actual name
+//     $duration = sanitizeVariable($request->duration);
+//     $updated_by = session()->get('userid');
+//     $status = 1;
+
+//     try {
+//         $medication = Medication::find($id);
+
+//         if (!$medication) {
+//             return response()->json([
+//                 'status' => 404,
+//                 'message' => 'Medication not found'
+//             ], 404);
+//         }
+
+//         // ✅ Step 1: Handle Category (existing or new)
+//         if (is_numeric($category)) {
+//             $categoryId = $category;
+//         } else {
+//             $existingCategory = Category::whereRaw('LOWER(category) = ?', [strtolower($category)])->first();
+
+//             if ($existingCategory) {
+//                 // Return 409 if duplicate category exists
+//                 return response()->json([
+//                     'status'  => 409,
+//                     'field'   => 'category',
+//                     'message' => 'Category already exists: ' . $category
+//                 ], 409);
+//             } else {
+//                 $newCategory = Category::create([
+//                     'category'   => $category,
+//                     'status'     => $status,
+//                     'created_by' => $updated_by,
+//                     'updated_by' => $updated_by,
+//                 ]);
+//                 $categoryId = $newCategory->id;
+//             }
+//         }
+
+//         // ✅ Step 2: Handle SubCategory (existing or new)
+//         if (is_numeric($sub_category)) {
+//             $subCategoryId = $sub_category;
+//         } else {
+//             $existingSubCategory = SubCategory::where('category', $categoryId)
+//                 ->whereRaw('LOWER(sub_category) = ?', [strtolower($sub_category)])
+//                 ->first();
+
+//             if ($existingSubCategory) {
+//                 // Return 409 if duplicate subcategory exists under this category
+//                 return response()->json([
+//                     'status'  => 409,
+//                     'field'   => 'sub_category',
+//                     'message' => 'Sub-category already exists under this category: ' . $sub_category
+//                 ], 409);
+//             } else {
+//                 $newSubCategory = SubCategory::create([
+//                     'category'     => $categoryId,
+//                     'sub_category' => $sub_category,
+//                     'status'       => $status,
+//                     'created_by'   => $updated_by,
+//                     'updated_by'   => $updated_by,
+//                 ]);
+//                 $subCategoryId = $newSubCategory->id;
+//             }
+//         }
+
+//         // ✅ Step 3: Update medication
+//         $medication->update([
+//             'code'         => $code,
+//             'name'         => $name,
+//             'description'  => $description,
+//             'category'     => $categoryId,
+//             'sub_category' => $subCategoryId,
+//             'duration'     => $duration,
+//             'updated_by'   => $updated_by,
+//         ]);
+
+//         return response()->json([
+//             'status'  => 200,
+//             'message' => 'Medication updated successfully',
+//             'data'    => $medication
+//         ]);
+
+//     } catch (\Exception $e) {
+//         return response()->json([
+//             'status'  => 500,
+//             'message' => 'An error occurred while updating the medication',
+//             'error'   => $e->getMessage()
+//         ], 500);
+//     }
+// }
+
+public function updateMedication(MedicationRequest $request)
 {
-    // Sanitize input data
-    $id = sanitizeVariable($request->id);
-    $code = sanitizeVariable($request->code);
-    $name = sanitizeVariable($request->name);
+    $id          = sanitizeVariable($request->id);
+    $code        = sanitizeVariable($request->code);
     $description = sanitizeVariable($request->description);
-    $category = sanitizeVariable($request->category);
+    $category    = sanitizeVariable($request->category);
     $sub_category = sanitizeVariable($request->sub_category);
-    $duration = sanitizeVariable($request->duration);
-    $updated_by = session()->get('userid');
+    $duration    = sanitizeVariable($request->duration);
+    $updated_by  = session()->get('userid');
+    $status      = 1;
 
-    // Check if the medication exists
-    $medication = Medication::find($id);
-    
-    if (!$medication) {
-        // If the medication is not found, return a 404 error response
-        return response()->json([
-            'status' => 404,
-            'message' => 'Medication not found'
-        ], 404);
-    }
-
-    // Prepare data for update
-    $data = [
-        'code' => $code,
-        'name' => $name,
-        'description' => $description,
-        'category' => $category,
-        'sub_category' => $sub_category,
-        'duration' => $duration,
-        'updated_by' => $updated_by
-    ];
-
-    // Perform the update
     try {
-        Medication::where('id', $id)->update($data);
+        $medication = Medication::find($id);
 
-        // If successful, return a success response
+        if (!$medication) {
+            return response()->json([
+                'status'  => 404,
+                'message' => 'Medication not found'
+            ], 404);
+        }
+
+        // =========================
+        // Step 1: Handle Category (existing or new)
+        // =========================
+        if (is_numeric($category)) {
+            $categoryId = (int)$category;
+        } else {
+            $existingCategory = Category::whereRaw('LOWER(category) = ?', [strtolower($category)])->first();
+
+            if ($existingCategory) {
+                $categoryId = $existingCategory->id; // Use existing category
+            } else {
+                $newCategory = Category::create([
+                    'category'   => $category,
+                    'status'     => $status,
+                    'created_by' => $updated_by,
+                    'updated_by' => $updated_by,
+                ]);
+                $categoryId = $newCategory->id;
+            }
+        }
+
+        // =========================
+        // Step 2: Handle SubCategory (existing or new)
+        // =========================
+        if (is_numeric($sub_category)) {
+            $subCategoryId = (int)$sub_category;
+            $subCategoryModel = SubCategory::find($subCategoryId);
+            $name = $subCategoryModel ? $subCategoryModel->sub_category : null;
+        } else {
+            $existingSubCategory = SubCategory::where('category', $categoryId)
+                ->whereRaw('LOWER(sub_category) = ?', [strtolower($sub_category)])
+                ->first();
+
+            if ($existingSubCategory) {
+                $subCategoryId = $existingSubCategory->id;
+                $name = $existingSubCategory->sub_category;
+            } else {
+                $newSubCategory = SubCategory::create([
+                    'category'     => $categoryId,
+                    'sub_category' => $sub_category,
+                    'status'       => $status,
+                    'created_by'   => $updated_by,
+                    'updated_by'   => $updated_by,
+                ]);
+                $subCategoryId = $newSubCategory->id;
+                $name = $newSubCategory->sub_category;
+            }
+        }
+
+        // =========================
+        // Step 3: Update Medication
+        // =========================
+        $medication->update([
+            'code'         => $code,
+            'name'         => $name,
+            'description'  => $description,
+            'category'     => $categoryId,
+            'sub_category' => $subCategoryId,
+            'duration'     => $duration,
+            'updated_by'   => $updated_by,
+        ]);
+
         return response()->json([
-            'status' => 200,
-            'message' => 'Medication updated successfully'
-        ], 200);
+            'status'  => 200,
+            'message' => 'Medication updated successfully',
+            'data'    => $medication
+        ]);
 
     } catch (\Exception $e) {
-        // If there's an error, return a 500 error response
         return response()->json([
-            'status' => 500,
+            'status'  => 500,
             'message' => 'An error occurred while updating the medication',
-            'error' => $e->getMessage()
+            'error'   => $e->getMessage()
         ], 500);
     }
 }
+
+
+
 
     public function changeMedicationStatus(Request $request) {
         // $id = sanitizeVariable($request->id);
