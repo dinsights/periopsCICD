@@ -31,8 +31,7 @@
 </head>
 <body>
     <div class="container">
-        <h2>New Patient Registration Alert</h2>
-
+        <h2>Reminder: <?php echo !empty($surgery_name) ? $surgery_name : '';?> Surgery – Tomorrow</h2>
         <p>Dear <strong> <?php echo !empty($patient_name) ? $patient_name : '';?>,</strong></p>
 
         <p>

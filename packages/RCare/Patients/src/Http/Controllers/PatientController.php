@@ -979,13 +979,16 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
         DB::beginTransaction();
 
         try {
+            $start = Carbon::tomorrow()->startOfDay();
+            $end   = Carbon::tomorrow()->endOfDay();
 
             $patient_surgery = DB::table('patients.patient_surgery')
                 ->where('patient_id', $request->pid)
                 ->where('surgery_id', $request->surgery_id)
                 ->where('status', 1)
+                ->whereBetween('surgery_date', [$start, $end])
                 ->first();
-
+                
             if (!$patient_surgery) {
                 return response()->json(['message' => 'Surgery not found'], 404);
             }

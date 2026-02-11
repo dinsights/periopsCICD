@@ -81,7 +81,7 @@
             <th>Npo(Hours)</th>
             <th>Arrival Time</th>
             <th>Send Reminder</th>
-            <th>Action</th> 
+            <!-- <th>Action</th>  -->
             </tr>
             </thead>
             <tbody>
@@ -133,7 +133,7 @@
             {data: 'npo_hours', name: 'npo_hours', orderable: false, searchable: false},
             {data: 'arrival_time', name: 'arrival_time', orderable: false, searchable: false},
             {data: 'send_reminder', name: 'send_reminder', orderable: false, searchable: false},
-            {data: 'action', name: 'action', orderable: false, searchable: false},
+            // {data: 'action', name: 'action', orderable: false, searchable: false},
         ]                        
         if(patient_id==''){ patient_id=null; }
         if(surgery_name==''){surgery_name=null;}
