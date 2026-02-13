@@ -1182,7 +1182,7 @@ class FormServiceProvider extends ServiceProvider
             ?>';
         });
 
-        Blade::directive("selectsurgerysubcategory", function ($expression) {
+         Blade::directive("selectsurgerysubcategory", function ($expression) {
             return '<?php 
                $options    = [];
                $params     = [' . $expression . '];
@@ -1193,13 +1193,19 @@ class FormServiceProvider extends ServiceProvider
                foreach (RCare\Org\OrgPackages\Medication\src\Models\SubCategory::activeSubCategory() as $medicine) {
                    $options[$medicine->id] = $medicine->sub_category;
                }
-               $options = array_unique($options);
+              
+               
+                    $options = array_unique($options);   // remove duplicates
+                    $options = [""] + $options;          // prepend empty option for allowClear
+
+                $attributes["class"] = (isset($attributes["class"]) ? $attributes["class"] . " " : "") . "editable-subcategory form-control";
+
                echo RCare\System\Support\Form::select("Subcategory", $name, $options, $attributes, $selected);
            ?>';
        });
 
        
-       Blade::directive("selectsurgerycategory", function ($expression) {
+        Blade::directive("selectsurgerycategory", function ($expression) {
         return '<?php 
            $options    = [];
            $params     = [' . $expression . '];
@@ -1210,7 +1216,12 @@ class FormServiceProvider extends ServiceProvider
            foreach (RCare\Org\OrgPackages\Medication\src\Models\Category::activeCategory() as $medicine) {
                $options[$medicine->id] = $medicine->category;
            }
-           $options = array_unique($options);
+           
+            $options = array_unique($options);   // remove duplicates
+            $options = [""] + $options;          // prepend empty option for allowClear
+
+            $attributes["class"] = (isset($attributes["class"]) ? $attributes["class"] . " " : "") . "editable-category form-control";
+
            echo RCare\System\Support\Form::select("Category", $name, $options, $attributes, $selected);
        ?>';
    });
