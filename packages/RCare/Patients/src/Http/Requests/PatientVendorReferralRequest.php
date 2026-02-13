@@ -30,6 +30,10 @@ class PatientVendorReferralRequest extends FormRequest
             'provider_id'               => 'required|exists:ren_core.users,id',
 
             'schedule_start_date'      => 'nullable|date|after_or_equal:today',
+            // 'attachment_documents'     => 'nullable|file|mimes:pdf,doc,docx|max:10240',  
+            'attachment_documents' => 'nullable|file|mimetypes:application/pdf,image/jpeg,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+
+
            // 'schedule_time'            => 'required|string', // adjust format if needed
              // ✅ Enforce HHMMSS 24-hour format for schedule_time
         //    'schedule_time' => [
