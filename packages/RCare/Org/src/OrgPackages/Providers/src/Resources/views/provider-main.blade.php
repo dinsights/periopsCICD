@@ -11,11 +11,11 @@
                             <ul class="nav nav-tabs" id="myIconTab" role="tablist">
                                 <li class="nav-item">
                                     <a class="nav-link active" id="provider-icon-tab" data-toggle="tab" href="#provider" role="tab" aria-controls="provider" aria-selected="true">
-                                        <i class="nav-icon color-icon i-Telephone mr-1"></i>Physicians</a> 
+                                        <i class="nav-icon color-icon i-Doctor mr-1"></i>Physicians</a> 
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" id="provider-speciality-icon-tab" data-toggle="tab" href="#provider-speciality" role="tab" aria-controls="provider-speciality" aria-selected="false">
-                                        <i class="nav-icon color-icon i-Home1 mr-1"></i>Specialities</a>
+                                        <i class="nav-icon color-icon i-Blinklist mr-1"></i>Specialities</a>
                                 </li>
                             </ul>
                             <div class="tab-content" id="myIconTabContent">

@@ -794,6 +794,7 @@ return [
         // 'validation.phone'           => "Please Enter 10 digit Number"
         "emr_monthly_summary_date.*" => "date",
         "date_of_execution"          => "date",
+        'surgery_id'                 => "surgery name",
         'surgery_id.*'               => "surgery name",
         'surgery_date.*'             => "surgery date",
         'time_of_execution'          => "execution time",

@@ -18,10 +18,10 @@
 @endsection
 
 
-@section('main-content')
+@section('main-content') 
 <div class="breadcrusmb">
 <div class="row">
-<div class="col-md-10"><h4 class="card-title mb-2">Vendor Patients</h4></div><div class="col-md-2"></div>
+<div class="col-md-10"><h4 class="card-title mb-2">Vendor-Referred Patient</h4></div><div class="col-md-2"></div>
 </div>
     <div class="row">
         <div class="col-md-12 mb-4">
