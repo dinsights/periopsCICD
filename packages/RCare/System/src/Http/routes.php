@@ -78,6 +78,17 @@ Route::middleware(['web','mfa.device'])->group(function () {
     Route::get('password/reset/{token}', 'RCare\System\Http\Controllers\Auth\ResetPasswordController@showResetForm')->name('password.request');
     Route::post('/password_update', 'RCare\System\Http\Controllers\Auth\ResetPasswordController@updatePassword')->name('password.update');
 
+
+    // Show reset password form (GET)
+    Route::get('/reset-password/{token}', function ($token) {
+        return view('System::passwords.change_update_password', [
+            'token' => $token,
+            'email' => request('email')
+        ]);
+    })->name('password.reset');
+    
+    Route::post('/updated-password', 'RCare\System\Http\Controllers\Auth\UpdatePasswordController@update')->name('password.change');
+
     Route::middleware("auth")->group(function () {
 
         Route::get('/get_module_id', function () {

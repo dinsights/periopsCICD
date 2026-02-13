@@ -30,6 +30,12 @@ use Redirect,Response;
 use Session;
 use File;
 
+
+use URL;
+use Mail;
+use App\Mail\MailPHP;
+
+
 use Illuminate\Validation\Rule;
 use Validator;
 use Inertia\Inertia;
@@ -54,6 +60,8 @@ class ProvidersController extends Controller {
     
     public function createprovider(providersAddRequest $request) {
         // Prepare user data for the 'users' table
+        $plainPassword = sanitizeVariable($request->input('password'));
+
         $userdata = array(
             'f_name'       => sanitizeVariable($request->f_name), 
             'l_name'       => sanitizeVariable($request->l_name),
@@ -70,6 +78,9 @@ class ProvidersController extends Controller {
             'city'         => sanitizeVariable($request->city),
             'dob'          => sanitizeVariable($request->dob),
             'gender'       => sanitizeVariable($request->gender),
+              // Generate a password reset token
+        'token'        => bin2hex(random_bytes(32)),
+        'token_expires_at' => now()->addHours(2) // token valid for 2 hours
         ); 
 
         // Create the user record in 'users' table
@@ -103,6 +114,29 @@ class ProvidersController extends Controller {
                 // dd($data);
                 ClinicPhysicianSurgery::create($data);
             }
+
+           // Build password reset URL
+       // $resetUrl = url('/updated-password') . '?token=' . $user->token . '&email=' . urlencode($user->email);
+
+            $resetUrl = route('password.reset', [
+            'token' => $user->token,
+            'email' => $user->email
+        ]);
+
+
+
+              // ✅ Send Physician Login Credentials Email
+        Mail::send('physician_login_credentials', [
+            'physician_name' => $user->f_name . ' ' . $user->l_name,
+            'email'          => $user->email,
+            'password'       => $plainPassword,
+            'reset_url'      => $resetUrl,
+        ], function ($message) use ($user) {
+            $message->to($user->email)
+                    ->subject('Your Physician Account & Password Setup');
+        });
+
+
         }
     }
 
