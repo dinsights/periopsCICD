@@ -46,7 +46,7 @@
         <p><strong>Doctor Name:</strong> <?php echo $provider_name?></p>
         <p><strong>Procedure:</strong><?php echo !empty($surgery_name) ? $surgery_name : '';?></p>
         <p><strong>Arrival Time:</strong><?php echo !empty($arrival_time) ? $arrival_time :'';?></p>
-       
+        <p><strong>Arrival Location:</strong><?php echo !empty($arrival_location) ? $arrival_location :'';?></p>
         <p> <strong>Pre-Surgery Instructions </strong></p>
 
         <p>Please do not eat or drink anything for <strong> <?php echo !empty($npo_hours) ? $npo_hours : '';?> hours  </strong> before your surgery (NPO).

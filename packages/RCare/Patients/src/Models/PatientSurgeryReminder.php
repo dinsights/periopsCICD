@@ -33,6 +33,7 @@ class PatientSurgeryReminder extends Model
         'patient_id',
         'surgery_id',
         'arrival_time',
+        'arrival_location',
         'npo_hours',
         'sent_by',
         'sent_at',

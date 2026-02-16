@@ -21,9 +21,9 @@
 @section('main-content')
 <div class="breadcrusmb">
 
-<div class="row">
+<div class="row"> 
 <div class="col-md-10">
-<h4 class="card-title mb-2">Surgery Patients List</h4>
+<h4 class="card-title mb-2">Surgery Line-Up For Tomorrow</h4>
 </div>
 <div class="col-md-2">
 <!-- <a class="btn btn-success btn-sm mb-4" href="javascript:void(0)" id="addPatient"></a>   -->
@@ -37,7 +37,7 @@
  <div class="row">
         <div class="col-md-12 mb-4">
             <div class="card text-left">   
-                <div class="card-body">
+                <div class="card">
                     <form id="" name="" method="post" action ="">
                         @csrf
                         <div class="form-row" style="display:none;">
@@ -80,6 +80,7 @@
             <th>Surgeries</th>
             <th>Npo(Hours)</th>
             <th>Arrival Time</th>
+            <th>Arrival Location</th>
             <th>Send Reminder</th>
             <!-- <th>Action</th>  -->
             </tr>
@@ -132,6 +133,7 @@
             {data: 'surgery_name',name: 'surgery_name'},
             {data: 'npo_hours', name: 'npo_hours', orderable: false, searchable: false},
             {data: 'arrival_time', name: 'arrival_time', orderable: false, searchable: false},
+            {data: 'arrival_location', name: 'arrival_location', orderable: false, searchable: false},
             {data: 'send_reminder', name: 'send_reminder', orderable: false, searchable: false},
             // {data: 'action', name: 'action', orderable: false, searchable: false},
         ]                        
@@ -205,9 +207,10 @@
 
     let arrival_time = row.find('.arrival_time').val();
     let npo_hours = row.find('.npo_hours').val();
+    let arrival_location = row.find('.arrival_location').val();
 
-    if (!arrival_time || !npo_hours) {
-        alert('Please enter arrival time and NPO hours');
+    if (!arrival_time || !npo_hours|| !arrival_location) {
+        alert('Please enter arrival time and NPO hours and arrival location');
         return;
     }
 
@@ -219,6 +222,7 @@
             pid: pid,
             surgery_id: surgery_id,
             arrival_time: arrival_time,
+            arrival_location: arrival_location,
             npo_hours: npo_hours
         },
 

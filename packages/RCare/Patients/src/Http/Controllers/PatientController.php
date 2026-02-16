@@ -881,6 +881,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 ps.surgery_id,
                 ps.surgery_date,
                 r.arrival_time,
+                r.arrival_location,
                 r.npo_hours,
                 r.id AS reminder_id
             FROM patients.patient_new p
@@ -895,6 +896,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                     id,
                     arrival_time,
                     npo_hours,
+                    arrival_location,
                     sent_by,
                     sent_at
                 FROM patients.patient_surgery_reminders
@@ -953,7 +955,12 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 data-pid="'.$row->pid.'" style="width:130px;display:inline-block;" />';
             })
 
-
+            
+            ->addColumn('arrival_location', function ($row) {
+                $value = $row->arrival_location ?? '';
+                return '<input type="text" class="form-control arrival_location" value="'.$value.'" 
+                data-pid="'.$row->pid.'" style="width:130px;display:inline-block;" />';
+            })
 
             ->addColumn('send_reminder', function ($row) {
                 $btn = '<a href="javascript:void(0)" class="btn btn-sm btn-primary sendArrivalNpo"
@@ -963,7 +970,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 return $btn;
             })
             
-            ->rawColumns(['action','npo_hours','arrival_time','send_reminder']) 
+            ->rawColumns(['action','npo_hours','arrival_time','arrival_location','send_reminder']) 
             ->make(true); 
     } 
 
@@ -973,6 +980,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             'pid' => 'required',
             'surgery_id' => 'required',
             'arrival_time' => 'required',
+            'arrival_location' => 'required',
             'npo_hours' => 'required|integer'
         ]);
 
@@ -988,7 +996,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 ->where('status', 1)
                 ->whereBetween('surgery_date', [$start, $end])
                 ->first();
-                
+
             if (!$patient_surgery) {
                 return response()->json(['message' => 'Surgery not found'], 404);
             }
@@ -1000,6 +1008,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 'patient_id'   => $request->pid,
                 'surgery_id'   => $request->surgery_id,
                 'arrival_time' => $request->arrival_time,
+                'arrival_location' => $request->arrival_location,
                 'npo_hours'    => $request->npo_hours,
                 'sent_by'      => session()->get('userid'),
                 'sent_at'      => now()
@@ -1039,6 +1048,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                     'patient_name' => $patient_name,
                     'npo_hours' => $request->npo_hours,
                     'arrival_time' => $request->arrival_time,
+                    'arrival_location' =>$request->arrival_location,
                     'surgery_name' => $surgery_name,
                     'practice_name' => $practice_name,
                     'practice_phone_number' => $practice_phone_number,
@@ -1059,6 +1069,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
                 "Reminder for your {$surgery_name} surgery.\n\n" .
                 "Date: {$formattedDate}\n" .
                 "Arrival Time: {$request->arrival_time}\n" .
+                "Arrival Location: {$request->arrival_location}\n" .
                 "NPO: Do not eat or drink for {$request->npo_hours} hours before surgery.\n\n" .
                 "Please contact us if you have questions {$practice_name} -  {$practice_phone_number}
                 ";
@@ -1068,7 +1079,7 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
             DB::commit();
 
             return response()->json([
-                'message' => 'Arrival time & NPO hours saved. Email & SMS sent successfully.'
+                'message' => 'Arrival time & NPO hours & Arrival location saved. Email & SMS sent successfully.'
             ]);
 
         } catch (\Exception $e) {
