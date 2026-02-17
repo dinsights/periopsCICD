@@ -346,75 +346,8 @@ class VendorPatientRefferalController extends Controller {
 
     // ---------------------- HTML Build ------------------------
     $html = '<option value="">Select Vendor</option>';
-
-<<<<<<< HEAD
+    
     if ($vendorNames->isNotEmpty()) {
-=======
-    public function fetchVendorName(Request $request) {
-        $vendor_type = sanitizeVariable($request->route('vendor_type'));
-        $patient_id  = sanitizeVariable($request->route('patient_id'));
-        $surgery_id  = sanitizeVariable($request->route('surgery_id'));
-        $logged_in_id = session()->get('userid');  
-        $vendorNames = collect(); // default empty collection
-        if ($vendor_type== null || $vendor_type == "null") {
-        }else{
-            if ($vendor_type != 1 && $vendor_type != 3) {   // ✅ fixed condition
-                $patient = patients::where('pid', $patient_id)->first();
-                $patientzipcode = $patient?->zipcode ?? '';
-                $vendorNames = DB::table('ren_core.vendors as v')
-                ->select('v.id', 'v.vendor_name', 'v.zipcode')
-                ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                ->join('ren_core.surgery_vendor_type as svt', function ($join) use ($surgery_id) { 
-                    $join->on('svt.vendor_type_id', '=', 'vt.id')
-                        ->where('svt.surgery_id', '=', $surgery_id);
-                })
-                ->join('ren_core.physician_vendor as pv', function ($join) use ($logged_in_id) {
-                    $join->on('pv.vendor_id', '=', 'v.id')
-                        ->where('pv.physician_id', '=', $logged_in_id);
-                })
-                ->where('vt.id', $vendor_type)
-                ->get();
-                // $vendorNames = DB::table('ren_core.vendors as v')
-                //     ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                //     ->leftJoin('ren_core.physician_vendor as pv', 'v.id', '=', 'pv.vendor_id')
-                //     ->leftJoin('ren_core.surgery_vendor_type as svp', 'svp.vendor_type_id', '=', 'v.id')
-                //     ->where('v.status', 1)
-                //     ->where('pv.status', 1)
-                //     ->where('v.type', $vendor_type)
-                //     ->where('v.zipcode', $patientzipcode)   // ✅ correct
-                //     ->distinct()
-                //     ->select('v.id', 'v.vendor_name', 'v.zipcode')
-                //     ->get();
-            } else {
-                // $vendorNames = DB::table('ren_core.vendors as v')
-                //     ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                //     ->leftJoin('ren_core.physician_vendor as pv', 'v.id', '=', 'pv.vendor_id')
-                //     ->leftJoin('ren_core.surgery_vendor_type as svp', 'svp.vendor_type_id', '=', 'v.id')
-                //     ->where('v.status', 1)
-                //     ->where('pv.status', 1)
-                //     ->where('v.type', $vendor_type)
-                //     ->distinct()
-                //     ->select('v.id', 'v.vendor_name', 'v.zipcode')
-                //     ->get();
-                $vendorNames = DB::table('ren_core.vendors as v')
-                ->select('v.id', 'v.vendor_name', 'v.zipcode')
-                ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
-                ->join('ren_core.surgery_vendor_type as svt', function ($join) use ($surgery_id) {
-                    $join->on('svt.vendor_type_id', '=', 'vt.id')
-                        ->where('svt.surgery_id', '=', $surgery_id);
-                })
-                ->join('ren_core.physician_vendor as pv', function ($join) use ($logged_in_id) {
-                    $join->on('pv.vendor_id', '=', 'v.id')
-                        ->where('pv.physician_id', '=', $logged_in_id);
-                })
-                ->where('vt.id', $vendor_type)
-                ->get();
-            }
-        }
-
-        // Build HTML
-        $html  = '<option value="">Select Vendor</option>';
->>>>>>> b4aed596d3d885dbc609e0dfe017ab8985b390fd
         $html .= '<option value="0">Other</option>';
         $first = true;
         foreach ($vendorNames as $vendor) {
@@ -922,23 +855,6 @@ class VendorPatientRefferalController extends Controller {
                 }
             }
 
-<<<<<<< HEAD
-            'address1'       => 'nullable|string|max:255',
-            'city'           => 'nullable|string|max:100',
-            'state'          => 'nullable|string|max:100',
-            'zip_code'       => 'nullable|string|max:20',
-            'first_name'     => 'nullable|string|max:100',
-            'middle_name'    => 'nullable|string|max:100',
-            'last_name'      => 'nullable|string|max:100',
-            'country_code'   => 'required|string|max:5',
-
-            'phone_number'   => 'required|string|max:20',
-            'email'          => 'required|email|max:255',
-            
-            'default'        => 'nullable',
-            'comment'        => 'nullable|string|max:100',
-        ]);
-=======
             /**
              * Priority 2: EMAIL
              */
@@ -959,7 +875,6 @@ class VendorPatientRefferalController extends Controller {
                     });
 
                     $ref_via = 'sent_via_email';
->>>>>>> b4aed596d3d885dbc609e0dfe017ab8985b390fd
 
                     FaxController::sendVendorPortal(
                         $vendor_id,
@@ -969,33 +884,6 @@ class VendorPatientRefferalController extends Controller {
                         'Pending'
                     );
 
-<<<<<<< HEAD
-    try {
-        // ✅ Create pending vendor
-        $pendingVendor = PendingVendor::create([
-            'physician_id'    => session()->get('userid'),
-            'vendor_name'     => $validated['vendor_name'],
-            'vendor_type_id'  => $validated['vendor_type_id'],
-            'fax_number'      => $validated['fax_number'] ?? null,
-            'npi_number'      => $validated['npi_number'] ?? null,
-            'tax_id'          => $validated['tax_id'] ?? null,
-            'hipaa_compliant' => $validated['hipaa_compliant'],
-            'address1'        => $validated['address1'] ?? null,
-            'city'            => $validated['city'] ?? null, 
-            'state'           => $validated['state'] ?? null,
-            'zip_code'        => $validated['zip_code'] ?? null,
-            'first_name'      => $validated['first_name'] ?? null,
-            'middle_name'     => $validated['middle_name'] ?? null,
-            'last_name'       => $validated['last_name'] ?? null,
-            'country_code'    => $validated['country_code'] ?? null,
-            'phone_number'    => $validated['phone_number'] ?? null,
-            'email'           => $validated['email'] ?? null,
-            'status'          => 'submitted',
-            'created_by'      => session()->get('userid'),
-            'default'         => isset($validated['default']) ? true : false,
-            'comment'         => $validated['comment'] ?? null,
-        ]);
-=======
                     DB::commit();
                     return response()->json(['success' => true, 'message' => 'Referral sent successfully via EMAIL']);
                 } catch (\Exception $e) {
@@ -1003,7 +891,6 @@ class VendorPatientRefferalController extends Controller {
                     return response()->json(['success' => false, 'message' => 'Email sending failed', 'error' => $e->getMessage()]);
                 }
             }
->>>>>>> b4aed596d3d885dbc609e0dfe017ab8985b390fd
 
             // No fax or email found
             DB::rollBack();

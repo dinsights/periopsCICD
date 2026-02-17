@@ -89,13 +89,10 @@
                                 <div class="tab-pane" id="vendor-pending" role="tabpanel" aria-labelledby="vendor-pending-icon-tab">
                                     @include('Vendors::pending-vendor-list') 
                                 </div>
-<<<<<<< HEAD
                                 <div class="tab-pane" id="vendor-default" role="tabpanel" aria-labelledby="vendor-default-icon-tab">
                                     @include('Vendors::default-vendor-list') 
                                 </div>
-=======
                                 
->>>>>>> b4aed596d3d885dbc609e0dfe017ab8985b390fd
                             </div>
                         </div>
                     </div>
@@ -513,26 +510,6 @@ $(document).ready(function() {
     $('#pendingvendorlist').DataTable({
         processing: true,
         serverSide: true,
-<<<<<<< HEAD
-        ajax: "{{ route('pending_vendor') }}",
-        columns: [
-            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
-            { data: 'vendor_name', name: 'vendor_name' },
-            { data: 'vendor_type', name: 'vendor_type', orderable: false, searchable: false },
-            { data: 'physician', name: 'physician', orderable: false, searchable: false },
-            { data: 'city', name: 'city' },
-            { data: 'fax_number', name: 'fax_number' },
-            { data: 'comment', name: 'comment' },
-            { data: 'created_at', type: 'date-dd-mmm-yyyy', name: 'created_at',
-                "render":function (value) {
-                    if (value === null) return "";
-                    return moment(value).format('MM-DD-YYYY');
-                } 
-            },
-            
-            { data: 'action', name: 'action', orderable: false, searchable: false },
-        ]
-=======
         destroy: true,  // Important: destroy previous instance when reinitializing
         ajax: {
             url: "{{ route('pending_vendor') }}",
@@ -542,7 +519,6 @@ $(document).ready(function() {
             }
         },
         columns: columns
->>>>>>> b4aed596d3d885dbc609e0dfe017ab8985b390fd
     });
 }
 
@@ -1092,17 +1068,6 @@ $(document).on('click', '.togglePassword', function () {
             });
         });
 
-<<<<<<< HEAD
-                 // ⭐ NEW — Handle Default Clinic Checkbox
-            if (response.data.default == true || response.data.default == "true") {
-                $("#default_clinic").prop("checked", true);
-            } else {
-                $("#default_clinic").prop("checked", false);
-            }
-
-                // Open modal
-                $("#approveVendorModal").modal("show");
-=======
     $("#NewVendorForm").on("submit", function (e) {
         e.preventDefault();
         let formData = $(this).serialize();
@@ -1157,12 +1122,10 @@ $(document).on('click', '.togglePassword', function () {
                 } else {
                     toastr.error("Something went wrong!");
                 }
->>>>>>> b4aed596d3d885dbc609e0dfe017ab8985b390fd
             }
         });
     });
 
-<<<<<<< HEAD
 
 
 // $("#NewVendorForm").on("submit", function (e) {
@@ -1343,63 +1306,51 @@ $(document).on('click', '.rejectVendor', function() {
     $('#rejectVendorId').val($(this).data('id'));
     $('#rejectModal').modal('show');
 });
+$(document).ready(function () {
 
-$('#rejectForm').submit(function(e){
-    e.preventDefault();
-    $.post("{{ route('vendors.reject', '') }}/" + $('#rejectVendorId').val(), $(this).serialize(), function(res){
-        $('#rejectModal').modal('hide');
-        $('#pendingvendorlist').DataTable().ajax.reload();
-        alert(res.message);
-=======
-    // Clean up modal when it is closed
-    $('#approveVendorModal').on('hidden.bs.modal', function () {
-        // Reset the form
-        $('#NewVendorForm').trigger("reset");
-
-        // Remove old validation error messages
-        $('.text-danger').remove();
-
-        // Optionally clear all hidden fields
-        $('#NewVendorForm input[type="hidden"]').val('');
-
-        // If you are using any special input plugins (e.g., select2), reset them too here if needed
-    });
-
-
-    $(document).on('click', '.rejectVendor', function() {
+    // Open Reject Modal
+    $(document).on('click', '.rejectVendor', function () {
         $('#rejectVendorId').val($(this).data('id'));
-         $('#admin_notes').val(''); // Clear previous text
+        $('#admin_notes').val('');
         $('#rejectModal').modal('show');
     });
 
-    $('#rejectForm').submit(function(e){
+    // Reject Form Submit
+    $('#rejectForm').on('submit', function (e) {
         e.preventDefault();
-        // let reason = $('#admin_notes').val().trim();
-    // if (reason === '') {
-    //     alert('Please enter a reason before denial.'); // ✅ User prompt
-    //     return;
-    // }
-    const input = $('#admin_notes');
-    const reason = input.val().trim();
 
-    // Remove old error first
-    input.removeClass('is-invalid');
-    $('.admin_notes_error').text('');
+        const input = $('#admin_notes');
+        const reason = input.val().trim();
 
-    if (reason === '') {
-        input.addClass('is-invalid');
-        $('.admin_notes_error').text('Please enter a reason before denial.');
-        return; // Stop submission
-    }
+        // Clear previous errors
+        input.removeClass('is-invalid');
+        $('.admin_notes_error').text('');
 
-    let vendorId = $('#rejectVendorId').val();
-        $.post("{{ route('vendors.reject', '') }}/" + $('#rejectVendorId').val(), $(this).serialize(), function(res){
-            $('#rejectModal').modal('hide');
-            $('#pendingvendorlist').DataTable().ajax.reload();
-            alert(res.message);
-        });
->>>>>>> b4aed596d3d885dbc609e0dfe017ab8985b390fd
+        if (reason === '') {
+            input.addClass('is-invalid');
+            $('.admin_notes_error').text('Please enter a reason before denial.');
+            return;
+        }
+
+        let vendorId = $('#rejectVendorId').val();
+
+        $.post("{{ route('vendors.reject', '') }}/" + vendorId,
+            $(this).serialize(),
+            function (res) {
+                $('#rejectModal').modal('hide');
+                $('#pendingvendorlist').DataTable().ajax.reload();
+                alert(res.message);
+            }
+        );
     });
+
+    // Reset form when modal closes
+    $('#rejectModal').on('hidden.bs.modal', function () {
+        $('#rejectForm').trigger("reset");
+        $('#admin_notes').removeClass('is-invalid');
+        $('.admin_notes_error').text('');
+    });
+
 });
 
 // Continue button clicked
