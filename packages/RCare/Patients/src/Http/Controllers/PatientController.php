@@ -1615,6 +1615,8 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     //     }
 
     // }
+
+    
  public function savepatientRegistration(PatientAddRequest $request) 
 {
     // Determine provider and practice based on role
