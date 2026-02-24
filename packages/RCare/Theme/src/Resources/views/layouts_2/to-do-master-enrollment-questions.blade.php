@@ -99,7 +99,7 @@ Q{{ $qIndex }}. {{ $question['qs']['q'] }}
 {{-- SUB CHECKBOX --}}
 @if($subQ['AF'] == 1)
 <div class="form-check ml-3">
-    <input class="form-check-input"
+    <input class="form-check-input" 
         type="checkbox"
         name="question[{{ $qIndex }}][sub][]"
         value="{{ $subQ['q'] }}">
@@ -109,7 +109,7 @@ Q{{ $qIndex }}. {{ $question['qs']['q'] }}
 
 {{-- SUB OTHER --}}
 @if(in_array($subQ['AF'], [2,5]))
-<div class="ml-4 mt-2">
+<div class="ml-3 mt-1">
     <div class="form-check">
         <input class="form-check-input sub-other-trigger"
             type="checkbox"

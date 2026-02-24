@@ -37,6 +37,7 @@ class PatientVendorRefferal extends Model
         'refferal_status',
         'status',
         'devices',
+        'attachment_documents',
         'created_by',
         'updated_by', 
     ];

@@ -74,7 +74,6 @@
             <img src="<?php echo public_path('assets/images/logo.png') ?>" alt="Logo">
             <h3>Periop Ortho</h3>
         </div>
-
         <h4 class="header">Patient Vendor Referral</h4>
         <?php //dd($vendorUser->email);?>
         <div class="info-row">
@@ -98,16 +97,14 @@
             ?></span>
         </div>
 
-        <div class="info-row">
+        <!-- <div class="info-row">
             <span class="info-label">DOB:</span>
             <span class="info-value">
                 <?php
-                    echo !empty($patient['static']['dob']) 
-                        ? date('m/d/Y', strtotime($patient['static']['dob'])) 
-                        : '';
+                    //echo !empty($patient['static']['dob']) ? date('m/d/Y', strtotime($patient['static']['dob'])) : '';
                 ?>
             </span>
-        </div>
+        </div> -->
 
         <div class="info-row">
             <span class="info-label">Gender:</span>
@@ -156,30 +153,26 @@
             <span class="info-value"><?php echo $vendorType->name ?? ''; ?></span>
         </div>
 
-        <div class="info-row">
+        <!-- <div class="info-row">
             <span class="info-label">Scheduled Date:</span>
             <span class="info-value">
-                <?php
-                    echo !empty($patientVendorRefferalData->schedule_start_date)
-                        ? date('m/d/Y', strtotime($patientVendorRefferalData->schedule_start_date))
-                        : '';
-                ?>
+                <?php //echo !empty($patientVendorRefferalData->schedule_start_date) ? date('m/d/Y', strtotime($patientVendorRefferalData->schedule_start_date)): ''; ?>
             </span>
-        </div>
+        </div> -->
 
-        <div class="info-row">
+        <!-- <div class="info-row">
             <span class="info-label">Execution Time (CST):</span>
             <span class="info-value">
                 <?php
-                    if (!empty($patientVendorRefferalData->schedule_time)) {
+                    //if (!empty($patientVendorRefferalData->schedule_time)) {
                         // $time = new DateTime($patientVendorRefferalData->schedule_time, new DateTimeZone('UTC'));
                         // $time->setTimezone(new DateTimeZone('America/Chicago')); // CST/CDT
                         // echo $time->format('h:i:s A');
-                        echo $patientVendorRefferalData->schedule_time;
-                    }
+                        //echo $patientVendorRefferalData->schedule_time;
+                    //}
                 ?>
             </span>
-        </div>
+        </div> -->
 
         <div class="info-row">
             <span class="info-label">Comments:</span>
@@ -197,32 +190,38 @@
         </div>
 
         
-       <div class="info-row">
-    <span class="info-label">Devices:</span>
-    <span class="info-value">
-        <?php 
-            if (!empty($devices) && is_array($devices)) {
-                echo implode(', ', $devices);
-            } else {
-                echo 'N/A';
-            }
-        ?>
-    </span>
-</div>
-
-
+        <div class="info-row">
+            <span class="info-label">Devices:</span>
+            <span class="info-value">
+                <?php 
+                    if (!empty($devices) && is_array($devices)) {
+                        echo implode(', ', $devices);
+                    } else {
+                        echo 'N/A';
+                    }
+                ?>
             </span>
         </div>
 
-        <!-- Footer -->
-        <div class="footer">
-            <div class="info-row">
-                <span class="info-label">Date:</span>
-                <span class="info-value"><?php echo \Carbon\Carbon::now()->format('m/d/Y'); ?></span>
-            </div>
-            <div class="signature-line"></div>
-            <div class="info-value">Signature</div>
-        </div>
+        <?php if (!empty($patientVendorRefferalData->attachment_documents)) : ?>
+            <a href="<?php echo $patientVendorRefferalData->attachment_documents; ?>" target="_blank">
+                View Uploaded Document
+            </a>
+        <?php else : ?>
+            N/A
+        <?php endif; ?>
+
     </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="info-row">
+            <span class="info-label">Date:</span>
+            <span class="info-value"><?php echo \Carbon\Carbon::now()->format('m/d/Y'); ?></span>
+        </div>
+        <div class="signature-line"></div>
+        <div class="info-value">Signature</div>
+    </div>
+
 </body>
 </html>
