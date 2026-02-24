@@ -2,278 +2,293 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Periop Ortho</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical History Survey</title>
 
-<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <style>
-body { background:#f7f7f7; font-family:Arial,sans-serif; }
-.container {
-    background:#fff;
-    margin:40px auto;
-    padding:25px;
-    border-radius:8px;
-    box-shadow:0 0 15px rgba(0,0,0,.1);
+body{
+    background:#f4f6f9;
 }
-.question { margin-bottom:30px; }
-.followup {
-    border-left:3px solid #e9ecef;
-    padding-left:15px;
+.card{
+    border-radius:10px;
+}
+.question-title{
+    font-weight:600;
+    margin-bottom:10px;
+}
+.sub-box{
+    display:none;
+    margin-left:25px;
     margin-top:10px;
+    padding:12px;
+    background:#f8f9fa;
+    border-radius:6px;
+}
+.section-header{
+    background:#e9f2ff;
+    padding:10px 15px;
+    border-radius:6px;
+    font-weight:600;
+    margin-bottom:15px;
 }
 </style>
 </head>
 
 <body>
+<div class="container my-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+        <h4 class="mb-4 text-primary">Patient Medical History Survey</h4>
+        <form id="surveyForm">
 
-<div class="container" id="success" style="display:none">
-    <h5 class="text-success text-center">
-        Thank you! Your responses were submitted successfully.
-    </h5>
-</div>
+            <!-- ================= Q1 ================= -->
+            <div class="question">
+            <b>1. Do you have high blood pressure?</b><br>
+            <label><input type="radio" name="q1" value="Yes" class="toggle" data-target="#q1_sub"> Yes</label>
+            <label><input type="radio" name="q1" value="No" class="toggle" data-target="#q1_sub"> No</label>
 
-<div class="container" id="saved">
-<h4>Welcome, {{ $patient[0]->fname }} {{ $patient[0]->lname }}</h4>
+            <div id="q1_sub" class="sub-box">
+            <label><input type="radio" name="q1_sub" value="Well Controlled"> Well Controlled</label><br>
+            <label><input type="radio" name="q1_sub" value="Not Well Controlled"> Not Well Controlled</label><br>
+            <label><input type="radio" name="q1_sub" value="Unsure"> Unsure</label>
+            </div>
+            </div>
 
-<form id="enrollment_questions_form">
-@csrf
-<input type="hidden" id="pid" value="{{ $patient[0]->pid }}">
+            <!-- ================= Q2 ================= -->
+            <div class="question">
+            <b>2. Have you been diagnosed with any heart conditions?</b><br>
+            <label><input type="radio" name="q2" value="Yes" class="toggle" data-target="#q2_sub"> Yes</label>
+            <label><input type="radio" name="q2" value="No" class="toggle" data-target="#q2_sub"> No</label>
 
-@foreach($enroll_question['question'] as $qIndex => $question)
-<div class="question">
+            <div id="q2_sub" class="sub-box">
+            <label><input type="checkbox" name="q2_sub[]" value="Heart Attack"> Heart Attack</label><br>
+            <label><input type="checkbox" name="q2_sub[]" value="Heart Failure"> Heart Failure</label><br>
+            <label><input type="checkbox" name="q2_sub[]" value="Congenital Heart Disease"> Congenital Heart Disease</label><br>
+            <label><input type="checkbox" name="q2_sub[]" value="Irregular Heartbeat"> Irregular Heartbeat</label><br>
 
-<label class="font-weight-bold">
-Q{{ $qIndex }}. {{ $question['qs']['q'] }}
-</label>
+            <label><input type="checkbox" class="other-toggle" data-target="#q2_other"> Other</label>
+            <div id="q2_other" style="display:none">
+            <textarea name="q2_other" placeholder="Please specify"></textarea>
+            </div>
+            </div>
+            </div>
 
-{{-- ================= TOP LEVEL OPTIONS ================= --}}
-@foreach($question['qs']['opt'] as $optIndex => $opt)
+            <!-- ================= Q3 ================= -->
+            <div class="question">
+            <b>3. Have you had any cardiac or vascular procedures within the last 3 years?</b><br>
+            <label><input type="radio" name="q3" value="Yes" class="toggle" data-target="#q3_sub"> Yes</label>
+            <label><input type="radio" name="q3" value="No" class="toggle" data-target="#q3_sub"> No</label>
 
-{{-- RADIO --}}
-@if($question['qs']['AF'] == 3)
-<div class="form-check">
-    <input class="form-check-input main-option"
-        type="radio"
-        name="question[{{ $qIndex }}][answer]"
-        value="{{ $opt['val'] }}"
-        data-followup="followup-{{ $qIndex }}-{{ $optIndex }}">
-    <label class="form-check-label">{{ $opt['val'] }}</label>
-</div>
-@endif
+            <div id="q3_sub" class="sub-box">
+            <label><input type="checkbox" name="q3_sub[]" value="Stent"> Stent</label><br>
+            <label><input type="checkbox" name="q3_sub[]" value="CABG"> CABG</label><br>
+            <label><input type="checkbox" name="q3_sub[]" value="Angioplasty"> Angioplasty</label><br>
+            <label><input type="checkbox" name="q3_sub[]" value="Pacemaker"> Pacemaker</label><br>
 
-{{-- CHECKBOX --}}
-@if($question['qs']['AF'] == 1)
-<div class="form-check">
-    <input class="form-check-input other-trigger"
-        type="checkbox"
-        name="question[{{ $qIndex }}][answer][]"
-        value="{{ $opt['val'] }}"
-        data-other="{{ strtolower($opt['val']) == 'other' ? 1 : 0 }}"
-        data-q="{{ $qIndex }}">
-    <label class="form-check-label">{{ $opt['val'] }}</label>
-</div>
-@endif
+            <label><input type="checkbox" class="other-toggle" data-target="#q3_other"> Other</label>
+            <div id="q3_other" style="display:none">
+            <textarea name="q3_other" placeholder="Please specify"></textarea>
+            </div>
+            </div>
+            </div>
 
-{{-- ================= FOLLOWUP ================= --}}
-@if(isset($opt['qs']))
-<div class="followup"
-     id="followup-{{ $qIndex }}-{{ $optIndex }}"
-     style="display:none">
+            <!-- ================= Q4 ================= -->
+            <div class="question">
+            <b>4. Have you had any of the following in the last 2 years?</b><br>
+            <label><input type="checkbox" name="q4[]" value="Chest Pain"> Chest Pain</label><br>
+            <label><input type="checkbox" name="q4[]" value="Heart Attack"> Heart Attack</label><br>
+            <label><input type="checkbox" name="q4[]" value="Stroke"> Stroke</label>
+            </div>
 
-@foreach($opt['qs'] as $subIndex => $subQ)
+            <!-- ================= Q5 ================= -->
+            <div class="question">
+            <b>5. Do you have diabetes?</b><br>
 
-{{-- SUB RADIO --}}
-@if($subQ['AF'] == 3)
-<div class="form-check ml-3">
-    <input class="form-check-input sub-option"
-        type="radio"
-        name="question[{{ $qIndex }}][sub]"
-        value="{{ $subQ['q'] }}"
-        data-nested="nested-{{ $qIndex }}-{{ $optIndex }}-{{ $subIndex }}">
-    <label class="form-check-label">{{ $subQ['q'] }}</label>
-</div>
-@endif
+            <label>
+            <input type="radio" name="q5" value="Yes" class="toggle" data-target="#q5_sub">
+            Yes
+            </label>
 
-{{-- SUB CHECKBOX --}}
-@if($subQ['AF'] == 1)
-<div class="form-check ml-3">
-    <input class="form-check-input"
-        type="checkbox"
-        name="question[{{ $qIndex }}][sub][]"
-        value="{{ $subQ['q'] }}">
-    <label class="form-check-label">{{ $subQ['q'] }}</label>
-</div>
-@endif
+            <label>
+            <input type="radio" name="q5" value="No" class="toggle" data-target="#q5_sub">
+            No
+            </label>
 
-{{-- SUB OTHER --}}
-@if(in_array($subQ['AF'], [2,5]))
-<div class="ml-4 mt-2">
-    <div class="form-check">
-        <input class="form-check-input sub-other-trigger"
-            type="checkbox"
-            data-target="sub-other-{{ $qIndex }}-{{ $subIndex }}">
-        <label class="form-check-label">{{ $subQ['q'] }}</label>
+            <!-- diabetes control -->
+            <div id="q5_sub" class="sub-box">
+
+            <b>Diabetes control:</b><br>
+            <label><input type="radio" name="q5_control" value="Well Controlled"> Well Controlled</label><br>
+            <label><input type="radio" name="q5_control" value="Not Well Controlled"> Not Well Controlled</label><br>
+            <label><input type="radio" name="q5_control" value="Unsure"> Unsure</label>
+
+            <hr>
+
+            <!-- 🔥 GLP-1 QUESTION -->
+            <b>Do you take a GLP-1 medication (Ozempic, Wegovy, Mounjaro, Zepbound, Trulicity)?</b><br>
+
+            <label>
+            <input type="radio" name="q5_glp1" value="Yes">
+            Yes
+            </label>
+
+            <label>
+            <input type="radio" name="q5_glp1" value="No">
+            No
+            </label>
+
+            </div>
+            </div>
+            <!-- ================= Q6 ================= -->
+            <div class="question">
+            <b>6. Breathing conditions</b><br>
+            <label><input type="checkbox" name="q6[]" value="COPD"> COPD</label><br>
+            <label><input type="checkbox" name="q6[]" value="Asthma"> Asthma</label><br>
+            <label><input type="checkbox" name="q6[]" value="Sleep Apnea"> Sleep Apnea</label><br>
+
+            <label><input type="checkbox" class="other-toggle" data-target="#q6_other"> Other</label>
+            <div id="q6_other" style="display:none">
+            <textarea name="q6_other"></textarea>
+            </div>
+            </div>
+
+            <!-- ================= Q7 ================= -->
+            <div class="question">
+            <b>7. Do you have kidney disease?</b><br>
+
+            <label>
+            <input type="radio" name="q7" value="Yes" class="toggle" data-target="#q7_sub">
+            Yes
+            </label>
+
+            <label>
+            <input type="radio" name="q7" value="No" class="toggle" data-target="#q7_sub">
+            No
+            </label>
+
+            <!-- 🔥 Dialysis follow-up -->
+            <div id="q7_sub" class="sub-box">
+
+            <b>Are you on dialysis?</b><br>
+
+            <label>
+            <input type="radio" name="q7_dialysis" value="Yes">
+            Yes
+            </label>
+
+            <label>
+            <input type="radio" name="q7_dialysis" value="No">
+            No
+            </label>
+
+            </div>
+            </div>
+            <!-- ================= Q8 ================= -->
+            <div class="question">
+            <b>8. Do you have liver disease?</b><br>
+            <label><input type="radio" name="q8" value="Yes"> Yes</label>
+            <label><input type="radio" name="q8" value="No"> No</label>
+            </div>
+
+            <!-- ================= Q9 ================= -->
+            <div class="question">
+            <b>9. Do you have any of the following?</b><br>
+            <label><input type="checkbox" name="q9[]" value="Blood clotting disorder"> Blood clotting disorder</label><br>
+            <label><input type="checkbox" name="q9[]" value="Rheumatoid arthritis"> Rheumatoid arthritis</label><br>
+            <label><input type="checkbox" name="q9[]" value="Lupus"> Lupus</label><br>
+            <label><input type="checkbox" name="q9[]" value="Organ transplant"> Organ transplant</label><br>
+            <label><input type="checkbox" name="q9[]" value="None"> None</label>
+            </div>
+
+            <!-- ================= Q10 ================= -->
+            <div class="question">
+            <b>10. Do you currently use any nicotine products?</b><br>
+            <label><input type="radio" name="q10" value="Yes" class="toggle" data-target="#q10_sub"> Yes</label>
+            <label><input type="radio" name="q10" value="No" class="toggle" data-target="#q10_sub"> No</label>
+
+            <div id="q10_sub" class="sub-box">
+            <label><input type="checkbox" name="q10_sub[]" value="Cigarettes"> Cigarettes</label><br>
+            <label><input type="checkbox" name="q10_sub[]" value="Vape"> Vape/Electronic Cigarettes</label><br>
+            <label><input type="checkbox" name="q10_sub[]" value="Cigars"> Cigars</label><br>
+            <label><input type="checkbox" name="q10_sub[]" value="Smokeless tobacco"> Smokeless tobacco</label><br>
+            <label><input type="checkbox" name="q10_sub[]" value="Nicotine pouches"> Nicotine pouches</label><br>
+
+            <label><input type="checkbox" class="other-toggle" data-target="#q10_other"> Other</label>
+            <div id="q10_other" style="display:none">
+            <textarea name="q10_other"></textarea>
+            </div>
+            </div>
+            </div>
+
+            <!-- ================= Q11–Q15 ================= -->
+            <div class="question"><b>11. Blood thinner?</b><br>
+            <label><input type="radio" name="q11" value="Yes"> Yes</label>
+            <label><input type="radio" name="q11" value="No"> No</label>
+            </div>
+
+            <div class="question"><b>12. Immunosuppressive medications?</b><br>
+            <label><input type="radio" name="q12" value="Yes"> Yes</label>
+            <label><input type="radio" name="q12" value="No"> No</label>
+            </div>
+
+            <div class="question"><b>13. Chronic pain history?</b><br>
+            <label><input type="radio" name="q13" value="Yes"> Yes</label>
+            <label><input type="radio" name="q13" value="No"> No</label>
+            </div>
+
+            <div class="question"><b>14. Elective outpatient orthopedic surgery?</b><br>
+            <label><input type="radio" name="q14" value="Yes"> Yes</label>
+            <label><input type="radio" name="q14" value="No"> No</label>
+            </div>
+
+            <div class="question"><b>15. Problems with anesthesia?</b><br>
+            <label><input type="radio" name="q15" value="Yes"> Yes</label>
+            <label><input type="radio" name="q15" value="No"> No</label>
+            </div>
+
+            <button type="button" id="saveBtn">Save JSON</button>
+
+        </form>
+        </div>
     </div>
-
-    <textarea
-        id="sub-other-{{ $qIndex }}-{{ $subIndex }}"
-        class="form-control mt-2"
-        name="question[{{ $qIndex }}][sub_other]"
-        placeholder="Please specify"
-        style="display:none"></textarea>
 </div>
-@endif
 
-{{-- ✅ NESTED (Dialysis Yes / No) --}}
-@if(isset($subQ['opt']))
-<div class="followup ml-4"
-     id="nested-{{ $qIndex }}-{{ $optIndex }}-{{ $subIndex }}"
-     style="display:none">
+<pre id="output"></pre>
 
-@foreach($subQ['opt'] as $nested)
-<div class="form-check">
-    <input class="form-check-input"
-        type="radio"
-        name="question[{{ $qIndex }}][nested]"
-        value="{{ $nested['val'] }}">
-    <label class="form-check-label">{{ $nested['val'] }}</label>
-</div>
-@endforeach
-
-</div>
-@endif
-
-@endforeach
-</div>
-@endif
-
-@endforeach
-
-{{-- TOP LEVEL OTHER --}}
-<textarea class="form-control mt-2"
-    id="other-text-{{ $qIndex }}"
-    name="question[{{ $qIndex }}][other_text]"
-    style="display:none"
-    placeholder="Please specify"></textarea>
-
-</div>
-@endforeach
-
-<button type="button" id="submit-btn" class="btn btn-primary">Submit</button>
-</form>
-</div>
 
 <script>
-/* MAIN OPTION */
-$(document).on('change','.main-option',function(){
-    let box=$(this).closest('.question');
-    box.find('.followup').slideUp().each(function(){ reset($(this)); });
-    let id=$(this).data('followup');
-    if(id){ $('#'+id).slideDown(); }
-});
+$(function(){
 
-/* SUB OPTION */
-$(document).on('change','.sub-option',function(){
-    let box=$(this).closest('.followup');
-    box.find('.followup').slideUp().each(function(){ reset($(this)); });
-    let id=$(this).data('nested');
-    if(id){ $('#'+id).slideDown(); }
-});
-
-/* OTHER TEXT */
-$(document).on('change','.other-trigger',function(){
-    let q=$(this).data('q');
-    let t=$('#other-text-'+q);
-    if($(this).data('other') && $(this).is(':checked')){
-        t.slideDown().prop('required',true);
-    }else if($(this).data('other')){
-        t.slideUp().val('').prop('required',false);
-    }
-});
-
-/* SUB OTHER */
-$(document).on('change','.sub-other-trigger',function(){
-    let t=$('#'+$(this).data('target'));
-    if($(this).is(':checked')){
-        t.slideDown().prop('required',true);
+$('.toggle').on('change', function(){
+    let target=$(this).data('target');
+    if($(this).val()==='Yes'){
+        $(target).slideDown();
     }else{
-        t.slideUp().val('').prop('required',false);
+        $(target).slideUp();
+        $(target).find('input,textarea').prop('checked',false).val('');
     }
 });
 
-/* SUBMIT */
-$('#submit-btn').on('click', function () {
-
-    let valid = true;
-
-    /* ================= TOP LEVEL QUESTIONS ================= */
-    $('.question').each(function () {
-
-        let answered = false;
-
-        // radio answered?
-        if ($(this).find('input[type=radio]').length) {
-            answered = $(this).find('input[type=radio]:checked').length > 0;
-        }
-
-        // checkbox answered?
-        if ($(this).find('input[type=checkbox]').length && !answered) {
-            answered = $(this).find('input[type=checkbox]:checked').length > 0;
-        }
-
-        if (!answered) {
-            valid = false;
-            $(this).addClass('border border-danger p-2');
-        } else {
-            $(this).removeClass('border border-danger p-2');
-        }
-    });
-
-    /* ================= FOLLOWUPS ================= */
-    $('.followup:visible').each(function () {
-
-        let hasAnswer =
-            $(this).find('input:checked').length > 0 ||
-            $(this).find('textarea').filter(function () {
-                return $(this).val().trim() !== '';
-            }).length > 0;
-
-        if (!hasAnswer) {
-            valid = false;
-            $(this).addClass('border border-danger');
-        } else {
-            $(this).removeClass('border border-danger');
-        }
-    });
-
-    if (!valid) {
-        alert('Please answer every question before submitting.');
-        return;
-    }
-
-    /* ================= SUBMIT ================= */
-    $.ajax({
-        url: '/ajax/save/enroll_question/' + $('#pid').val(),
-        type: 'POST',
-        data: $('#enrollment_questions_form').serialize(),
-        success: function () {
-            $('#saved').hide();
-            $('#success').show();
-            window.location.href = '/questionnaire_response';
-        },
-        error: function () {
-            alert('Submission failed');
-        }
-    });
+$('.other-toggle').on('change', function(){
+    $($(this).data('target')).toggle(this.checked);
 });
 
+$('#saveBtn').click(function(){
+    let data=$('#surveyForm').serializeArray();
+    let json={};
+    data.forEach(x=>{
+        if(json[x.name]){
+            if(!Array.isArray(json[x.name])) json[x.name]=[json[x.name]];
+            json[x.name].push(x.value);
+        }else json[x.name]=x.value;
+    });
+    $('#output').text(JSON.stringify(json,null,2));
+});
 
-function reset(c){
-    c.find('input').prop('checked',false).prop('required',false);
-    c.find('textarea').val('').prop('required',false);
-}
+});
 </script>
 
 </body>

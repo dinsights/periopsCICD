@@ -124,14 +124,10 @@ class PatientController extends Controller
         $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
         $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
         //enroll question answer
-        
-        $questionnaire = QuestionnaireTemplate::where('content_title', 'Enrollment Questions')->value('question');
-        $questionnaire = $questionnaire? json_decode($questionnaire, true):[];
         $responses = patients::where('pid', $patient_id)->value('enroll_question_answer');
         $responses = $responses ? json_decode($responses, true) : [];
-
         // dd($patient[0]->practices['name']);
-        return view('Patients::patient.patient-details', compact('patient','medication','patient_surgery','providers_name','responses','questionnaire'));
+        return view('Patients::patient.patient-details', compact('patient','medication','patient_surgery','providers_name','responses'));
     }
   
     public function getTemplateQuestion($patientId ,$moduleId, $componentId, $stageID, $stepId){
@@ -328,14 +324,18 @@ class PatientController extends Controller
         } 
     }
 
-    public function getEnrollQuestion(Request $request){
-        $pid   = sanitizeVariable($request->route('id')); 
-        $patient = Patients::with('practices')->where('pid',$pid)->get();
-        $survey = QuestionnaireTemplate::where('content_title','Enrollment Questions')->get();
-        $enroll_question = json_decode($survey[0]->question, true);
-        return view('Theme::layouts_2.to-do-master-enrollment-questions',compact('patient','enroll_question')); 
-    }
-    
+
+public function getEnrollQuestion(Request $request)
+{
+    $pid = sanitizeVariable($request->route('id'));
+
+    $patient = Patients::where('pid', $pid)->first(); // use first() instead of get() for single patient
+
+    return view('Theme::layouts_2.to-do-master-enrollment-questions', [
+        'patient' => $patient
+    ]);
+}
+
     public function savePatientEnrolQuestionBK(Request $request){ 
     $patient_id   = sanitizeVariable($request->route('id'));
     //dd($request->all());
@@ -382,18 +382,58 @@ class PatientController extends Controller
          } 
     }
     
-    public function savePatientEnrolQuestion(Request $request)
-    {
+    private function normalizeEnrollAnswers(array $answers): array{
+        $output = [];
+
+        foreach ($answers as $qNo => $row) {
+
+            $clean = [
+                'answer'      => $row['answer'] ?? null,
+                'sub_answers' => [], 
+                'other_text'  => $row['other_text'] ?? null,
+            ];
+
+            // ✅ handle sub answers (checkbox or radio)
+            if (isset($row['sub'])) {
+                if (is_array($row['sub'])) {
+                    // checkbox group
+                    $clean['sub_answers']['values'] = $row['sub'];
+                } else {
+                    // radio single
+                    $clean['sub_answers']['value'] = $row['sub'];
+                }
+            }
+
+            // ✅ nested (dialysis etc)
+            if (!empty($row['nested'])) {
+                $clean['sub_answers']['nested'] = $row['nested'];
+            }
+
+            // ✅ sub other text
+            if (!empty($row['sub_other'])) {
+                $clean['sub_answers']['other_text'] = $row['sub_other'];
+            }
+
+            $output[$qNo] = $clean;
+        }
+
+        return $output;
+    }
+    public function savePatientEnrolQuestion(Request $request){
         $patient_id = sanitizeVariable($request->route('id'));
 
         DB::beginTransaction();
 
         try {
-            $answers = $request->input('question'); // already structured
+            // original structured answers from form
+            $answers = $request->input('question', []);
+
+            // ✅ normalize for future-proof storage
+            $normalizedAnswers = $this->normalizeEnrollAnswers($answers);
 
             Patients::updateOrCreate(
                 ['pid' => $patient_id],
-                ['enroll_question_answer' => json_encode($answers)]
+                ['enroll_question_answer' => json_encode($normalizedAnswers)]
             );
 
             DB::commit();
@@ -413,7 +453,6 @@ class PatientController extends Controller
             ], 500);
         }
     }
-
     public function generateTemporaryUrl($id){
         $id   = sanitizeVariable($id);
         $base_url = strtolower(URL::to('/'));
