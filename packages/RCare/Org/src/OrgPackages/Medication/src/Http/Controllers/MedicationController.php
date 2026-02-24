@@ -357,19 +357,28 @@ public function MedicationList(Request $request)
             $data = Medication::with('users','category','subcategory')
                 ->orderBy('id', 'DESC')
                 ->get();
-        } else {
-            // PHYSICIAN → see only their own + admin-created medications
-            $adminIds = \DB::table('ren_core.users')->where('role', 1)->pluck('id')->toArray();
-
-            $data = Medication::with('users','category','subcategory')
-                ->where('status', 1)
-                ->where(function ($q) use ($userId, $adminIds) {
-                    $q->where('created_by', $userId)     // Only own
-                      ->orWhereIn('created_by', $adminIds); // Admin-created
-                })
-                ->orderBy('id', 'DESC')
-                ->get();
         }
+        else {
+    // PHYSICIAN → see only their own medications
+    $data = Medication::with('users','category','subcategory')
+        ->where('status', 1)
+        ->where('created_by', $userId) // ONLY their own
+        ->orderBy('id', 'DESC')
+        ->get();
+}
+        //  else {
+        //     // PHYSICIAN → see only their own + admin-created medications
+        //     $adminIds = \DB::table('ren_core.users')->where('role', 1)->pluck('id')->toArray();
+
+        //     $data = Medication::with('users','category','subcategory')
+        //         ->where('status', 1)
+        //         ->where(function ($q) use ($userId, $adminIds) {
+        //             $q->where('created_by', $userId)     // Only own
+        //               ->orWhereIn('created_by', $adminIds); // Admin-created
+        //         })
+        //         ->orderBy('id', 'DESC')
+        //         ->get();
+        // }
 
         return Datatables::of($data)
             ->addIndexColumn()
