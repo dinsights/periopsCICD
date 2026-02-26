@@ -18,10 +18,10 @@
 @endsection
 
 
-@section('main-content')
+@section('main-content') 
 <div class="breadcrusmb">
 <div class="row">
-<div class="col-md-10"><h4 class="card-title mb-2">Vendor Patients</h4></div><div class="col-md-2"></div>
+<div class="col-md-10"><h4 class="card-title mb-2">Vendor-Referred Patient</h4></div><div class="col-md-2"></div>
 </div>
     <div class="row">
         <div class="col-md-12 mb-4">
@@ -117,7 +117,7 @@
             <!-- Modal content-->
             <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="modelHeading1">Vendor Refferal Order</h4>
+                <h4 class="modal-title" id="modelHeading1">DME Referral, Physical Therapy Referral, Home health Referral</h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body" style="max-height: 80vh; overflow-y: auto; position: relative;">

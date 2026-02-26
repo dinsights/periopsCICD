@@ -23,10 +23,9 @@ class PatientAddRequest extends FormRequest
      *
      * @return array     
    */
-   public function rules()
-    {
-
-		return [
+    public function rules(){
+        $role = session()->get('role'); // get current user role
+        return [
             "provider_id" => "nullable|required_if:role,1",
             "practice_id" => "nullable|required_if:role,1",
             "suffix" => "nullable|min:2|regex:/^[\pL\s\- ._]+$/u",
@@ -35,17 +34,13 @@ class PatientAddRequest extends FormRequest
             "lname" => "required|max:35|regex:/^[\pL\s\- ._]+$/u", 
             "country_code" => "required",
 
-            // Conditional uniqueness on 'mob' based on patient status
+            // Conditional uniqueness on 'mob'
             "mob" => [
                 'required',
                 'phone',
                 Rule::unique('patients.patient_new', 'mob'),
-                // ->where(function ($query) {
-                    // return $query->where('status', 1);  // Uniqueness applies only if patient status is 1
-                // }),
             ],
 
-            // "email" => "nullable|max:255|unique:patients.patient_new,email",
             'email' => [
                 'required',
                 Rule::unique('patients.patient_new', 'email'),
@@ -53,21 +48,21 @@ class PatientAddRequest extends FormRequest
             ],
 
             "gender" => "required|gender",
-            
+
             // Date of birth validation
-            "dob" => "required|date|after:".date('Y-m-d',strtotime('01/01/1902'))."|before:".date('d-m-Y'),
+            "dob" => "required|date|after:1902-01-01|before:today",
 
             "address" => "nullable|max:70",
             "city" => "nullable|max:35",
             "state" => "nullable|max:35",
             "zipcode" => "nullable|digits_between:5,10|numeric",
-            // "surgery_id" => "required_if:surgery_date", // surgery_id is required if surgery_date is present
-            "surgery_date" => "nullable|date|after_or_equal:today", // surgery_date is required if surgery_id is present
 
-        // 'surgery_id' => 'nullable|required_with:surgery_date|not_in:0,""|exists:surgeries,id',
-        // 'surgery_date' => 'nullable|required_with:surgery_id|date|after_or_equal:today',
+            // Surgery fields - conditional based on role
+            "surgery_id" => $role == '2' ? 'required' : 'nullable',
+            "surgery_date" => $role == '2' 
+                ? 'required|date|after_or_equal:today'
+                : 'nullable|date',
         ]; 
-            
     }
 
 
