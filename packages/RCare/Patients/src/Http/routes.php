@@ -64,7 +64,10 @@ Route::get("/questionnaire_response", function () {
 Route::middleware(["auth", "web"])->group(function () {
     Route::prefix('patients')->group(function () { 
         
-        
+        Route::get('/surgery-patients', 'RCare\Patients\Http\Controllers\PatientController@TomorrowSurgeriesPatientList')->name('surgery.patients.list');
+        Route::get('/surgery-patients/{patient_id}/{surgery_name}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchTomorrowSurgeryPatients')->name('surgery_patients_list'); 
+        Route::post('/save-arrival-npo','RCare\Patients\Http\Controllers\PatientController@saveArrivalNpo'); 
+
         //refferal vendor Name
         Route::get('/patient-vendor-listing','RCare\Patients\Http\Controllers\VendorPatientRefferalController@index');//withoutLoginQuestionnaire
         Route::get('/patients-vendor-list/{patient_id}/{surgery_date}/{status}/{enrollment_date}/patientvendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchPatients')->name('patients_vendor_list'); 

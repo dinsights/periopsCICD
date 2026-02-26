@@ -11,6 +11,7 @@ use RCare\Ccm\Models\QuestionnaireTemplatesUsageHistory;
 //use RCare\Ccm\Models\CallWrap;
 use RCare\Org\OrgPackages\StageCodes\src\Models\StageCode;
 use RCare\Org\OrgPackages\Users\src\Models\Users;
+use RCare\Org\OrgPackages\Medication\src\Models\Medication;
 use RCare\Org\OrgPackages\Providers\src\Models\Providers;
 use RCare\Org\OrgPackages\Practices\src\Models\Practices;
 
@@ -27,6 +28,7 @@ use RCare\Patients\Models\Patients;
 use RCare\Patients\Models\PatientMedication;
 use RCare\Patients\Models\PatientSurgery;
 use RCare\Patients\Models\PatientSurgeryHistory;
+use RCare\Patients\Models\PatientSurgeryReminder;
 use RCare\Patients\Models\PatientQuestionnaire;
 use RCare\Patients\Models\PatientVendorServices;
 use RCare\Patients\Http\Requests\PatientAddRequest;
@@ -470,7 +472,9 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
     public function index() {
         return view('Patients::patient.patient-list'); 
     }
-    
+    public function TomorrowSurgeriesPatientList(){
+                return view('Patients::patient.tomorrow-surgery-patient-list'); 
+    }
     // public function withoutLoginQuestionnaire(Request $request) {
     //     $patient_id   = sanitizeVariable($request->route('id'));
     //     $temp_id = sanitizeVariable($request->route('temp_id'));
@@ -848,7 +852,245 @@ or  (s.que_temp_id=ts.template_id and upper(ts.template_type) = 'DT')))";
 }
 
     
-    
+    public function fetchTomorrowSurgeryPatients(Request $request)
+    {    
+        $patient = sanitizeVariable($request->route('patient_id'));
+        $surgery_name = sanitizeVariable($request->route('surgery_name'));
+        $logged_in_id = session()->get('userid'); 
+        $role = session()->get('role');
+        $provider = $logged_in_id;
+        $get_details = Providers::where('physician_id',$provider)->orderBy('is_active', 'desc')->get();
+        $practice = $get_details[0]->practice_id;
+        $qry = "
+            SELECT DISTINCT
+                p.id,
+                p.pid,
+                p.fname,
+                p.lname,
+                p.mname,
+                p.suffix,
+                p.email,
+                p.mob,
+                p.created_at,
+                pp.name AS pracname,
+                u.f_name,
+                u.l_name,
+                s.name AS surgery_name,
+                ps.surgery_id,
+                ps.surgery_date,
+                r.arrival_time,
+                r.arrival_location,
+                r.npo_hours,
+                r.id AS reminder_id
+            FROM patients.patient_new p
+            INNER JOIN patients.patient_surgery ps 
+            ON ps.patient_id = p.pid
+            AND ps.status = 1
+            AND ps.surgery_date >= date_trunc('day', CURRENT_DATE + INTERVAL '1 day')
+            AND ps.surgery_date < date_trunc('day', CURRENT_DATE + INTERVAL '2 day')
+            LEFT JOIN ren_core.surgery s ON s.id = ps.surgery_id
+            LEFT JOIN LATERAL (
+                SELECT
+                    id,
+                    arrival_time,
+                    npo_hours,
+                    arrival_location,
+                    sent_by,
+                    sent_at
+                FROM patients.patient_surgery_reminders
+                WHERE patient_id = ps.patient_id
+                AND surgery_id = ps.surgery_id
+                AND sent_by = {$logged_in_id}
+                ORDER BY sent_at DESC
+                LIMIT 1
+            ) r ON true
+            LEFT JOIN ren_core.practices pp ON pp.id = p.practice_id
+            LEFT JOIN ren_core.users u ON u.id = p.provider_id
+            WHERE p.status = 1
+            AND p.provider_id = {$logged_in_id}
+            AND p.practice_id = {$practice}
+            ";
+ 
+            // Add search filters conditionally
+            if ($patient !== 'null' && !empty($patient)) {
+                $qry .= " AND p.pid = " . intval($patient);
+            }
+
+            if (!empty($surgery_name) && intval($surgery_name) > 0) {
+                $qry .= " AND ps.surgery_id = " . intval($surgery_name);
+            }
+
+            // ORDER BY (this was missing)
+            $qry .= " ORDER BY ps.surgery_date ASC";
+
+        $data = DB::select($qry);
+        return Datatables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function ($row) { 
+                $btn = '<a href="patientdetails/'.$row->pid.'" title="Start">
+                     <i class="text-20 i-Next1" style="color: #2cb8ea;"></i></a>';
+                     
+                $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->pid.'" class="editPatient" title="Edit Patient">
+                            <i class="text-20 i-Pen-4" style="color: #2cb8ea;"></i>
+                        </a>';
+
+                $btn .= '<a href="javascript:void(0)" data-toggle="tooltip" data-id="'.$row->pid.'" class="deletePatient" title="Delete Patient">
+                            <i class="text-20 i-Close-Window" style="color: red;"></i> <!-- Red trash icon -->
+                    </a>';
+ 
+            return $btn;
+
+            })
+            ->addColumn('npo_hours', function ($row) {
+                $value = $row->npo_hours ?? '';
+                return '<input type="number" min="1" class="form-control npo_hours" value="'.$value.'" data-pid="'.$row->pid.'" placeholder="NPO hrs"
+                    style="width:90px;display:inline-block;margin-left:5px;" />';
+            })
+
+            ->addColumn('arrival_time', function ($row) {
+                $value = $row->arrival_time ?? '';
+                return '<input type="time" class="form-control arrival_time" value="'.$value.'" 
+                data-pid="'.$row->pid.'" style="width:130px;display:inline-block;" />';
+            })
+
+            
+            ->addColumn('arrival_location', function ($row) {
+                $value = $row->arrival_location ?? '';
+                return '<input type="text" class="form-control arrival_location" value="'.$value.'" 
+                data-pid="'.$row->pid.'" style="width:130px;display:inline-block;" />';
+            })
+
+            ->addColumn('send_reminder', function ($row) {
+                $btn = '<a href="javascript:void(0)" class="btn btn-sm btn-primary sendArrivalNpo"
+                            data-toggle="tooltip" data-pid="'.$row->pid.'/'.$row->surgery_id.'"
+                            style="margin-left:5px;"><i class="btn btn-success btn-sm">Send</i>
+                        </a>';
+                return $btn;
+            })
+            
+            ->rawColumns(['action','npo_hours','arrival_time','arrival_location','send_reminder']) 
+            ->make(true); 
+    } 
+
+    public function saveArrivalNpo(Request $request)
+    {
+        $request->validate([
+            'pid' => 'required',
+            'surgery_id' => 'required',
+            'arrival_time' => 'required',
+            'arrival_location' => 'required',
+            'npo_hours' => 'required|integer'
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $start = Carbon::tomorrow()->startOfDay();
+            $end   = Carbon::tomorrow()->endOfDay();
+
+            $patient_surgery = DB::table('patients.patient_surgery')
+                ->where('patient_id', $request->pid)
+                ->where('surgery_id', $request->surgery_id)
+                ->where('status', 1)
+                ->whereBetween('surgery_date', [$start, $end])
+                ->first();
+
+            if (!$patient_surgery) {
+                return response()->json(['message' => 'Surgery not found'], 404);
+            }
+
+            $surgery = Medication::where('id', $request->surgery_id)->first();
+
+            // ✅ Insert reminder
+            PatientSurgeryReminder::create([
+                'patient_id'   => $request->pid,
+                'surgery_id'   => $request->surgery_id,
+                'arrival_time' => $request->arrival_time,
+                'arrival_location' => $request->arrival_location,
+                'npo_hours'    => $request->npo_hours,
+                'sent_by'      => session()->get('userid'),
+                'sent_at'      => now()
+            ]);
+
+            // Get patient details
+            $patient = DB::table('patients.patient_new')
+                ->where('pid', $request->pid)
+                ->first();
+
+            $patient_name  = $patient->fname . ' ' . $patient->lname;
+            $email = $patient->email;//'priyasingh95161@gmail.com';
+
+            $provider_user = Users::where('id', $patient->provider_id)->first();
+            $provider_name = $provider_user 
+                ? $provider_user->f_name . ' ' . $provider_user->l_name 
+                : 'N/A';
+
+            $practice_user = Practices::where('id', $patient->practice_id)->first();
+            $practice_name = $practice_user ? $practice_user->name.''.$practice_user->location: '';
+            $practice_phone_number = $practice_user ? $practice_user->number : '';
+
+            $formattedDate = Carbon::parse($patient_surgery->surgery_date)
+                ->format('M d, Y');
+
+            $surgery_name = $surgery ? $surgery->name : '';
+
+            /*
+            |--------------------------------------------------------------------------
+            | Send Email
+            |--------------------------------------------------------------------------
+            */
+            if ($email) {
+                Mail::send('arrival_npo_reminder', [
+                    'provider_name' => $provider_name,
+                    'surgery_date' => $formattedDate,
+                    'patient_name' => $patient_name,
+                    'npo_hours' => $request->npo_hours,
+                    'arrival_time' => $request->arrival_time,
+                    'arrival_location' =>$request->arrival_location,
+                    'surgery_name' => $surgery_name,
+                    'practice_name' => $practice_name,
+                    'practice_phone_number' => $practice_phone_number,
+                ], function ($message) use ($email) {
+                    $message->to($email)
+                        ->subject('Surgery Arrival Time & NPO Instructions');
+                });
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Send SMS
+            |--------------------------------------------------------------------------
+            */
+            $phoneNumber = $patient->country_code . $patient->mob;//'+91 9870687531';
+            $text =
+                "Hello {$patient_name},\n\n" .
+                "Reminder for your {$surgery_name} surgery.\n\n" .
+                "Date: {$formattedDate}\n" .
+                "Arrival Time: {$request->arrival_time}\n" .
+                "Arrival Location: {$request->arrival_location}\n" .
+                "NPO: Do not eat or drink for {$request->npo_hours} hours before surgery.\n\n" .
+                "Please contact us if you have questions {$practice_name} -  {$practice_phone_number}
+                ";
+
+            sendTextMessage($phoneNumber, $text, $patient->pid, 8, 0);
+
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Arrival time & NPO hours & Arrival location saved. Email & SMS sent successfully.'
+            ]);
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            return response()->json([
+                'message' => 'Something went wrong',
+                'error'   => $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function getPopulatepatient(Request $request){    
         $patientId = sanitizeVariable($request->route('id'));
         $PatientEditData = (patients::getpatient($patientId) ? patients::getpatient($patientId)->population() : "");
