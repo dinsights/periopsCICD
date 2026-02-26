@@ -68,7 +68,7 @@ body{
                     <h4 class="mb-4 text-primary">Welcome, {{ $patient->fname ?? '' }} {{ $patient->lname ?? '' }}</h4>
             
                     <form id="surveyForm">
-                        <input type="text" id="pid" value="{{ $patient->pid ?? '' }}">
+                        <input type="hidden" id="pid" value="{{ $patient->pid ?? '' }}">
                         <!-- ================= Q1 ================= -->
                         <div class="question">
                         <b>1. Do you have high blood pressure?</b><br>
