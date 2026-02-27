@@ -96,7 +96,7 @@ body{
 
                         <label><input type="checkbox" class="other-toggle" data-target="#q2_other"> Other</label>
                         <div id="q2_other" style="display:none">
-                        <textarea name="q2_other" placeholder="Please specify"></textarea>
+                        <textarea class="form-control" name="q2_other" placeholder="Please specify"></textarea>
                         </div>
                         </div>
                         </div>
@@ -115,7 +115,7 @@ body{
 
                         <label><input type="checkbox" class="other-toggle" data-target="#q3_other"> Other</label>
                         <div id="q3_other" style="display:none">
-                        <textarea name="q3_other" placeholder="Please specify"></textarea>
+                        <textarea class="form-control" name="q3_other" placeholder="Please specify"></textarea>
                         </div>
                         </div>
                         </div>
@@ -176,7 +176,7 @@ body{
 
                         <label><input type="checkbox" class="other-toggle" data-target="#q6_other"> Other</label>
                         <div id="q6_other" style="display:none">
-                        <textarea name="q6_other"></textarea>
+                        <textarea class="form-control" name="q6_other"></textarea>
                         </div>
                         </div>
 
@@ -243,7 +243,7 @@ body{
 
                         <label><input type="checkbox" class="other-toggle" data-target="#q10_other"> Other</label>
                         <div id="q10_other" style="display:none">
-                        <textarea name="q10_other"></textarea>
+                        <textarea class="form-control" name="q10_other"></textarea>
                         </div>
                         </div>
                         </div>
