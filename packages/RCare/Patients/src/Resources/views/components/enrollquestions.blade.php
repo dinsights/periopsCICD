@@ -44,7 +44,6 @@
 
             @if($hasData)
                 <div class="mb-3">
-
                     {{-- ✅ QUESTION TEXT --}}
                     <b>{{ $i }}. {{ $questionTexts[$i] ?? '' }}</b><br>
 
@@ -76,6 +75,17 @@
                                     <div><b>GLP-1 medication:</b> {{ $glp1 }}</div>
                                 @endif
 
+                            {{-- 🔥 SPECIAL HANDLING FOR Q7 --}}
+                            @elseif($i == 7)
+
+                                @php
+                                    $dialysis = $subs[0] ?? null;
+                                @endphp
+
+                                @if($dialysis)
+                                    <div><b>Are you on dialysis?</b> {{ $dialysis }}</div>
+                                @endif
+
                             @else
 
                                 {{-- normal questions --}}
@@ -86,8 +96,7 @@
                             @endif
 
                         </div>
-                    @endif
-
+                    @endif 
                 </div>
             @endif
         @endfor
