@@ -283,6 +283,7 @@ public function getPhysicianVendorsTable(Request $request)
             'pv.id',
             'pv.physician_id',
             'pv.vendor_id',
+            'pv.default',
             'v.vendor_name as vendor_name',
             'pv.status as status',
             'pv.created_at',
@@ -292,6 +293,9 @@ public function getPhysicianVendorsTable(Request $request)
 
     return DataTables::of($vendors)
         ->addIndexColumn()
+         ->addColumn('default_text', function ($row) {
+            return $row->default ? 'Yes' : 'No';
+        })
         ->addColumn('status', function ($row) {
             return $row->status == 1
                 ? '<span style="color: green; font-weight: bold;">Active</span>'
@@ -665,9 +669,12 @@ public function updatePhysicianVendor(Request $request)
             // dd($providers[0]->users_physician['f_name']);
             $options = '<option value="">Select Physician</option>';
             foreach($providers as $provider) {
-                $options .= '<option value="'.$provider->users_physician['id'].'">'.$provider->users_physician['f_name'].''.$provider->users_physician['l_name'].'</option>';
+                // dd($provider->users_physician['f_name']); 
+                if(isset($provider->users_physician)){
+                    $options .= '<option value="'.$provider->users_physician['id'].'">'.$provider->users_physician['f_name'].''.$provider->users_physician['l_name'].'</option>';
+                }
             }    
-            return response()->json($options);
+            return response()->json($options); 
         }else{
             $providers = providers::with('users_physician')->where('is_active' , 1)->get();
             // Create options for dropdown

@@ -65,10 +65,15 @@ Route::prefix('org')->group(function () {
         Route::post('/changeVendorServicesstatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeVendorServicesstatus');
 
         Route::get("/pending_vendor", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@pendingVendorList")->name("pending_vendor");
-
         Route::get("/pending_vendor/{id}", "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@getPendingVendor");
         Route::post('/newVendor-save', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@approveVendor')->name("new.vendors.save");
         Route::post('/vendor-reject/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@rejectVendor')->name("vendors.reject");
+
+        Route::get('/vendor-name/{vendorType}/vendorsearch', "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@fetchVendorName"); 
+        Route::get('/vendor-default', "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@defaultVendorList")->name("default_vendor");
+        Route::post('/save-update-vendor-default', "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@saveOrUpdateDefaultVendor")->name("save_update_default_vendor");
+        Route::get('/edit-vendor-default/{id}/defaultVendorpopulate', "RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@getDefaultVendor"); 
+        Route::post('/changeDefaultVendorstatus/{id}', 'RCare\Org\OrgPackages\Vendors\src\Http\Controllers\VendorsController@changeDefaultVendorstatus');
 
         
         
