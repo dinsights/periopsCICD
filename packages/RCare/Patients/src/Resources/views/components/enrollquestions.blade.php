@@ -10,12 +10,12 @@
             3 => 'Have you had any cardiac or vascular procedures within the last 3 years?',
             4 => 'Have you had any of the following in the last 2 years?',
             5 => 'Do you have diabetes?',
-            6 => 'Do you have any of the following breathing conditions:',
-            7 => 'Do you have kidney disease?',
-            8 => 'Do you have liver disease?',
+            6 => 'Do you have any of the following breathing conditions?',
+            7 => 'Do you have kidney disease (i.e., Dialysis)?',
+            8 => 'Do you have liver disease (i.e.; Hepatitis C, Liver cirrhosis, Liver failure)?',
             9 => 'Do you have any of the following?',
             10 => 'Do you currently use any nicotine products?',
-            11 => 'Are you currently taking a blood thinner?',
+            11 => 'Are you currently taking a blood thinner? (i.e., Aspirin, Xarelto, Coumadin, Plavix, Savaysa, Lovenox, Brilinta, Eliquis, Arixtra, Fragmin, Effient, Pradaxa)',
             12 => 'Are you currently taking immunosuppressive or biologic medications?',
             13 => 'Do you have history of chronic pain requiring pain management?',
             14 => 'Have you ever had elective outpatient orthopedic surgery?',
@@ -56,20 +56,35 @@
                     @else
                         <div>• {{ $yn($a) }}</div>
                     @endif
-
                     {{-- sub answers --}}
                     @if(!empty($subs))
                         <div class="text-muted">
-                            @foreach($subs as $s)
-                                <div>• {{ $s }}</div>
-                            @endforeach
-                        </div>
-                    @endif
 
-                    {{-- other text --}}
-                    @if(!empty($other))
-                        <div class="text-muted">
-                            • {{ $other }}
+                            {{-- 🔥 SPECIAL HANDLING FOR Q5 --}}
+                            @if($i == 5)
+
+                                @php
+                                    $control = $subs[0] ?? null;
+                                    $glp1 = $subs[1] ?? null;
+                                @endphp
+
+                                @if($control)
+                                    <div><b>Diabetes control:</b> {{ $control }}</div>
+                                @endif
+
+                                @if($glp1)
+                                    <div><b>GLP-1 medication:</b> {{ $glp1 }}</div>
+                                @endif
+
+                            @else
+
+                                {{-- normal questions --}}
+                                @foreach($subs as $s)
+                                    <div>• {{ $s }}</div>
+                                @endforeach
+
+                            @endif
+
                         </div>
                     @endif
 
