@@ -354,88 +354,44 @@ The markup will be simple nested lists
 		<li class="question_tree" id="question_tree_1">
 			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question </button>
             <div class="question_div" id="demo">
-                        <div class="form-group" id = "question">
-                            <div class="row">
-                            <input type="hidden" value="0" id="lbcount">    
-                            <input type="hidden" value="0" id="count">
-                            <input type="hidden" value="0" id="subcounter">
-                                    <label class="col-md-2">Question 1 <span class="error">*</span></label>
-                                    <textarea name="DT[1][qs][q]" class="form-control col-md-3 qt" placeholder="Enter Question"></textarea>
-                            </div>   
-                            <div class="row"><span id="error" class="col-md-9" style="display:none;color:red">Please enter question</span></div>
+                <div class="form-group" id = "question">
+                    <div class="row">
+                    <input type="hidden" value="0" id="lbcount">    
+                    <input type="hidden" value="0" id="count">
+                    <input type="hidden" value="0" id="subcounter">
+                            <label class="col-md-2">Question 1 <span class="error">*</span></label>
+                            <textarea name="DT[1][qs][q]" class="form-control col-md-3 qt" placeholder="Enter Question"></textarea>
+                    </div>   
+                    <div class="row"><span id="error" class="col-md-9" style="display:none;color:red">Please enter question</span></div>
+                </div>
+                <div class="form-group" id="dropdown">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label>Answer Format <span class="error">*</span></label>
                         </div>
-                        <div class="form-group" id="dropdown">
-                            <div class="row">
-                                <div class="col-md-2">
-                                    <label>Answer Format <span class="error">*</span></label>
-                                </div>
-                                <select class="custom-select col-md-3" name="DT[1][qs][AF]" id="answerFormat" onchange="getChild(this)"> 
-                                    <option value="{{ 3 }}">Radio</option>
-                                    <option value="{{ 2 }}">Textbox</option>
-                                    <option value="{{ 5 }}">Textarea</option>
-                                    <option value="{{ 1 }}">Checkbox</option>
-                                </select>
-                            </div> 
-                        </div>
+                        <select class="custom-select col-md-3" name="DT[1][qs][AF]" id="answerFormat" onchange="getChild(this)"> 
+                            <option value="{{ 3 }}">Radio</option>
+                            <option value="{{ 2 }}">Textbox</option>
+                            <option value="{{ 5 }}">Textarea</option>
+                            <option value="{{ 1 }}">Checkbox</option>
+                        </select>
+                    </div> 
+                </div>
 
-                        <div class="form-group" id="labels">
-                            <div class="row labels_container" id="labels_container_1">
-                                <label class="col-md-2">Response Content </label>
-                                <div class="col-md-1"><i id="add1" type="button" onclick="addLabels(this);" class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
-                            </div>   
-                        </div>
-                    </div>
-                    </a>   
+                <div class="form-group" id="labels">
+                    <div class="row labels_container" id="labels_container_1">
+                        <label class="col-md-2">Response Content </label>
+                        <div class="col-md-1"><i id="add1" type="button" onclick="addLabels(this);" class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
+                    </div>   
+                </div>
+            </div>
+            </a>   
 			<ul  class="new-text-div">
                 
 			</ul>
 		</li>
 	</ul>
 </div>
-
-<!-- <div class="tree" id="decision_tree_content_hidden"  class="tree" hidden>
-    <ul>
-		<li class="question_tree" id="question_tree_1">
-			<a href="#" onclick="return false;"><button type="button" class="btn btn-info" data-toggle="collapse" data-target="#demo">Question </button>
-            <div class="question_div" id="demo">
-                        <div class="form-group" id = "question">
-                            <div class="row">
-                            <input type="hidden" value="0" id="lbcount">    
-                            <input type="hidden" value="0" id="count">
-                            <input type="hidden" value="0" id="subcounter">
-                                    <label class="col-md-2">Question 1 <span class="error">*</span></label>
-                                    <textarea name="DT[1][qs][q]" class="form-control col-md-3 qt" placeholder="Enter Question"></textarea>
-                            </div>   
-                            <div class="row"><span id="error" class="col-md-9" style="display:none;color:red">Please enter question</span></div>
-                        </div>
-                        <div class="form-group" id="dropdown">
-                            <div class="row">
-                                <div class="col-md-2">
-                                    <label>Answer Format <span class="error">*</span></label>
-                                </div>
-                                <select class="custom-select col-md-3" name="DT[1][qs][AF]" id="answerFormat" onchange="getChild(this)"> 
-                                    <option value="{{ 3 }}">Radio</option>
-                                    <option value="{{ 2 }}">Textbox</option>
-                                    <option value="{{ 5 }}">Textarea</option>
-                                    <option value="{{ 1 }}">Checkbox</option>
-                                </select>
-                            </div> 
-                        </div>
-
-                        <div class="form-group" id="labels">
-                            <div class="row labels_container" id="labels_container_1">
-                                <label class="col-md-2">Response Content </label>
-                                <div class="col-md-1"><i id="add1" type="button" onclick="addLabels(this);" class="add i-Add"  style="color: #2cb8ea;  font-size: 22px;"></i></div>
-                            </div>   
-                        </div>
-                    </div>
-                    </a>   
-			<ul  class="new-text-div">
-                
-			</ul>
-		</li>
-	</ul>
-</div> -->
 
 <div class="tree" id="append_div">
 </div>
@@ -533,41 +489,15 @@ The markup will be simple nested lists
             }
     });
     });
-
-    function getChild(id){
-        var parentId = $(id).parents(".question_tree").attr("id");
-        
-        if(id.value==2 || id.value==5){
-            $("#"+parentId).find("#lbcount").attr("value", 0);
-            $("#"+parentId).find(".add").attr("onclick", 'addLabelsQue(this);');
-            $("#"+parentId).find("li").remove();
-            $("#"+parentId).find(".add").click();
-        }else{
-            $("#"+parentId).find(".add").attr("onclick", 'addLabels(this);');
-            $("#"+parentId).find(".lrm").remove();
-        }
-        
-
-    }
+    
    
     var counters = 0;
 function addLabels(obj){   
-    
-   
     var res = (obj.id).replace("add", ""); 
-    
-   
            // e.preventDefault();
            var parentId = $(obj).parents(".question_tree").attr("id");
            var name = $("#"+parentId).find("textarea.qt").prop("name");
-          
            var lbel =  name.replace('[q]','');
-           
-           // $('<div/>').addClass( 'new-text-div' )
-          // var count=parseInt($('#count').val());
-           //var subcount=parseInt($('#subcounter').val()) + 1;
-           //$('#subcounter').val(subcount);
-           //$('#count').val(0);
            var QuestionVal =  $("#"+parentId).find(".qt").val();
            if(QuestionVal == '' || QuestionVal ==' '){
             $("#"+parentId).find("#error").show();
@@ -577,7 +507,7 @@ function addLabels(obj){
            }
           
            var myid1 =  parseInt($("#"+parentId).find("#lbcount").attr("value"))+1;
-           $("#"+parentId).find("#lbcount").attr("value", myid1);
+           $("#"+parentId).find("#lbcount").val(myid1);
            var myid = res+''+myid1;
            if(myid.length > 16){
                myid = myid+'t';
@@ -589,12 +519,9 @@ function addLabels(obj){
             // count++;
 }
 function addLabelsQue(obj){   
-    
-   
     var res = (obj.id).replace("add", ""); 
     
-   
-           // e.preventDefault();
+        // e.preventDefault();
            var parentId = $(obj).parents(".question_tree").attr("id");
            var name = $("#"+parentId).find("textarea.qt").prop("name");
           
@@ -607,7 +534,7 @@ function addLabelsQue(obj){
            //$('#count').val(0);
           
            var myid1 =  parseInt($("#"+parentId).find("#lbcount").attr("value"))+1;
-           $("#"+parentId).find("#lbcount").attr("value", myid1);
+           $("#"+parentId).find("#lbcount").val(myid1);
            var myid = res+''+myid1;
            if(myid.length > 16){
                myid = myid+'t';
@@ -633,22 +560,6 @@ function empty(){
     }else{
         $('.cerror1').hide();
     }
-    // if($('#module').val()==0){
-    //     $('.merror').show();
-    //     return false;
-    // }else{ $('.merror').hide();}
-    // if($('#sub_module').val()=='Select Sub Module'){
-    //     $('.smerror').show();
-    //     return false;
-    // }else{ $('.smerror').hide();}
-    // if($('#stages').val()=='Select Stage'){
-    //     $('.stageerror').show();
-    //     return false;
-    // }else{ $('.stageerror').hide();}
-    // if($('#stage_code').val()=='Select Stage Code'){
-    //     $('.steperror').show();
-    //     return false;
-    // }else{ $('.steperror').hide();}
     
     var valid = true;
     $(".qt").each(function(){
@@ -670,91 +581,59 @@ function empty(){
    return valid;
     
 }
-/*
-function addSubLabels(obj){   
-           // e.preventDefault();
-           var parentId = $(obj).parents(".question_tree").attr("id");
-           var res = (obj.id).replace("add", ""); 
-          // alert(parentId);
-           // $('<div/>').addClass( 'new-text-div' )
-           var count=parseInt($('#subcounter').val());
-            $("#"+parentId).children(".new-text-div").append( $('<li class="lrm"><a href="#"><div class="row form-group rm"><input type="textbox" name="question[q]['+ count + '][label][]" id="label" class="form-control col-md-7 offset-md-1"/> <i type="button" style="color: #f44336;  font-size: 22px;" class="remove col-md-1 i-Remove"></i><i class="col-md-1 offset-md-1 i-Add  as" id="addSubQuestion" onclick="addSubQuestion('+count+');";  style="color: #2cb8ea;  font-size: 22px;" ></i> </div></a><ul class="class="abc" id="appendsub_div'+count+'""></ul></li>'));
-            var otherValue = $("#other_amount").val();
-            // count++;
-         }  */
-
-/*
-$(document).on('click', 'i.queRemove', function( e ) {
-        var count=parseInt($('#counter').val());
-        var id = $(this).parents( 'div.appendedQuestion' ).find('.labels_container').attr("id");
-        var c =  id.substring(id.length- 1);
-       if(count==c){
-        var countvalue=parseInt($('#counter').val()) - 1;
-            $('#counter').val(countvalue);
-        e.preventDefault();
-            $(this).parents( 'ul.appendedul' ).remove();
-       }else{
-           alert('Cant remove intermediate question');
-       }
-           
-    });   */   
-   // $(".queSubRemove").click(function(){
-  //alert("The paragraph was clicked.");
-//});
-
 
 $(document).on('click', 'i.lremove', function( e ) {
-        e.preventDefault();
-        //alert($('li.lrm'+this.id).parents(".question_tree").attr("id"));
-        //$(this).parents( 'li.lrm'+this.id ).remove();
-        var parentId = $('.lrm'+this.id).parents(".question_tree").attr("id");
-        var myid1 = parseInt($("#"+parentId).find("#lbcount").attr("value"))-1;
-        $("#"+parentId).find("#lbcount").attr("value", myid1);
-        $(this).parents( 'li.lrm'+this.id ).remove();
+    e.preventDefault();
+    //alert($('li.lrm'+this.id).parents(".question_tree").attr("id"));
+    //$(this).parents( 'li.lrm'+this.id ).remove();
+    var parentId = $('.lrm'+this.id).parents(".question_tree").attr("id");
+    var myid1 = parseInt($("#"+parentId).find("#lbcount").attr("value"))-1;
+    $("#"+parentId).find("#lbcount").val(myid1);
+    $(this).parents( 'li.lrm'+this.id ).remove();
 });    
     
 
 
 
 $('#addNextQuestion').on('click', function( e ) {
-        $.ajax({
-        url: "next-question",
-        success: function (data) {  
-            template = $(data);
-            var count1=parseInt($('#counter').val()) + 1;
-            //for copy decision tree 
-            var count2=parseInt($('#counter1').val()) + 1;
+    $.ajax({
+    url: "next-question",
+    success: function (data) {  
+        template = $(data);
+        var count1=parseInt($('#counter').val()) + 1;
+        //for copy decision tree 
+        var count2=parseInt($('#counter1').val()) + 1;
 
-            var count = count2 > 1 ? count2 : count1;
-            // console.log(count1);
-            // console.log(count2);
-            // console.log(count);
-            
-            $('#counter').val(count);
-            template.find('.question_tree').attr('id', 'question_tree_'+count);
-            template.find('.tree').attr('id', 'decision_tree_content_'+count);
-            //template.find('.btn-info').attr('data-target', '#appendedQuestion_'+count);
-            //template.find('.appendedQuestion').attr('id', 'appendedQuestion_'+count);           
-            template.find('.qt').attr('name', "DT["+count+"][qs][q]");
-            //template.find('#question').attr('id', 'question_'+count);
-            template.find('#answerFormat').attr('name', "DT["+count+"][qs][AF]");
-            template.find('#answerFormat').attr('id', 'answerFormat'+count);
-            // $('#label').attr('name', "question[q]["+count+"][label]");
-            // $('#label').attr('id', 'label_'+count);
-
-            template.find('.labels_container').attr('id', 'labels_container_'+count);
-            template.find('.add').attr('id', 'add'+count);
-            template.find('.add').attr('id', 'add'+count);
-            template.find('.queSubRemove').attr('id', count);
-            template.find('#questionCounter').text(count);
-            // template.find('#label').attr('value', ''+count);
-            // alert((template).html());
-            $("#append_div" ).append(template);
-            $('#removeButton').show(); },
-        dataType: 'html'
-        });
+        var count = count2 > 1 ? count2 : count1;
+        // console.log(count1);
+        // console.log(count2);
+        // console.log(count);
         
+        $('#counter').val(count);
+        template.find('.question_tree').attr('id', 'question_tree_'+count);
+        template.find('.tree').attr('id', 'decision_tree_content_'+count);
+        //template.find('.btn-info').attr('data-target', '#appendedQuestion_'+count);
+        //template.find('.appendedQuestion').attr('id', 'appendedQuestion_'+count);           
+        template.find('.qt').attr('name', "DT["+count+"][qs][q]");
+        //template.find('#question').attr('id', 'question_'+count);
+        template.find('#answerFormat').attr('name', "DT["+count+"][qs][AF]");
+        template.find('#answerFormat').attr('id', 'answerFormat'+count);
+        // $('#label').attr('name', "question[q]["+count+"][label]");
+        // $('#label').attr('id', 'label_'+count);
+
+        template.find('.labels_container').attr('id', 'labels_container_'+count);
+        template.find('.add').attr('id', 'add'+count);
+        template.find('.add').attr('id', 'add'+count);
+        template.find('.queSubRemove').attr('id', count);
+        template.find('#questionCounter').text(count);
+        // template.find('#label').attr('value', ''+count);
+        // alert((template).html());
+        $("#append_div" ).append(template);
+        $('#removeButton').show(); },
+    dataType: 'html'
     });
+    
+});
    
 function questionRemove(obj){
 
@@ -787,7 +666,7 @@ function addSubQuestion(valOfCount,labelname,lbid) {
             }else{
                 $(".lrm"+valOfCount).find('#lberror').hide();
             }
-            $("#"+lbid).find('#qscount'+valOfCount).attr('value', count);
+            $("#"+lbid).find('#qscount'+valOfCount).val(count);
             //$('#count').val(count);
             //alert(count);
             var label  =  labelname.replace('[val]','');
@@ -867,114 +746,114 @@ function copyform(selectedPractices, selectedProvider, selectedSurgery) {
 }
 
 
-    $(document).ready(function(){        
-        var module_id    = '{{ getPageModuleName() }}';
-        $("#module").val(module_id);
-        util.updateSubModuleList(parseInt(module_id), $("#sub_module"));
-        util.getToDoListData(0, {{getPageModuleName()}});
-        $('#tags').tagsInput({
-        'width': 'auto',
-        'delimiter': ',',
-        'defaultText': 'Enter Tag',
-        onAddTag: function(item) {
-            $($(".tagsinput").get(0)).find(".tag").each(function() {
-            if (!ValidateEmail($(this).text().trim().split(/(\s+)/)[0])) {
-                $(this).addClass("badtag");
-            }
-            });
-        },
-        'onChange': function(item) {
-                $($(".tagsinput").get(0)).find(".tag").each(function() {
-            if (!ValidateEmail($(this).text().trim().split(/(\s+)/)[0])) {
-                $(this).addClass("badtag");
-            }
-            });
+$(document).ready(function(){        
+    var module_id    = '{{ getPageModuleName() }}';
+    $("#module").val(module_id);
+    util.updateSubModuleList(parseInt(module_id), $("#sub_module"));
+    util.getToDoListData(0, {{getPageModuleName()}});
+    $('#tags').tagsInput({
+    'width': 'auto',
+    'delimiter': ',',
+    'defaultText': 'Enter Tag',
+    onAddTag: function(item) {
+        $($(".tagsinput").get(0)).find(".tag").each(function() {
+        if (!ValidateEmail($(this).text().trim().split(/(\s+)/)[0])) {
+            $(this).addClass("badtag");
         }
-
         });
-
-        $('#practices').on('change', function () {
-                var selectedPractices = $(this).val(); // Get selected practice IDs
-
-                var selectedSurgery = $('#surgery_name').val() || null; 
-                var selectedPracticesifnull = $(this).val() || null; 
-                var selectedProvider =$('#provider').val() || null; 
-
-                // copyform(selectedPracticesifnull, selectedProvider, selectedSurgery);
-
-                $.ajax({
-                    url: "{{ url('/org/get-practices-provider') }}",
-                    type: "POST",
-                    data: {
-                        practice_ids: selectedPractices,
-                        _token: "{{ csrf_token() }}"
-                    },
-                    success: function (data) {
-                        console.log(data);
-                        var providerDropdown = $('#provider');
-                        providerDropdown.empty(); // Clear existing options
-
-                        providerDropdown.append('<option value="0">Select all Physicians</option>');
-
-                        
-                        $.each(data, function (index, provider) {
-                            if (provider.users_physician === null) {
-                                console.log("Skipping provider due to null users_physician:", provider);
-                                return true; // Continue to the next iteration
-                            }
-
-                            console.log("Adding provider:", provider);  
-                            providerDropdown.append('<option value="' + provider.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
-                        });
-
-                        providerDropdown.trigger('change'); // Refresh select2 if needed
-                    }
-                });
+    },
+    'onChange': function(item) {
+            $($(".tagsinput").get(0)).find(".tag").each(function() {
+        if (!ValidateEmail($(this).text().trim().split(/(\s+)/)[0])) {
+            $(this).addClass("badtag");
+        }
         });
+    }
 
-        $('#provider').on('change', function () {
-                var selectedProvider = $(this).val(); // Get selected practice IDs
+    });
 
-                var selectedSurgery = $('#surgery_name').val() || null; 
-                var selectedPractices = $('#practices').val() || null; 
-                var selectedProviderifnull =$(this).val() || null; 
+    $('#practices').on('change', function () {
+            var selectedPractices = $(this).val(); // Get selected practice IDs
 
-                // copyform(selectedPractices, selectedProviderifnull, selectedSurgery);
-                if(selectedProvider){
-                $.ajax({
-                    url: "{{ url('/org/get-providers-surgery') }}",
-                    type: "POST",
-                    data: {
-                        provider_ids: selectedProvider,
-                        _token: "{{ csrf_token() }}"
-                    },
-                    success: function (data) {
-                        var surgeryDropdown = $('#surgery_name');
-                        surgeryDropdown.empty(); // Clear existing options
+            var selectedSurgery = $('#surgery_name').val() || null; 
+            var selectedPracticesifnull = $(this).val() || null; 
+            var selectedProvider =$('#provider').val() || null; 
 
-                        surgeryDropdown.append('<option value="0">Select all Surgery</option>');
+            // copyform(selectedPracticesifnull, selectedProvider, selectedSurgery);
 
-                        $.each(data, function (index, surgery) {
-                            surgeryDropdown.append('<option value="' + surgery.id + '">' + surgery.name  + '</option>');
-                        });
+            $.ajax({
+                url: "{{ url('/org/get-practices-provider') }}",
+                type: "POST",
+                data: {
+                    practice_ids: selectedPractices,
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function (data) {
+                    console.log(data);
+                    var providerDropdown = $('#provider');
+                    providerDropdown.empty(); // Clear existing options
 
-                        surgeryDropdown.trigger('change'); // Refresh select2 if needed
-                    }
-                });
+                    providerDropdown.append('<option value="0">Select all Physicians</option>');
+
+                    
+                    $.each(data, function (index, provider) {
+                        if (provider.users_physician === null) {
+                            console.log("Skipping provider due to null users_physician:", provider);
+                            return true; // Continue to the next iteration
+                        }
+
+                        console.log("Adding provider:", provider);  
+                        providerDropdown.append('<option value="' + provider.id + '">' + provider.users_physician.f_name + ' ' + provider.users_physician.l_name + '</option>');
+                    });
+
+                    providerDropdown.trigger('change'); // Refresh select2 if needed
                 }
             });
+    });
 
-             
-        $('#surgery_name').on('change', function () {
-            var selectedSurgery = $(this).val() || null; 
+    $('#provider').on('change', function () {
+            var selectedProvider = $(this).val(); // Get selected practice IDs
+
+            var selectedSurgery = $('#surgery_name').val() || null; 
             var selectedPractices = $('#practices').val() || null; 
-            var selectedProvider = $('#provider').val() || null; 
+            var selectedProviderifnull =$(this).val() || null; 
 
-            //copyform(selectedPractices, selectedProvider, selectedSurgery);
+            // copyform(selectedPractices, selectedProviderifnull, selectedSurgery);
+            if(selectedProvider){
+            $.ajax({
+                url: "{{ url('/org/get-providers-surgery') }}",
+                type: "POST",
+                data: {
+                    provider_ids: selectedProvider,
+                    _token: "{{ csrf_token() }}"
+                },
+                success: function (data) {
+                    var surgeryDropdown = $('#surgery_name');
+                    surgeryDropdown.empty(); // Clear existing options
+
+                    surgeryDropdown.append('<option value="0">Select all Surgery</option>');
+
+                    $.each(data, function (index, surgery) {
+                        surgeryDropdown.append('<option value="' + surgery.id + '">' + surgery.name  + '</option>');
+                    });
+
+                    surgeryDropdown.trigger('change'); // Refresh select2 if needed
+                }
+            });
+            }
         });
-    });      
 
-    function ValidateEmail(mail) {
+            
+    $('#surgery_name').on('change', function () {
+        var selectedSurgery = $(this).val() || null; 
+        var selectedPractices = $('#practices').val() || null; 
+        var selectedProvider = $('#provider').val() || null; 
+
+        //copyform(selectedPractices, selectedProvider, selectedSurgery);
+    });
+});      
+
+function ValidateEmail(mail) {
   if (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(mail)) {
     return (true)
   }
@@ -997,8 +876,7 @@ function copyform(selectedPractices, selectedProvider, selectedSurgery) {
     });
 
     $("[name='copy_from']").on("change", function () {  console.log("inonchangefuntion");
-        // var originalDecisionTreeContent = $('#decision_tree_content_hidden').html();
-        
+        // var originalDecisionTreeContent = $('#decision_tree_content_hidden').html(); 
         var templateid = parseInt($(this).val());
         console.log(templateid);
         // if (templateid === 0) { 

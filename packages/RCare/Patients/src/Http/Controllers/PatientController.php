@@ -123,17 +123,14 @@ class PatientController extends Controller
                 ->first();
 
                 // $update_query = Users::where('id',$phy_id)->orderBy('id', 'desc')->update($status);
-        $providers_name = $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name'];
+        $providers_name = !empty($patient[0]->provider_id)? $patient[0]->providers1['f_name']. ' '.$patient[0]->providers1['l_name']:'';
         $medication = PatientMedication::where('patient_id',$patient[0]->pid)->get();
         //enroll question answer
+        $responses = Patients::where('pid', $patient_id)->value('enroll_question_answer');
         
-        $questionnaire = QuestionnaireTemplate::where('content_title', 'Enrollment Questions')->value('question');
-        $questionnaire = $questionnaire? json_decode($questionnaire, true):[];
-        $responses = patients::where('pid', $patient_id)->value('enroll_question_answer');
-        $responses = $responses ? json_decode($responses, true) : [];
-
+        $responses = is_string($responses) ? json_decode($responses, true) : ($responses ?? []);
         // dd($patient[0]->practices['name']);
-        return view('Patients::patient.patient-details', compact('patient','medication','patient_surgery','providers_name','responses','questionnaire'));
+        return view('Patients::patient.patient-details', compact('patient','medication','patient_surgery','providers_name','responses'));
     }
   
     public function getTemplateQuestion($patientId ,$moduleId, $componentId, $stageID, $stepId){
@@ -330,14 +327,18 @@ class PatientController extends Controller
         } 
     }
 
-    public function getEnrollQuestion(Request $request){
-        $pid   = sanitizeVariable($request->route('id')); 
-        $patient = Patients::with('practices')->where('pid',$pid)->get();
-        $survey = QuestionnaireTemplate::where('content_title','Enrollment Questions')->get();
-        $enroll_question = json_decode($survey[0]->question, true);
-        return view('Theme::layouts_2.to-do-master-enrollment-questions',compact('patient','enroll_question')); 
-    }
-    
+
+public function getEnrollQuestion(Request $request)
+{
+    $pid = sanitizeVariable($request->route('id'));
+    $patient = Patients::where('pid', $pid)->first(); // use first() instead of get() for single patient
+    $responses = $patient->enroll_question_answer ?? null;
+    return view('Theme::layouts_2.to-do-master-enrollment-questions', [
+        'patient' => $patient,
+        'responses' => $responses
+    ]);
+}
+
     public function savePatientEnrolQuestionBK(Request $request){ 
     $patient_id   = sanitizeVariable($request->route('id'));
     //dd($request->all());
@@ -391,31 +392,32 @@ class PatientController extends Controller
         DB::beginTransaction();
 
         try {
-            $answers = $request->input('question'); // already structured
+
+            $answers = $request->input('question');
 
             Patients::updateOrCreate(
                 ['pid' => $patient_id],
-                ['enroll_question_answer' => json_encode($answers)]
+                ['enroll_question_answer' => $answers] // ✅ no json_encode
             );
 
             DB::commit();
 
             return response()->json([
-                'success'    => true,
+                'success' => true,
                 'patient_id' => $patient_id
             ]);
 
         } catch (\Exception $ex) {
+
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to save enrollment questions',
-                'error'   => $ex->getMessage()
+                'error' => $ex->getMessage()
             ], 500);
         }
     }
-
     public function generateTemporaryUrl($id){
         $id   = sanitizeVariable($id);
         $base_url = strtolower(URL::to('/'));
