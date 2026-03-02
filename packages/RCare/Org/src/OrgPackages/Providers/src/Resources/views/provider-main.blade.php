@@ -103,6 +103,7 @@
                                         <tr>
                                             <th>Sr No.</th>
                                             <th>Vendor Name</th>
+                                            <th>Default Vendor</th>
                                             <th>Status</th>
                                             <th>Action</th> 
                                         </tr>
@@ -116,7 +117,6 @@
                     </div>
                 </form>
             </div>
-
         </div>
     </div>
 </div>
@@ -453,6 +453,7 @@ function loadVendorListTable(physicianId) {
         columns: [
             { data: 'DT_RowIndex', name: 'DT_RowIndex' },
             { data: 'vendor_name', name: 'vendor_name' },
+            { data: 'default_text', name: 'default_text' },
             { data: 'status', name: 'status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ]

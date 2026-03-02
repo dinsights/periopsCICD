@@ -10,14 +10,13 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::table(
-            'patients.patient_imaging',
-            function (Blueprint $table) {
-                $table->integer('status')->default(1);
-            }
-        );
-    }
+{
+    Schema::table('patients.patient_imaging', function (Blueprint $table) {
+        if (!Schema::hasColumn('patients.patient_imaging', 'status')) {
+            $table->integer('status')->default(1);
+        }
+    });
+}
 
     /**
      * Reverse the migrations.
