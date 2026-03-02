@@ -21,6 +21,10 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
     protected $population_include = [
         "id"
     ]; 
+    
+    protected $casts = [
+        'enroll_question_answer' => 'array',
+    ];
   
   protected $dates = [ 
         'created_at',
@@ -67,7 +71,8 @@ use DashboardFetchable, ModelMapper, DatesTimezoneConversion;
        'any_medications',
        'text_consent',  
        'suffix',
-       'mrn'
+       'mrn',
+       'enroll_question_answer'
     ];
 
 	

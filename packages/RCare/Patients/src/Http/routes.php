@@ -64,7 +64,10 @@ Route::get("/questionnaire_response", function () {
 Route::middleware(["auth", "web"])->group(function () {
     Route::prefix('patients')->group(function () { 
         
-        
+        Route::get('/surgery-patients', 'RCare\Patients\Http\Controllers\PatientController@TomorrowSurgeriesPatientList')->name('surgery.patients.list');
+        Route::get('/surgery-patients/{patient_id}/{surgery_name}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchTomorrowSurgeryPatients')->name('surgery_patients_list'); 
+        Route::post('/save-arrival-npo','RCare\Patients\Http\Controllers\PatientController@saveArrivalNpo'); 
+
         //refferal vendor Name
         Route::get('/patient-vendor-listing','RCare\Patients\Http\Controllers\VendorPatientRefferalController@index');//withoutLoginQuestionnaire
         Route::get('/patients-vendor-list/{patient_id}/{surgery_date}/{status}/{enrollment_date}/patientvendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchPatients')->name('patients_vendor_list'); 
@@ -83,7 +86,7 @@ Route::middleware(["auth", "web"])->group(function () {
        Route::get('/get-vendor-order-details/{orderId}', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@getOrderDetails')->name('patient.getOrderDetails');
 
       
-        Route::post('/newVendor-save', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@saveNewVendor')->name("new.vendor.save");
+        Route::post('/newVendor-save', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@saveNewVendor')->name("new.vendor.save"); 
         Route::get('/addnewvendor-listing/addnewvendorsearch','RCare\Patients\Http\Controllers\VendorPatientRefferalController@addnewVendorList'); 
         Route::get('/vendor-populate/{id}/vendordatapopulate', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@getPopulateVendorUserdata')->name('vendor.user.populate');
         Route::get('/vendorUser-delete/{id}/vendorUserDelete', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@changeVendorUserDataStatus')->name("delete.vendorUser");
@@ -91,7 +94,7 @@ Route::middleware(["auth", "web"])->group(function () {
         
         Route::get('/questionnaire-listing/{id}','RCare\Patients\Http\Controllers\PatientController@schdulerListingQuestionnaire');//withoutLoginQuestionnaire
 
-        Route::get('/patients-list/{patient_id}/{practice_id}/{provider_id}/{surgery_date}/{que_status}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
+        Route::get('/patients-list/{patient_id}/{practice_id}/{provider_id}/{surgery_date}/{que_status}/{surgery_name}/search', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         // Route::get('/patients-list/{practices}/{surgerydate}/{questionnairestatus}', 'RCare\Patients\Http\Controllers\PatientController@fetchPatients')->name('patients_list'); 
         Route::get('/patient-edit/{id}/patientpopulate', 'RCare\Patients\Http\Controllers\PatientController@getPopulatepatient')->name('patient.edit');
         Route::get('/patient-delete/{id}/patientDelete', 'RCare\Patients\Http\Controllers\PatientController@changePatientDataStatus')->name("delete.patient");

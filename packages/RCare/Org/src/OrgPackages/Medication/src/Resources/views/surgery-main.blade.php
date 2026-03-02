@@ -10,15 +10,15 @@
                             <!-- <h4 class="card-title mb-3">Surgery</h4> -->
                             <ul class="nav nav-tabs" id="myIconTab" role="tablist">
                                 <li class="nav-item">
-                                    <a class="nav-link active" id="provider-icon-tab" data-toggle="tab" href="#provider" role="tab" aria-controls="provider" aria-selected="true"><i class="nav-icon color-icon i-Telephone mr-1"></i>Surgery</a>
+                                    <a class="nav-link active" id="provider-icon-tab" data-toggle="tab" href="#provider" role="tab" aria-controls="provider" aria-selected="true"><i class="nav-icon color-icon i-Hospital mr-1"></i>Surgery</a>
                                 </li>
                                 
                                 <li class="nav-item"> 
-                                    <a class="nav-link" id="categorys-icon-tab" data-toggle="tab" href="#categorys" role="tab" aria-controls="categorys" aria-selected="false"><i class="nav-icon color-icon i-Home1 mr-1"></i>Category</a>
+                                    <a class="nav-link" id="categorys-icon-tab" data-toggle="tab" href="#categorys" role="tab" aria-controls="categorys" aria-selected="false"><i class="nav-icon color-icon i-First-Aid mr-1"></i>Category</a>
                                 </li>
 
                                 <li class="nav-item"> 
-                                    <a class="nav-link" id="sub-category-icon-tab" data-toggle="tab" href="#sub-category" role="tab" aria-controls="sub-category" aria-selected="false"><i class="nav-icon color-icon i-Home1 mr-1"></i>Sub Category</a>
+                                    <a class="nav-link" id="sub-category-icon-tab" data-toggle="tab" href="#sub-category" role="tab" aria-controls="sub-category" aria-selected="false"><i class="nav-icon color-icon i-Medicine mr-1"></i>Sub Category</a>
                                 </li>
                             </ul>
                             <div class="tab-content" id="myIconTabContent">

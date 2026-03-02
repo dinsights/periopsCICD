@@ -35,6 +35,8 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\VendorMailPdf;   
 
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use Session;
 use DB;
@@ -108,6 +110,7 @@ class VendorPatientRefferalController extends Controller {
                 'ps1.surgery_date',
                 'p.enrollment_consent',
                 'p.text_consent',
+                'p.created_at',
             ])
             ->leftJoin(DB::raw("
                 (
@@ -746,6 +749,25 @@ class VendorPatientRefferalController extends Controller {
                 return response()->json(['success' => false, 'message' => 'Vendor not available.']);
             }
 
+            $fileUrl = null;
+
+            if ($request->hasFile('attachment_documents')) {
+
+                $file = $request->file('attachment_documents');
+
+                $uuid     = time() . '_' . uniqid();
+                $fileName = 'vendor_upload_docs/' . $uuid . '.' . $file->getClientOriginalExtension();
+
+                $uploaded = Storage::disk('spaces')->put($fileName,file_get_contents($file),'public');
+
+                if ($uploaded != true) {
+                    Log::error('File upload failed: ' . $file->getClientOriginalName());
+                    return response()->json(['message' => 'File upload failed'], 500);
+                }
+
+                $fileUrl = Storage::disk('spaces')->url($fileName);
+            }
+
             // Save referral record
             $patient_ref_data = PatientVendorRefferal::create([
                 'patient_id'                 => $patient_id,
@@ -757,6 +779,7 @@ class VendorPatientRefferalController extends Controller {
                 'schedule_start_date'        => sanitizeVariable($request->schedule_start_date),
                 'schedule_time'              => sanitizeVariable($request->schedule_time),
                 'devices'                    => json_encode(array_keys(array_filter($request->input('device_id', [])))),
+                'attachment_documents'       => $fileUrl,
                 'created_by'                 => session()->get('userid'),
                 'updated_by'                 => session()->get('userid'),
             ]);
@@ -771,7 +794,6 @@ class VendorPatientRefferalController extends Controller {
             $vendorUser    = VendorsLocation::where('vendor_id', $vendor_id)->first();
             $physician     = Users::find($physician_id); 
             $devices       = json_decode($patient_ref_data->devices, true);
-
             $patient_email      = patients::find($patient_id);
             
             $patientVendorRefferalData = PatientVendorRefferal::where('patient_id', $patient_id)
@@ -903,7 +925,7 @@ class VendorPatientRefferalController extends Controller {
     }
 
 
-    public function saveNewVendor(Request $request){
+  public function saveNewVendor(Request $request){
     
         // ✅ Validate request
             $validated = $request->validate([
@@ -924,16 +946,16 @@ class VendorPatientRefferalController extends Controller {
                     },
                 ],
                 'vendor_type_id' => 'required',
-                'fax_number'     => 'nullable|string|max:50',
+                'fax_number'     => 'required|string|max:50',
 
                 'npi_number'     => 'nullable|string|max:10',
                 'tax_id'         => 'nullable|string|max:9',
                 'hipaa_compliant'=> 'required|boolean',
 
                 'address1'       => 'nullable|string|max:255',
-                'city'           => 'nullable|string|max:100',
-                'state'          => 'nullable|string|max:100',
-                'zip_code'       => 'nullable|string|max:20',
+                'city'           => 'required|string|max:100',
+                'state'          => 'required|string|max:100',
+                'zip_code'       => 'required|string|max:20',
                 'first_name'     => 'nullable|string|max:100',
                 'middle_name'    => 'nullable|string|max:100',
 
@@ -1003,6 +1025,7 @@ class VendorPatientRefferalController extends Controller {
             ], 500);
         }
     }
+
 
     public function addnewVendorList(){
         $loggedIn = session()->get('userid');

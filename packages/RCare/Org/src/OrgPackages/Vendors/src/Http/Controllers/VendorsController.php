@@ -729,6 +729,50 @@ public function approveVendor(Request $request)
 
         DB::commit();
 
+         // =====================================================
+        // 📧 SEND VENDOR LOGIN CREDENTIALS EMAIL (BLADE VIEW)
+        // =====================================================
+        $vendorName = trim(
+            ($user->f_name ?? '') . ' ' . ($user->l_name ?? '')
+        );
+
+        Mail::send('vendor_login_credentials', [
+            'vendor_name' => $vendorName,
+            'email'       => $user->email,
+            'password'    => $request->addnew_vendor_password,
+            'base_url'    => url('/login'),
+        ], function ($message) use ($user) {
+            $message->to($user->email)
+                    ->subject('Your Vendor Login Credentials');
+        });
+
+        // =====================================================
+        // 📧 PHYSICIAN NOTIFICATION (UNCHANGED)
+        // =====================================================
+
+
+         $physician = Users::find($pendingVendor->physician_id);
+
+        if ($physician && $physician->email) {
+            $htmlContent = '
+                <p>Dear '.trim(($physician->f_name ?? "").' '.($physician->l_name ?? "")).',</p>
+                <p>The vendor <strong>'.$vendor->vendor_name.'</strong> 
+                (Type: '.($vendor->vendorType->name ?? '').') you submitted has been 
+                <span style="color:green;">accepted</span> successfully.</p>
+                <p>Vendor login has been created with the following details:</p>
+                <p><strong>Email:</strong> '.$user->email.'<br>
+                   <strong>Mobile:</strong> '.$user->number.'</p>
+                <p>Regards,<br>Your Admin Team</p>
+            ';
+
+            Mail::send([], [], function ($message) use ($physician, $htmlContent) {
+                $message->to($physician->email)
+                        ->subject('Vendor accepted Notification')
+                        ->html($htmlContent);
+            });
+        }
+
+
         return response()->json([
             'status'  => 'success',
             'message' => $forceDefault

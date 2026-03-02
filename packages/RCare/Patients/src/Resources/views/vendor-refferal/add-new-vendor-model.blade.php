@@ -14,7 +14,7 @@
                     <!-- ✅ Vendor Info -->
                     <input type="hidden" name="vendormaster_id" id="vendormaster_id">
                     <div class="col-md-4 form-group mb-3">
-                        <label for="addnew_vendor_name"><span class="error">*</span> Vendor Name</label>
+                        <label for="addnew_vendor_name">Vendor Name <span class="error">*</span></label>
                         @text("vendor_name", ["id" => "vendor_name"])
                     </div>
 
@@ -24,7 +24,7 @@
                     </div>
                     
                     <div class="col-md-4 form-group mb-3">
-                        <label for="fax_number">Fax Number</label>
+                        <label for="fax_number">Fax Number <span class="error">*</span></label>
                         @phone("fax_number", ["id" => "fax_number"])
                     </div>
 
@@ -46,15 +46,15 @@
                       @text("addnew_vendor_address_2",["id" => "addnew_vendor_address_2"])
                     </div> -->
                     <div class="col-md-3 form-group mb-3 ">
-                        <label for="city">City</label>
+                        <label for="city">City <span class="error">*</span></label>
                         @text("city", ["id" => "city", "class" => "capitalize"])
                     </div>
                     <div class="col-md-3 form-group mb-3 ">
-                      <label for="state">State</label>
+                      <label for="state">State <span class="error">*</span></label>
                       @selectstate("state", ["id" => "state"])
                     </div>
                     <div class="col-md-3 form-group mb-3">
-                      <label for="zip">Zip Code</label>
+                      <label for="zip">Zip Code <span class="error">*</span></label>
                       @text("zip_code", ["id" => "zip_code"])
                     </div>
                     

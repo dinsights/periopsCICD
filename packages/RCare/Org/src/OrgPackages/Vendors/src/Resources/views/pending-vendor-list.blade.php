@@ -55,6 +55,7 @@
                     <th>City</th>
                     <th>Fax</th>
                     <th>Notes</th>
+                    <th>Email</th>
                     <th>Created at</th>
                     <th>Action</th>
                 </tr>

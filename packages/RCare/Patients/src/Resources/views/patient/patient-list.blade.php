@@ -61,6 +61,10 @@
                                 <label for="surgerydate">Surgery Date</label> 
                                 @date("surgery_date", ["id" => "filtersurgery_date","placeholder" => "Enter Date"])              
                             </div>
+                            <div class="col-md-3 form-group mb-3">
+                                <label for="surgeryname">Surgery Name</label>
+                                @selectsurgery("surgery_name",["id" =>"filtersurgery_name","placeholder" => "Surgery Name"])
+                            </div> 
                             <!--div class="col-md-3 form-group mb-3">
                                 <label for="questionstatus">Questionnaire Status</label> 
                                 <select id="questionstatus" name="questionstatus" class="custom-select show-tick" >
@@ -94,7 +98,7 @@
             <thead>
             <tr>
             <th>Sr No.</th>
-            <th>Created At</th>
+            <th>Enrolled Date</th>
             <th>Patient</th>
             <th>DOB</th>
             <th>Email</th> 
@@ -198,14 +202,13 @@
             <div class="separator-breadcrumb border-top"></div>   
             <div class="row">
             <div class="col-md-6 form-group mb-3">
-            <label for="surgeryname">Surgery Name</label>
+            <label for="surgeryname"><span class="error">*</span> Surgery Name</label>
             @selectsurgery("surgery_id",["id" =>"surgery_regi_name","placeholder" => "Enter Surgery Name"])
             </div> 
             <div class="col-md-6 form-group mb-3">
-            <label for="surgerydate">Surgery Date</label>
+            <label for="surgerydate"><span class="error">*</span> Surgery Date</label>
             @date("surgery_date", ["placeholder" => "Enter Surgery Date","id"=>"surgery_regi_date"])
             </div> 
-
             </div>
             <?php }?>
             <div class="row"><!-- style="display:none" -->
@@ -225,7 +228,6 @@
             <label for="zipcode">zipcode</label>
             @text("Zipcode", ["id" => "zipcode", "class" => "capitalize"])
             </div>
-            
             </div>
             
             </div>    
@@ -525,7 +527,7 @@
             </div>
             <div class="form-group"> 
                 <div class="row"> 
-                    <div class="col-md-12  form-group mb-3 pl-3">            
+                    <div class="col-md-12  form-group mb-3 pl-3">             
                     <label for="name">Question</label><span class='error'>*</span>
                     @selectQuestionnaireTempWithSurgery("que_temp_id", ["id" => "que_temp_id","class" => "select2"])       
                     <!--selectdesiciontitle  selectsurgery("surgery_id[]",["id" =>"surgery_name","placeholder" => "Enter Surgery Name"]) -->
@@ -729,48 +731,55 @@ document.addEventListener('DOMContentLoaded', function() {
          
     });
 
-    
     $('body').on('click', '.deletePatient', function () {
-        var id = $(this).data('id');
-        var checkstr = confirm("Are you sure you want to delete this Patient record?");
-        if(checkstr == true){ 
-            $.ajax({
-                type: "get",
-                url: "/patients/patient-delete/"+ id +"/patientDelete",
-                success: function (data){
-                getPatientList(null,null,null,null,null);
-                // var scrollPos = $(".main-content").offset().top;
-                // $(window).scrollTop(scrollPos);
-                // var txt = '<div class="alert alert-success alert-block" style="margin-left: 1.1em;margin-right: 1.1em;">' +
-                //                 '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-                //                 '<strong> Patient deleted successfully!</strong></div>';     
-                // $("#msg").html(txt);
-                // $("#msg").show();
-                // // Hide the alert after 5 seconds
-                // setTimeout(function () {
-                //     $("#msg").fadeOut('slow', function() {
-                //         $(this).remove(); // Remove the alert element from the DOM
-                //     });
-                // }, 5000);
+        var id     = $(this).data('id');
+        var status = $(this).data('status'); // 1 or 0
 
-                $("#msg").show();
-                var txt = '<div class="alert alert-success alert-block " style="margin-left: 1.1em;margin-right: 1.1em;"><button type="button" class="close" data-dismiss="alert">× </button><strong>Patient deleted successfully!</strong></div>';
-                $("#msg").html(txt);
-                var scrollPos = $(".main-content").offset().top;
-                $(window).scrollTop(scrollPos);
-                setTimeout(function () { $("#msg").hide(); }, 5000);
+        var statusText = (status == 1) ? 'Active' : 'Deactive';
 
-                },
-                error: function (data) {
-                    console.log('Error:', data);
-                }
-            });
-        }else{
+        var confirmMsg = (status == 1)
+            ? 'Patient is ACTIVE. Do you want to DEACTIVATE this patient?'
+            : 'Patient is DEACTIVE. Do you want to ACTIVATE this patient?';
+
+        // Optional status info
+        alert('Patient status: ' + statusText);
+
+        // Confirmation
+        if (!confirm(confirmMsg)) {
             return false;
         }
+
+        // AJAX CALL
+        $.ajax({
+            type: "GET",
+            url: "/patients/patient-delete/" + id + "/patientDelete",
+            success: function () {
+
+                getPatientList(null, null, null, null, null);
+
+                var txt = `
+                    <div class="alert alert-success alert-block" style="margin-left:1.1em;margin-right:1.1em;">
+                        <button type="button" class="close" data-dismiss="alert">×</button>
+                        <strong>Patient status updated successfully!</strong>
+                    </div>
+                `;
+
+                $("#msg").html(txt).show();
+
+                var scrollPos = $(".main-content").offset().top;
+                $(window).scrollTop(scrollPos);
+
+                setTimeout(function () {
+                    $("#msg").fadeOut('slow');
+                }, 5000);
+            },
+            error: function (err) {
+                console.log('Error:', err);
+                alert('Something went wrong. Please try again.');
+            }
+        });
     });
 
-     
     // $('body').on('click', '.editFunction', function () {
     function editFunction(id){
         $('#append_surgeries').html('');
@@ -971,12 +980,13 @@ document.addEventListener('DOMContentLoaded', function() {
         $("form[name='" + formName + "'] #append_surgeries").append('<div class="row btn_remove mb-2" id="btn_removeSuregery_' + surgerycount + '"><div class="col-md-5 form-group mb-3">@selectsurgery("surgery_id[]",["id" =>"surgery_name_' + surgerycount + '" ,"placeholder" => "Enter Surgery Name"])<div class="invalid-feedback"></div></div><div class="col-md-5 form-group mb-3"><input type="date" class="form-control" name="surgery_date[]" id="surgerydate' + surgerycount + '"placeholder ="Enter Imaging"><div class="invalid-feedback"></div></div><i class="col-md-1 remove-icons i-Remove float-right mb-3" id="remove_imaging_' + surgerycount + '" title="Remove Surgery"></i></div>');
         $("form[name='" + formName + "'] #surgery_date" + surgerycount).val('');
     }
-    var getPatientList = function(patient_id = null,practice_id = null, provider_id = null,surgery_date = null, que_status = null) {
+    var getPatientList = function(patient_id = null,practice_id = null, provider_id = null,surgery_date = null, que_status = null,surgery_name = null) {
         var columns = [
             {data: 'DT_RowIndex', name: 'DT_RowIndex'},
 
             {data: 'created_at',type: 'date-dd-mm-yyyy h:i:s', name: 'updated_at',"render":function (value) {
-                   if (value === null) return "";
+                   if (value === null || value == 'null' ||value =='') 
+                        return "";
                         return util.viewsDateFormatWithTime(value);
                     }
                 },
@@ -1144,8 +1154,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if(provider_id=='')  { provider_id=null; }
         if(surgery_date==''){surgery_date=null;}
         if(que_status==''){que_status=null;}  
+        if(surgery_name==''){surgery_name=null;}  
     
-        util.renderDataTable('patient-list',"/patients/patients-list/" + patient_id +"/" + practice_id + "/" + provider_id + "/" + surgery_date + "/" + que_status + "/search", columns, "{{ asset('') }}");  
+        util.renderDataTable('patient-list',"/patients/patients-list/" + patient_id +"/" + practice_id + "/" + provider_id + "/" + surgery_date + "/" + que_status +"/"+ surgery_name + "/search", columns, "{{ asset('') }}");  
     }
     var getSurgeryPatientList = function(patient_id = null) {
             var columns = [ 
@@ -1206,9 +1217,10 @@ document.addEventListener('DOMContentLoaded', function() {
             var practice_id = $('#practices').val();
             var provider_id = $('#provider').val();
             var surgery_date = $('#surgery_date').val();
-            var que_status =  $('#questionstatus').val(); 
+            var que_status =  $('#questionstatus').val();
+            var surgery_name = $('#surgery_name').val(); 
         // alert(surgery_date);
-        getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status);
+        getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status,surgery_name);
         
         $("#addPatient").click(function() {
             $("#patient_registration_form")[0].reset(),
@@ -1223,7 +1235,8 @@ document.addEventListener('DOMContentLoaded', function() {
             var provider_id = $('#provider').val();
             var surgery_date = $('#filtersurgery_date').val();
             var que_status = $('#questionstatus').val(); 
-            getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status);
+            var surgery_name = $('#filtersurgery_name').val();
+            getPatientList(patient_id,practice_id,provider_id,surgery_date,que_status,surgery_name);
         });
 
         $("#reset").click(function(){
@@ -1232,7 +1245,8 @@ document.addEventListener('DOMContentLoaded', function() {
             $('#practices').val('').trigger('change');
             $('#filtersurgery_date').val('');
             $('#questionstatus').val('').trigger('change'); 
-            getPatientList(null,null,null,null,null);
+            $('#filtersurgery_name').val('').trigger('change');
+            getPatientList(null,null,null,null,null,null);
         }); 
 
         $('#country_code option:contains(United States (US) +1)').attr('selected', 'selected');
@@ -1320,6 +1334,7 @@ document.addEventListener('DOMContentLoaded', function() {
         //Family Data
         var onPatientData = function (formObj, fields, response) {
             var form_name = 'patient_registration_form';//fields.values.form_name;
+              $("#msg").html('').hide();
             if (response.status == 200) {
 
             getPatientList(null,null,null,null,null);
@@ -1336,6 +1351,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             }
         };
+
         
         form.ajaxForm("patient_registration_form", onPatientData, function () {
             return true;
