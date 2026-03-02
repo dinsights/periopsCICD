@@ -109,7 +109,7 @@ body{
 
                         <div id="q3_sub" class="sub-box">
                         <label><input type="checkbox" name="q3_sub[]" value="Stent"> Stent</label><br>
-                        <label><input type="checkbox" name="q3_sub[]" value="CABG"> CABG</label><br>
+                        <label><input type="checkbox" name="q3_sub[]" value="Coronary artery bypass graft (CABG)"> Coronary artery bypass graft (CABG)</label><br>
                         <label><input type="checkbox" name="q3_sub[]" value="Angioplasty"> Angioplasty</label><br>
                         <label><input type="checkbox" name="q3_sub[]" value="Pacemaker"> Pacemaker</label><br>
 
@@ -164,25 +164,25 @@ body{
                         <input type="radio" name="q5_glp1" value="No">
                         No
                         </label>
-
+ 
                         </div>
                         </div>
                         <!-- ================= Q6 ================= -->
                         <div class="question">
-                        <b>6. Breathing conditions</b><br>
+                        <b>6. Do you have any of the following breathing conditions?</b><br>
                         <label><input type="checkbox" name="q6[]" value="COPD"> COPD</label><br>
                         <label><input type="checkbox" name="q6[]" value="Asthma"> Asthma</label><br>
                         <label><input type="checkbox" name="q6[]" value="Sleep Apnea"> Sleep Apnea</label><br>
-
+                        <label><input type="checkbox" name="q6[]" value="None"> None</label><br>
                         <label><input type="checkbox" class="other-toggle" data-target="#q6_other"> Other</label>
                         <div id="q6_other" style="display:none">
-                        <textarea class="form-control" name="q6_other"></textarea>
+                        <textarea class="form-control" name="q6_other"></textarea> 
                         </div>
                         </div>
 
                         <!-- ================= Q7 ================= -->
                         <div class="question">
-                        <b>7. Do you have kidney disease?</b><br>
+                        <b>7. Do you have kidney disease (i.e., Dialysis)?</b><br>
 
                         <label>
                         <input type="radio" name="q7" value="Yes" class="toggle" data-target="#q7_sub">
@@ -213,7 +213,7 @@ body{
                         </div>
                         <!-- ================= Q8 ================= -->
                         <div class="question">
-                        <b>8. Do you have liver disease?</b><br>
+                        <b>8. Do you have liver disease (i.e.; Hepatitis C, Liver cirrhosis, Liver failure)?</b><br>
                         <label><input type="radio" name="q8" value="Yes"> Yes</label>
                         <label><input type="radio" name="q8" value="No"> No</label>
                         </div>
@@ -249,7 +249,7 @@ body{
                         </div>
 
                         <!-- ================= Q11–Q15 ================= -->
-                        <div class="question"><b>11. Blood thinner?</b><br>
+                        <div class="question"><b>11. Are you currently taking a blood thinner? (i.e., Aspirin, Xarelto, Coumadin, Plavix, Savaysa, Lovenox, Brilinta, Eliquis, Arixtra, Fragmin, Effient, Pradaxa)</b><br>
                         <label><input type="radio" name="q11" value="Yes"> Yes</label>
                         <label><input type="radio" name="q11" value="No"> No</label>
                         </div>
@@ -259,22 +259,22 @@ body{
                         <label><input type="radio" name="q12" value="No"> No</label>
                         </div>
 
-                        <div class="question"><b>13. Chronic pain history?</b><br>
+                        <div class="question"><b>13. Do you have a history of chronic pain requiring pain management?</b><br>
                         <label><input type="radio" name="q13" value="Yes"> Yes</label>
                         <label><input type="radio" name="q13" value="No"> No</label>
                         </div>
 
-                        <div class="question"><b>14. Elective outpatient orthopedic surgery?</b><br>
+                        <div class="question"><b>14. Have you ever had elective outpatient orthopedic surgery?</b><br>
                         <label><input type="radio" name="q14" value="Yes"> Yes</label>
                         <label><input type="radio" name="q14" value="No"> No</label>
                         </div>
 
-                        <div class="question"><b>15. Problems with anesthesia?</b><br>
+                        <div class="question"><b>15. Have you ever experienced problems with anesthesia during a prior surgery?</b><br>
                         <label><input type="radio" name="q15" value="Yes"> Yes</label>
                         <label><input type="radio" name="q15" value="No"> No</label>
                         </div>
 
-                        <button type="button" id="saveBtn">Save JSON</button>
+                        <button type="button" id="saveBtn">Submit</button>
 
                     </form>
                 </div>
@@ -321,6 +321,26 @@ body{
             }
 
         });
+        // ================= Q6 NONE LOGIC =================
+        $('input[name="q6[]"]').on('change', function(){
+
+            // If NONE selected → clear everything else
+            if ($(this).val() === 'None' && $(this).is(':checked')) {
+                // uncheck other checkboxes
+                $('input[name="q6[]"]').not(this).prop('checked', false);
+                // uncheck Other toggle
+                $('#q6_other').hide();
+                $('#q6_other textarea').val('');
+
+                $('.other-toggle[data-target="#q6_other"]').prop('checked', false);
+            } 
+            else {
+                // if any other selected → uncheck NONE
+                $('input[name="q6[]"][value="None"]').prop('checked', false);
+            }
+
+        });
+
         /* ================= JSON BUILDER ================= */
         function buildSurveyJSON(){
 
