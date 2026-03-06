@@ -218,7 +218,7 @@ $(document).on("change", "#vendor_type_patient", function () {
         $("#show_all_vendor").hide();
         $("#show_needed_vendor").show();
         $.ajax({
-            url: '/patients/get-vendor-name/' + vendorType + '/' + patient_id + '/' + surgery_id + '/vendorsearch',
+            url: '/patients/get-vendor-name/' + vendorType + '/' + patient_id + '/vendorsearch',//'/patients/get-vendor-name/' + vendorType + '/' + patient_id + '/' + surgery_id + '/vendorsearch',
             type: 'GET',
             success: function (response) {
                 if ($.trim(response) === '') {
@@ -277,20 +277,18 @@ $(document).on("change", "#vendor_type_patient", function () {
 
         // If user picks "0" (Not recommended vendor)
         if (vendor_id === "0") {
-
             // Confirmation alert
             if (!confirm("⚠️ Are you sure you want to change the default vendor?")) {
                 // Revert dropdown selection on cancel
                 $("#vendor_id").val("");
                 return;
             }
-
             // Show all vendor section
             $("#show_all_vendor").show();
             $("#show_needed_vendor").hide();
 
             $.ajax({
-                url: '/patients/get-all-vendor-name/' + vendorType + '/allvendorsearch',
+                url: '/patients/get-all-vendor-name/' + vendorType  +'/allvendorsearch',
                 type: 'GET',
                 success: function (response) {
                     $('#all_vendor_id').html(response);
@@ -449,7 +447,7 @@ $(document).on("change", "#vendor_type_patient", function () {
         $("#select_vendor_patient_name").html(change_date_format[1] + ' ' + change_date_format[2]);
         $("#surgery_id").val(change_date_format[3]);
         var surgeryId = change_date_format[3];
-        loadVendorTypes(surgeryId);
+        // loadVendorTypes(surgeryId);
         $("input").removeClass("is-invalid");
         $("select").removeClass("is-invalid");
         $('.invalid-feedback').html('');

@@ -71,7 +71,8 @@ Route::middleware(["auth", "web"])->group(function () {
         //refferal vendor Name
         Route::get('/patient-vendor-listing','RCare\Patients\Http\Controllers\VendorPatientRefferalController@index');//withoutLoginQuestionnaire
         Route::get('/patients-vendor-list/{patient_id}/{surgery_date}/{status}/{enrollment_date}/patientvendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchPatients')->name('patients_vendor_list'); 
-        Route::get('/get-vendor-name/{vendor_type}/{patient_id}/{surgery_id}/vendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchVendorName');
+        // Route::get('/get-vendor-name/{vendor_type}/{patient_id}/{surgery_id}/vendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchVendorName');
+        Route::get('/get-vendor-name/{vendor_type}/{patient_id}/vendorsearch', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchVendorName');
         Route::get('/get-all-vendor-name/{vendor_type}/allvendorsearch ', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchallVendorName'); 
         Route::get('/{surgeryId}/vendor-types ', 'RCare\Patients\Http\Controllers\VendorPatientRefferalController@fetchVendorType'); 
         

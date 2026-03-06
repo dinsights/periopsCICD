@@ -277,111 +277,184 @@ class VendorPatientRefferalController extends Controller {
         }
     } 
 
-    public function fetchVendorName(Request $request)
-{
-    $vendor_type  = sanitizeVariable($request->route('vendor_type'));
-    $patient_id   = sanitizeVariable($request->route('patient_id'));
-    $surgery_id   = sanitizeVariable($request->route('surgery_id'));
-    $logged_in_id = session()->get('userid');
+//     public function fetchVendorNameBK(Request $request)
+// {
+//     $vendor_type  = sanitizeVariable($request->route('vendor_type'));
+//     $patient_id   = sanitizeVariable($request->route('patient_id'));
+//     $surgery_id   = sanitizeVariable($request->route('surgery_id'));
+//     $logged_in_id = session()->get('userid');
 
-    $patient = patients::where('pid', $patient_id)->first();
-    $patientzipcode = $patient?->zipcode ?? '';
-    $practice       = $patient?->practice_id ?? '';
+//     $patient = patients::where('pid', $patient_id)->first();
+//     $patientzipcode = $patient?->zipcode ?? '';
+//     $practice       = $patient?->practice_id ?? '';
 
-    $vendorNames = collect();
-    if (!empty($vendor_type) && $vendor_type !== "null") {
-        $vendor_type = (int) $vendor_type;
+//     $vendorNames = collect();
+//     if (!empty($vendor_type) && $vendor_type !== "null") {
+//         $vendor_type = (int) $vendor_type;
 
-        $vendorNames = DB::table('ren_core.vendors as v')
-            ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
+//         $vendorNames = DB::table('ren_core.vendors as v')
+//             ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
 
-            // Provider default
-            ->leftJoin('ren_core.physician_vendor as pv', function ($join) use ($logged_in_id) {
-                $join->on('pv.vendor_id', '=', 'v.id')
-                    ->where('pv.physician_id', '=', $logged_in_id)
-                    ->where('pv.status', 1);
-            })
+//             // Provider default
+//             ->leftJoin('ren_core.physician_vendor as pv', function ($join) use ($logged_in_id) {
+//                 $join->on('pv.vendor_id', '=', 'v.id')
+//                     ->where('pv.physician_id', '=', $logged_in_id)
+//                     ->where('pv.status', 1);
+//             })
 
-            // Surgery vendor mapping
-            ->leftJoin('ren_core.surgery_vendor_type as svt', function ($join) use ($surgery_id) {
-                $join->on('svt.vendor_type_id', '=', 'v.type')
-                    ->where('svt.surgery_id', '=', $surgery_id)
-                    ->where('svt.status', 1);
-            })
+//             // Surgery vendor mapping
+//             ->leftJoin('ren_core.surgery_vendor_type as svt', function ($join) use ($surgery_id) {
+//                 $join->on('svt.vendor_type_id', '=', 'v.type')
+//                     ->where('svt.surgery_id', '=', $surgery_id)
+//                     ->where('svt.status', 1);
+//             })
 
-            // Practice default
-            ->leftJoin('ren_core.vendor_defaults as vd', function ($join) use ($practice,$vendor_type) {
-                $join->on('vd.vendor_id', '=', 'v.id')
-                    ->where('vd.vendor_type', '=', $vendor_type)
-                    ->where('vd.practice_id', '=', $practice)
-                    ->where('vd.status', 1);
-            })
+//             // Practice default
+//             ->leftJoin('ren_core.vendor_defaults as vd', function ($join) use ($practice,$vendor_type) {
+//                 $join->on('vd.vendor_id', '=', 'v.id')
+//                     ->where('vd.vendor_type', '=', $vendor_type)
+//                     ->where('vd.practice_id', '=', $practice)
+//                     ->where('vd.status', 1);
+//             })
 
-            ->select(
-                'v.id',
-                'v.vendor_name',
-                'v.zipcode',
-                // TRUE numeric weights
-                DB::raw("CASE WHEN pv.default = true THEN 100 ELSE 0 END AS provider_weight"),
-                DB::raw("CASE WHEN svt.status = 1 THEN 80 ELSE 0 END AS surgery_weight"),
-                DB::raw("CASE WHEN vd.default = true THEN 60 ELSE 0 END AS practice_weight"),
-                DB::raw("
-                    CASE 
-                        WHEN {$vendor_type} IN (1,3) AND v.zipcode = '{$patientzipcode}'
-                        THEN 40 ELSE 0 
-                    END AS zip_weight
-                ")
-            )
-            ->where('v.status', 1)
-            ->where('vt.id', $vendor_type);
+//             ->select(
+//                 'v.id',
+//                 'v.vendor_name',
+//                 'v.zipcode',
+//                 // TRUE numeric weights
+//                 DB::raw("CASE WHEN pv.default = true THEN 100 ELSE 0 END AS provider_weight"),
+//                 DB::raw("CASE WHEN svt.status = 1 THEN 80 ELSE 0 END AS surgery_weight"),
+//                 DB::raw("CASE WHEN vd.default = true THEN 60 ELSE 0 END AS practice_weight"),
+//                 DB::raw("
+//                     CASE 
+//                         WHEN {$vendor_type} IN (1,3) AND v.zipcode = '{$patientzipcode}'
+//                         THEN 40 ELSE 0 
+//                     END AS zip_weight
+//                 ")
+//             )
+//             ->where('v.status', 1)
+//             ->where('vt.id', $vendor_type);
 
-        // FINAL SORTING
-        $vendorNames->orderByRaw("
-            (CASE WHEN pv.default = true THEN 100 ELSE 0 END) +
-            (CASE WHEN svt.status = 1 THEN 80 ELSE 0 END) +
-            (CASE WHEN vd.default = true THEN 60 ELSE 0 END) +
-            (CASE WHEN ({$vendor_type} IN (1,3) AND v.zipcode = '{$patientzipcode}') THEN 40 ELSE 0 END)
-            DESC
-        ")
-        ->orderBy('v.vendor_name', 'ASC');
-        $vendorNames = $vendorNames->get();
-    }
+//         // FINAL SORTING
+//         $vendorNames->orderByRaw("
+//             (CASE WHEN pv.default = true THEN 100 ELSE 0 END) +
+//             (CASE WHEN svt.status = 1 THEN 80 ELSE 0 END) +
+//             (CASE WHEN vd.default = true THEN 60 ELSE 0 END) +
+//             (CASE WHEN ({$vendor_type} IN (1,3) AND v.zipcode = '{$patientzipcode}') THEN 40 ELSE 0 END)
+//             DESC
+//         ")
+//         ->orderBy('v.vendor_name', 'ASC');
+//         $vendorNames = $vendorNames->get();
+//     }
 
-    // ---------------------- HTML Build ------------------------
-    $html = '<option value="">Select Vendor</option>';
+//     // ---------------------- HTML Build ------------------------
+//     $html = '<option value="">Select Vendor</option>';
     
-    if ($vendorNames->isNotEmpty()) {
-        $html .= '<option value="0">Other</option>';
-        $first = true;
-        foreach ($vendorNames as $vendor) {
-            $selected = $first ? ' selected' : '';
-            $first = false;
+//     if ($vendorNames->isNotEmpty()) {
+//         $html .= '<option value="0">Other</option>';
+//         $first = true;
+//         foreach ($vendorNames as $vendor) {
+//             $selected = $first ? ' selected' : '';
+//             $first = false;
 
-            $html .= '<option value="' . $vendor->id . '"' . $selected . '>'
-                    . e($vendor->vendor_name)
-                    . '</option>';
+//             $html .= '<option value="' . $vendor->id . '"' . $selected . '>'
+//                     . e($vendor->vendor_name)
+//                     . '</option>';
+//         }
+
+//     } else {
+//         $html .= '<option value="0">No vendor found — select from all vendors</option>';
+//     }
+
+//     return response($html);
+// }
+
+    public function fetchVendorName(Request $request)
+    {
+        $vendor_type  = sanitizeVariable($request->route('vendor_type'));
+        $patient_id   = sanitizeVariable($request->route('patient_id'));
+        $logged_in_id = session()->get('userid');
+
+        $patient = patients::where('pid', $patient_id)->first();
+        $practice = $patient?->practice_id ?? '';
+        $provider = $patient?->provider_id ?? '';
+
+        $vendorNames = collect();
+
+        if (!empty($vendor_type) && $vendor_type !== "null") {
+
+            $vendor_type = (int) $vendor_type;
+
+            // 🔹 Step 1: Check Practice Level Default Vendor
+            $vendorNames = DB::table('ren_core.vendors as v')
+                ->join('ren_core.vendor_defaults as vd', function ($join) use ($practice, $vendor_type) {
+                    $join->on('vd.vendor_id', '=', 'v.id')
+                        ->where('vd.vendor_type', $vendor_type)
+                        ->where('vd.practice_id', $practice)
+                        ->where('vd.status', 1)
+                        ->where('vd.default', 1);
+                })
+                ->select('v.id', 'v.vendor_name')
+                ->where('v.status', 1)
+                ->where('v.type', $vendor_type)
+                ->orderBy('v.vendor_name', 'ASC')
+                ->get();
+
+            // 🔹 Step 2: If no practice vendor → check provider level
+            if ($vendorNames->isEmpty()) {
+                $vendorNames = DB::table('ren_core.vendors as v')
+                    ->join('ren_core.physician_vendor as pvd', function ($join) use ($provider) {
+                        $join->on('pvd.vendor_id', '=', 'v.id')
+                            ->where('pvd.physician_id', $provider)
+                            ->where('pvd.status', 1)
+                            ->where('pvd.default', true);
+                    }) 
+                    ->select('v.id', 'v.vendor_name')
+                    ->where('v.status', 1)
+                    ->where('v.type', $vendor_type)
+                    ->orderBy('v.vendor_name', 'ASC')
+                    ->get();
+            }
         }
 
-    } else {
-        $html .= '<option value="0">No vendor found — select from all vendors</option>';
-    }
+        // ---------------------- HTML Build ------------------------
 
-    return response($html);
-}
+        $html = '<option value="">Select Vendor</option>';
+
+        if ($vendorNames->isNotEmpty()) {
+
+            $html .= '<option value="0">Other</option>';
+
+            $first = true;
+            foreach ($vendorNames as $vendor) {
+
+                $selected = $first ? ' selected' : '';
+                $first = false;
+
+                $html .= '<option value="' . $vendor->id . '"' . $selected . '>'
+                        . e($vendor->vendor_name)
+                        . '</option>';
+            }
+
+        } else {
+
+            $html .= '<option value="0">No vendor found — select from all vendors</option>';
+
+        }
+
+        return response($html);
+    }
 
 
     public function fetchallVendorName(Request $request)
     {
         $vendor_type = sanitizeVariable($request->route('vendor_type'));
-
         // Base dropdown options
         $html = '<option value="">Select Vendor</option>';
         $html .= '<option value="0">Recommended Vendor</option>';
 
         if ($vendor_type && $vendor_type != 'null') {
-            // ----------------------------------------------------
-            // 4️⃣ Fetch ONLY NON-DEFAULT VENDORS of given type
-            // ----------------------------------------------------
+ 
             $vendorNames = DB::table('ren_core.vendors as v')
                 ->join('ren_core.vendor_type as vt', 'vt.id', '=', 'v.type')
                 ->where('v.status', 1)
@@ -397,7 +470,7 @@ class VendorPatientRefferalController extends Controller {
                         '</option>';
             }
         }
-
+        
         return response($html);
     }
 
