@@ -385,36 +385,39 @@ class VendorPatientRefferalController extends Controller {
 
             $vendor_type = (int) $vendor_type;
 
-            // 🔹 Step 1: Check Practice Level Default Vendor
-            $vendorNames = DB::table('ren_core.vendors as v')
+            // 🔹 Practice Level Default Vendors
+            $practiceVendors = DB::table('ren_core.vendors as v')
                 ->join('ren_core.vendor_defaults as vd', function ($join) use ($practice, $vendor_type) {
                     $join->on('vd.vendor_id', '=', 'v.id')
                         ->where('vd.vendor_type', $vendor_type)
                         ->where('vd.practice_id', $practice)
-                        ->where('vd.status', 1)
-                        ->where('vd.default', 1);
+                        ->where('vd.status', true)
+                        ->where('vd.default', true);
                 })
                 ->select('v.id', 'v.vendor_name')
                 ->where('v.status', 1)
                 ->where('v.type', $vendor_type)
-                ->orderBy('v.vendor_name', 'ASC')
                 ->get();
 
-            // 🔹 Step 2: If no practice vendor → check provider level
-            if ($vendorNames->isEmpty()) {
-                $vendorNames = DB::table('ren_core.vendors as v')
-                    ->join('ren_core.physician_vendor as pvd', function ($join) use ($provider) {
-                        $join->on('pvd.vendor_id', '=', 'v.id')
-                            ->where('pvd.physician_id', $provider)
-                            ->where('pvd.status', 1)
-                            ->where('pvd.default', true);
-                    }) 
-                    ->select('v.id', 'v.vendor_name')
-                    ->where('v.status', 1)
-                    ->where('v.type', $vendor_type)
-                    ->orderBy('v.vendor_name', 'ASC')
-                    ->get();
-            }
+            // 🔹 Provider Level Default Vendors
+            $providerVendors = DB::table('ren_core.vendors as v')
+                ->join('ren_core.physician_vendor as pvd', function ($join) use ($provider) {
+                    $join->on('pvd.vendor_id', '=', 'v.id')
+                        ->where('pvd.physician_id', $provider)
+                        ->where('pvd.status', 1)
+                        ->where('pvd.default', true);
+                })
+                ->select('v.id', 'v.vendor_name')
+                ->where('v.status', 1)
+                ->where('v.type', $vendor_type)
+                ->get();
+
+            // 🔹 Merge both results
+            $vendorNames = $practiceVendors
+                ->merge($providerVendors)
+                ->unique('id')        // avoid duplicates
+                ->sortBy('vendor_name')
+                ->values();
         }
 
         // ---------------------- HTML Build ------------------------
@@ -1037,6 +1040,7 @@ class VendorPatientRefferalController extends Controller {
 
                 'phone_number'   => 'required|string|max:20',
                 'email'          => 'required|email|max:255',
+                'default'        => 'nullable',
             ]);
 
         DB::beginTransaction();
@@ -1061,6 +1065,7 @@ class VendorPatientRefferalController extends Controller {
                 'country_code'    => $validated['country_code'] ?? null,
                 'phone_number'    => $validated['phone_number'] ?? null,
                 'email'           => $validated['email'] ?? null,
+                'default'         => $validated['default'] ?? false,
                 'status'          => 'submitted',
                 'created_by'      => session()->get('userid'),
             ]);
@@ -1102,7 +1107,6 @@ class VendorPatientRefferalController extends Controller {
 
     public function addnewVendorList(){
         $loggedIn = session()->get('userid');
-
         $data = PendingVendor::where('physician_id', $loggedIn)
             ->orderBy('created_at', 'desc');
         return DataTables::of($data)
