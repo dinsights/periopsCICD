@@ -439,8 +439,8 @@ public function pendingVendorList(Request $request)
             })
             ->addColumn('action', function ($row) {
                 if ($row->status === 'submitted') {
-                    return '<button data-id="' . $row->id . '" class="btn btn-success btn-sm approveVendor">Accepted</button>
-                            <button data-id="' . $row->id . '" class="btn btn-danger btn-sm rejectVendor">Denied</button>';
+                    return '<button data-id="' . $row->id . '" class="btn btn-success btn-sm approveVendor">Approve</button>
+                            <button data-id="' . $row->id . '" class="btn btn-danger btn-sm rejectVendor">Reject</button>';
                 }
 
                 if ($row->status === 'accepted') {

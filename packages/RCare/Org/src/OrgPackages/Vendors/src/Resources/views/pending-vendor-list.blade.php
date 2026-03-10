@@ -87,6 +87,12 @@
         <button type="button" class="close" data-dismiss="modal">&times;</button>
       </div>
       <div class="modal-body">
+        <div id="loader" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:9999; text-align:center;">
+            <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);">
+                <div class="spinner-border text-light" role="status"></div>
+                <p style="color:white; margin-top:10px;">Processing...</p>
+            </div>
+        </div>
         <!-- Your form will be loaded here -->
         <form action="{{ route('new.vendor.save') }}" method="POST" id="NewVendorForm" name="NewVendorForm" class="form-horizontal">
         @csrf

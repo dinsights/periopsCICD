@@ -278,6 +278,7 @@ public function getPhysicianVendorsTable(Request $request)
 
     $vendors = DB::table('ren_core.physician_vendor as pv')
         ->join('ren_core.vendors as v', 'pv.vendor_id', '=', 'v.id')
+        ->join('ren_core.vendor_type as vt', 'v.type', '=', 'vt.id')
         ->where('pv.physician_id', $physicianId)
         ->select(
             'pv.id',
@@ -285,6 +286,7 @@ public function getPhysicianVendorsTable(Request $request)
             'pv.vendor_id',
             'pv.default',
             'v.vendor_name as vendor_name',
+            'vt.name as vendor_type',
             'pv.status as status',
             'pv.created_at',
             'pv.updated_at'

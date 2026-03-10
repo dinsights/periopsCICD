@@ -1064,71 +1064,134 @@ $(document).on('click', '.togglePassword', function () {
                     $("#addnew_vendor_country_code").val(response.data.country_code).trigger("change");
                     $("#addnew_vendor_mob").val(response.data.phone_number);
                     $("#addnew_vendor_email").val(response.data.email);
+                    $("#default_clinic").prop("checked", response.data.default);
+                    
                     // Open modal
                     $("#approveVendorModal").modal("show");
                 }
             });
         });
 
-    $("#NewVendorForm").on("submit", function (e) {
-        e.preventDefault();
-        let formData = $(this).serialize();
+    // $("#NewVendorForm").on("submit", function (e) {
+    //     e.preventDefault();
+    //     let formData = $(this).serialize();
 
-        $.ajax({
-            url: "{{ route('new.vendors.save') }}",
-            type: "POST",
-            data: formData,
-            success: function (res) {
-                if (res.status === "success") {
+    //     $.ajax({
+    //         url: "{{ route('new.vendors.save') }}",
+    //         type: "POST",
+    //         data: formData,
+    //         success: function (res) {
+    //             if (res.status === "success") {
 
-                // Reset the form
-                    $("#NewVendorForm").trigger("reset");
-                    $(".text-danger").remove();
+    //             // Reset the form
+    //                 $("#NewVendorForm").trigger("reset");
+    //                 $(".text-danger").remove();
 
-                    //toastr.success(res.message);
-                    $("#approveVendorModal").modal("hide");
+    //                 //toastr.success(res.message);
+    //                 $("#approveVendorModal").modal("hide");
 
-                    // Show the success message in the approve-reject-message div
-                $('#approve-reject-message').html(`
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        ${res.message}
-                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                `);
+    //                 // Show the success message in the approve-reject-message div
+    //             $('#approve-reject-message').html(`
+    //                 <div class="alert alert-success alert-dismissible fade show" role="alert">
+    //                     ${res.message}
+    //                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+    //                         <span aria-hidden="true">&times;</span>
+    //                     </button>
+    //                 </div>
+    //             `);
 
-                // Optionally clear the message after a few seconds
-                setTimeout(function () {
-                    $('#approve-reject-message').fadeOut('slow', function() {
-                        $(this).html('').show(); // Clear and reset visibility
-                    });
-                }, 5000); // 5 seconds
+    //             // Optionally clear the message after a few seconds
+    //             setTimeout(function () {
+    //                 $('#approve-reject-message').fadeOut('slow', function() {
+    //                     $(this).html('').show(); // Clear and reset visibility
+    //                 });
+    //             }, 5000); // 5 seconds
 
 
-                    $('#pendingvendorlist').DataTable().ajax.reload();
-                    renderVendorsTable();
+    //                 $('#pendingvendorlist').DataTable().ajax.reload();
+    //                 renderVendorsTable();
+    //             }
+    //         },
+    //         error: function (xhr) {
+    //             if (xhr.status === 422) {
+    //                 let errors = xhr.responseJSON.errors;
+    //                 $(".text-danger").remove(); // clear old errors
+
+    //                 $.each(errors, function (key, messages) {
+    //                     let input = $("#" + key);
+    //                     if (input.length) {
+    //                         input.after('<span class="text-danger">' + messages[0] + '</span>');
+    //                     }
+    //                 });
+    //             } else {
+    //                 toastr.error("Something went wrong!");
+    //             }
+    //         }
+    //     });
+    // });
+
+        $("#NewVendorForm").on("submit", function (e) {
+            e.preventDefault();
+            let formData = $(this).serialize();
+
+            $.ajax({
+                url: "{{ route('new.vendors.save') }}",
+                type: "POST",
+                data: formData,
+
+                beforeSend: function () {
+                    $("#loader").show(); // show loader
+                },
+
+                success: function (res) {
+                    if (res.status === "success") {
+
+                        $("#NewVendorForm").trigger("reset");
+                        $(".text-danger").remove();
+
+                        $("#approveVendorModal").modal("hide");
+
+                        $('#approve-reject-message').html(`
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                ${res.message}
+                                <button type="button" class="close" data-dismiss="alert">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                        `);
+
+                        setTimeout(function () {
+                            $('#approve-reject-message').fadeOut('slow', function() {
+                                $(this).html('').show();
+                            });
+                        }, 5000);
+
+                        $('#pendingvendorlist').DataTable().ajax.reload();
+                        renderVendorsTable();
+                    }
+                },
+
+                error: function (xhr) {
+                    if (xhr.status === 422) {
+                        let errors = xhr.responseJSON.errors;
+                        $(".text-danger").remove();
+
+                        $.each(errors, function (key, messages) {
+                            let input = $("#" + key);
+                            if (input.length) {
+                                input.after('<span class="text-danger">' + messages[0] + '</span>');
+                            }
+                        });
+                    } else {
+                        toastr.error("Something went wrong!");
+                    }
+                },
+
+                complete: function () {
+                    $("#loader").hide(); // hide loader
                 }
-            },
-            error: function (xhr) {
-                if (xhr.status === 422) {
-                    let errors = xhr.responseJSON.errors;
-                    $(".text-danger").remove(); // clear old errors
-
-                    $.each(errors, function (key, messages) {
-                        let input = $("#" + key);
-                        if (input.length) {
-                            input.after('<span class="text-danger">' + messages[0] + '</span>');
-                        }
-                    });
-                } else {
-                    toastr.error("Something went wrong!");
-                }
-            }
+            });
         });
-    });
-
-
 
 // $("#NewVendorForm").on("submit", function (e) {
 //     e.preventDefault();
